@@ -8,10 +8,10 @@ using SharpJs.Compiler.Bindings;
 namespace SharpJs.Analyzer;
 
 /// <summary>
-/// Validates non-empty literal arguments on SharpJs contract attributes even in host libraries that declare no <c>[Chunk]</c> entry point.
+/// 检查契约实参、内联模板和值对象声明，也适用于没有 <c>[Chunk]</c> 的声明库。
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
+public sealed partial class ContractAttributeAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         [DiagnosticDescriptors.EmptyContractArgument, DiagnosticDescriptors.InvalidInlineTemplate];
@@ -21,6 +21,7 @@ public sealed class ContractAttributeAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeAttribute, SyntaxKind.Attribute);
+        context.RegisterSymbolAction(AnalyzeShape, SymbolKind.NamedType);
     }
 
     private static void AnalyzeAttribute(SyntaxNodeAnalysisContext context)

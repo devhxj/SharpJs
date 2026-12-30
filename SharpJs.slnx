@@ -7,9 +7,13 @@
     <Project Path="src/SharpJs.BCL/SharpJs.BCL.csproj" />
     <Project Path="src/SharpJs.BCL.Generator/SharpJs.BCL.Generator.csproj" />
     <Project Path="src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
-    <Project Path="src/SharpJs.Cli/SharpJs.Cli.csproj" />
+    <Project Path="src/SharpJs.Sdk/SharpJs.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/Maintenance/">
+    <Project Path="scripts/SharpJs.Manifest/SharpJs.Manifest.csproj" />
   </Folder>
   <Folder Name="/Verification/">
+    <Project Path="tests/SharpJs.Cli/SharpJs.Cli.csproj" />
     <Project Path="tests/SharpJs.Analyzer.Tests/SharpJs.Analyzer.Tests.csproj" />
     <Project Path="tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj" />
     <Project Path="tests/conformance/il-reader/IlReaderConformance/IlReaderConformance.csproj" />

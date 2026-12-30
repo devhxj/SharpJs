@@ -29,10 +29,6 @@ internal static partial class KeyCollectionModule
         }
     }
 
-    /// <summary>基元可直接使用 SameValueZero，引用和函数需要考虑装箱值、用户重写与委托调用列表。</summary>
-    internal static bool NeedsKeyHash(object? value) =>
-        JsRuntime.IsNotNullish(value) && (JsRuntime.Equal(JsRuntime.TypeOf(value), "object") || CollectionModule.IsFunction(value));
-
     /// <summary>字典和集合使用相同的槽位和游标。只有字典需要在每个有效键旁保存一个值。</summary>
     /// <remarks>JS Set 会合并正负零，删除后插入始终排在末尾。按键表的实际位置枚举，
     /// 既能复用空位，也允许用户比较器区分共用一个 JS 表示的值。</remarks>
@@ -41,7 +37,6 @@ internal static partial class KeyCollectionModule
         var storage = JsRuntime.NewObject();
         CollectionModule.RegisterSequence(storage, dictionary ? CollectionModule.DictionaryKind : CollectionModule.SetKind, types, box);
         ResetKeyStorage(storage, dictionary);
-        JsRuntime.SetInt32(storage, JsRuntime.CollectionVersion, 0);
         JsRuntime.SetIterator(storage, JsRuntime.BindReceiver(JsRuntime.Function(&OpenKeyCursor), storage));
         return storage;
     }
@@ -50,7 +45,7 @@ internal static partial class KeyCollectionModule
     {
         var cursor = JsRuntime.NewObject();
         JsRuntime.Set(cursor, "storage", storage);
-        JsRuntime.SetInt32(cursor, JsRuntime.CollectionVersion, JsRuntime.GetInt32(storage, JsRuntime.CollectionVersion));
+        CollectionModule.CaptureVersion(cursor, storage);
         JsRuntime.SetInt32(cursor, "index", 0);
         JsRuntime.Set(cursor, "next", JsRuntime.BindReceiver(JsRuntime.Function(&AdvanceKeyCursor), cursor));
         return cursor;
@@ -77,6 +72,21 @@ internal static partial class KeyCollectionModule
         return -1;
     }
 
+    /// <summary>以可枚举的有效键构造 JSON 属性，不泄漏桶、游标或删除槽。
+    /// 无原型对象让 "__proto__" 和普通字符串键具有同一行为。</summary>
+    internal static object JsonProperties(object storage)
+    {
+        var result = JsRuntime.NewPropertyMap();
+        var keys = JsRuntime.Get(storage, "$keys");
+        var values = JsRuntime.Get(storage, "$values");
+        for (int i = NextKeyIndex(storage, 0); i >= 0; i = NextKeyIndex(storage, i + 1))
+        {
+            var key = RuntimeModule.HostScalar(JsRuntime.GetIndex(keys, i));
+            JsRuntime.Set(result, JsRuntime.ObjectText(key), JsRuntime.GetIndex(values, i));
+        }
+        return result;
+    }
+
     private static object? KeyEntryAt(object? storage, int index)
     {
         var key = JsRuntime.GetIndex(JsRuntime.Get(storage, "$keys"), index);
@@ -97,7 +107,7 @@ internal static partial class KeyCollectionModule
         if (count < 0) throw new ArgumentOutOfRangeException("count");
         if (count > JsRuntime.Length(array) - arrayIndex)
             throw new ArgumentException("Not enough space is available in the destination array.");
-        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        bool copy = MetadataModule.Read(array).CopyElements;
         int index = -1;
         for (int i = 0; i < count; i++)
         {
@@ -111,7 +121,7 @@ internal static partial class KeyCollectionModule
     internal static object PopulateSet(object set, object? source, string tag, string? defaults = null)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException("collection");
-        bool sameType = CollectionModule.IsSetCarrier(source) && JsRuntime.StrictEquals(JsRuntime.Get(source, "$type"), JsRuntime.Get(set, "$type"));
+        bool sameType = CollectionModule.IsSetCarrier(source) && JsRuntime.StrictEquals(MetadataModule.Read(source).TypeName, MetadataModule.Read(set).TypeName);
         if (sameType && SameKeyComparer(set, source, tag, defaults)) return CopySet(set, source, tag);
         // ICollection<T> 给出初始容量。无 Count 的迭代器不能为了预估大小而预先枚举。
         var items = CollectionModule.UnwrapView(source);
@@ -141,12 +151,12 @@ internal static partial class KeyCollectionModule
     {
         var target = JsRuntime.Get(set, "$keyComparer");
         var original = JsRuntime.Get(source, "$keyComparer");
-        if (JsRuntime.IsNotNullish(target) && JsRuntime.IsNotNullish(JsRuntime.Get(target, "$objectEquals")))
+        if (MetadataModule.Method(target, "$objectEquals") is { } equals)
         {
             // EqualityComparersAreEqual 调用目标实例的 Equals(object)，即使两者引用相同。
             // 默认实例只在回调确实能观察到它时创建。
             original ??= EqualityComparerT1Module.EqualityComparerDefault(defaults!, tag);
-            return JsRuntime.Truthy(JsRuntime.InvokeMethod1(target, "$objectEquals", original));
+            return JsRuntime.Truthy(JsRuntime.Apply1(equals, target, original));
         }
         if (JsRuntime.StrictEquals(target, original)) return true;
         if (JsRuntime.IsNullish(target)) return JsRuntime.IsNotNullish(original) && JsRuntime.Equal(JsRuntime.GetText(original, "$comparison"), tag);
@@ -236,10 +246,10 @@ internal static partial class KeyCollectionModule
         if (custom)
             hash = JsRuntime.IsNullish(key) ? JsRuntime.ToI32Object(0) :
                 JsRuntime.InvokeMethod1(JsRuntime.Get(policy, "$keyComparer"), hashSlot, RuntimeModule.ValueArgument(key));
-        else if (NeedsKeyHash(normalized)) hash = JsRuntime.ToI32Object(HashCodeModule.ValueHash(RuntimeModule.ValueArgument(normalized), tag));
+        else if (MetadataModule.HasIdentity(normalized)) hash = JsRuntime.ToI32Object(HashCodeModule.ValueHash(RuntimeModule.ValueArgument(normalized), tag));
         // Lookup 将有符号散列映射到非负整数。HashSet 和 Dictionary 保留全部位。
         // 直接作为 Map 键的基元不经过此步骤，避免截断字符串和大整数。
-        if (JsRuntime.GetBoolean(policy, "$nonNegativeHash") && (custom || NeedsKeyHash(normalized)))
+        if (JsRuntime.GetBoolean(policy, "$nonNegativeHash") && (custom || MetadataModule.HasIdentity(normalized)))
             hash = JsRuntime.ToI32Object(JsRuntime.IntegerValue(hash) & int.MaxValue);
         var head = buckets.Has(hash) ? buckets.Get(hash) : -1;
         var keys = JsRuntime.Get(storage, "$keys");
@@ -278,7 +288,7 @@ internal static partial class KeyCollectionModule
         JsRuntime.SetIndexInt32(next, index, head);
         buckets.Set(hash, index);
         // Distinct 和 GroupBy 只需要索引，未登记容器的计数和枚举版本。
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(storage, JsRuntime.CollectionVersion)))
+        if (CollectionModule.IsDictionaryCarrier(storage) || CollectionModule.IsSetCarrier(storage))
         {
             JsRuntime.SetInt32(storage, "$count", JsRuntime.GetInt32(storage, "$count") + 1);
             CollectionModule.InvalidateCursors(storage);

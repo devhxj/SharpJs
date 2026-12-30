@@ -23,6 +23,7 @@ call I32MulChecked(100000, 100000)
 # @scenario numerics-and-objects.numerics.i32bitwise.15-6 | Numerics.I32Bitwise with arguments 15, 6 matches CoreCLR.
 call I32Bitwise(15, 6)
 # @scenario numerics-and-objects.numerics.i64addwrap.9223372036854775807l-1l | Numerics.I64AddWrap with arguments 9223372036854775807L, 1L matches CoreCLR.
+# @number int64:-9.223372036854776E+18 | int64:9.223372036854776E+18 | Adding one to the rounded upper endpoint leaves it unchanged.
 call I64AddWrap(9223372036854775807L, 1L)
 # @scenario numerics-and-objects.numerics.i64div.n9223372036854775808l-n1l | Numerics.I64Div with arguments -9223372036854775808L, -1L matches CoreCLR.
 call I64Div(-9223372036854775808L, -1L)
@@ -37,6 +38,7 @@ call U64Shr(9223372036854775808UL, 1)
 # @scenario numerics-and-objects.numerics.i64addchecked.9223372036854775807l-1l | Numerics.I64AddChecked with arguments 9223372036854775807L, 1L matches CoreCLR.
 call I64AddChecked(9223372036854775807L, 1L)
 # @scenario numerics-and-objects.numerics.nintwrap.9223372036854775807l-1l | Numerics.NIntWrap with arguments 9223372036854775807L, 1L matches CoreCLR.
+# @number int64:-9.223372036854776E+18 | int64:9.223372036854776E+18 | Native integers have the same number arithmetic as long.
 call NIntWrap(9223372036854775807L, 1L)
 # @scenario numerics-and-objects.numerics.nuintdiv.18446744073709551615ul-3ul | Numerics.NUIntDiv with arguments 18446744073709551615UL, 3UL matches CoreCLR.
 call NUIntDiv(18446744073709551615UL, 3UL)

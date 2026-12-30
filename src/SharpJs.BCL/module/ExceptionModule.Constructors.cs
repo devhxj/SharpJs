@@ -53,6 +53,8 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Exception::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.FormatException::.ctor(string)",
+        DifferentialCase = "ExceptionConstructors.CreateFormatException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IndexOutOfRangeException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateIndexOutOfRangeException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IndexOutOfRangeException::.ctor(string)",
@@ -77,12 +79,18 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateKeyNotFoundException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Collections.Generic.KeyNotFoundException::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateKeyNotFoundException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.MissingMethodException::.ctor()",
+        DifferentialCase = "language:generics/Construction.cs")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Reflection.TargetInvocationException::.ctor(System.Exception)",
+        DifferentialCase = "language:generics/Construction.cs")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.NullReferenceException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.NullReferenceException::.ctor(string)",
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.NullReferenceException::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateNullReferenceException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.OperationCanceledException::.ctor()",
+        DifferentialCase = "language:async-iterators/CompletionSources.cs")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.OverflowException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateOverflowException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.OverflowException::.ctor(string)",
@@ -95,6 +103,8 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.SystemException::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Threading.SynchronizationLockException::.ctor(string)",
+        DifferentialCase = "ExceptionConstructors.CreateSynchronizationLockException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArgumentException::.ctor(string, string)",
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArgumentNullException::.ctor(string, string)",
@@ -112,8 +122,10 @@ internal static partial class ExceptionModule
     public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
     {
         var error = new Error(FormatExceptionMessage(message, parameter));
-        Error.SetType(error, types[0]);
-        Error.SetTypes(error, types);
+        var layout = MetadataModule.Define(error);
+        layout.TypeName = types[0];
+        layout.Types = types;
+        JsRuntime.Set(error, "name", types[0]);
         SetExceptionDetails(error, inner, parameter);
         return error;
     }
@@ -124,7 +136,9 @@ internal static partial class ExceptionModule
     public static void InitializeException(Error error, string? message, object? inner, string? parameter,
         string defaultMessage, string baseType)
     {
-        message ??= JsRuntime.ReplaceAll(defaultMessage, baseType, JsRuntime.GetText(error, "$type"));
+        var name = MetadataModule.Read(error).TypeName;
+        JsRuntime.Set(error, "name", name);
+        message ??= JsRuntime.ReplaceAll(defaultMessage, baseType, name);
         JsRuntime.Set(error, "message", FormatExceptionMessage(message, parameter));
         SetExceptionDetails(error, inner, parameter);
     }
@@ -181,13 +195,5 @@ internal static partial class ExceptionModule
         return CreateException(types, message, cause, null);
     }
 
-    internal static void ThrowFormat(string message)
-    {
-        var types = new Array<string>();
-        types.Push("System.FormatException");
-        types.Push("System.SystemException");
-        types.Push("System.Exception");
-        types.Push("System.Object");
-        throw JsRuntime.AsException(CreateException(types, message, null, null));
-    }
+    internal static void ThrowFormat(string message) => throw new FormatException(message);
 }

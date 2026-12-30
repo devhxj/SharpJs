@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:include ../../tests/Infrastructure/ApplicationReferences.cs
 #:include ToolingContract.cs
@@ -43,7 +44,7 @@ foreach (var (name, file) in sources)
         var emitted = compilation.Emit(stream);
         if (!emitted.Success) throw new InvalidOperationException(string.Join("\n", emitted.Diagnostics));
     }
-    using var set = AssemblySet.Open(path, ToolingContract.Corpus.SearchDirectories(path, AssemblySet.FrameworkDirectory));
+    using var set = AssemblySet.Open(path, SharpJs.Tests.TestRuntime.SearchDirectories(path));
     var result = SharpJsCompiler.Compile(set);
     if (!result.Success)
     {

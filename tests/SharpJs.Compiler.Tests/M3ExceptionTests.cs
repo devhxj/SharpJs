@@ -36,6 +36,7 @@ public sealed class M3ExceptionTests
             }
 
             var script = """
+                import { Read } from "./bcl/MetadataModule.js";
                 import { GetInnerException, GetExceptionMessage } from "./bcl/ExceptionModule.js";
                 import { ThrowNested } from "./exception-constructors.js";
                 let outer;
@@ -47,11 +48,11 @@ public sealed class M3ExceptionTests
                 const sysEx = inner.cause;
                 if (GetInnerException(sysEx) !== null) throw new Error("root should have null InnerException");
                 if (GetExceptionMessage(outer) !== "outer-msg") throw new Error("outer message mismatch");
-                if (!outer.$types.includes("System.SystemException")) throw new Error("missing SystemException");
-                if (!outer.$types.includes("System.Exception")) throw new Error("missing Exception");
-                if (!outer.$types.includes("System.Object")) throw new Error("missing Object");
-                if (!inner.$types.includes("System.ArithmeticException")) throw new Error("OverflowException missing ArithmeticException");
-                if (sysEx.$types.filter(t => t === "System.SystemException").length !== 1) throw new Error("duplicate SystemException");
+                if (!Read(outer).Types.includes("System.SystemException")) throw new Error("missing SystemException");
+                if (!Read(outer).Types.includes("System.Exception")) throw new Error("missing Exception");
+                if (!Read(outer).Types.includes("System.Object")) throw new Error("missing Object");
+                if (!Read(inner).Types.includes("System.ArithmeticException")) throw new Error("OverflowException missing ArithmeticException");
+                if (Read(sysEx).Types.filter(t => t === "System.SystemException").length !== 1) throw new Error("duplicate SystemException");
                 process.stdout.write("ok\n");
                 """;
             var runnerPath = Path.Combine(tempOut, "check.mjs");
@@ -140,7 +141,7 @@ public sealed class M3ExceptionTests
                 if (ok !== 1) throw new Error("expected fault skipped on leave (1), got " + ok);
                 let error;
                 try { M.Run(1); } catch (e) { error = e; }
-                if (error?.$type !== "System.NullReferenceException") throw new Error("wrong error after fault");
+                if (error?.name !== "System.NullReferenceException") throw new Error("wrong error after fault");
                 if (M.Trace !== 2) throw new Error("expected fault to set Trace=2 on throw, got " + M.Trace);
                 process.stdout.write("ok\n");
                 """;

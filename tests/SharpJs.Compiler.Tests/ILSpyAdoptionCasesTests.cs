@@ -22,7 +22,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     {
         var dll = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
             "../../../../corpus/ilspy-adoption/bin/Release/net11.0/ILSpyAdoption.dll"));
-        using var set = AssemblySet.Open(dll, [Path.GetDirectoryName(dll)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(dll, TestRuntime.SearchDirectories(dll));
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         return result;
@@ -56,7 +56,7 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
         });
         var module = Assert.Single(Corpus.Value.Files, static f => f.RelativePath == "ilspy-adoption.js").Content;
         Assert.DoesNotContain("$pc", module, StringComparison.Ordinal);
-        Assert.DoesNotMatch(@"\bs[0-9]+\b", module);
+        Assert.All(translations, t => Assert.Equal(0, t.UnresolvedStackSlots));
     }
 
     [Fact]
@@ -135,10 +135,10 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
             Nodes(Assert.Single(members, m => m.Key is Identifier key && key.Name == method))
                 .OfType<CallExpression>().Where(c => c.Callee is MemberExpression { Property: Identifier })
                 .Select(c => ((Identifier)((MemberExpression)c.Callee).Property).Name);
-        Assert.Equal(["set_First__int32", "set_Second__int32"], Operations("OrderedSetters__int32")
+        Assert.Equal(["set_First", "set_Second"], Operations("OrderedSetters")
             .Where(n => n.StartsWith("set_", StringComparison.Ordinal)));
-        Assert.Equal(["Index__int32", "get_Item__int32", "set_Item__int32_int32", "get_Item__int32", "get_Item__int32"],
-            Operations("SideEffectingIndex__int32_int32").Where(n => n.Contains("Item", StringComparison.Ordinal) || n.StartsWith("Index__", StringComparison.Ordinal)));
+        Assert.Equal(["Index", "get_Item", "set_Item", "get_Item", "get_Item"],
+            Operations("SideEffectingIndex").Where(n => n.Contains("Item", StringComparison.Ordinal) || n == "Index"));
         var swap = Function("SwapValues");
         Assert.True(Nodes(swap).OfType<AssignmentExpression>().Count() >= 2);
     }

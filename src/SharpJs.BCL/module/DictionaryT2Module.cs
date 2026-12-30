@@ -4,38 +4,38 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.Dictionary&lt;K, V&gt; bindings using the runtime key, value and comparer storage.</summary>
-[Jazor(Op.Allowed, "System.Collections.Generic.Dictionary<K, V>")]
+[Jazor(Op.Allowed, "System.Collections.Generic.Dictionary<K, V>", Carrier = ValueCarrier.Entries)]
 [SharpJs.Web.Chunk("bcl/DictionaryT2Module.js")]
 internal static class DictionaryT2Module
 {
     private const string CapacityCase = "language:collections/KeyCapacity.cs";
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(int32)",
-        PassSequenceType = true, DifferentialCase = CapacityCase)]
+        Context = ImportContext.Sequence, DifferentialCase = CapacityCase)]
     public static object WithCapacity(int capacity, string types, object? box) =>
         KeyCollectionModule.ReserveKeys(Create(types, box), capacity);
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(int32, System.Collections.Generic.IEqualityComparer<K>)",
-        PassSequenceType = true, PassComparerSlots = "K", DifferentialCase = CapacityCase)]
+        Context = ImportContext.Sequence, ComparisonType = "K", Comparer = ComparerUse.Slots, DifferentialCase = CapacityCase)]
     public static object WithCapacityAndComparer(int capacity, object? comparer, string types, object? box, string? equals, string? hash) =>
         KeyCollectionModule.ReserveKeys(WithComparer(comparer, types, box, equals, hash), capacity);
 
     [Jazor(Op.Import, "instance System.Collections.Generic.IEqualityComparer<K> System.Collections.Generic.Dictionary<K, V>::get_Comparer()",
-        PassResultType = typeof(EqualityComparer<>), DifferentialCase = "language:collections/ComparerIdentity.cs")]
+        FactoryType = typeof(EqualityComparer<>), DifferentialCase = "language:collections/ComparerIdentity.cs")]
     public static object Comparer(object? map, string types, string element) => KeyCollectionModule.KeyComparer(map, types, element);
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor()</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor()",
         Note = "Preserves input keys and tracks normalized lookup keys separately.",
-        PassSequenceType = true, DifferentialCase = "Collections.DictOps")]
+        Context = ImportContext.Sequence, DifferentialCase = "Collections.DictOps")]
     public static object Create(string types, object? box)
         => KeyCollectionModule.CreateKeyCollection(true, types, box);
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::.ctor(System.Collections.Generic.IEqualityComparer&lt;K&gt;)</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Dictionary<K, V>::.ctor(System.Collections.Generic.IEqualityComparer<K>)",
-        PassSequenceType = true, PassComparerSlots = "K", DifferentialCase = "language:collections/CustomComparers.cs")]
+        Context = ImportContext.Sequence, ComparisonType = "K", Comparer = ComparerUse.Slots, DifferentialCase = "language:collections/CustomComparers.cs")]
     public static object WithComparer(object? comparer, string types, object? box, string? equals, string? hash)
     {
         var dictionary = Create(types, box);
@@ -73,13 +73,13 @@ internal static class DictionaryT2Module
 
     /// <summary>instance void System.Collections.Generic.Dictionary&lt;K, V&gt;::set_Item(K, V)</summary>
     [Jazor(Op.Import,
-        "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)", PassKeyType = "K",
+        "instance void System.Collections.Generic.Dictionary<K, V>::set_Item(K, V)", ComparisonType = "K", Compare = ComparisonUse.Key,
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
     public static void SetItem(object? map, object? key, object? value, string tag)
         => StoreDictionaryEntry(map, key, value, tag, false);
 
-    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::Add(K, V)", PassKeyType = "K",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Dictionary<K, V>::Add(K, V)", ComparisonType = "K", Compare = ComparisonUse.Key,
         DifferentialCase = "language:m13-collections/M13DuplicateKey.cs")]
     public static void Add(object? map, object? key, object? value, string tag)
         => StoreDictionaryEntry(map, key, value, tag, true);
@@ -97,7 +97,7 @@ internal static class DictionaryT2Module
     /// <summary>按闭合类型提供的默认值写回未命中的输出槽。命中 null 仍返回 true。</summary>
     /// <remarks>查找可以执行用户代码或抛错。先完成唯一一次查找，再写入槽，值复制由槽的类型决定。</remarks>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)", PassKeyType = "K", PassOutDefault = "V",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::TryGetValue(K, V&)", ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V",
         DifferentialCase = "Collections.DictTryGet")]
     public static bool TryGetValue(object? map, object? key, out object? value, object? missing, string tag)
     {
@@ -108,7 +108,7 @@ internal static class DictionaryT2Module
 
     /// <summary>instance V System.Collections.Generic.Dictionary&lt;K, V&gt;::get_Item(K)</summary>
     [Jazor(Op.Import,
-        "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)", PassKeyType = "K",
+        "instance V System.Collections.Generic.Dictionary<K, V>::get_Item(K)", ComparisonType = "K", Compare = ComparisonUse.Key,
         Note = "Throws KeyNotFoundException on missing key; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictMissing")]
     public static object? GetItem(object? map, object? key, string tag)
@@ -120,14 +120,14 @@ internal static class DictionaryT2Module
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::ContainsKey(K)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)", PassKeyType = "K",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::ContainsKey(K)", ComparisonType = "K", Compare = ComparisonUse.Key,
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictOps")]
     public static bool ContainsKey(object? map, object? key, string tag) => FindDictionaryKey(map, key, tag) >= 0;
 
     /// <summary>instance bool System.Collections.Generic.Dictionary&lt;K, V&gt;::Remove(K)</summary>
     [Jazor(Op.Import,
-        "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)", PassKeyType = "K",
+        "instance bool System.Collections.Generic.Dictionary<K, V>::Remove(K)", ComparisonType = "K", Compare = ComparisonUse.Key,
         Note = "Rejects null keys with ArgumentNullException; applies optional comparer normalization.",
         DifferentialCase = "Collections.DictExtras")]
     public static bool Remove(object? map, object? key, string tag)
@@ -153,7 +153,7 @@ internal static class DictionaryT2Module
     {
         var types = JsRuntime.GetStrings(map, "$entryTypes");
         if (JsRuntime.IsNotNullish(types)) return types!;
-        var fields = RuntimeModule.PairTypes(JsRuntime.GetText(map, "$elementBox"));
+        var fields = RuntimeModule.PairTypes(RuntimeModule.BoxType(MetadataModule.Read(map).ElementBox));
         JsRuntime.Set(map, "$entryTypes", fields);
         return fields;
     }

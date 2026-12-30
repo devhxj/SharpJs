@@ -8,6 +8,96 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class DifferentialBindingTests
 {
+    private const string Dispatcher = """
+        function Read(hash, ...args) {
+            switch (hash) {
+                case "a": if (args.length === 0) return first(...args); break;
+                case "b": if (args.length === 1) return second(...args); break;
+            }
+            throw new TypeError();
+        }
+        """;
+    private const string Signatures = """
+        export function Read(hash: "a"): number;
+        export function Read(hash: "b", item: string): number;
+        export function first(): number;
+        export function second(item: string): number;
+        """;
+
+    private static Dictionary<string, string> ReadBranches(string js)
+    {
+        var function = Assert.IsType<Acornima.Ast.FunctionDeclaration>(Assert.Single(new Acornima.Parser().ParseModule(js).Body));
+        return SharpJsLeg.ReadDispatcher(function, "calls.js", new Dictionary<string, int> { ["first"] = 0, ["second"] = 1 });
+    }
+
+    [Theory]
+    [InlineData("switch (hash)", "switch (args)")]
+    [InlineData("...args)", "args)")]
+    [InlineData("\"b\"", "\"a\"")]
+    [InlineData("args.length", "other.length")]
+    [InlineData("=== 1", "=== 0")]
+    [InlineData("=== 1", "== 1")]
+    [InlineData("second(...args)", "second(...other)")]
+    [InlineData("second(...args)", "missing(...args)")]
+    [InlineData("=== 1) return second", "=== 0) return first")]
+    [InlineData("break;", "return;")]
+    [InlineData("throw new TypeError();", "return;")]
+    public void DispatchCasesMustValidateAndForwardTheOriginalArguments(string before, string after)
+    {
+        var branches = ReadBranches(Dispatcher);
+        Assert.Equal("first", branches["a"]);
+        Assert.Equal("second", branches["b"]);
+        var error = Assert.Throws<InvalidOperationException>(() => ReadBranches(Dispatcher.Replace(before, after)));
+        Assert.Contains("calls.js", error.Message);
+    }
+
+    [Theory]
+    [InlineData("hash: \"b\"", "hash: \"a\"")]
+    [InlineData("hash: \"a\"", "hash: \"c\"")]
+    [InlineData("hash: \"a\"", "hash: string")]
+    [InlineData("hash: \"b\", ", "")]
+    [InlineData("second(item: string)", "second(item: number)")]
+    [InlineData("first(): number", "first(): bigint")]
+    [InlineData("export function Read(hash: \"a\"): number;", "")]
+    public void SelectorDeclarationsMustMatchTheirOwnImplementation(string before, string after)
+    {
+        Dictionary<string, Dictionary<string, string>> branches = new() { ["Read"] = ReadBranches(Dispatcher) };
+        var (exports, _) = SharpJsLeg.ParseDtsExports(Signatures, "calls", "calls.d.ts", branches);
+        Assert.Equal(2, exports["Read"]);
+        Assert.Equal(0, exports["first"]);
+        Assert.Equal(1, exports["second"]);
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            SharpJsLeg.ParseDtsExports(Signatures.Replace(before, after), "calls", "calls.d.ts", branches));
+        Assert.Contains("calls.d.ts", error.Message);
+    }
+
+    [Fact]
+    public void DeclarationArityIgnoresNestedDelegatesAndQuotedPunctuation()
+    {
+        var (functions, variables) = SharpJsLeg.ParseDtsExports("""
+            type Price = { amount: number };
+            export let currency: "C,)" | "A\"(";
+            export function Quote<T0>(filter: ((a: T0, b: Price) => "a,)\"" | "b"), items: Array<((v: T0) => Price)>, scale: number): T0;
+            export function Count(): number;
+            """, "ledger", "ledger.d.ts");
+        Assert.Equal(3, functions["Quote"]);
+        Assert.Equal(0, functions["Count"]);
+        Assert.Equal("currency", Assert.Single(variables));
+    }
+
+    [Theory]
+    [InlineData("export function Quote(filter: ((x: number) => number): number;")]
+    [InlineData("export function Quote(items: Array<Price]): number;")]
+    [InlineData("export function Quote(key: \"a,b): number;")]
+    [InlineData("export function Quote(x: number,): number;")]
+    [InlineData("export function Quote(): number;\nexport function Quote(): number;")]
+    [InlineData("export const count: number;\nexport let count: number;")]
+    public void MalformedOrDuplicateDeclarationsFailTheConsistencyCheck(string content)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => SharpJsLeg.ParseDtsExports(content, "ledger", "ledger.d.ts"));
+        Assert.Contains("ledger.d.ts", error.Message);
+    }
+
     [Theory]
     [InlineData("take -1 Values(3)")]
     [InlineData("take 2147483648 Values(3)")]
@@ -20,6 +110,33 @@ public sealed class DifferentialBindingTests
         File.WriteAllText(Path.Combine(dir, "case.txt"), $"module: Example\n{line}\n");
         var error = Assert.Throws<FormatException>(() => CaseFile.Load(dir));
         Assert.Contains("case.txt:2:", error.Message);
+    }
+
+    [Theory]
+    [InlineData("# @number int64:1 | int64:1 | equal")]
+    [InlineData("# @number int64:1 | int64:2 | ")]
+    [InlineData("# @number int64:1 | int64:2 | first\n# @number int64:1 | int64:2 | second")]
+    public void NumberResultsRequireOneDistinctPairAndAReason(string annotation)
+    {
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        File.WriteAllText(Path.Combine(dir, "case.txt"), $"module: Example\n# @scenario test | precision\n{annotation}\ncall Next(1)\n");
+        Assert.Throws<FormatException>(() => CaseFile.Load(dir));
+    }
+
+    [Fact]
+    public void NumberResultsRejectChangesOnEitherLegOrTheCallPrefix()
+    {
+        var step = new Step("Example", "Next", ["9007199254740992L"], false)
+        {
+            Number = new("int32:1", "int32:0", "The increment rounds away at 2^53.")
+        };
+        var expected = step.Prefix(0) + "int32:1";
+        var actual = step.Prefix(0) + "int32:0";
+        Assert.True(step.Matches(0, expected, actual));
+        Assert.False(step.Matches(0, actual, actual));
+        Assert.False(step.Matches(0, expected, expected));
+        Assert.False(step.Matches(1, expected, actual));
     }
 
     private static class Api

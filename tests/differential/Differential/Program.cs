@@ -27,7 +27,8 @@ internal static class Program
     {
         var build = !args.Contains("--no-build", StringComparer.Ordinal);
         var sourceMap = args.Contains("--source-map", StringComparer.Ordinal);
-        var optimize = !args.Contains("--no-whitelist-optimizations", StringComparer.Ordinal);
+        if (args.Any(arg => arg.StartsWith("--", StringComparison.Ordinal) &&
+            arg is not ("--no-build" or "--source-map" or "--out"))) return Usage();
         var coreClrDir = Path.GetFullPath(Option(args, "--out") ?? ToolingContract.DifferentialPaths.CoreClr);
         var sharpjsDir = Path.Combine(Path.GetDirectoryName(coreClrDir) ?? coreClrDir, "sharpjs");
         var explicitDirectories = args.Where(arg => !arg.StartsWith("--", StringComparison.Ordinal) && arg != Option(args, "--out")).ToArray();
@@ -65,20 +66,20 @@ internal static class Program
             var (coreLines, bindings) = CoreClrLeg.Run(file);
             File.WriteAllLines(Path.Combine(coreClrDir, file.Name + ".txt"), coreLines);
 
-            var sharpjsLines = SharpJsLeg.Run(file, bindings, Path.Combine(sharpjsDir, file.Name), sourceMap, optimize);
+            var sharpjsLines = SharpJsLeg.Run(file, bindings, Path.Combine(sharpjsDir, file.Name), sourceMap);
             File.WriteAllLines(Path.Combine(sharpjsDir, file.Name + ".txt"), sharpjsLines);
 
             if (coreLines.Count != file.Steps.Count || sharpjsLines.Count != file.Steps.Count)
                 throw new InvalidOperationException($"{file.Name}: expected {file.Steps.Count} observations, got CoreCLR={coreLines.Count}, SharpJs={sharpjsLines.Count}.");
-            var diffs = CompareLines(file.Name, coreLines, sharpjsLines);
-            Console.WriteLine($"[{file.Name}] lines={Math.Max(coreLines.Count, sharpjsLines.Count)} differences={diffs}");
+            var diffs = CompareLines(file.Name, coreLines, sharpjsLines, file.Steps);
+            Console.WriteLine($"[{file.Name}] lines={coreLines.Count} differences={diffs} number={file.Steps.Count(step => step.Number != null)}");
             foreach (var line in coreLines) Console.WriteLine(line);
             if (diffs > 0) failed++;
             executed++;
         }
 
         var status = failed == 0 ? "PASS" : "FAIL";
-        Console.WriteLine($"cases={executed} scenarios={scenarios.Length} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
+        Console.WriteLine($"cases={executed} scenarios={scenarios.Length} number={scenarios.Count(step => step.Number != null)} coreclr=ok sharpjs={(failed == 0 ? "ok" : "DIFF")} isomorphism=ok dts=ok determinism=ok status={status}");
         Console.WriteLine($"outputs written to {Path.GetRelativePath(ToolingContract.RepositoryRoot, coreClrDir)} and {Path.GetRelativePath(ToolingContract.RepositoryRoot, sharpjsDir)}");
         return failed == 0 ? 0 : 1;
     }
@@ -93,7 +94,8 @@ internal static class Program
         return differences == 0 ? 0 : 1;
     }
 
-    private static int CompareLines(string label, IReadOnlyList<string> left, IReadOnlyList<string> right)
+    private static int CompareLines(string label, IReadOnlyList<string> left, IReadOnlyList<string> right,
+        IReadOnlyList<Step>? steps = null)
     {
         var count = Math.Max(left.Count, right.Count);
         var differences = 0;
@@ -101,7 +103,12 @@ internal static class Program
         {
             var a = i < left.Count ? left[i] : "<missing>";
             var b = i < right.Count ? right[i] : "<missing>";
-            if (a == b) continue;
+            if (steps == null ? a == b : steps[i].Matches(i, a, b))
+            {
+                if (steps?[i].Number is { } observation)
+                    Console.WriteLine($"[{label}] number {steps[i].ScenarioId} JS {b} ({observation.Reason})");
+                continue;
+            }
             differences++;
             Console.WriteLine($"[{label}] #{i}\n  coreclr:   {a}\n  sharpjs: {b}");
         }
@@ -134,7 +141,7 @@ internal static class Program
     {
         Console.Error.WriteLine("""
             usage:
-              Differential run [--no-build] [--source-map] [--no-whitelist-optimizations] [--out <dir>] [<case-dir>...]
+              Differential run [--no-build] [--source-map] [--out <dir>] [<case-dir>...]
                   Run every corpus case on CoreCLR and SharpJs (Node), checking equality, determinism, isomorphism, and .d.ts consistency.
               Differential compare <output-a> <output-b>
                   Compare two legs' outputs line by line.

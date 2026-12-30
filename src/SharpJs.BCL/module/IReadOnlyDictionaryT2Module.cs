@@ -10,18 +10,18 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/IReadOnlyDictionaryT2Module.js")]
 internal static class IReadOnlyDictionaryT2Module
 {
-    [Jazor(Op.Import, "instance V System.Collections.Generic.IReadOnlyDictionary<K, V>::get_Item(K)", PassKeyType = "K",
+    [Jazor(Op.Import, "instance V System.Collections.Generic.IReadOnlyDictionary<K, V>::get_Item(K)", ComparisonType = "K", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.ReadOnlyDictionaryOverDictionary")]
     public static object? GetItem(object? self, object? key, string tag)
         => DictionaryT2Module.GetItem(CollectionModule.UnwrapDictionaryView(self), key, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.IReadOnlyDictionary<K, V>::ContainsKey(K)", PassKeyType = "K",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.IReadOnlyDictionary<K, V>::ContainsKey(K)", ComparisonType = "K", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.ReadOnlyDictionaryOverDictionary")]
     public static bool ContainsKey(object? self, object? key, string tag)
         => DictionaryT2Module.ContainsKey(CollectionModule.UnwrapDictionaryView(self), key, tag);
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.IReadOnlyDictionary<K, V>::TryGetValue(K, V&)",
-        PassKeyType = "K", PassOutDefault = "V",
+        ComparisonType = "K", Compare = ComparisonUse.Key, OutDefault = "V",
         DifferentialCase = "Interfaces.ReadOnlyDictionaryOverDictionary")]
     public static bool TryGetValue(object? self, object? key, out object? value, object? missing, string tag)
         => DictionaryT2Module.TryGetValue(CollectionModule.UnwrapDictionaryView(self), key, out value, missing, tag);

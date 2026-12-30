@@ -5,6 +5,7 @@
     <MetadataSource>../SharpJs.Compiler/Metadata</MetadataSource>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="SharpJs.BCL.Contracts" />
     <ProjectReference Include="../SharpJs.BCL/SharpJs.BCL.csproj" />
     <Compile Include="../SharpJs.Compiler/Diagnostics/DiagnosticIds.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/ContractNames.cs" Link="ContractNames.cs" />
@@ -17,8 +18,16 @@
     <Compile Include="$(MetadataSource)/ModuleDeclaration.cs" Link="Metadata/ModuleDeclaration.cs" />
     <Compile Include="$(MetadataSource)/SignatureSyntax.cs" Link="Metadata/SignatureSyntax.cs" />
     <Compile Include="$(MetadataSource)/AssemblySet.cs;$(MetadataSource)/AttributeDecoder.cs;$(MetadataSource)/LoadedAssembly.cs;$(MetadataSource)/Naming.cs;$(MetadataSource)/TokenResolver.cs;$(MetadataSource)/TypeInfo.cs;$(MetadataSource)/TypeNameFormatter.cs" LinkBase="Metadata" />
-    <Compile Include="../SharpJs.Compiler/Modules/ModuleOutputPath.cs;../SharpJs.Compiler/Bindings/BindingDeclarations.cs;../SharpJs.BCL/Contracts/RuntimeOp.cs" />
+    <Compile Include="../SharpJs.Compiler/Modules/ModuleOutputPath.cs;../SharpJs.Compiler/Bindings/BindingDeclarations.cs" />
   </ItemGroup>
+  <!-- 引用包由 SDK 按目标框架选定。不要把构建进程目录中偶然存在的 DLL 当成平台声明。 -->
+  <Target Name="_EmbedFrameworkList" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveFrameworkReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="%(ResolvedTargetingPack.Path)/data/FrameworkList.xml"
+                        Condition="'%(ResolvedTargetingPack.Identity)' == 'Microsoft.NETCore.App'"
+                        LogicalName="FrameworkList.xml" />
+    </ItemGroup>
+  </Target>
   <Target Name="GenerateWhiteList" AfterTargets="Build"
           Inputs="$(TargetPath);$(TargetDir)SharpJs.BCL.dll;$(TargetDir)SharpJs.Web.dll"
           Outputs="$(TargetDir)WhiteList.g.cs;$(TargetDir)WebPlatform.g.cs">

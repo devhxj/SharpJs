@@ -358,7 +358,8 @@ internal sealed partial class ILAstTranslation
             foreach (var handler in region.Handlers)
             {
                 owner.visited.Add(nameof(IL.TryCatchHandler));
-                var clause = owner.Method.ExceptionRegions.FirstOrDefault(r => r.HandlerOffset == handler.Body.StartILOffset &&
+                var clause = owner.recovery != null ? owner.recovery.Clause(handler) :
+                    owner.Method.ExceptionRegions.FirstOrDefault(r => r.HandlerOffset == handler.Body.StartILOffset &&
                     r.Kind is System.Reflection.Metadata.ExceptionRegionKind.Catch or System.Reflection.Metadata.ExceptionRegionKind.Filter);
                 if (clause == null || !Clauses.Add(clause.Index)) throw new Rejected(handler, "catch clause identity");
                 var captured = handler.Variable.AddressCount != 0 || handler.Variable.StoreCount > 1 ||

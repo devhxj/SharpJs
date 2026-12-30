@@ -10,6 +10,8 @@ namespace SharpJs.Compiler.Metadata;
 /// </summary>
 public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<TypeInfo, Instantiation?>
 {
+    internal AssemblySet Assemblies => set;
+
     internal static string SignatureName(string display) => PrimitiveSignature.Normalize(display);
 
     private static readonly TypeInfo?[] OpenTypeParameters = CreateOpenParameters("!", TypeSource.GenericParameter);
@@ -32,6 +34,23 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
             ? target.DefinitionType(definition)
             : type;
 
+    /// <summary>解析特性中按反射全名编码的枚举定义。只允许使用声明映像的真实 AssemblyRef。</summary>
+    internal TypeInfo? SerializedEnum(LoadedAssembly image, string name)
+    {
+        if (!TypeName.TryParse(name, out var parsed) || !parsed.IsSimple || parsed.AssemblyName is not { } assembly)
+            return null;
+        var reader = image.Metadata;
+        foreach (var handle in reader.AssemblyReferences)
+        {
+            var reference = reader.GetAssemblyReference(handle).GetAssemblyName();
+            if (StringComparer.OrdinalIgnoreCase.Equals(reference.FullName, assembly.FullName) &&
+                set.ResolveAssembly(reader, handle) is { } owner &&
+                owner.TryFindType(parsed.FullName.Replace('+', '/'), out var type))
+                return owner.DefinitionType(type);
+        }
+        return null;
+    }
+
     /// <summary>按已解析枚举的唯一实例字段确定存储类型。特性参数、验证栈和内存布局共用此结果。</summary>
     internal TypeInfo? EnumStorage(TypeInfo type) => EnumDefinition(type)?.Storage;
 
@@ -44,7 +63,7 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
         var parent = owner.Metadata.GetTypeDefinition(definition).BaseType;
         if (parent.IsNil) return null;
         var baseType = TokenResolver.TypeOf(owner, parent, this, Instantiation.Empty);
-        return baseType.DefinitionName == typeof(Enum).FullName && FrameworkAssembly.IsCore(ResolveDefinition(baseType).DeclaredAssemblyName)
+        return baseType.DefinitionName == typeof(Enum).FullName && FrameworkAssembly.IsCoreScope(ResolveDefinition(baseType))
             && TypeShape.SingleInstanceField(owner, definition, this, Instantiation.Empty) is { } storage
             ? (owner, definition, storage) : null;
     }
@@ -81,7 +100,7 @@ public sealed class TypeNameFormatter(AssemblySet set) : ISignatureTypeProvider<
     public TypeInfo GetPointerType(TypeInfo elementType) => new(elementType.Display + "*", TypeSource.Other, GenericArgs: [elementType]);
 
     public TypeInfo GetFunctionPointerType(MethodSignature<TypeInfo> signature)
-        => new("method " + Naming.MethodSignatureText(signature, "*"), TypeSource.Other);
+        => new("method " + Naming.MethodSignatureText(signature, "*"), TypeSource.Other) { FunctionPointer = new(signature) };
 
     public TypeInfo GetGenericInstantiation(TypeInfo genericType, ImmutableArray<TypeInfo> typeArguments)
     {

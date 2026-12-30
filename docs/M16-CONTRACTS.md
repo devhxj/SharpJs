@@ -26,7 +26,7 @@
 | BCL 重载按方法名、参数个数补参，容易串用形状相近的重载 | [StringModule](../src/SharpJs.BCL/module/StringModule.cs) 在各自声明的实现中处理可选参数 | `Split(char, options)` 在调用时传入默认次数，`Split(char, count, options)` 使用显式次数 |
 | 日期构造、静态字段与普通调用的返回约定不同 | [DateTimeModule](../src/SharpJs.BCL/module/DateTimeModule.cs) 与 [GuidModule](../src/SharpJs.BCL/module/GuidModule.cs) 提供实现。[调用适配](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Bindings.cs) 区分 `newobj`、已有地址上的 `call .ctor` 和方法返回 | 构造器工厂交付独立值，已有地址仍写回。只读字段的读取不能接管写入 |
 | Interlocked 重载的引用参数和返回值可能错配 | [InterlockedModule](../src/SharpJs.BCL/module/InterlockedModule.cs) 显式声明泛型与具体重载，按完整签名匹配 | 验证引用方向、实参及返回值类型。用相邻重载核对实际实现 |
-| 集合游标或谓词依赖容器名称，容易重复求值 | [集合调用](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Collections.cs) 按工厂和接收者解析游标。[ListT1Module](../src/SharpJs.BCL/module/ListT1Module.cs) 在 `Find` 声明上请求 `PassResultDefault` | 验证用户 MoveNext、Dispose 不被接管，Find 命中提前停止，未命中返回闭合类型默认值 |
+| 集合游标或谓词依赖容器名称，容易重复求值 | [集合调用](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Collections.cs) 按工厂和接收者解析游标。[ListT1Module](../src/SharpJs.BCL/module/ListT1Module.cs) 在 `Find` 声明上请求 `Context = ImportContext.ResultDefault` | 验证用户 MoveNext、Dispose 不被接管，Find 命中提前停止，未命中返回闭合类型默认值 |
 | 可达性与验证分别猜测动态工厂、表达式树和 JSON 回调 | [工厂生成](../src/SharpJs.BCL.Generator/FactoryDeclarations.cs) 从框架读取开放签名，[WhiteListLookup](../src/SharpJs.Compiler/Bindings/WhiteListLookup.cs) 核对程序集和索引。JSON 根据已识别的操作发现 getter | 先支持实际操作再开放工厂。`Compile()` 和 `Compile(bool)` 分开。用户的 Expression、Binder 仍编译自己的方法 |
 | 同名泛型接口、checked 前缀和原语被当成同一操作 | [PrimitiveMath](../src/SharpJs.Compiler/Dispatching/PrimitiveMath.cs) 核对约束、自类型、接口、实参和返回值。编译器和运行时共用 [操作标识](../src/SharpJs.BCL/Contracts/RuntimeOp.cs) | 同一泛型方法对照有符号、无符号和用户实现。新运算须核对受检与普通形式 |
 | 指令、表达式树、依赖分析和发射各自维护数值范围 | [NumericConversion](../src/SharpJs.Compiler/Ir/NumericConversion.cs) 以 `ILOpCode` 作为 `IrConvKind` 的数值，同时维护操作和目标类型两个索引，用整数保存溢出界限 | 用 CLR 指令表逐一核对 33 个 `conv.*` 及 IR 种类，另测不存在的指令和无符号源 |
@@ -37,7 +37,7 @@
 | 枚举器事件、清理、异步包装器和字符串 switch 依赖签名片段 | [CallTargetFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/CallTargetFacts.cs) 读取实例方法及绑定。[SuspensionShape](../src/SharpJs.Compiler/Metadata/SuspensionShape.cs) 区分 Task、ValueTask 和迭代协议。[字符串选择器](../src/SharpJs.Compiler/Ir/Decompiler/ILAstSwitch.cs) 核对已验证的绑定 | `GetEnumerator(mode)` 记录获取事件，模式重写仍要求无参。自定义字符串比较不能被折叠。ValueTask 不接受 Task 引用适配 |
 | 多处拆 Roslyn 合成名，容易把同名局部函数合并 | [CompilerGeneratedName](../src/SharpJs.Compiler/Metadata/CompilerGeneratedName.cs) 解析闭包、状态机、局部函数、缓存字段和临时名 | 语法仅筛候选。声明位置、特性、调用和捕获关系仍由验证器决定，PDB 名按作用域选取 |
 | IDE 与编译器分别维护契约名、原语和拒绝成员 | [ContractMetadata](../src/SharpJs.Analyzer/ContractMetadata.cs) 复用特性全名，[框架索引](../src/SharpJs.Analyzer/FrameworkWhiteList.cs) 使用同源预检数据和开放模板排序，工厂可编译性由编译器核实 | [分析器测试](../tests/SharpJs.Analyzer.Tests/AnalyzerTests.WhiteList.cs) 对比相邻重载及同名第三方程序集。编译器无 Roslyn 依赖 |
-| CLI 帮助、取值与选项消费规则分散 | [Option](../src/SharpJs.Cli/CommandOptions.cs) 和 [Command](../src/SharpJs.Cli/Program.cs) 描述占位符、重复性、必填输出及顺序 | 新选项由命令引用同一描述。验证无参退出码、帮助文本和重复引用目录 |
+| CLI 帮助、取值与选项消费规则分散 | [Option](../scripts/CommandLine/CommandOptions.cs) 和 [Command](../tests/SharpJs.Cli/Program.cs) 描述占位符、重复性、必填输出及顺序 | 新选项由命令引用同一描述。验证无参退出码、帮助文本和重复引用目录 |
 | WebIDL 的投影、缓冲区和联合名分别维护映射 | [WebIdlTypeCatalog](../src/SharpJs.WebIDL.Generator/WebIdlTypeCatalog.cs) 管理宿主归属及次序，[UnionShapeRegistry](../src/SharpJs.WebIDL.Generator/UnionShapeRegistry.cs) 按命名空间和结构筛选再核对名称 | 保持转换声明顺序。联合名仅在相同或请求名多出 Value 时复用。以库存离线再生成比对 |
 | 多个脚本重复维护语料目录、程序集路径和门槛 | [ToolingContract](../scripts/csharp/ToolingContract.cs) 供差分驱动和脚本共用。文件入口使用 shebang，避免首次构建的 CA2266 写入 JSONL | 新语料以 `case.txt` 注册，语言输入按 [清单](../tests/conformance/language/cases.txt) 和 [参数组](../tests/conformance/language/inputs.json) 管理 |
 
@@ -45,7 +45,7 @@
 
 1. 生产模块给出完整目标及实现。生成器核实真实契约和映像身份，按[声明职责](WHITELIST-DESIGN.md#声明索引与消费)分流。声明数量只能说明登记范围。
 2. 可达性与验证解析实际实现，保留接收者、求值顺序、地址、值复制及返回约定。附加实参依声明构造。方法组与直接调用复用已验证的语义。
-3. ILSpy 恢复结构后，通用变换与可选优化在 ILAst 上完成。最终 IR 决定依赖，统一生成 ESTree。产物无需加载 ILSpy。
+3. ILSpy 恢复结构后，通用变换与白名单优化在 ILAst 上完成。最终 IR 决定依赖，统一生成 ESTree。产物无需加载 ILSpy。
 
 ## 评审时核实的边界
 

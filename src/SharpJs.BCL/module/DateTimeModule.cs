@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>System.DateTime 绑定：用 UTC ticks (BigInt) 表示公历 1–9999 年时间点。</summary>
-[Jazor(Op.Allowed, "System.DateTime")]
+[Jazor(Op.Allowed, "System.DateTime", Carrier = ValueCarrier.BigInt)]
 [SharpJs.Web.Chunk("bcl/DateTimeModule.js")]
 internal static class DateTimeModule
 {
@@ -13,7 +13,7 @@ internal static class DateTimeModule
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
     [Jazor(Op.Import, "ldsflda System.DateTime System.DateTime::MinValue",
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
-    public static object MinValue() => JsRuntime.AsTicks(0);
+    public static object MinValue() => BigInt.Zero;
 
     [Jazor(Op.Import, "instance void System.DateTime::.ctor(int32, int32, int32)",
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
@@ -27,8 +27,8 @@ internal static class DateTimeModule
 
     [Jazor(Op.Import, "instance int64 System.DateTime::get_Ticks()",
         DifferentialCase = "language:m13-text/M13DateFraction.cs")]
-    public static object? GetTicks(object? date)
-        => RuntimeModule.Deref(date);
+    public static double GetTicks(object? date)
+        => JsRuntime.ToNumber(RuntimeModule.Deref(date));
 
     [Jazor(Op.Import, "instance int32 System.DateTime::GetHashCode()", DifferentialCase = "language:bcl/ValueHashes.cs")]
     public static int GetHash(object? receiver) => HashCodeModule.WideHash(receiver);
@@ -51,27 +51,29 @@ internal static class DateTimeModule
     // DateTime 覆盖公历 1 到 9999 年，最后一个合法 tick 紧邻第 10000 年。
     private const int DaysToYear10000 = 3_652_059;
 
-    private const long MaxDateTicks = DaysToYear10000 * TimeSpan.TicksPerDay - 1;
+    private static BigInt MaxDateTicks() => BigInt.From(DaysToYear10000) * BigInt.From(TimeSpan.TicksPerDay) - BigInt.One;
 
     [Jazor(Op.Import, "ldsfld System.DateTime System.DateTime::MaxValue",
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
     [Jazor(Op.Import, "ldsflda System.DateTime System.DateTime::MaxValue",
         DifferentialCase = "language:bcl/DateTimeProbe.cs")]
-    public static object MaxValue() => JsRuntime.AsTicks(MaxDateTicks);
+    public static object MaxValue() => MaxDateTicks();
 
     [Jazor(Op.Import, "instance System.DateTime System.DateTime::AddDays(float64)",
         DifferentialCase = "language:audit/text/DateAdd.cs")]
     public static object AddDays(object? receiver, double value)
     {
-        if (!JsRuntime.IsFinite(value) || value < -DaysToYear10000 || value > DaysToYear10000)
+        // .NET 11 对 NaN 的范围比较均为假，两次截断到 Int64 都得到零。
+        // 正负无穷仍由下面的范围检查拒绝。
+        if (value < -DaysToYear10000 || value > DaysToYear10000)
             throw new ArgumentOutOfRangeException("value");
         // Split days before scaling. Multiplying the full double loses ticks
         // for dates more than a few decades apart.
         double days = JsRuntime.Trunc(value);
-        long ticks = JsRuntime.ReadTicks(RuntimeModule.Deref(receiver)) + (long)days * TimeSpan.TicksPerDay
-            + (long)((value - days) * TimeSpan.TicksPerDay);
-        if (ticks < 0 || ticks > MaxDateTicks) throw new ArgumentOutOfRangeException("value");
-        return JsRuntime.AsTicks(ticks);
+        var ticks = JsRuntime.ToBigInt(RuntimeModule.Deref(receiver)) + BigInt.From((double)(long)days) * BigInt.From(TimeSpan.TicksPerDay)
+            + BigInt.From((double)(long)((value - days) * TimeSpan.TicksPerDay));
+        if (ticks < BigInt.Zero || ticks > MaxDateTicks()) throw new ArgumentOutOfRangeException("value");
+        return ticks;
     }
 
     [Jazor(Op.Import, "instance void System.DateTime::.ctor(int32, int32, int32, int32, int32, int32, int32)",
@@ -94,8 +96,8 @@ internal static class DateTimeModule
         DifferentialCase = "language:m13-text/M13DateFraction.cs")]
     public static object FromTicks(long ticks)
     {
-        if (ticks < 0 || ticks > MaxDateTicks) throw new ArgumentOutOfRangeException("ticks");
-        return JsRuntime.AsTicks(ticks);
+        if (ticks < 0 || ticks > BigInt.ToNumber(MaxDateTicks())) throw new ArgumentOutOfRangeException("ticks");
+        return ticks == BigInt.ToNumber(MaxDateTicks()) ? MaxDateTicks() : BigInt.From(ticks);
     }
 
     private static double Milliseconds(object? date) => JsRuntime.DateMilliseconds(RuntimeModule.Deref(date));

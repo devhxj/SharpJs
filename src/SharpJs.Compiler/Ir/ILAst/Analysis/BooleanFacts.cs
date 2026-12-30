@@ -22,7 +22,7 @@ internal static class BooleanFacts
         {
             ShortCircuitValue or ComparisonValue => true,
             Instruction { Operation: BoundCall { Target: IrModuleCallTarget { ReturnMarshal.Kind: Emit.ValueKind.Boolean } } } => true,
-            Instruction { Operation: BoundBinary { Op: IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn } } => true,
+            Instruction { Operation: BoundBinary { ComparisonKind: not null } } => true,
             LdLoc { Variable: { Kind: VariableKind.Parameter } v } => function.Method.Parameters[v.Index].Marshal.Kind == Emit.ValueKind.Boolean,
             LdLoc { Variable: { Kind: VariableKind.Local } v } => function.Method.Locals[v.Index].Marshal.Kind == Emit.ValueKind.Boolean,
             _ => false
@@ -33,8 +33,7 @@ internal static class BooleanFacts
     {
         ComparisonValue => true,
         ShortCircuitValue logical => IsNormalized(logical.Right),
-        Instruction { Operation: BoundBinary { Op: IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn
-            or IrBinaryOp.Clt or IrBinaryOp.CltUn } or BoundUnary { Op: IrUnaryOp.ToBoolean }
+        Instruction { Operation: BoundBinary { ComparisonKind: not null } or BoundUnary { Op: IrUnaryOp.ToBoolean }
             or BoundLoadConst { Value: 0 or 1 } } => true,
         ConditionalValue conditional => IsNormalized(conditional.WhenTrue) && IsNormalized(conditional.WhenFalse),
         _ => false

@@ -32,7 +32,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Vendor.dll");
             EmitAssembly(path, api);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             var diagnostics = new List<Diagnostic>();
             var files = BindingManifestGenerator.Generate(set, ["Vendor"], new TypeNameFormatter(set),
                 BindingTable.Default, diagnostics);
@@ -67,7 +67,7 @@ public sealed class BindingManifestTests : TranslationTest
             Assert.True(ProducerFixture.CompileWithProducer(code, rejectPath).Success);
             var app = Path.Combine(dir.FullName, "Client.dll");
             EmitAssembly(app, false, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(path)], consumer);
-            using var client = AssemblySet.Open(app, [dir.FullName, AssemblySet.FrameworkDirectory]);
+            using var client = AssemblySet.Open(app, [dir.FullName, TestRuntime.Directory]);
             var rejectResult = ProducerFixture.CompileWithProducer(client, rejectPath);
             Assert.False(rejectResult.Success);
             Assert.Empty(rejectResult.Files);
@@ -118,7 +118,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Api.dll");
             EmitAssembly(path, source);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             var formatter = new TypeNameFormatter(set);
             var diagnostics = new List<Diagnostic>();
             var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
@@ -260,6 +260,13 @@ public sealed class BindingManifestTests : TranslationTest
 
     [Theory]
     [InlineData("[Jazor(Op.Import, \"Demo\")] class Invalid { }", "requires a member declaration")]
+    [InlineData("""[Jazor(Op.Allowed, "Demo", Carrier = ValueCarrier.Array)] class Invalid { }""", "Invalid Array carrier")]
+    [InlineData("""[Jazor(Op.Allowed, "Demo<T>[]")] class Invalid { }""", "Invalid type projection")]
+    [InlineData("""[Jazor(Op.Alias, "Demo<T>", "one"), Jazor(Op.Alias, "Demo<U>", "two")] class Invalid { }""", "Conflicting type bindings")]
+    [InlineData("""[Jazor(Op.Allowed, "Demo<T>", Carrier = ValueCarrier.Entries)] class Invalid { }""", "Invalid Entries carrier")]
+    [InlineData("""[Jazor(Op.Allowed, "Demo", Carrier = (ValueCarrier)99)] class Invalid { }""", "Invalid 99 carrier")]
+    [InlineData("""[Jazor(Op.Allowed, "Demo<T>", Carrier = ValueCarrier.Array), Jazor(Op.Allowed, "Demo<U>", Carrier = ValueCarrier.Iterable)] class Invalid { }""", "Conflicting carriers")]
+    [InlineData("""class Invalid { [Jazor(Op.Inline, "int32 Demo::F()", "1", Carrier = ValueCarrier.String)] static int F() => 1; }""", "Unknown binding option 'Carrier'")]
     [InlineData("[Jazor(Op.Allowed, \"Demo\", \"String\")] class Invalid { }", "Invalid runtime alias")]
     [InlineData("class Invalid { [Jazor(Op.Allowed, \"Demo\")] static void F() { } }", "requires a type declaration")]
     [InlineData("class Invalid { [Jazor(Op.Reject, \"void Demo::F()\", Note = \"denied\")] void F() { } }", "requires a static method")]
@@ -282,7 +289,7 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("static class Invalid { [Jazor(Op.Import, \"stfld int32 Demo::Value\")] static void F(int x) { } }", "Import parameter count")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"stsfld int32 Demo::Value\")] static int F(int x) => x; }", "return value")]
     [InlineData("static class Invalid { [Jazor(Op.Import, \"ldflda int32 Demo::Value\")] static void F(object x) { } }", "return value")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"ldsfld int32 Demo::Value\", PassResultDefault = true)] static int F(object x, int y) => y; }", "PassResultDefault")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"ldsfld int32 Demo::Value\", Context = ImportContext.ResultDefault)] static int F(object x, int y) => y; }", "ResultDefault")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"1\", \"x.js\")] static int F() => 1; }", "ModulePath")]
     [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"1\", CompilerGenerated = true)] static int F() => 1; }", "CompilerGenerated")]
     [InlineData("static class Invalid { [Jazor(Op.Discard, \"void Demo::F()\", \"ignored\")] static void F() { } }", "cannot specify an implementation")]
@@ -293,50 +300,53 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("static class Invalid { [Jazor(Op.Import, RuntimeOp.DivI4)] public static int F() => 0; }", "Invalid Import module path")]
     [InlineData("""[SharpJs.Web.Chunk("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", modulePath: "b.js")] static void F() {} }""", "Conflicting Import")]
     [InlineData("""[SharpJs.Web.Chunk("a.js")] static class Invalid { [SharpJs.Web.Wire("first"), Jazor(Op.Import, "void Demo::F()", "second")] static void F() {} }""", "Conflicting Import")]
-    [InlineData("""[SharpJs.Web.Chunk("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", "both")] static void F() {} [Jazor(Op.Import, "void Demo::G()", "both")] static void G() {} }""", "Conflicting Import")]
     [InlineData("""[SharpJs.Web.Chunk("a.js")] static class Invalid { [Jazor(Op.Import, "void Demo::F()", "first"), Jazor(Op.Import, "void Demo::G()", "second")] static void F() {} }""", "Conflicting Import")]
     [InlineData("static class Invalid { [Jazor(Op.Compile, RuntimeOp.DivI4)] public static int F() => 0; }", "may omit its signature")]
     [InlineData("[SharpJs.Web.Chunk(\"x.js\")] static class Invalid { [Jazor(Op.Import, RuntimeOp.DivI4, Note = \"unused\")] static int F() => 0; }", "without member options")]
-    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", Optimize = \"0\")] static int F() => 0; }", "Optimize")]
-    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", \"0\", Optimize = \"0\", DifferentialCase = \"Case\")] static int F() => 0; }", "Optimize")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F(int32)\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo Demo::F()\", PassSequenceType = true)] static object F(string a, string b) => null; }", "PassSequenceType")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"void Demo::F()\", PassResultDefault = true)] static object F(object a, int b) => null; }", "PassResultDefault")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"int32 Demo::F()\", PassResultDefault = true)] static int F(int a, object b) => 0; }", "PassResultDefault")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"instance int32 Demo::F()\", PassResultDefault = true)] static int F(object a, int b) => 0; }", "PassResultDefault")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo Demo::F()\", DefaultValueFor = \"Demo\", PassResultDefault = true)] static object F(object a, int b) => null; }", "PassResultDefault")]
-    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", PassSequenceType = true, PassResultDefault = true)] static object F(string a, string b) => null; }", "PassResultDefault")]
-    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"0\", PassResultDefault = true)] static int F() => 0; }", "PassResultDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ReferenceArrayEquality = true)] static bool F(object a) => true; }""", "ReferenceArrayEquality")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", PassHashType = "T", ReferenceArrayEquality = true)] static int F(object a, string b) => 0; }""", "ReferenceArrayEquality")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", PassHashType = "T", PassKeyType = "T")] static int F(object a, string b) => 0; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", PassHashType = "U")] static int F(object a, string b) => 0; }""", "input type variable")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassComparerDefault = true)] static bool F(object a) => true; }""", "PassComparerDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T", PassEqualityType = "T", PassComparerDefault = true)] static bool F(object a, string type, string eq) => true; }""", "PassComparerDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T", PassKeyType = "T", PassComparerDefault = true)] static bool F(object a, string type, string eq, string hash) => true; }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", PassHashType = "T")] static int F(object a, int b) => 0; }""", "trailing string")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(System.Collections.Generic.EqualityComparer<>))] static object F(string a) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<K, V> Demo::F()", PassResultType = typeof(System.Collections.Generic.EqualityComparer<>))] static object F(string a, string b, string c) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo::F()", PassResultType = typeof(System.StringComparer))] static int F(string a) => 0; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo[] Demo::F()", PassResultType = typeof(System.StringComparer))] static object F(string a) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F()", PassResultType = typeof(System.StringComparer))] static object F(string a) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo Demo::F()", PassResultType = typeof(System.StringComparer))] static object F(object a) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(System.Collections.Generic.EqualityComparer<>), PassSequenceType = true)] static object F(string a, string b) => null; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(System.StringComparer))] static object F(string a, string b) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(System.Collections.Generic.IEqualityComparer<>))] static object F(string a, string b) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(System.Collections.Generic.EqualityComparer<int>))] static object F(string a, string b) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", PassResultType = typeof(Invalid))] static object F(string a, string b) => null; }""", "PassResultType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(Other.IEqualityComparer<T>)", PassComparerSlots = "T")] static void F(object a, string b, string c) {} }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T, U>::F(U, System.Collections.Generic.IEqualityComparer<T>)", PassKeyType = "U", PassComparerSlots = "T")] static object F(object a, object b, string c, string d, string e) => null; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassSequenceType = true, PassKeyType = "T", PassComparerSlots = "T")] static object F(object a, string b, object c, object d, string e, string f) => null; }""", "PassKeyType")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassSequenceType = true, PassComparerSlots = "T")] static object F(object a, string b, object c, string d) => null; }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "U")] static void F(object a, string b, string c) {} }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>, System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T")] static void F(object a, object b, string c, string d) {} }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>&)", PassComparerSlots = "T")] static void F(object a, string b, string c) {} }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T")] static void F(object a, string b, object c) {} }""", "PassComparerSlots")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T", PassHashType = "T")] static void F(object a, string b, string c) {} }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::Find(T, System.Collections.Generic.IEqualityComparer<T>)", PassEqualityType = "T", PassComparerSlots = "T")] static bool F(object a, object b, string c, string d, string e) => true; }""", "PassComparerSlots")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo::F()", RejectScope = RejectScope.Module)] static void F() {} }""", "RejectScope")]
+    [InlineData("""static class Invalid { [Jazor(Op.Reject, "void Demo::F()", Note = "blocked", RejectScope = (RejectScope)42)] static void F() {} }""", "RejectScope")]
+    [InlineData("""static class Invalid { [Jazor(Op.Inline, "int32 Demo::Zero()", Optimize = (ScalarRewrite)500, DifferentialCase = "Case")] static int F() => 0; }""", "Optimize")]
+    [InlineData("""static class Invalid { [Jazor(Op.Inline, "int32 Demo::Zero()", Optimize = ScalarRewrite.None, DifferentialCase = "Case")] static int F() => 0; }""", "Optimize")]
+    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", Optimize = ScalarRewrite.SelectGreater)] static int F() => 0; }", "Optimize")]
+    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::Zero()\", \"0\", Optimize = ScalarRewrite.SelectGreater, DifferentialCase = \"Case\")] static int F() => 0; }", "Optimize")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", Context = ImportContext.Sequence)] static object F(string a, string b) => null; }", "Sequence")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F(int32)\", Context = ImportContext.Sequence)] static object F(string a, string b) => null; }", "Sequence")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo Demo::F()\", Context = ImportContext.Sequence)] static object F(string a, string b) => null; }", "Sequence")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"void Demo::F()\", Context = ImportContext.ResultDefault)] static object F(object a, int b) => null; }", "ResultDefault")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"int32 Demo::F()\", Context = ImportContext.ResultDefault)] static int F(int a, object b) => 0; }", "ResultDefault")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"instance int32 Demo::F()\", Context = ImportContext.ResultDefault)] static int F(object a, int b) => 0; }", "ResultDefault")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo Demo::F()\", DefaultValueFor = \"Demo\", Context = ImportContext.ResultDefault)] static object F(object a, int b) => null; }", "ResultDefault")]
+    [InlineData("static class Invalid { [Jazor(Op.Import, \"Demo<T> Demo::F()\", Context = (ImportContext)999)] static object F(string a, string b) => null; }", "Context")]
+    [InlineData("static class Invalid { [Jazor(Op.Inline, \"int32 Demo::F()\", \"0\", Context = ImportContext.ResultDefault)] static int F() => 0; }", "ResultDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", Compare = ComparisonUse.ArrayEquality)] static bool F(object a) => true; }""", "Comparison")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", ComparisonType = "T", Compare = (ComparisonUse)999)] static int F(object a, string b) => 0; }""", "Comparison")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Hash, Comparer = ComparerUse.Slots)] static int F(object a, string b) => 0; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", ComparisonType = "U", Compare = ComparisonUse.Hash)] static int F(object a, string b) => 0; }""", "input type variable")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", Comparer = ComparerUse.WithDefault)] static bool F(object a) => true; }""", "WithDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", Comparer = ComparerUse.WithDefault, ComparisonType = "T", Compare = ComparisonUse.Equality)] static bool F(object a, string type, string eq) => true; }""", "WithDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", Comparer = ComparerUse.WithDefault, ComparisonType = "T", Compare = ComparisonUse.Key)] static bool F(object a, string type, string eq, string hash) => true; }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Hash)] static int F(object a, int b) => 0; }""", "trailing string")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(System.Collections.Generic.EqualityComparer<>))] static object F(string a) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<K, V> Demo::F()", FactoryType = typeof(System.Collections.Generic.EqualityComparer<>))] static object F(string a, string b, string c) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo::F()", FactoryType = typeof(System.StringComparer))] static int F(string a) => 0; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo[] Demo::F()", FactoryType = typeof(System.StringComparer))] static object F(string a) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F()", FactoryType = typeof(System.StringComparer))] static object F(string a) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo Demo::F()", FactoryType = typeof(System.StringComparer))] static object F(object a) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(System.Collections.Generic.EqualityComparer<>), Context = ImportContext.Sequence)] static object F(string a, string b) => null; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(System.StringComparer))] static object F(string a, string b) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(System.Collections.Generic.IEqualityComparer<>))] static object F(string a, string b) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(System.Collections.Generic.EqualityComparer<int>))] static object F(string a, string b) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F()", FactoryType = typeof(Invalid))] static object F(string a, string b) => null; }""", "FactoryType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(Other.IEqualityComparer<T>)", ComparisonType = "T", Comparer = ComparerUse.Slots)] static void F(object a, string b, string c) {} }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T, U>::F(U, System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "U", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots)] static object F(object a, object b, string c, string d, string e) => null; }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", Context = ImportContext.Sequence, ComparisonType = "T", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots)] static object F(object a, string b, object c, object d, string e, string f) => null; }""", "ComparisonType")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "Demo<T> Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", Context = ImportContext.Sequence, ComparisonType = "T", Comparer = ComparerUse.Slots)] static object F(object a, string b, object c, string d) => null; }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "U", Comparer = ComparerUse.Slots)] static void F(object a, string b, string c) {} }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>, System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "T", Comparer = ComparerUse.Slots)] static void F(object a, object b, string c, string d) {} }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>&)", ComparisonType = "T", Comparer = ComparerUse.Slots)] static void F(object a, string b, string c) {} }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "T", Comparer = ComparerUse.Slots)] static void F(object a, string b, object c) {} }""", "Comparer")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(System.Collections.Generic.IEqualityComparer<T>)", Comparer = ComparerUse.Slots, ComparisonType = "T", Compare = ComparisonUse.Hash)] static void F(object a, string b, string c) {} }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::Find(T, System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "T", Compare = ComparisonUse.Equality, Comparer = ComparerUse.Slots)] static bool F(object a, object b, string c, string d, string e) => true; }""", "Comparer")]
     [InlineData("""static class Invalid { [Jazor(Op.Import, "Pair<K, V> Pair<K, V>::get_Empty()", DefaultValueFor = "Pair`2")] static object Create() => null; }""", "ordered component")]
     [InlineData("""static class Invalid { [Jazor(Op.Import, "instance void Pair<K, V>::.ctor(V, K)", DefaultValueFor = "Pair`2")] static object Create(object a, object b) => null; }""", "ordered component")]
     [InlineData("""static class Invalid { [Jazor(Op.Import, "instance void Pair<K, V>::.ctor(K, K)", DefaultValueFor = "Pair`2")] static object Create(object a, object b) => null; }""", "ordered component")]
@@ -346,26 +356,32 @@ public sealed class BindingManifestTests : TranslationTest
     [InlineData("""static class Invalid { [Jazor(Op.Import, "instance void Pair<K, V>::.ctor(K, V)", DefaultValueFor = "Pair`2")] static object Create(object a, int b) => null; }""", "ordered component")]
     [InlineData("""static class Invalid { [Jazor(Op.Import, "instance void Pair<int32, V>::.ctor(int32, V)", DefaultValueFor = "Pair`2")] static object Create(object a, object b) => null; }""", "ordered component")]
     [InlineData("""static class Invalid { [Jazor(Op.Import, "Pair<K, V> Pair<K, V>::From(K, V)", DefaultValueFor = "Pair`2")] static object Create(object a, object b) => null; }""", "ordered component")]
-    [InlineData("""static class Invalid { [Jazor(Op.Inline, "bool Demo<T>::F(T)", "true", PassEqualityType = "T")] static bool F(object a) => true; }""", "require Import methods")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassKeyType = "T", PassEqualityType = "T")] static bool F(object a, string b) => true; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassEqualityType = "T", PassResultDefault = true)] static bool F(object a, string b) => true; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassKeyType = "Unknown")] static bool F(object a, string b) => true; }""", "input type variable")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F()", PassKeyType = "T")] static object F(string tag) => null; }""", "input type variable")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassEqualityType = "T")] static bool F(object a) => true; }""", "trailing string")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassKeyType = "T")] static bool F(object a, object b) => true; }""", "trailing string")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", PassKeyType = "T")] static void F(object a, string b) {} }""", "input type variable")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "U")] static void F(out object a, object b) => a=b; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T)", PassOutDefault = "T")] static void F(out object a, object b) => a=b; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "T")] static void F(ref object a, object b) => a=b; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "T")] static void F(out int a, object b) => a=0; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "T")] static void F(out object a, int b) => a=b; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "T")] static void F(out object a) => a=null; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&, T&)", PassOutDefault = "T")] static void F(out object a, out object b, object c) => a=b=c; }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F(T&)", PassOutDefault = "T", PassResultDefault = true)] static object F(out object a, object b) => a=b; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", PassOutDefault = "T", PassSequenceType = true)] static void F(out object a, object b) => a=b; }""", "require separate")]
-    [InlineData("""static class Invalid { [Jazor(Op.Inline, "void Demo<T>::F(T&)", "null", PassOutDefault = "T")] static void F(out object a) => a=null; }""", "require Import methods")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<K, V>::F(K, V&)", PassOutDefault = "V", PassKeyType = "K")] static bool F(object k, out object a, string tag, object value) { a=value; return false; } }""", "PassOutDefault")]
-    [InlineData("""static class Invalid { [Jazor(Op.Import, "instance bool Demo<T>::F(T&)", PassOutDefault = "T")] static bool F(out object self, object a, object b) { self=a; return false; } }""", "PassOutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Inline, "bool Demo<T>::F(T)", "true", ComparisonType = "T", Compare = ComparisonUse.Equality)] static bool F(object a) => true; }""", "require Import methods")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Key, Context = ImportContext.ArrayElement)] static bool F(object a, string b) => true; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Equality, Context = ImportContext.ResultDefault)] static bool F(object a, string b) => true; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "Unknown", Compare = ComparisonUse.Key)] static bool F(object a, string b) => true; }""", "input type variable")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F()", ComparisonType = "T", Compare = ComparisonUse.Key)] static object F(string tag) => null; }""", "input type variable")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Equality)] static bool F(object a) => true; }""", "trailing string")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Key)] static bool F(object a, object b) => true; }""", "trailing string")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<T>::F(T)", ComparisonType = "T", Compare = ComparisonUse.Key)] static void F(object a, string b) {} }""", "input type variable")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "U")] static void F(out object a, object b) => a=b; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T)", OutDefault = "T")] static void F(out object a, object b) => a=b; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "T")] static void F(ref object a, object b) => a=b; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "T")] static void F(out int a, object b) => a=0; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "T")] static void F(out object a, int b) => a=b; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "T")] static void F(out object a) => a=null; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo::F()", Context = ImportContext.ElementDefault)] static void F(object zero) { } }""", "ElementDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "instance void Demo<T>::F()", Context = ImportContext.ElementDefault)] static void F(object self, int zero) { } }""", "ElementDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo::F()", Context = ImportContext.GenericVector)] static void F(string type, object factory) { } }""", "GenericVector")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "int32 Demo::F()")] static object F(ResultFactory factory) => null; }""", "ResultFactory")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "generic<1> T Demo::F()")] static void F(ResultFactory factory) { } }""", "ResultFactory")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "generic<1> void Demo::F(T)", Context = ImportContext.GenericVector)] static void F(object a, string type, int factory) { } }""", "GenericVector")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&, T&)", OutDefault = "T")] static void F(out object a, out object b, object c) => a=b=c; }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "T Demo<T>::F(T&)", OutDefault = "T", Context = ImportContext.ResultDefault)] static object F(out object a, object b) => a=b; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "void Demo<T>::F(T&)", OutDefault = "T", Context = ImportContext.Sequence)] static void F(out object a, object b) => a=b; }""", "require separate")]
+    [InlineData("""static class Invalid { [Jazor(Op.Inline, "void Demo<T>::F(T&)", "null", OutDefault = "T")] static void F(out object a) => a=null; }""", "require Import methods")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "bool Demo<K, V>::F(K, V&)", OutDefault = "V", ComparisonType = "K", Compare = ComparisonUse.Key)] static bool F(object k, out object a, string tag, object value) { a=value; return false; } }""", "OutDefault")]
+    [InlineData("""static class Invalid { [Jazor(Op.Import, "instance bool Demo<T>::F(T&)", OutDefault = "T")] static bool F(out object self, object a, object b) { self=a; return false; } }""", "OutDefault")]
     public void InvalidDeclarationPlacementStopsGeneration(string source, string message)
     {
         var dir = Directory.CreateTempSubdirectory();
@@ -419,10 +435,10 @@ public sealed class BindingManifestTests : TranslationTest
                 [SharpJs.Web.Chunk("output.js")]
                 internal static class Output
                 {
-                    [Jazor(Op.Import, "void Demo<T>::Reset(T&)", PassOutDefault = "T")]
+                    [Jazor(Op.Import, "void Demo<T>::Reset(T&)", OutDefault = "T")]
                     static void Reset(out object slot, object missing) => slot = missing;
 
-                    [Jazor(Op.Import, "instance bool Demo<K, V>::Find(K, V&)", PassOutDefault = "V", PassKeyType = "K")]
+                    [Jazor(Op.Import, "instance bool Demo<K, V>::Find(K, V&)", OutDefault = "V", ComparisonType = "K", Compare = ComparisonUse.Key)]
                     static bool Find(object self, object key, out object slot, object missing, string tag)
                     {
                         slot = missing;
@@ -432,8 +448,8 @@ public sealed class BindingManifestTests : TranslationTest
                 """);
             using var set = AssemblySet.Open(path);
             var entries = ProducerFixture.Read(set, set.Main).Entries;
-            var reset = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.None);
-            var find = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.Key);
+            var reset = Assert.Single(entries, e => e.ExtraArguments == default);
+            var find = Assert.Single(entries, e => e.ExtraArguments == new ImportArguments(Comparison: ComparisonUse.Key));
             var element = new TypeInfo("string", TypeSource.Other);
             var reference = new TypeNameFormatter(set).GetByReferenceType(element);
             Assert.Equal(0, reset.OutDefault);
@@ -457,54 +473,56 @@ public sealed class BindingManifestTests : TranslationTest
                 [SharpJs.Web.Chunk("comparers.js")]
                 internal static class Comparers
                 {
-                    [Jazor(Op.Import, "instance bool Demo<T>::Find(int32, T)", PassEqualityType = "T", ReferenceArrayEquality = true)]
+                    [Jazor(Op.Import, "instance bool Demo<T>::Find(int32, T)", ComparisonType = "T", Compare = ComparisonUse.ArrayEquality)]
                     static bool Find(object self, int index, object value, string tag) => true;
 
-                    [Jazor(Op.Import, "generic<2> bool Demo::Select(Items<T>, Selector<T, TKey>)", PassKeyType = "TKey")]
+                    [Jazor(Op.Import, "generic<2> bool Demo::Select(Items<T>, Selector<T, TKey>)", ComparisonType = "TKey", Compare = ComparisonUse.Key)]
                     static bool Select(object items, object selector, string tag) => true;
 
-                    [Jazor(Op.Import, "instance int32 Demo<T>::Hash(T)", PassHashType = "T")]
+                    [Jazor(Op.Import, "instance int32 Demo<T>::Hash(T)", ComparisonType = "T", Compare = ComparisonUse.Hash)]
                     static int Hash(object self, object value, string tag) => 0;
 
-                    [Jazor(Op.Import, "instance void Demo<T>::Use(int32, System.Collections.Generic.IEqualityComparer<T>)", PassComparerSlots = "T")]
+                    [Jazor(Op.Import, "instance void Demo<T>::Use(int32, System.Collections.Generic.IEqualityComparer<T>)", ComparisonType = "T", Comparer = ComparerUse.Slots)]
                     static void Use(object self, int index, object comparer, string equal, string hash) { }
 
                     [Jazor(Op.Import, "bool Demo<T>::Contains(T, System.Collections.Generic.IEqualityComparer<T>)",
-                        PassEqualityType = "T", PassComparerSlots = "T")]
+                        ComparisonType = "T", Compare = ComparisonUse.Equality, Comparer = ComparerUse.Slots)]
                     static bool Contains(object item, object comparer, string tag, string equal) => true;
 
                     [Jazor(Op.Import, "Demo<T> Demo<T>::From(Items<T>, System.Collections.Generic.IEqualityComparer<T>)",
-                        PassSequenceType = true, PassKeyType = "T", PassComparerSlots = "T")]
+                        Context = ImportContext.Sequence, ComparisonType = "T", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots)]
                     static object From(object items, object comparer, string types, object box, string tag, string equal, string hash) => null;
 
-                    [Jazor(Op.Import, "Demo<T> Demo<T>::Default()", PassResultType = typeof(System.Collections.Generic.EqualityComparer<>))]
+                    [Jazor(Op.Import, "Demo<T> Demo<T>::Default()", FactoryType = typeof(System.Collections.Generic.EqualityComparer<>))]
                     static object Default(string types, string element) => null;
 
-                    [Jazor(Op.Import, "Demo Demo::Create()", PassResultType = typeof(System.StringComparer))]
+                    [Jazor(Op.Import, "Demo Demo::Create()", FactoryType = typeof(System.StringComparer))]
                     static object Create(string types) => null;
                 }
                 """);
             using var set = AssemblySet.Open(path);
             var entries = ProducerFixture.Read(set, set.Main).Entries;
-            var element = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.Equality);
-            var key = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.Key);
-            var hash = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.Hash);
-            var slots = Assert.Single(entries, e => e.ExtraArguments == ImportArguments.ComparerSlots);
+            var element = Assert.Single(entries, e => e.ExtraArguments == new ImportArguments(Comparison: ComparisonUse.ArrayEquality));
+            var key = Assert.Single(entries, e => e.ExtraArguments == new ImportArguments(Comparison: ComparisonUse.Key));
+            var hash = Assert.Single(entries, e => e.ExtraArguments == new ImportArguments(Comparison: ComparisonUse.Hash));
+            var slots = Assert.Single(entries, e => e.ExtraArguments == new ImportArguments(Comparer: ComparerUse.Slots));
             var contains = Assert.Single(entries, e => e.ExtraArguments ==
-                (ImportArguments.Equality | ImportArguments.ComparerSlots));
+                new ImportArguments(Comparison: ComparisonUse.Equality, Comparer: ComparerUse.Slots));
             Assert.Equal(new ComparisonArgument(1, 0), contains.Comparison);
-            Assert.Equal(1, contains.ExtraArguments.ComparerSlotCount());
-            Assert.Equal(2, slots.ExtraArguments.ComparerSlotCount());
-            Assert.Equal(0, key.ExtraArguments.ComparerSlotCount());
-            var factories = entries.Where(e => e.ExtraArguments == ImportArguments.ResultType && e.Comparison == null);
+            Assert.Equal(1, contains.ExtraArguments.ComparerSlotCount);
+            Assert.Equal(2, slots.ExtraArguments.ComparerSlotCount);
+            Assert.Equal(0, key.ExtraArguments.ComparerSlotCount);
+            var factories = entries.Where(e => e.ExtraArguments == new ImportArguments(ImportPayload.ResultType) && e.Comparison == null);
             Assert.Equal([typeof(EqualityComparer<>).FullName, typeof(StringComparer).FullName],
                 factories.Select(e => e.ResultDefinition));
             var from = Assert.Single(entries, e => e.ExtraArguments ==
-                (ImportArguments.SequenceType | ImportArguments.Key | ImportArguments.ComparerSlots));
+                new ImportArguments(ImportPayload.Sequence, ComparisonUse.Key, ComparerUse.Slots));
             Assert.Equal(new ComparisonArgument(1, 0), from.Comparison);
             Assert.Equal(new ComparisonArgument(0, -1), hash.Comparison);
             Assert.Equal(new ComparisonArgument(1, 0), slots.Comparison);
-            Assert.Equal(new ComparisonArgument(1, -1, true), element.Comparison);
+            Assert.Equal(new ComparisonArgument(1, -1), element.Comparison);
+            Assert.True(element.ExtraArguments.MayUseArrayEquality);
+            Assert.False(key.ExtraArguments.MayUseArrayEquality);
             Assert.Equal(new ComparisonArgument(1, 1), key.Comparison);
             var argument = new TypeInfo("string", TypeSource.Other);
             var selector = new TypeInfo("Selector<int32,string>", TypeSource.Other, GenericArgs: [TypeInfo.Void, argument]);
@@ -652,7 +670,7 @@ public sealed class BindingManifestTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Api.dll");
             EmitAssembly(path, source);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             var formatter = new TypeNameFormatter(set);
             var diagnostics = new List<Diagnostic>();
             var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);

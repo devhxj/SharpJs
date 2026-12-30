@@ -32,6 +32,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     private readonly Dictionary<ILVariable, string?> facts = [];
     private readonly HashSet<ILVariable> defined = [];
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
+    private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
 
     internal void Run(Flow body)
     {
@@ -39,6 +40,15 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         foreach (var (variable, (first, common, initializer)) in points)
         {
             if (variable.Index == function.CapturedLocal) continue;
+            // 递归或重入时，每次委托执行都必须有独立的初始化器和提升运算临时量。
+            // 跨作用域使用的捕获仍归共同的外层所有。
+            if (lambdas != null && variable.Kind is VariableKind.StackSlot or VariableKind.Merge &&
+                lambdas.TryGetValue(common, out var lambda))
+            {
+                variable.LambdaScoped = true;
+                lambda.Locals.Add(variable);
+                continue;
+            }
             var addressed = variable.AddressCount != 0;
             if (initializer is null || addressed && first != Root ||
                 variable.Kind == VariableKind.Local && function.Method.Locals[variable.Index].IsByRef)
@@ -52,9 +62,6 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     protected override Scope Child(Scope parent) => new(parent);
 
-    protected override void VisitBranch(Transfer test, bool positive, Flow? arm, Scope scope) =>
-        Guarded(test, positive, () => Visit(arm, Child(scope)));
-
     private void Use(ILVariable variable, Scope scope, StLoc? initializer = null)
     {
         if (variable.Kind == VariableKind.Parameter) return;
@@ -64,15 +71,8 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             points.Add(variable, (scope, scope, initializer));
     }
 
-    private void Guarded(Transfer test, bool positive, Action visit)
+    protected override void WithFact(Transfer test, bool positive, Action visit)
     {
-        // && 成立或 || 不成立时两侧都已执行，才可把两边的事实带入同一分支。
-        // 只传播下面验证过的稳定变量，右侧的调用不能经别名替换它们。
-        if (test.Children is [LogicalTest logical] && logical.And == positive)
-        {
-            Guarded(logical.Left, positive, () => Guarded(logical.Right, logical.RightPositive == positive, visit));
-            return;
-        }
         if (test.End is Predicate { ConditionType: StackType.Object } branch &&
             branch.BranchWhenTrue == positive && test.Children is [var expression])
         {
@@ -99,6 +99,13 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     protected override void Read(ILInstruction instruction, Scope scope)
     {
+        if (instruction is ExpressionFactoryValue lambda)
+        {
+            var body = Child(scope);
+            (lambdas ??= []).Add(body, lambda);
+            Read(lambda.Body, body);
+            return;
+        }
         if (instruction is ContainerValue container)
         {
             Visit(container.Body, Child(scope));
@@ -117,25 +124,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             Read(assignment.Store.Value, scope);
             return;
         }
-        if (instruction is ConditionalValue c)
-        {
-            Read(c.Test, scope);
-            Guarded(c.Test, true, () => Read(c.WhenTrue, scope));
-            Guarded(c.Test, false, () => Read(c.WhenFalse, scope));
-            return;
-        }
-        if (instruction is LogicalTest logical)
-        {
-            Read(logical.Left, scope);
-            Guarded(logical.Left, logical.And, () => Read(logical.Right, scope));
-            return;
-        }
-        if (instruction is ShortCircuitValue shortCircuit)
-        {
-            Read(shortCircuit.Test, scope);
-            Guarded(shortCircuit.Test, shortCircuit.And == shortCircuit.Positive, () => Read(shortCircuit.Right, scope));
-            return;
-        }
+        if (ReadConditional(instruction, scope)) return;
         if (instruction is Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget target } })
             Use(function.Locals[target.Index], scope);
         foreach (var child in instruction.Children) Read(child, scope);

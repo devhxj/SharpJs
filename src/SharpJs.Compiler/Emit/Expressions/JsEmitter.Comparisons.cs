@@ -13,33 +13,44 @@ public static partial class JsEmitter
         return Binary(comparison, Logical(Operator.NullishCoalescing, value, Null()), Null());
     }
 
+    private static Operator ComparisonOperator(IrCmpKind kind, bool positive) => kind switch
+    {
+        IrCmpKind.Eq => positive ? Operator.StrictEquality : Operator.StrictInequality,
+        IrCmpKind.NeUn => positive ? Operator.StrictInequality : Operator.StrictEquality,
+        IrCmpKind.Ge or IrCmpKind.GeUn => positive ? Operator.GreaterThanOrEqual : Operator.LessThan,
+        IrCmpKind.Gt or IrCmpKind.GtUn => positive ? Operator.GreaterThan : Operator.LessThanOrEqual,
+        IrCmpKind.Le or IrCmpKind.LeUn => positive ? Operator.LessThanOrEqual : Operator.GreaterThan,
+        IrCmpKind.Lt or IrCmpKind.LtUn => positive ? Operator.LessThan : Operator.GreaterThanOrEqual,
+        _ => throw new StructuredMethodPipeline.TranslationFailure($"Unknown comparison {kind}.")
+    };
+
+    private static bool IsUnsignedOrUnordered(IrCmpKind kind) =>
+        kind is IrCmpKind.GeUn or IrCmpKind.GtUn or IrCmpKind.LeUn or IrCmpKind.LtUn;
+
     private static Expression BranchComparison(Comparison branch, Expression left, Expression right)
     {
-        // With NaN, ordered >= is not the complement of ordered < (likewise for <=).
-        if (branch.OperandType == StackType.Float64)
+        var (type, kind) = branch;
+        bool unsigned = IsUnsignedOrUnordered(kind);
+        if (type is StackType.Int64 or StackType.NativeInt)
         {
-            switch (branch.Kind)
-            {
-                case IrCmpKind.Ge: return Binary(Operator.GreaterThanOrEqual, left, right);
-                case IrCmpKind.Le: return Binary(Operator.LessThanOrEqual, left, right);
-                case IrCmpKind.GeUn: return Unary(Operator.LogicalNot, Binary(Operator.LessThan, left, right));
-                case IrCmpKind.LeUn: return Unary(Operator.LogicalNot, Binary(Operator.GreaterThan, left, right));
-            }
+            Expression Normalize(Expression value) => unsigned ? UnsignedWide(value) : value;
+            return Binary(ComparisonOperator(kind, true), Normalize(left), Normalize(right));
         }
-        var (op, invert) = branch.Kind switch
+        if (type == StackType.Float64)
         {
-            IrCmpKind.Eq => (IrBinaryOp.Ceq, false),
-            IrCmpKind.NeUn => (IrBinaryOp.Ceq, true),
-            IrCmpKind.Ge => (IrBinaryOp.Clt, true),
-            IrCmpKind.GeUn => (IrBinaryOp.CltUn, true),
-            IrCmpKind.Gt => (IrBinaryOp.Cgt, false),
-            IrCmpKind.GtUn => (IrBinaryOp.CgtUn, false),
-            IrCmpKind.Le => (IrBinaryOp.Cgt, true),
-            IrCmpKind.LeUn => (IrBinaryOp.CgtUn, true),
-            IrCmpKind.Lt => (IrBinaryOp.Clt, false),
-            _ => (IrBinaryOp.CltUn, false),
-        };
-        var comparison = RenderComparison(left, right, branch.OperandType, op);
-        return invert ? Unary(Operator.LogicalNot, comparison) : comparison;
+            // The unordered forms succeed on NaN. Negate the opposite ordered relation,
+            // retaining left-to-right evaluation and avoiding a second read of either side.
+            var comparison = Binary(ComparisonOperator(kind, !unsigned), left, right);
+            return unsigned ? Unary(Operator.LogicalNot, comparison) : comparison;
+        }
+        if (kind is IrCmpKind.Eq or IrCmpKind.NeUn)
+            return Binary(ComparisonOperator(kind, true), left, right);
+        if (type is StackType.Object or StackType.ManagedRef && kind is IrCmpKind.GtUn or IrCmpKind.LeUn)
+        {
+            // 比较两个存在性布尔值时，JS 按 0/1 比较，且总是从左到右各求值一次。
+            // 短路 && 会在左侧为空时跳过右侧的调用及异常。
+            return Binary(ComparisonOperator(kind, true), NullishTest(left, present: true), NullishTest(right, present: true));
+        }
+        throw new StructuredMethodPipeline.TranslationFailure($"Unsupported comparison {kind} on {type}.");
     }
 }

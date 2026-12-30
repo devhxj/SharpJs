@@ -16,7 +16,7 @@ public sealed class M13LanguageTests : TranslationTest
 {
     private static readonly string Root = Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory, "../../../../conformance/language"));
-    private static readonly IReadOnlyDictionary<string, int[]> Inputs = LanguageCorpus.Load(Root);
+    private static readonly IReadOnlyDictionary<string, LanguageCorpus.Case> Inputs = LanguageCorpus.Load(Root);
 
     [Fact]
     public void CompleteCompositionMatchesGolden()
@@ -100,7 +100,7 @@ public sealed class M13LanguageTests : TranslationTest
                 let error;
                 assert.throws(() => Read(() => { throw cause; }), ex => {
                     error = ex;
-                    return ex.$type === "System.TypeInitializationException" && ex.cause === cause;
+                    return ex.name === "System.TypeInitializationException" && ex.cause === cause;
                 });
                 assert.throws(() => Read(() => 7), ex => ex === error);
                 """);
@@ -125,7 +125,7 @@ public sealed class M13LanguageTests : TranslationTest
             var assembly = Assembly.Load(await File.ReadAllBytesAsync(path, cancellation));
             var run = assembly.GetType("Entry", throwOnError: true)!.GetMethod("Run",
                 BindingFlags.Public | BindingFlags.Static, [typeof(int)])!;
-            var inputs = Inputs[relative];
+            var inputs = Inputs[relative].Inputs;
             var expected = new List<object>();
             foreach (int x in inputs)
             {
@@ -140,7 +140,7 @@ public sealed class M13LanguageTests : TranslationTest
                 });
             }
 
-            using var set = AssemblySet.Open(path, [folder.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [folder.FullName, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set, sourceMap: true);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             Assert.Contains(result.MethodTranslations, method => method.Assembly == name);
@@ -161,7 +161,7 @@ public sealed class M13LanguageTests : TranslationTest
             Assert.True(node.ExitCode == 0, node.Stderr);
             var actual = JsonNode.Parse(node.Stdout)!;
             Assert.True(actual["error"] is null, node.Stdout);
-            Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), actual["outputs"]),
+            Assert.True(Inputs[relative].Matches(expected, actual["outputs"]),
                 $"{relative} CoreCLR={JsonSerializer.Serialize(expected)} JS={node.Stdout}");
         }
         finally

@@ -26,19 +26,39 @@ public static partial class IrBuilder
         return new(interfaces, element, element == null ? null : ElementBox(set, formatter, scope, element));
     }
 
-    /// <summary>将恢复后的同步迭代器局部与其原方法的签名关联，使用普通方法的存储布局。</summary>
+    /// <summary>核对恢复正文的局部存储和合成调用，统一使用普通方法的绑定规则。</summary>
     /// <remarks>跨挂起点的变量可能只有状态机字段，没有局部索引。其余索引只在来源方法内有效，
     /// 特别是被移入 finally 的局部不能借用 MoveNext 的同号槽。求值栈临时量由表达式翻译管理。</remarks>
-    private static IteratorBindings BindIteratorStorage(AssemblySet set, LoadedAssembly assembly,
+    internal static StateMachineBindings? BindStateMachineBody(AssemblySet set, LoadedAssembly assembly,
         TypeNameFormatter formatter, Instantiation inst, LoweringScope scope, StructuredMethodPipeline frontend,
-        IrMethod entry, StateMachineDeclaration machine, RecoveredIterator iterator)
+        IrMethod entry, StateMachineDeclaration machine, RecoveredStateMachine iterator)
     {
         var function = iterator.Body.Function!;
         var variables = function.Variables.Where(v => v.Kind is IL.VariableKind.Local or IL.VariableKind.UsingLocal
-            or IL.VariableKind.PatternLocal).ToArray();
+            or IL.VariableKind.PatternLocal or IL.VariableKind.DisplayClassLocal).ToArray();
         var signatures = new Dictionary<MethodDefinitionHandle, ImmutableArray<TypeInfo>>();
-        var locals = ReadLocals(set, assembly, [.. variables.Select(LocalType)], formatter, scope);
-        var result = new IteratorBindings(iterator, frontend.Symbols, assembly, variables, locals);
+        var types = ImmutableArray.CreateBuilder<TypeInfo>(variables.Length);
+        foreach (var variable in variables)
+        {
+            // 只有可追溯到来源签名的槽才能参加原生恢复。Task 仍可编译完整的 MoveNext。
+            if (LocalType(variable) is not { } type)
+            {
+                if (machine.Kind == StateMachineKind.Async) return null;
+                throw new StructuredMethodPipeline.TranslationFailure(
+                    $"{entry.DisplayName} — 迭代器局部缺少可核对的原始存储签名。");
+            }
+            types.Add(type);
+        }
+        var locals = ReadLocals(set, assembly, types.MoveToImmutable(), formatter, scope);
+        // ILSpy 已把状态机类型参数替换回入口方法的类型参数。合成调用必须在这一份
+        // 恢复树上按入口签名绑定，不能把 MoveNext 另一棵树的节点序号拿来索引。
+        var members = frontend.Session.Members(assembly, assembly.Metadata.GetMethodDefinition(entry.MethodHandle)
+            .GetDeclaringType(), entry.Instantiation, formatter);
+        var points = frontend.Symbols?.Read(assembly, iterator.MoveNext);
+        var tree = BindTreeSites(iterator.Body.Dependencies, set, entry.OwnerModule, members, scope, frontend.Session,
+            entry.DisplayName, points);
+        if (tree == null) return null;
+        var result = new StateMachineBindings(iterator, frontend.Symbols, assembly, variables, locals, entry, points, tree);
         foreach (var slot in locals)
             result.BindStorage(variables[slot.Index],
                 new BoundLoadLocal(slot.StackType, slot.Index, slot.IsValueType),
@@ -61,7 +81,7 @@ public static partial class IrBuilder
         }
         return result;
 
-        TypeInfo LocalType(IL.ILVariable variable)
+        TypeInfo? LocalType(IL.ILVariable variable)
         {
             if (variable.StateMachineField is { MetadataToken: { Kind: HandleKind.FieldDefinition } token } field &&
                 ILSpyImageResolver.Matches(field.ParentModule?.MetadataFile, assembly))
@@ -75,7 +95,7 @@ public static partial class IrBuilder
                 var use = variable.LoadInstructions.FirstOrDefault() as IL.ILInstruction ??
                     variable.StoreInstructions.OfType<IL.ILInstruction>().FirstOrDefault() ??
                     variable.AddressInstructions.FirstOrDefault();
-                var source = use != null && RecoveredIterator.CleanupOf(use) is { } cleanup
+                var source = use != null && RecoveredStateMachine.CleanupOf(use) is { } cleanup
                     ? iterator.Regions.FirstOrDefault(r => r.Cleanup == cleanup)?.Method ?? default : iterator.MoveNext;
                 if (!source.IsNil && !signatures.TryGetValue(source, out _))
                 {
@@ -84,8 +104,7 @@ public static partial class IrBuilder
                 }
                 if (signatures.TryGetValue(source, out var types) && (uint)index < types.Length) return types[index];
             }
-            throw new StructuredMethodPipeline.TranslationFailure(
-                $"{entry.DisplayName} — 迭代器局部 {variable.Name} 缺少可核对的原始存储签名。");
+            return null;
         }
     }
 }

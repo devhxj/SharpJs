@@ -44,13 +44,18 @@ public static partial class IrBuilder
         Instantiation? instantiation = null)
     {
         using var frontend = new StructuredMethodPipeline(set, bindings);
-        return BuildInScope(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics,
-            new LoweringScope(), frontend, instantiation);
+        var scope = new LoweringScope(new ExternalMembers(formatter, diagnostics), moduleByType, bindings, diagnostics);
+        return BuildInScope(set, ownerModule, ownerAssembly, handle, formatter, scope, frontend, instantiation);
     }
 
     /// <summary>在同一次发射中共享名称、源位置和已解析的内联模板。参数槽替换只属于当前调用。</summary>
-    internal sealed class LoweringScope(IReadOnlySet<string>? moduleNames = null, SourceSymbols? symbols = null)
+    internal sealed class LoweringScope(ExternalMembers external,
+        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType, BindingTable bindings,
+        List<Diagnostic> diagnostics, IReadOnlySet<string>? moduleNames = null, SourceSymbols? symbols = null)
     {
+        internal IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> ModuleByType { get; } = moduleByType;
+        internal BindingTable Bindings { get; } = bindings;
+        internal List<Diagnostic> Diagnostics { get; } = diagnostics;
         public SourceSymbols? Symbols { get; } = symbols;
         public IReadOnlySet<string>? ModuleNames { get; } = moduleNames;
         /// <summary>
@@ -59,6 +64,7 @@ public static partial class IrBuilder
         public ILookup<string, ReceiverLimit>? DispatchBridges { get; init; }
         internal IReadOnlyDictionary<string, TypeInfo>? TypeTests { get; init; }
         internal Reachability.FrameworkBodies? FrameworkBodies { get; init; }
+        internal ExternalMembers External { get; } = external;
         private Dictionary<(string Source, int Arity, bool Alias), InlineTemplate>? _templates;
         private Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), EnumDescriptor>? _enums;
 

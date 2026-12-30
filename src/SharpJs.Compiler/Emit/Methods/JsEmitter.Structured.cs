@@ -30,11 +30,11 @@ public static partial class JsEmitter
                         new BreakStatement(new Identifier(jump.Name)));
                     break;
                 case Resume nextBlock:
-                    output.Add(new NonSpecialExpressionStatement(Assign(new Identifier(nextBlock.State), Integer(nextBlock.Index))));
+                    output.Add(new NonSpecialExpressionStatement(Assign(Temporary(nextBlock.State), Integer(nextBlock.Index))));
                     output.Add(new ContinueStatement(new Identifier(nextBlock.Label)));
                     break;
                 case MethodStructurer.Dispatch residual:
-                    var state = new Identifier(residual.State);
+                    var state = Temporary(residual.State);
                     output.Add(new VariableDeclaration(VariableDeclarationKind.Let,
                         NodeList.From(new VariableDeclarator(state, Integer(0)))));
                     var alternatives = residual.Arms.Select((part, index) => new SwitchCase(Integer(index),
@@ -43,45 +43,50 @@ public static partial class JsEmitter
                         Block(new SwitchStatement(state, NodeList.From(alternatives))))));
                     break;
                 case Protected region:
+                    if (region.Register)
+                    {
+                        // catch 和过滤器执行时已退出本层。只有受保护的正文能挂起这一层处理器。
+                        var frame = Temporary(activeHandlers.Count == 0 ? "$frame" : "$frame" + activeHandlers.Count);
+                        activeHandlers.Add(frame);
+                        var guarded = Nested(region.Body);
+                        activeHandlers.RemoveAt(activeHandlers.Count - 1);
+                        output.Add(SearchableCatch(guarded, region.Handlers, frame, this, imports, Nested));
+                        break;
+                    }
                     var bodyBlock = Nested(region.Body);
                     var cleanup = region.Cleanup == null ? null : Nested(region.Cleanup);
                     if (region.Fault)
                     {
-                        var error = new Identifier(CaughtException);
+                        var error = Temporary(CaughtException);
                         var actions = new List<Statement>();
                         if (region.Search)
                             actions.Add(new VariableDeclaration(VariableDeclarationKind.Const,
-                                NodeList.From(new VariableDeclarator(new Identifier("$unwind"), imports.RuntimeCall(RuntimeOp.UnwindSearch, error)))));
+                                NodeList.From(new VariableDeclarator(Temporary("$unwind"), imports.RuntimeCall(RuntimeOp.UnwindSearch, error)))));
                         actions.Add(cleanup!);
                         if (region.Search)
-                            actions.Add(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.UnwindResume, new Identifier("$unwind"))));
+                            actions.Add(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.UnwindResume, Temporary("$unwind"))));
                         actions.Add(new ThrowStatement(error));
                         output.Add(new TryStatement(bodyBlock, new CatchClause(error, Block([.. actions])), null));
                         break;
                     }
-                    if (region.Register)
-                    {
-                        output.Add(SearchableCatch(bodyBlock, region.Handlers, Function, imports, Nested));
-                        break;
-                    }
                     if (region.Search && cleanup != null)
                     {
-                        output.Add(SearchBeforeFinally(bodyBlock, cleanup, imports));
+                        output.Add(SearchBeforeFinally(bodyBlock, cleanup, imports, this));
                         break;
                     }
                     CatchClause? handler = null;
                     if (region.Handlers.Length != 0)
                     {
-                        Statement fallback = new ThrowStatement(new Identifier(CaughtException));
+                        Statement fallback = new ThrowStatement(Temporary(CaughtException));
                         foreach (var arm in region.Handlers.Reverse())
                         {
                             var caught = Nested(arm.Body);
                             fallback = arm.Clause.CatchTypeTag is { } tag
                                 ? new IfStatement(Binary(Operator.StrictInequality,
-                                    imports.RuntimeCall(RuntimeOp.IsInst, new Identifier(CaughtException), Literal(tag)), Null()),
+                                    imports.RuntimeCall(RuntimeOp.IsInst, Temporary(CaughtException), Literal(tag)), Null()),
                                     caught, fallback) : caught;
                         }
-                        handler = new CatchClause(new Identifier(CaughtException), fallback as NestedBlockStatement ?? Block(fallback));
+                        handler = new CatchClause(Temporary(CaughtException), fallback as NestedBlockStatement ?? Block(fallback));
                     }
                     output.Add(new TryStatement(bodyBlock, handler, cleanup));
                     break;
@@ -167,14 +172,14 @@ public static partial class JsEmitter
                                 cases.Add(new SwitchCase(key == null ? new NullLiteral("null") : Literal(key), key == arm.Text[^1] ? statements : NodeList.Empty<Statement>()));
                         if (arm.Wide != null)
                             foreach (var key in arm.Wide)
-                                cases.Add(new SwitchCase(BigIntegerValue(key), key == arm.Wide[^1] ? statements : NodeList.Empty<Statement>()));
+                                cases.Add(new SwitchCase(FloatingPoint(key), key == arm.Wide[^1] ? statements : NodeList.Empty<Statement>()));
                         foreach (var label in arm.Labels)
                             cases.Add(new SwitchCase(label is int key ? Integer(key) : null,
                                 label == arm.Labels[^1] ? statements : NodeList.Empty<Statement>()));
                     }
                     output.Origin = selection.Test.Origin;
                     output.Add(new SwitchStatement(selection.IsString ? Value(selection.Selector) :
-                        selection.IsWide ? BigIntAsIntN(64, Value(selection.Selector)) : Expressions.SwitchSelector(selection.Selector), NodeList.From(cases)));
+                        selection.IsWide ? Value(selection.Selector) : Expressions.SwitchSelector(selection.Selector), NodeList.From(cases)));
                     break;
                 default: throw new InvalidOperationException($"Missing statement lowering for {flow.GetType().Name}.");
             }

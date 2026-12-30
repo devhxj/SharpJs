@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection.Metadata.Ecma335;
 using Acornima;
 using Ast = Acornima.Ast;
 using SharpJs.Compiler;
@@ -18,25 +19,29 @@ namespace Differential;
 internal static partial class SharpJsLeg
 {
     public static IReadOnlyList<string> Run(CaseFile file, IReadOnlyList<StepBinding> bindings, string outputDirectory,
-        bool sourceMap = false, bool whitelistOptimizations = true)
+        bool sourceMap = false)
     {
         var path = CoreClrLeg.LocateAssembly(file) ?? throw new FileNotFoundException($"{file.Name}: build the case first; no assembly under bin/Release.");
-        var searchDirs = ToolingContract.Corpus.SearchDirectories(path, AssemblySet.FrameworkDirectory);
+        var searchDirs = SharpJs.Tests.TestRuntime.SearchDirectories(path);
 
         CompilationResult first;
         CompilationResult second;
         string plan;
         using (var set1 = AssemblySet.Open(path, searchDirs))
         {
-            first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap, whitelistOptimizations: whitelistOptimizations);
+            first = SharpJsCompiler.Compile(set1, sourceMap: sourceMap);
             if (!first.Success)
                 throw new InvalidOperationException($"{file.Name}: SharpJs compilation failed:\n{string.Join("\n", first.Diagnostics)}");
             plan = BuildPlan(file, bindings, first);
         }
         using (var set2 = AssemblySet.Open(path, searchDirs))
-            second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap, whitelistOptimizations: whitelistOptimizations);
+            second = SharpJsCompiler.Compile(set2, sourceMap: sourceMap);
 
         AssertDeterministic(file.Name, first, second);
+        // 只有翻译阶段能区分未恢复的 CIL 栈槽、求值快照和碰巧名为 s2 的局部量。
+        foreach (var method in first.MethodTranslations)
+            if (method.UnresolvedStackSlots != 0)
+                throw new InvalidDataException($"{file.Name} {method.Method} has {method.UnresolvedStackSlots} unresolved stack slots.");
         var modules = ParseModules(file.Name, first);
         AssertOutputGraph(file.Name, first, modules);
         modules = modules.Where(p => !first.GeneratedModules.Contains(p.Key)).ToDictionary(StringComparer.Ordinal);
@@ -142,84 +147,22 @@ internal static partial class SharpJsLeg
         }
     }
 
-    private static void AssertDtsConsistent(string caseName, CompilationResult result, Dictionary<string, Ast.Module> modules)
-    {
-        var byPath = result.Files.ToDictionary(static f => f.RelativePath, static f => f.Content, StringComparer.Ordinal);
-        foreach (var (path, module) in modules)
-        {
-            var dtsPath = JsEmitter.DtsPathFor(path);
-            if (!byPath.TryGetValue(dtsPath, out var dtsContent))
-                throw new InvalidOperationException($"{caseName}: missing companion declaration {dtsPath} for {path}.");
-
-            var jsFuncs = new Dictionary<string, int>(StringComparer.Ordinal);
-            var jsVars = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var export in module.Body.OfType<Ast.ExportNamedDeclaration>())
-            {
-                if (export.Declaration is Ast.FunctionDeclaration { Id: { } id } function &&
-                    !id.Name.StartsWith("__set_", StringComparison.Ordinal))
-                    jsFuncs.Add(id.Name, function.Params.Count);
-                if (export.Declaration is Ast.VariableDeclaration variables)
-                    foreach (var variable in variables.Declarations)
-                        if (variable.Id is Ast.Identifier field) jsVars.Add(field.Name);
-            }
-
-            var (dtsFuncs, dtsVars) = ParseDtsExports(dtsContent, caseName, dtsPath);
-
-            if (!jsVars.SetEquals(dtsVars))
-                throw new InvalidOperationException($"{caseName}: .d.ts exported variable mismatch in {dtsPath}. JS=[{string.Join(",", jsVars)}] DTS=[{string.Join(",", dtsVars)}].");
-            if (jsFuncs.Count != dtsFuncs.Count || jsFuncs.Any(kv => !dtsFuncs.TryGetValue(kv.Key, out var arity) || arity != kv.Value))
-                throw new InvalidOperationException($"{caseName}: .d.ts exported function mismatch in {dtsPath}.");
-        }
-    }
-
-    private static (Dictionary<string, int> Functions, HashSet<string> Variables) ParseDtsExports(
-        string content, string caseName, string path)
-    {
-        var functions = new Dictionary<string, int>(StringComparer.Ordinal);
-        var variables = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var raw in content.Split('\n'))
-        {
-            var line = raw.Trim();
-            if (!line.StartsWith("export ", StringComparison.Ordinal)) continue;
-            if (line.StartsWith("export function ", StringComparison.Ordinal))
-            {
-                var rest = line["export function ".Length..];
-                var nameEnd = rest.IndexOfAny(['<', '(']);
-                if (nameEnd <= 0) throw new InvalidOperationException($"{caseName}: malformed declaration in {path}: {line}");
-                var name = rest[..nameEnd];
-                if (name.StartsWith("__set_", StringComparison.Ordinal))
-                    throw new InvalidOperationException($"{caseName}: internal setter {name} leaked into {path}.");
-                var open = rest.IndexOf('(', nameEnd);
-                var close = rest.IndexOf(')', open + 1);
-                if (open < 0 || close < open) throw new InvalidOperationException($"{caseName}: malformed declaration in {path}: {line}");
-                functions[name] = CountParameters(rest[(open + 1)..close]);
-                continue;
-            }
-            var variableRest = line.StartsWith("export let ", StringComparison.Ordinal)
-                ? line["export let ".Length..]
-                : line.StartsWith("export const ", StringComparison.Ordinal)
-                    ? line["export const ".Length..] : string.Empty;
-            if (variableRest.Length > 0)
-            {
-                var end = variableRest.IndexOf(':');
-                if (end > 0) variables.Add(variableRest[..end].Trim());
-            }
-        }
-        return (functions, variables);
-    }
-
     private static string BuildPlan(CaseFile file, IReadOnlyList<StepBinding> bindings, CompilationResult result)
     {
-        var modules = result.Reachability.Modules.OrderBy(static m => m.OutputPath, StringComparer.Ordinal)
-            .ToDictionary(static m => SimpleTypeName(m.TypeName),
-                static m => JsNaming.RelativeSpecifier("__runner.mjs", m.OutputPath), StringComparer.Ordinal);
+        var declared = result.Reachability.Modules.ToDictionary(m => SimpleTypeName(m.TypeName), StringComparer.Ordinal);
+        var modules = declared.OrderBy(static p => p.Value.OutputPath, StringComparer.Ordinal)
+            .ToDictionary(static p => p.Key, static p => JsNaming.RelativeSpecifier("__runner.mjs", p.Value.OutputPath),
+                StringComparer.Ordinal);
         var steps = file.Steps.Select((step, sequence) =>
         {
             var binding = bindings[sequence];
+            if (!declared[step.Module].Exports.TryGetValue(MetadataTokens.EntityHandle(binding.MemberToken), out var export))
+                throw new InvalidOperationException($"{step.Display}: no allocated export.");
             return new
             {
                 module = step.Module,
-                member = binding.Export,
+                member = export.Name,
+                hash = export.SignatureHash,
                 prefix = step.Prefix(sequence),
                 tag = binding.ReturnTag,
                 isAsync = binding.IsAsync,
@@ -243,7 +186,7 @@ internal static partial class SharpJsLeg
         for (var i = 0; i < lines.Length; i++)
         {
             var tag = bindings[i].ReturnTag;
-            if (tag is not ("float32" or "float64")) continue;
+            if (tag is not ("float32" or "float64" or "int64" or "uint64")) continue;
             var prefix = file.Steps[i].Prefix(i) + tag + ":";
             // 异常和类型错误保留原始记录。JS Number 的最短十进制表示可以精确往返到 double。
             // 即使声明为 Single 也不能再舍入，否则会掩盖漏掉的 fround。
@@ -282,7 +225,7 @@ internal static partial class SharpJsLeg
         var isNeg = (bits[3] & unchecked((int)0x80000000)) != 0;
         var scale = (bits[3] >> 16) & 0xFF;
         var signed = isNeg ? -mag : mag;
-        return new { v = signed.ToString(CultureInfo.InvariantCulture), s = scale };
+        return new { v = signed.ToString(CultureInfo.InvariantCulture), s = scale, negativeZero = isNeg && mag.IsZero };
     }
 
     private static bool IsRelative(string specifier) =>
@@ -297,20 +240,5 @@ internal static partial class SharpJsLeg
         var combined = Path.GetFullPath(Path.Combine("root", fromDir, specifier.Replace('/', Path.DirectorySeparatorChar)));
         var root = Path.GetFullPath("root");
         return Path.GetRelativePath(root, combined).Replace('\\', '/');
-    }
-
-    private static int CountParameters(string text)
-    {
-        var trimmed = text.Trim();
-        if (trimmed.Length == 0) return 0;
-        var depth = 0;
-        var count = 1;
-        foreach (var c in trimmed)
-        {
-            if (c is '<' or '(' or '{' or '[') depth++;
-            else if (c is '>' or ')' or '}' or ']') depth--;
-            else if (c == ',' && depth == 0) count++;
-        }
-        return count;
     }
 }

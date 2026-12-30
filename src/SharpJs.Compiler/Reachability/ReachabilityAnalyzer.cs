@@ -17,7 +17,10 @@ public sealed record ReachedMethod(LoadedAssembly Assembly, MethodDefinitionHand
 public sealed record ReachedField(LoadedAssembly Assembly, FieldDefinitionHandle Handle, int Token, string DisplayName, Instantiation Inst);
 
 /// <summary>闭包中的一个类型实例。发射阶段使用 TypeArgs 解码成员，InstantiationKey 只用于区分实例和排序。</summary>
-public sealed record ReachedType(LoadedAssembly Assembly, TypeDefinitionHandle Handle, int Token, string DisplayName, string InstantiationKey, ImmutableArray<TypeInfo> TypeArgs = default);
+public sealed record ReachedType(LoadedAssembly Assembly, TypeDefinitionHandle Handle, int Token, string DisplayName, string InstantiationKey, ImmutableArray<TypeInfo> TypeArgs = default)
+{
+    internal string RuntimeTag => TypeFacts.RuntimeTypeTag(Assembly.DefinitionType(Handle) with { GenericArgs = TypeArgs });
+}
 
 /// <summary>A member the set could not resolve to IL: an unreferenced assembly, a missing member, or an extern method without a body.</summary>
 public sealed record ExternalReference(string Assembly, string Kind, string FullName);
@@ -38,7 +41,9 @@ public sealed class ReachabilityResult
     internal IReadOnlyDictionary<string, string[]> DelegateConversions { get; init; } = new Dictionary<string, string[]>();
     internal IReadOnlyDictionary<string, TypeInfo> TypeTests { get; init; } = ImmutableDictionary<string, TypeInfo>.Empty;
     internal ILookup<(LoadedAssembly, MethodDefinitionHandle), string>? DynamicTargets { get; init; }
+    internal IReadOnlyCollection<TypeInfo> DynamicArguments { get; init; } = [];
     internal IReadOnlySet<string>? DynamicTypes { get; init; }
+    internal ILookup<MethodDispatch.Owner, DynamicDeclaration>? DynamicMembers { get; init; }
     internal ImmutableArray<DispatchBridge> DispatchBridges { get; init; } = [];
     internal IReadOnlySet<string>? StaticInterfaceTypes { get; init; }
     internal IReadOnlySet<string>? IteratorImplementations { get; init; }
@@ -73,7 +78,10 @@ public sealed class ReachabilityResult
 internal readonly record struct DispatchBridge(ReceiverLimit Receiver, string Class, string Slot, string Method, int Arity, string? DefaultOwner)
 {
     internal DispatchBridge(MethodDispatch.Owner owner, string slot, string method, int arity, string? defaultOwner)
-        : this(new(owner.Assembly, owner.Type, true, owner.Inst.TypeArgs), owner.ClassName, slot, method, arity, defaultOwner) { }
+        : this(new(owner.Assembly, owner.Type, true, owner.Inst.TypeArgs), owner.ClassKey, slot, method, arity, defaultOwner) { }
+
+    /// <summary>宿主主动调用的虚槽保留闭合声明。桥接参数和返回值须按该边界签名转换。</summary>
+    internal MethodDispatch.Method? HostDeclaration { get; init; }
 }
 
 /// <summary>从模块导出展开闭合方法实例，按已分配类型与虚槽补齐运行时可调用的实现。</summary>
@@ -137,6 +145,10 @@ internal static partial class ReachabilityAnalyzer
                     var target = new ResolvedMethod(module.Assembly, handle, Instantiation.Empty, module.TypeHandle);
                     if (ModuleRecord.IsExport(method))
                     {
+                        var signature = method.DecodeSignature(_formatter, Instantiation.Empty);
+                        CheckShapeSignature(signature.ReturnType);
+                        foreach (var parameter in signature.ParameterTypes)
+                            CheckShapeSignature(parameter);
                         if (method.GetGenericParameters().Count > 0)
                             diagnostics.Add(new Diagnostic(DiagnosticIds.ExportedGenericMethod, DiagnosticSeverity.Warning, $"{module.Assembly.Name}::{module.TypeName}::{metadata.GetString(method.Name)} 是公开泛型导出，所有调用共享一个擦除类型参数的 JS 函数，方法体须与具体类型无关。"));
                         EnqueueMethod(target, "export", module);
@@ -151,7 +163,10 @@ internal static partial class ReachabilityAnalyzer
                     if (!field.Attributes.HasFlag(System.Reflection.FieldAttributes.Literal))
                         RecordConstructedDefault(field.DecodeSignature(_formatter, Instantiation.Empty), module);
                     if (field.Attributes.HasFlag(System.Reflection.FieldAttributes.Public))
+                    {
+                        CheckShapeSignature(field.DecodeSignature(_formatter, Instantiation.Empty));
                         MarkField(module.Assembly, handle, Instantiation.Empty, module);
+                    }
                 }
             }
 
@@ -159,9 +174,16 @@ internal static partial class ReachabilityAnalyzer
         }
 
         /// <summary>降低后才确定的自举调用也交回原队列。已访问的方法、分派和初始化器保留原有身份。</summary>
-        internal bool Include(IEnumerable<SelfHostedBinding> requests)
+        internal bool Include(IEnumerable<SelfHostedBinding> requests, IEnumerable<Emit.StructProjection.Layout> layouts,
+            IEnumerable<TypeInfo> vectors)
         {
-            var count = _methods.Count;
+            var count = (_methods.Count, _types.Count, _testedTypes.Count);
+            // AdoptArray 对已登记数组执行 castclass。嵌套字段、回调和普通入口的最终转换共用这套类型关系。
+            foreach (var vector in vectors)
+                _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(vector), vector);
+            // 结构体只用于透传时没有显式 newobj。生成的边界转换仍需要完整字段布局。
+            foreach (var layout in layouts)
+                RecordType(layout.Assembly, layout.Definition, layout.Type.Args);
             foreach (var source in requests)
             {
                 var assembly = source.Assembly;
@@ -169,7 +191,7 @@ internal static partial class ReachabilityAnalyzer
                 var module = catalog.ByType[(set.IndexOf(assembly), MetadataTokens.GetToken(owner))];
                 EnqueueMethod(new(assembly, source.Handle, Instantiation.Empty, owner), "import", module);
             }
-            if (_methods.Count == count) return false;
+            if ((_methods.Count, _types.Count, _testedTypes.Count) == count) return false;
             Complete();
             return true;
         }
@@ -180,20 +202,28 @@ internal static partial class ReachabilityAnalyzer
             while (_queue.Count > 0)
             {
                 while (_queue.TryDequeue(out var item)) Process(item);
-                if (_dynamicNames.Count == 0 && _dynamicTypes.Count == 0) break;
+                if (_dynamicRequests.Count == 0) break;
                 DiscoverDynamicMembers();
             }
-            ResolveRecordIdentities();
+            session.MemberNames.DeclareInstances(_methods.Values
+                .Where(m => !m.Inst.MethodArgs.IsDefaultOrEmpty)
+                .Select(m => new MethodDispatch.Method(new(m.Assembly,
+                    m.Assembly.Metadata.GetMethodDefinition(m.Handle).GetDeclaringType(), m.Inst), m.Handle))
+                .Concat(_virtualSlots.Select(s => s.Declaration)));
             return current = Snapshot();
         }
 
         private ReachabilityResult Snapshot() => new()
         {
             FrameworkBodies = _frameworkBodies,
-            DispatchBridges = [.. _bridges.OrderBy(b => b.Class, StringComparer.Ordinal).ThenBy(b => b.Slot, StringComparer.Ordinal)],
+            DispatchBridges = [.. ResolveBridges().Distinct().OrderBy(b => b.Class, StringComparer.Ordinal)
+                .ThenBy(b => b.Slot, StringComparer.Ordinal)],
             StaticInterfaceTypes = _staticInterfaceTypes.Count == 0 ? null : _staticInterfaceTypes,
             DynamicTargets = _registrations.Count == 0 ? null : _registrations.ToLookup(r => (r.Assembly, r.Method), r => r.Type),
+            DynamicArguments = _dynamicArguments,
             DynamicTypes = _dynamicTypes.Count == 0 ? null : _dynamicTypes,
+            DynamicMembers = _dynamicMembers.Count == 0 ? null : _dynamicMembers.ToLookup(
+                entry => entry.Owner, entry => entry.Declaration),
             JsonGetters = _jsonGetters,
             StructComparisons = _structComparisons,
             DelegateConversions = DelegateConversions(),

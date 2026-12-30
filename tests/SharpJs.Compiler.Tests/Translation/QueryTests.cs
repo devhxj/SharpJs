@@ -18,16 +18,14 @@ public sealed class QueryTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task SingleStopsAtTheSecondMatchAndAlwaysReleasesTheCursor(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SingleStopsAtTheSecondMatchAndAlwaysReleasesTheCursor(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "QuerySingle", optimize, maps, "linq");
+            var result = CompileCase(dir, "QuerySingle", maps, "linq");
             var module = Parse(result, "probe.js");
             CheckCalls(module, "Single", 1);
             CheckCalls(module, "SinglePredicate", 2);
@@ -70,16 +68,14 @@ public sealed class QueryTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task TakeOnlyOpensTheSourceOnDemandAndRethrowsTheOriginalValue(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TakeOnlyOpensTheSourceOnDemandAndRethrowsTheOriginalValue(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "LINQTake", optimize, maps, "linq");
+            var result = CompileCase(dir, "LINQTake", maps, "linq");
             var module = Parse(result, "probe.js");
             var sum = Assert.Single(Calls(Functions(module)["Run"], ImportedName(module, Enumerable, "Sum")));
             Assert.Single(Calls(sum, ImportedName(module, Enumerable, "Take")));
@@ -143,19 +139,24 @@ public sealed class QueryTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task NestedDisposalResumesOnlyUnfinishedCleanup(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NestedDisposalResumesOnlyUnfinishedCleanup(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "QueryLifetime", optimize, maps, "linq");
+            var result = CompileCase(dir, "QueryLifetime", maps, "linq");
             Assert.NotEmpty(Calls(Parse(result, "probe.js"), "CreateDelegate"));
             var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
-            Assert.Equal(2, MemberCalls(functions["CloseQueryCursor"], "return").Count());
+            // 单选择器可在子游标释放失败后重试。双选择器和 Zip 用 finally 同步释放两个游标。
+            var close = functions["CloseQueryCursor"];
+            Assert.Single(Calls(close, "CanResumeDispose"));
+            var cleanup = Assert.Single(Nodes(close).OfType<TryStatement>());
+            Assert.Single(MemberCalls(cleanup.Block, "return"));
+            Assert.NotNull(cleanup.Finalizer);
+            Assert.Single(MemberCalls(cleanup.Finalizer, "return"));
+            Assert.Equal(3, MemberCalls(close, "return").Count());
             Assert.Single(MemberCalls(Functions(Parse(result, "bcl/CollectionModule.js"))["DisposeCollectionEnumerator"], "return"));
             await Expect(dir, result, 93, """
                 import { SelectMany } from "./bcl/EnumerableModule.js";
@@ -186,16 +187,14 @@ public sealed class QueryTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ComparerSlotsFollowTheOperationAndEveryCursorOwnsItsIndex(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ComparerSlotsFollowTheOperationAndEveryCursorOwnsItsIndex(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "QueryComparers", optimize, maps, "linq");
+            var result = CompileCase(dir, "QueryComparers", maps, "linq");
             var module = Parse(result, "probe.js");
             var contains = CheckCalls(module, "ContainsWithComparer", 5)
                 .Concat(CheckCalls(module, "ContainsWithComparer", 5, "./bcl/MemoryExtensionsModule.js"));
@@ -243,7 +242,7 @@ public sealed class QueryTests : TranslationTest
                 assert.throws(() => [...distinct(fail())], error => error === expected);
                 assert.equal(closes, 1);
                 """);
-            var materialized = CompileCase(dir, "QueryMaterialization", optimize, maps, "linq");
+            var materialized = CompileCase(dir, "QueryMaterialization", maps, "linq");
             module = Parse(materialized, "probe.js");
             CheckCalls(module, "ToDictionaryByKey", 5);
             CheckCalls(module, "ToDictionaryByKeyWithComparer", 8);
@@ -257,16 +256,14 @@ public sealed class QueryTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ValueCallbacksAndIndexingUseSinglePasses(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ValueCallbacksAndIndexingUseSinglePasses(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "QueryValues", optimize, maps, "linq");
+            var result = CompileCase(dir, "QueryValues", maps, "linq");
             var functions = Functions(Parse(result, "bcl/EnumerableModule.js"));
             var aggregate = functions["Aggregate"];
             var combine = Assert.Single(Calls(aggregate, "combine"));
@@ -277,14 +274,16 @@ public sealed class QueryTests : TranslationTest
             Assert.Single(Calls(functions["NextProjection"], "QuerySource"));
             await Expect(dir, result, 91);
 
-            var position = CompileCase(dir, "QueryPosition", optimize, maps, "linq");
+            var position = CompileCase(dir, "QueryPosition", maps, "linq");
             var module = Parse(position, "probe.js");
             CheckCalls(module, "ElementAt", 2);
             CheckCalls(module, "ElementAtIndex", 2);
             CheckCalls(module, "ElementAtOrDefault", 4);
             CheckCalls(module, "ElementAtIndexOrDefault", 4);
             functions = Functions(Parse(position, "bcl/EnumerableModule.js"));
-            foreach (var name in new[] { "ElementAtPosition", "ElementAtOffset" })
+            // 未知长度的倒数索引与 Take(Range) 共用有界尾部缓冲区。两条路径都只打开一次迭代器。
+            Assert.Single(Calls(functions["ElementAtOffset"], "ReadTail"));
+            foreach (var name in new[] { "ElementAtPosition", "ReadTail" })
             {
                 var body = functions[name];
                 Assert.Single(Calls(body, "GetIterator"));

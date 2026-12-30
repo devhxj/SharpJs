@@ -273,4 +273,61 @@ public sealed class VerifiedSemanticsTests
         Assert.Contains(filterSites, site => site.Kind == "filter.decision");
         Assert.Contains(filterSites, site => site.Kind == "filter.reject" && site.Target == null);
     }
+
+    [Theory]
+    [InlineData(IrCmpKind.Ge, true)]
+    [InlineData(IrCmpKind.Le, false)]
+    public void IntegerSelectionRequiresTheExactReturnOnEachEdge(IrCmpKind comparison, bool greater)
+    {
+        var type = new TypeInfo("int32", TypeSource.Other);
+        var marshal = new MarshalSpec(ValueKind.Int32, "number");
+        IrLoadArg Arg(int slot, int index) => new(slot, StackType.Int32, index, index == 0 ? "x" : "y", false);
+        IrBlock Exit(int id, int index) => new(id, id, [Arg(0, index)], new IrReturn(0));
+        var yes = Exit(9, 0);
+        var no = Exit(6, 1);
+        var branch = new IrBranchCmp(0, 1, StackType.Int32, comparison, yes.Id, no.Id);
+        VerifiedBindingFacts Read(IrBlock left, IrBlock right, IrBranchCmp test) => VerifiedBindingFacts.Read(new IrMethod
+        {
+            DisplayName = "Choose", JsName = "Choose", IsInstance = false, IsConstructor = false,
+            GenericParameterCount = 0, ReturnType = type, ReturnMarshal = marshal, Locals = [], MaxStackSlots = 2,
+            Parameters = [new(0, "x", type, StackType.Int32, marshal, false, false, false),
+                          new(1, "y", type, StackType.Int32, marshal, false, false, false)],
+            Blocks = [new IrBlock(0, 0, [Arg(0, 0), Arg(1, 1)], test), right, left]
+        });
+        Assert.Equal(greater ? ScalarRewrite.SelectGreater : ScalarRewrite.SelectLesser, Read(yes, no, branch).Rewrite);
+        Assert.Equal(default, Read(yes, no, branch with { TrueBlockId = 1 }));
+        Assert.Equal(default, Read(yes, no, branch with { FalseBlockId = yes.Id }));
+        Assert.Equal(default, Read(yes, no, branch with { LeftSlot = 1 }));
+        Assert.Equal(default, Read(yes, no, branch with { Kind = IrCmpKind.Eq }));
+        foreach (var invalid in new IrBlock[]
+        {
+            yes with { Ops = [] },
+            yes with { Ops = [new IrLoadConst(0, StackType.Int32, 0)] },
+            yes with { Ops = [new IrStoreLocal(0, 0, StackType.Int32, false), Arg(0, 0)] },
+            yes with { Ops = [Arg(1, 0)] },
+            yes with { Ops = [Arg(0, 0) with { NeedsClone = true }] },
+            yes with { Terminator = new IrJump(no.Id) },
+            yes with { Terminator = new IrReturn(1) }
+        })
+            Assert.Equal(default, Read(invalid, no, branch));
+    }
+
+    [Theory]
+    [InlineData(IrBinaryOp.Ceq, IrCmpKind.Eq)]
+    [InlineData(IrBinaryOp.Cgt, IrCmpKind.Gt)]
+    [InlineData(IrBinaryOp.CgtUn, IrCmpKind.GtUn)]
+    [InlineData(IrBinaryOp.Clt, IrCmpKind.Lt)]
+    [InlineData(IrBinaryOp.CltUn, IrCmpKind.LtUn)]
+    [InlineData(IrBinaryOp.Sub, null)]
+    [InlineData(IrBinaryOp.And, null)]
+    public void OnlyComparisonResultsAreNormalizedRegardlessOfTheOperandWidth(IrBinaryOp op, IrCmpKind? comparison)
+    {
+        var binary = new BoundBinary(StackType.Int64, op, false);
+        var left = new Instruction(new BoundLoadConst(StackType.Int64, -1L), StackType.Int64, [], null);
+        var right = new Instruction(new BoundLoadConst(StackType.Int64, 1L), StackType.Int64, [], null);
+        var expression = new Instruction(binary, binary.Representation, [left, right], null);
+        Assert.Equal(comparison, binary.ComparisonKind);
+        Assert.Equal(comparison.HasValue ? StackType.Int32 : StackType.Int64, expression.ResultType);
+        Assert.Equal(comparison.HasValue, BooleanFacts.IsNormalized(expression));
+    }
 }

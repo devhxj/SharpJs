@@ -84,10 +84,10 @@ public sealed class ModuleTests : TranslationTest
             """);
 
         AssertScriptEqual("""
-            import { _706c89c107aeb3d3 } from "./bcl/DecimalModule.js";
+            import { AddDecimal } from "./bcl/DecimalModule.js";
 
             export function Add(a, b) {
-              return _706c89c107aeb3d3(a, b);
+              return AddDecimal(a, b);
             }
 
             """, files["ledger.js"]);
@@ -392,7 +392,7 @@ public sealed class ModuleTests : TranslationTest
 
             """, files["generic.js"]);
         AssertScriptEqual("""
-            export function Identity<T0>(value: T0): T0;
+            export function Identity<T>(value: T): T;
 
             """, files["generic.d.ts"]);
     }
@@ -414,7 +414,7 @@ public sealed class ModuleTests : TranslationTest
             [Chunk("app.js")]
             public static class App
             {
-                public static double Number(double x) => Generic.Identity(x);
+                public static double Numeric(double x) => Generic.Identity(x);
                 public static string Text(string s) => Generic.Identity(s);
             }
             """;
@@ -431,13 +431,13 @@ public sealed class ModuleTests : TranslationTest
             """, files["generic.js"]);
         AssertScriptEqual("""
             export function Local(value: string): string;
-            export function identity<T0>(value: T0): T0;
+            export function identity<T>(value: T): T;
 
             """, files["generic.d.ts"]);
         AssertScriptEqual("""
             import { identity } from "./generic.js";
 
-            export function $Number(x) {
+            export function Numeric(x) {
               return identity(x);
             }
             export function Text(s) {
@@ -463,21 +463,27 @@ public sealed class ModuleTests : TranslationTest
             }
             """;
 
-        AssertScriptEqual("""
+        var result = Compile(code);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var numeric = ClosedName(result, "Copy", "float64", "app.js");
+        var text = ClosedName(result, "Copy", "string", "app.js");
+        Assert.Equal("copy", numeric);
+        Assert.Matches(@"^copy\$[0-9a-f]{16}$", text);
+        AssertScriptEqual($$"""
             export function Numeric(x) {
-              return copy__G_float64(x);
+              return copy(x);
             }
             export function Text(s) {
-              return copy__G_string(s);
+              return {{text}}(s);
             }
-            function copy__G_float64(value) {
+            function copy(value) {
               return value;
             }
-            function copy__G_string(value) {
+            function {{text}}(value) {
               return value;
             }
 
-            """, CompileAndEmit(code, "app.js"));
+            """, Assert.Single(result.Files, f => f.RelativePath == "app.js").Content);
     }
 
     [Fact]

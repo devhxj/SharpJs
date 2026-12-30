@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:project ../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj
 #:include ../../tests/SharpJs.Compiler.Tests/Infrastructure/LanguageCorpus.cs
@@ -47,7 +48,8 @@ try
     foreach (var relative in sources)
     {
         var path = Path.Combine(root, relative);
-        var inputs = inputSets[relative];
+        var sample = inputSets[relative];
+        var inputs = sample.Inputs;
         var name = Path.GetFileNameWithoutExtension(path);
         var area = relative[..relative.LastIndexOf('/')];
         var folder = output.CreateSubdirectory(name).FullName;
@@ -82,7 +84,7 @@ try
                 });
             }
             phase = "compile";
-            using var set = AssemblySet.Open(dll, [folder, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(dll, [folder, SharpJs.Tests.TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             if (!result.Success)
             {
@@ -96,14 +98,14 @@ try
                 throw new InvalidDataException($"Missing method translations for {name}.");
             foreach (var m in result.MethodTranslations)
                 if (!m.Structured || m.Provider != ToolingContract.Provider || m.Profile != ToolingContract.ExecutionProfile ||
-                    m.FallbackReason != null || !m.VisitedNodes.Contains("ILFunction"))
-                    throw new InvalidDataException($"{m.Method} {m.Profile} {m.FallbackReason} {string.Join(" ", m.Decisions)}");
+                    m.UnresolvedStackSlots != 0 || m.FallbackReason != null || !m.VisitedNodes.Contains("ILFunction"))
+                    throw new InvalidDataException($"{m.Method} {m.Profile} slots={m.UnresolvedStackSlots} {m.FallbackReason} {string.Join(" ", m.Decisions)}");
             foreach (var file in result.Files)
                 if (Path.GetExtension(file.RelativePath) is ".js" or ".mjs")
                     CheckStructure(parser.ParseModule(file.Content), file.RelativePath);
             result.WriteTo(folder);
             phase = "determinism";
-            using (var second = AssemblySet.Open(dll, [folder, AssemblySet.FrameworkDirectory]))
+            using (var second = AssemblySet.Open(dll, [folder, SharpJs.Tests.TestRuntime.Directory]))
             {
                 var again = SharpJsCompiler.Compile(second);
                 if (!again.Success || !again.Files.Select(f => (f.RelativePath, f.Content))
@@ -121,8 +123,14 @@ try
             var actual = JsonNode.Parse(node.Stdout) ?? throw new InvalidDataException("Empty JS output.");
             if (actual["error"] is { } error)
                 reports.Add(new(area, name, true, actual["stage"]!.GetValue<string>(), error.GetValue<string>()));
-            else if (!JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), actual["outputs"]))
+            else if (!sample.Matches(expected, actual["outputs"]))
                 reports.Add(new(area, name, true, "mismatch", $"CoreCLR {JsonSerializer.Serialize(expected)} JS {actual["outputs"]?.ToJsonString()}"));
+            else if (sample.Numbers.Count > 0)
+            {
+                var detail = $"CoreCLR {JsonSerializer.Serialize(expected)} JS {actual["outputs"]!.ToJsonString()}";
+                Console.WriteLine($"{relative} number={sample.Numbers.Count} {detail}");
+                reports.Add(new(area, name, true, "pass", detail));
+            }
             else reports.Add(new(area, name, true, "pass", ""));
         }
         catch (Exception error)
@@ -151,9 +159,6 @@ static void CheckStructure(Node program, string path)
     pending.Push(program);
     while (pending.TryPop(out var node))
     {
-        if (node is VariableDeclarator { Id: Identifier { Name: var name } } &&
-            name.StartsWith('s') && int.TryParse(name.AsSpan(1), out _))
-            throw new InvalidDataException($"{path} contains a stack slot declaration {name}.");
         if (node is SwitchStatement { Discriminant: Identifier { Name: var state } } &&
             (state == "$pc" || state.StartsWith("$pc", StringComparison.Ordinal) && int.TryParse(state.AsSpan(3), out _)))
             throw new InvalidDataException($"{path} contains a program counter dispatcher.");

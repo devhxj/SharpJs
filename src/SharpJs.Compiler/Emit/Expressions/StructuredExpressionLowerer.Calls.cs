@@ -14,7 +14,8 @@ public static partial class JsEmitter
             var target = Lower(binding.Children[0]);
             var method = binding.Method;
             if (method.IsVirtual && !KnownNonNull(binding.Children[0])) target = imports.RuntimeCall(RuntimeOp.NullCheck, target);
-            return CreateDelegate(binding.Creation, target, InvocationAdapter(method), Literal(method.MethodKey), Integer(method.Arity));
+            return CreateDelegate(binding.Creation, target, InvocationAdapter(method, binding.Creation.Boundary),
+                Literal(method.MethodKey), Integer(method.Arity));
         }
 
         private Expression CreateDelegate(BoundNewDelegate creation, Expression target, Expression callback, Expression key, Expression arity)
@@ -51,60 +52,45 @@ public static partial class JsEmitter
             }
         }
 
+        // 指针访问需要 DataView 的方法后缀，窗口分配需要真实的 TypedArray 构造器。
+        // 两者都来自已验证的原语布局，运行时无需再按类型名反查。
+        private Expression MemoryAccess(Instruction instruction, RuntimeOp operation, PrimitiveStorage storage)
+        {
+            var operands = Arguments(instruction, 0);
+            if (operation is RuntimeOp.MemoryLocAllocSpan or RuntimeOp.MemorySpanFromPointer)
+            {
+                var view = Global(storage.TypedArray ?? storage.MemoryFormat + "Array");
+                if (operation == RuntimeOp.MemoryLocAllocSpan)
+                    return imports.RuntimeCall(operation, storage.RequiresByteConversion
+                        ? [.. operands, view, Literal(storage.MemoryFormat)] : [.. operands, view]);
+                return imports.RuntimeCall(operation,
+                    [.. operands, Integer(storage.Width), Literal(storage.MemoryFormat), view]);
+            }
+            return imports.RuntimeCall(operation, [.. operands, Integer(storage.Width), Literal(storage.MemoryFormat)]);
+        }
+
         // Like ILSpy CallBuilder, separate the target from the parameter list
         // before translating operands. Metadata has already resolved overloads.
         private Expression TranslateCall(Instruction instruction)
         {
-            if (instruction.Operation is BoundRuntimeCall memory && RegistersMemory(memory.Operation))
-                writer.NeedsMemoryScope = true;
             var children = instruction.Children;
             switch (instruction.Operation)
             {
                 case BoundCall { DispatchSlot: { } slot } dispatch:
                     return DispatchWithFallback(dispatch, slot, instruction,
-                        carrier => RenderCall(dispatch with { DispatchSlot = null, SlotArity = 0 }, imports, carrier));
-                case BoundRuntimeCall { DispatchSlot: { } slot, TaskType: null } dispatch:
-                    return DispatchWithFallback(dispatch, slot, instruction, carrier => imports.RuntimeCall(dispatch.Operation, carrier));
+                        carrier => RenderCall(dispatch.Target, imports, carrier));
+                case BoundRuntimeCall runtime:
+                    return TranslateRuntimeCall(instruction, runtime);
                 case BoundNewObj ctor:
-                    return Invoke(Member(new Identifier(ctor.TypeJsName), ctor.FactoryName), Arguments(instruction, 0));
+                    return Invoke(Member(new Identifier(imports.TypeName(ctor.TypeKey)), ctor.FactoryName), Arguments(instruction, 0));
                 case BoundInvokeDelegate invoke:
                     var callback = Lower(children[0]);
                     if (!KnownNonNull(children[0])) callback = imports.RuntimeCall(RuntimeOp.NullCheck, callback);
                     else if (callback is MemberExpression)
                         callback = new SequenceExpression(NodeList.From<Expression>(Integer(0), callback));
-                    return Clone(Invoke(callback, Arguments(instruction, 1)), invoke.CloneReturn);
-                case BoundRuntimeCall { Operation: RuntimeOp.MemoryRvaPointer, ElementTag: { } bytes }:
-                    return imports.RuntimeCall(RuntimeOp.MemoryRvaPointer, Literal(bytes), Integer(bytes.Length));
-                case BoundRuntimeCall { Operation: RuntimeOp.MemoryLoad or RuntimeOp.MemoryStore, ElementTag: { } tag } access:
-                    var size = MemoryLayout.ElementSize(tag);
-                    return imports.RuntimeCall(access.Operation, [.. Arguments(instruction, 0), Integer(size), Literal(tag)]);
-                case BoundRuntimeCall { Operation: RuntimeOp.MemoryCallIndirect }:
-                    // calli 的显式参数已包含可能为空的实例接收者。按 CIL 原序列传递，
-                    // 避免 bind 根据接收者是否为 null 决定是否吞掉第一个参数。
-                    return Invoke(imports.RuntimeCall(RuntimeOp.MemoryCallIndirect, Lower(children[0])), Arguments(instruction, 1));
-                case BoundRuntimeCall { Operation: RuntimeOp.MemoryArglist }:
-                    return imports.RuntimeCall(RuntimeOp.MemoryArglist, new Identifier("arguments"), Lower(children[0]));
-                case BoundRuntimeCall { Operation: RuntimeOp.NullableHasValue } when
-                    children is [{ ResultType: not StackType.ManagedRef }]:
-                    return NullishTest(Lower(children[0]), present: true);
-                case BoundRuntimeCall { Operation: RuntimeOp.NullableDefault, CloneReturn: false } when
-                    children is [{ ResultType: not StackType.ManagedRef }, Instruction { Operation: BoundLoadConst }]:
-                    // Only compiler-created primitive defaults may become lazy.
-                    return Logical(Operator.NullishCoalescing, Lower(children[0]), Lower(children[1]));
-                case BoundRuntimeCall { CallbackSlot: { } callbackSlot } builder:
-                    // 回调只接收 Runtime 解引用后的实例。闭包若捕获原始 ref 表达式，会在恢复时重复求值。
-                    var machine = new Identifier("$sm");
-                    var resume = new ArrowFunctionExpression(NodeList.From<Node>(machine),
-                        Invoke(Member(machine, callbackSlot)), expression: true, async: false);
-                    // Start/Await 在注册时读取末尾的 ref TStateMachine，之后只持有实例。
-                    // 该位置之后没有用户实参，立即借用局部或 this 与运行时解引用的时机相同。
-                    var builderArgs = Arguments(instruction, 0, DirectStorage(children[^1]));
-                    return imports.RuntimeCall(builder.Operation, [.. builderArgs, resume]);
-                case BoundRuntimeCall { TaskType: { } taskType } task:
-                    return imports.RuntimeCall(RuntimeOp.TagTask,
-                        imports.RuntimeCall(task.Operation, Arguments(instruction, 0)), Literal(taskType));
-                case BoundRuntimeCall runtime:
-                    return Clone(imports.RuntimeCall(runtime.Operation, Arguments(instruction, 0)), runtime.CloneReturn);
+                    var delegateArguments = Arguments(instruction, 1);
+                    WrapCallArguments(imports, delegateArguments, invoke.Boundary);
+                    return Clone(UnwrapCallResult(imports, Invoke(callback, delegateArguments), invoke.Boundary), invoke.CloneReturn);
                 case BoundCall { Target: IrInstanceCallTarget target } instance:
                     var receiver = TranslateTarget(target, children[0]);
                     var arguments = Arguments(instruction, 1);
@@ -113,40 +99,83 @@ public static partial class JsEmitter
                     // receiver still require the declaring prototype.
                     bool exact = !target.IsConstructorCall && !target.ReceiverIsByRef &&
                         children[0] is Instruction { Operation: BoundNewObj { IsValueType: false } fresh } &&
-                        fresh.TypeJsName == target.DeclaringTypeJsName;
+                        fresh.TypeKey == target.DeclaringTypeKey;
                     var call = exact || target.UseMemberAccess || target.ConstrainedNeedsBox
                         ? Invoke(Member(receiver, target.MethodJsName), arguments)
-                        : Invoke(PrototypeCall(target.DeclaringTypeJsName, target.MethodJsName), [receiver, .. arguments]);
+                        : Invoke(PrototypeCall(imports.TypeName(target.DeclaringTypeKey), target.MethodJsName), [receiver, .. arguments]);
                     return Clone(call, instance.CloneReturn);
                 case BoundCall other:
                     var operands = Arguments(instruction, 0);
                     if (other.Target is IrHostCallTarget { RequiresNullCheck: true } && !KnownNonNull(children[0]))
                         operands[0] = imports.RuntimeCall(RuntimeOp.NullCheck, operands[0]);
-                    return Clone(RenderCall(other, imports, operands), other.CloneReturn);
+                    return Clone(RenderCall(other.Target, imports, operands), other.CloneReturn);
                 default:
                     throw new InvalidOperationException($"Unexpected call instruction {instruction.Operation.GetType().Name}.");
             }
         }
 
+        /// <summary>原语载体按闭合返回类型补齐任务身份，用户虚槽保持自己的返回值。</summary>
+        private Expression TranslateRuntimeCall(Instruction instruction, BoundRuntimeCall call)
+        {
+            var operation = call.Operation;
+            if (RegistersMemory(operation)) writer.NeedsMemoryScope = true;
+            Expression InvokeCarrier(Expression[] args)
+            {
+                var value = imports.RuntimeCall(operation, args);
+                return call.TaskType is { } task ? imports.RuntimeCall(RuntimeOp.TagTask, value, Literal(task)) : value;
+            }
+            if (call.DispatchSlot is { } slot)
+                return DispatchWithFallback(call, slot, instruction, InvokeCarrier);
+
+            var children = instruction.Children;
+            if (call.ElementTag is { } tag)
+            {
+                if (operation == RuntimeOp.MemoryRvaPointer)
+                    return imports.RuntimeCall(operation, Literal(tag), Integer(tag.Length));
+                if (operation is RuntimeOp.MemoryLoad or RuntimeOp.MemoryStore or RuntimeOp.MemoryReference
+                    or RuntimeOp.MemorySpanFromPointer or RuntimeOp.MemoryLocAllocSpan)
+                    return MemoryAccess(instruction, operation, PrimitiveStorage.FromTag(tag));
+            }
+            switch (operation)
+            {
+                case RuntimeOp.MemoryCallIndirect:
+                    // calli 的显式参数已包含可能为空的实例接收者，不能 bind 到条件接收者。
+                    return Invoke(imports.RuntimeCall(operation, Lower(children[0])), Arguments(instruction, 1));
+                case RuntimeOp.MemoryArglist:
+                    return imports.RuntimeCall(operation, new Identifier("arguments"), Lower(children[0]));
+                case RuntimeOp.NullableHasValue when children is [{ ResultType: not StackType.ManagedRef }]:
+                    return NullishTest(Lower(children[0]), present: true);
+                case RuntimeOp.NullableDefault when !call.CloneReturn &&
+                    children is [{ ResultType: not StackType.ManagedRef }, Instruction { Operation: BoundLoadConst }]:
+                    // 只有编译器提供的基元常量允许延迟求值。
+                    return Logical(Operator.NullishCoalescing, Lower(children[0]), Lower(children[1]));
+            }
+            if (call.CallbackSlot is { } callbackSlot)
+            {
+                // Start/Await 注册时读取末尾的 ref TStateMachine。闭包只接收运行时解引用后的实例，
+                // 避免恢复时再次求值原始 ref 表达式。
+                var machine = new Identifier("$sm");
+                var resume = new ArrowFunctionExpression(NodeList.From<Node>(machine),
+                    Invoke(Member(machine, callbackSlot)), expression: true, async: false);
+                var builderArgs = Arguments(instruction, 0, DirectStorage(children[^1]));
+                return imports.RuntimeCall(operation, [.. builderArgs, resume]);
+            }
+            return Clone(InvokeCarrier(Arguments(instruction, 0)), call.CloneReturn);
+        }
+
         /// <summary>
-        /// 接口或框架虚调用优先使用 用户类型实现的桥，缺少桥时执行载体实现。
+        /// 接口或框架虚调用优先使用用户类型实现的桥，缺少桥时执行载体实现。
         /// 操作数在两个分支间重复出现，ILAst 翻译已将有副作用的表达式保存到局部变量。
         /// </summary>
         /// <remarks>
-        /// 子项前 <see cref="BoundCall.SlotArity"/> 个（为 0 时是全部子项）是槽调用的原始操作数，
+        /// 子项前 <see cref="BoundDispatchCall.SlotArity"/> 个（为 0 时是全部子项）是槽调用的原始操作数，
         /// 其余是经过载体边界编整的操作数。接收者在两处是同一个值，共用一次判空。
         /// </remarks>
-        private Expression DispatchWithFallback(BoundOperation call, string slot, ILInstruction instruction,
+        private Expression DispatchWithFallback(BoundDispatchCall call, string slot, ILInstruction instruction,
             Func<Expression[], Expression> carrier)
         {
             var children = instruction.Children;
-            var slotArity = call switch
-            {
-                BoundCall bound => bound.SlotArity,
-                BoundRuntimeCall runtime => runtime.SlotArity,
-                _ => throw new InvalidOperationException($"Unexpected dispatch {call.GetType().Name}.")
-            };
-            var split = slotArity > 0 ? slotArity : children.Length;
+            var split = call.SlotArity > 0 ? call.SlotArity : children.Length;
             var operands = new Expression[children.Length];
             for (var i = 0; i < children.Length; i++) operands[i] = Lower(children[i]);
             // 两个分支都在探测成功求值以后执行，复用已冻结的接收者即可。
@@ -155,8 +184,7 @@ public static partial class JsEmitter
             var test = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, Member(receiver, slot)), Literal("function"));
             var user = Invoke(method, operands[1..split]);
             var native = carrier(split < children.Length ? operands[split..] : operands);
-            return Clone(Conditional(test, user, native), call is BoundCall { CloneReturn: true } or
-                BoundRuntimeCall { CloneReturn: true });
+            return Clone(Conditional(test, user, native), call.CloneReturn);
         }
 
         private Expression[] Arguments(Instruction instruction, int first, Expression? last = null)

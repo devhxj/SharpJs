@@ -86,4 +86,6 @@ public static class A
         if (reset) B.Cached = null;
         return B.Cached ??= value;
     }
+
+    public static long Price(int amount) => B.Apply((a, b) => a + b, B.Quote(amount), B.Opening) + B.Quote((long)amount);
 }

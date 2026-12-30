@@ -48,21 +48,33 @@ internal static class ExceptionConstructors
         var message = -1;
         var inner = -1;
         var parameter = -1;
-        foreach (var p in parameters)
-        {
-            if (p.ParameterType == typeof(string) && p.Name == "message" && message < 0) message = p.Position;
-            else if (p.ParameterType == typeof(Exception) && inner < 0) inner = p.Position;
-            else if (p.ParameterType == typeof(string) && p.Name == "paramName" && parameter < 0) parameter = p.Position;
-            else throw new InvalidDataException($"Unsupported exception parameter {p} on {type}.");
-        }
-
-        // A null message and a parameterless call need not yield the same text.
-        // No user or producer assembly is loaded or executed by this probe.
+        // 只调用显式登记且已核实来源的 CoreLib 构造器。一次只给一个形参非空值，
+        // 可区分同为 (string, string) 却次序相反的 ArgumentException 和 ArgumentNullException。
+        // 参数名可被省略或重命名。不能用它推断运行时角色，也不能静默接受未知的消息加工。
         var previous = CultureInfo.CurrentUICulture;
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
-            var sample = (Exception)constructor.Invoke(new object?[parameters.Length]);
+            var values = new object?[parameters.Length];
+            var sample = (Exception)constructor.Invoke(values);
+            foreach (var p in parameters)
+            {
+                const string text = "SharpJs constructor argument";
+                object value = p.ParameterType == typeof(string) ? text :
+                    p.ParameterType == typeof(Exception) ? new Exception(text) :
+                    throw new InvalidDataException($"Unsupported exception parameter {p} on {type}.");
+                values[p.Position] = value;
+                var probe = (Exception)constructor.Invoke(values);
+                values[p.Position] = null;
+                if (value is Exception && ReferenceEquals(probe.InnerException, value) && inner < 0)
+                    inner = p.Position;
+                else if (value is string && probe is ArgumentException { ParamName: text } && parameter < 0)
+                    parameter = p.Position;
+                else if (value is string && probe.Message == text && message < 0)
+                    message = p.Position;
+                else
+                    throw new InvalidDataException($"Unsupported exception argument at position {p.Position} on {type}.");
+            }
             return new([.. chain], sample.Message, message, inner, parameter);
         }
         finally

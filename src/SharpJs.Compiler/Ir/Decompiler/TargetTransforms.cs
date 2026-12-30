@@ -67,6 +67,7 @@ internal static partial class MethodStructurer
                 function.Decisions.Add("snapshot: " + (temporary.LoadCount > 1 ? "multiple reads" : temporary.SnapshotReason));
         new DeclareVariables(function).Run(function.Body);
         new CopyFacts(function).Run();
+        new LocalArrayAccess(function).Run();
         function.Complete("PlaceDeclarations");
         AssignVariableNames.Run(function);
         function.Complete(nameof(AssignVariableNames));

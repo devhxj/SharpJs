@@ -13,13 +13,14 @@ internal static class EnumModule
     {
         RuntimeModule.EnsureNotNull(receiver);
         if (JsRuntime.IsNullish(flag)) throw new ArgumentNullException("flag");
-        if (!RuntimeModule.IsBoxOf(flag, JsRuntime.GetText(receiver, "$type")))
+        if (!RuntimeModule.IsBoxOf(flag, MetadataModule.Read(receiver).TypeName))
             throw new ArgumentException("The flag must be of the same enum type.");
         var bits = RuntimeModule.ReadBox(receiver);
         var mask = RuntimeModule.ReadBox(flag);
-        // JS 对 Number 的按位运算产生有符号 i4，UInt32 高位掩码也要用同一表示。
-        if (JsRuntime.Equal(JsRuntime.TypeOf(mask), "number")) mask = JsRuntime.SignedNumber(mask);
-        return JsRuntime.ContainsBits(bits, mask);
+        // 同类型的两个箱共用一份位宽。JS 对 number 做 & 会丢掉高 32 位。
+        int width = JsRuntime.GetInt32(MetadataModule.Read(receiver).EnumMap, "width");
+        return JsRuntime.ContainsBits(BigInt.AsUintN(width, JsRuntime.ToBigInt(bits)),
+            BigInt.AsUintN(width, JsRuntime.ToBigInt(mask)));
     }
 
     /// <summary>箱子只携带共享表的引用。格式化时读取当前值，保留 unbox 写回，不为每个箱子创建委托。</summary>
@@ -28,7 +29,7 @@ internal static class EnumModule
     {
         if (value is null) return null;
         var box = RuntimeModule.Box(JsRuntime.GetText(map, "type"), value, true);
-        JsRuntime.Set(box, "$enum", map);
+        MetadataModule.Define(box).EnumMap = map;
         return box;
     }
 

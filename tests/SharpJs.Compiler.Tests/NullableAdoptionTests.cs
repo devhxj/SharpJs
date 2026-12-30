@@ -7,6 +7,55 @@ namespace SharpJs.Compiler.Tests;
 public sealed class NullableAdoptionTests : TranslationTest
 {
     [Fact]
+    public async Task UserOperatorsKeepNullPropagationAndOperandEvaluation()
+    {
+        var result = Compile("""
+            using System;
+            using SharpJs.Web;
+            public readonly struct Meter
+            {
+                public readonly int Value;
+                public Meter(int value) => Value=value;
+                public static Meter operator +(Meter a, Meter b) => new Meter(a.Value+b.Value);
+                public static Meter operator -(Meter a) => new Meter(-a.Value);
+            }
+            [Chunk("probe.js")]
+            public static class Api
+            {
+                private static int order;
+                private static Meter? Capture(int id, Meter? n) { order = order*10+id; return n; }
+                public static int Add(Meter? a,Meter? b)
+                {
+                    order=0;
+                    var sum = Capture(1, a) + Capture(2, b);
+                    return (sum?.Value ?? -1)*100 + order;
+                }
+                public static int Negate(Meter? a) => (-a)?.Value ?? 99;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        Assert.Contains("op_Addition(", js);
+        Assert.Contains("op_UnaryNegation(", js);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                const e = Object.freeze({Value:3}), f = Object.freeze({Value:5});
+                assert.equal(p.Add(e, f), 812);
+                assert.equal(p.Add(null, f), -88);
+                assert.equal(p.Add(e, null), -88);
+                assert.equal(p.Add(null, null), -88);
+                assert.equal(p.Negate(e), -3);
+                assert.equal(p.Negate(null), 99);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task PrimitiveComparersRespectNaNNullFalseAndPrecision()
     {
         var output = await RunAsync("""
@@ -27,10 +76,10 @@ public sealed class NullableAdoptionTests : TranslationTest
             process.stdout.write(JSON.stringify([
                 Flags(-1,-1), Flags(0,-1), Flags(0,0), Flags(0,1), Flags(1,0),
                 Float(NaN,NaN), Float(-Infinity,NaN), Float(NaN,Infinity), Float(0,-0),
-                Long(9007199254740993n,9007199254740992n)
+                Long(2 ** 53 + 1, 2 ** 53), Long(2 ** 53 - 1, 2 ** 53)
             ]));
             """);
-        Assert.Equal("[1,10,1,-10,10,1,10,-10,1,1]", output);
+        Assert.Equal("[1,10,1,-10,10,1,10,-10,1,0,-1]", output);
     }
 
     [Fact]
@@ -121,7 +170,7 @@ public sealed class NullableAdoptionTests : TranslationTest
             import { IntHasValue, IntValue, IntDefault, IntDefaultWithValue, BoolHasValue, BoolValue, BoolDefault, Defaults } from "./nullable.mjs";
             function capture(fn) {
               try { return fn(); }
-              catch (error) { return error.$type || error.name; }
+              catch (error) { return error.name; }
             }
             process.stdout.write(JSON.stringify([
               capture(() => IntHasValue(false, 7)),
@@ -259,7 +308,7 @@ public sealed class NullableAdoptionTests : TranslationTest
             import { UnprotectedValue, ValueThenEffect, EffectThenValue } from "./nullable-order.mjs";
             function capture(fn) {
               try { return fn(); }
-              catch (error) { return error.$type || error.name; }
+              catch (error) { return error.name; }
             }
             process.stdout.write(JSON.stringify([
               capture(() => UnprotectedValue(true)),

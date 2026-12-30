@@ -8,7 +8,7 @@ namespace SharpJs.BCL;
 /// 加减在较大标度上对齐，乘法相加标度。中间结果保持完整精度，最后才调用 CreateDecimal。
 /// 显式转换为整数时先用 BigInt 除法向零截断，再检查目标范围。
 /// </remarks>
-[Jazor(Op.Allowed, "System.Decimal")]
+[Jazor(Op.Allowed, "System.Decimal", Carrier = ValueCarrier.Decimal)]
 [SharpJs.Web.Chunk("bcl/DecimalModule.js")]
 internal static partial class DecimalModule
 {
@@ -40,13 +40,10 @@ internal static partial class DecimalModule
     public static object? _01c3eef23f897238(object? value) => CreateDecimal(JsRuntime.ToBigInt(value), 0);
 
     [Jazor(Op.Import, "instance void System.Decimal::.ctor(int64)", DifferentialCase = "DecimalOps.NewLong")]
-    public static object? _b2e995ba32841283(object? x)
-    {
-        return CreateDecimal(JsRuntime.ToBigInt(x), 0);
-    }
+    public static object? _b2e995ba32841283(double x) => CreateDecimal(NumericModule.SignedBits(x), 0);
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Implicit(int64)", DifferentialCase = "DecimalOps.FromLong")]
-    public static object? _b80c1f7bf940487e(object? value) => CreateDecimal(JsRuntime.ToBigInt(value), 0);
+    public static object? _b80c1f7bf940487e(double value) => CreateDecimal(NumericModule.SignedBits(value), 0);
 
     [Jazor(Op.Import, "instance void System.Decimal::.ctor(uint32)", DifferentialCase = "DecimalOps.NewUInt")]
     public static object? _3827970dc0a49d89(object? x)
@@ -60,13 +57,13 @@ internal static partial class DecimalModule
         CreateDecimal(BigInt.From(JsRuntime.ToUInt32(JsRuntime.ToNumber(value))), 0);
 
     [Jazor(Op.Import, "instance void System.Decimal::.ctor(uint64)", DifferentialCase = "DecimalOps.NewULong")]
-    public static object? _02919806e2647430(BigInt x)
+    public static object? _02919806e2647430(double x)
     {
-        return CreateDecimal(BigInt.AsUintN(64, x), 0);
+        return CreateDecimal(NumericModule.UnsignedBits(x), 0);
     }
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Implicit(uint64)", DifferentialCase = "DecimalOps.FromULong")]
-    public static object? _bc792b118e962daa(BigInt value) => CreateDecimal(BigInt.AsUintN(64, value), 0);
+    public static object? _bc792b118e962daa(double value) => _02919806e2647430(value);
 
     [Jazor(Op.Import, "instance void System.Decimal::.ctor(int32, int32, int32, bool, uint8)", DifferentialCase = "DecimalOps.Parts")]
     public static object? _de68b8617a069e13(object? lo, object? mid, object? hi, bool isNeg, int scale)
@@ -78,33 +75,33 @@ internal static partial class DecimalModule
         var midValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(mid));
         var hiValue = JsRuntime.ToUInt32(JsRuntime.ToNumber(hi));
         var mag = (BigInt.From(hiValue) << 64) | (BigInt.From(midValue) << 32) | BigInt.From(loValue);
-        return CreateDecimal(isNeg ? -mag : mag, scale);
+        return CreateDecimal(isNeg ? -mag : mag, scale, isNeg);
     }
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Addition(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Add")]
-    public static object? _706c89c107aeb3d3(object? a, object? b)
-    {
-        var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
-        var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
-        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
-        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
-        var s = sa >= sb ? sa : sb;
-        var scaledA = av * BigInt.Pow(BigInt.From(10), BigInt.From(s - sa));
-        var scaledB = bv * BigInt.Pow(BigInt.From(10), BigInt.From(s - sb));
-        return CreateDecimal(scaledA + scaledB, s);
-    }
+    public static object? AddDecimal(object? a, object? b) => AddOrSubtract(a, b, false);
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Subtraction(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Sub")]
-    public static object? _35c35e49975acb6b(object? a, object? b)
+    public static object? SubtractDecimal(object? a, object? b) => AddOrSubtract(a, b, true);
+
+    private static object? AddOrSubtract(object? a, object? b, bool subtract)
     {
         var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
         var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
-        var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
-        var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
-        var s = sa >= sb ? sa : sb;
-        var scaledA = av * BigInt.Pow(BigInt.From(10), BigInt.From(s - sa));
-        var scaledB = bv * BigInt.Pow(BigInt.From(10), BigInt.From(s - sb));
-        return CreateDecimal(scaledA - scaledB, s);
+        int sa = Scale(a), sb = Scale(b);
+        int scale = sa >= sb ? sa : sb;
+        var x = av * BigInt.Pow(BigInt.From(10), BigInt.From(scale - sa));
+        var y = bv * BigInt.Pow(BigInt.From(10), BigInt.From(scale - sb));
+        var sum = subtract ? x - y : x + y;
+        // 同标度抵消保留左符号。异标度时按 CLR 的对齐顺序，非零抵消取
+        // 放大前的低标度操作数，两个零则沿用高标度操作数的符号。
+        bool negativeZero = false;
+        if (BigInt.Equal(sum, BigInt.Zero))
+        {
+            bool useRight = BigInt.Equal(av, BigInt.Zero) ? sa < sb : sa > sb;
+            negativeZero = useRight ? IsNegative(b) != subtract : IsNegative(a);
+        }
+        return CreateDecimal(sum, scale, negativeZero);
     }
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Multiply(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Mul")]
@@ -114,7 +111,7 @@ internal static partial class DecimalModule
         var bv = JsRuntime.GetBigInt(b, DecimalLayout.Coefficient);
         var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
         var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
-        return CreateDecimal(av * bv, sa + sb);
+        return CreateDecimal(av * bv, sa + sb, IsNegative(a) != IsNegative(b));
     }
 
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_Division(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Div")]
@@ -126,7 +123,7 @@ internal static partial class DecimalModule
         var sb = JsRuntime.GetInt32(b, DecimalLayout.Scale);
         if (BigInt.Equal(bv, BigInt.Zero))
             throw new DivideByZeroException();
-        var neg = (av < BigInt.Zero) != (bv < BigInt.Zero);
+        var neg = IsNegative(a) != IsNegative(b);
         var absA = av < BigInt.Zero ? -av : av;
         var absB = bv < BigInt.Zero ? -bv : bv;
         var s = DecimalLayout.MaxScale;
@@ -149,15 +146,16 @@ internal static partial class DecimalModule
             q = q / BigInt.From(10);
             s -= 1;
         }
-        return CreateDecimal(neg ? -q : q, s);
+        return CreateDecimal(neg ? -q : q, s, neg);
     }
 
+    [Jazor(Op.Import, "System.Decimal System.Decimal::Negate(System.Decimal)", DifferentialCase = SignCase)]
     [Jazor(Op.Import, "System.Decimal System.Decimal::op_UnaryNegation(System.Decimal)", DifferentialCase = "DecimalOps.Neg")]
     public static object? _da0c2570277630e6(object? a)
     {
         var av = JsRuntime.GetBigInt(a, DecimalLayout.Coefficient);
         var sa = JsRuntime.GetInt32(a, DecimalLayout.Scale);
-        return CreateDecimal(-av, sa);
+        return CreateDecimal(-av, sa, !IsNegative(a));
     }
 
     [Jazor(Op.Import, "bool System.Decimal::op_Equality(System.Decimal, System.Decimal)", DifferentialCase = "DecimalOps.Compare")]
@@ -196,6 +194,7 @@ internal static partial class DecimalModule
         return CompareDecimal(a, b) >= 0;
     }
 
+    [Jazor(Op.Import, "int32 System.Decimal::ToInt32(System.Decimal)", DifferentialCase = RoundingCase)]
     [Jazor(Op.Import, "int32 System.Decimal::op_Explicit(System.Decimal)", DifferentialCase = "DecimalOps.ToInt")]
     public static int _87bb8767b60b19b0(object? d)
     {
@@ -208,19 +207,21 @@ internal static partial class DecimalModule
     }
 
     [Jazor(Op.Import, "int64 System.Decimal::op_Explicit(System.Decimal)", DifferentialCase = "DecimalOps.ToLong")]
-    public static BigInt _64bfd71b3ca51c19(object? d)
+    public static double _64bfd71b3ca51c19(object? d)
     {
         var v = JsRuntime.GetBigInt(d, DecimalLayout.Coefficient);
         var s = JsRuntime.GetInt32(d, DecimalLayout.Scale);
         var t = v / BigInt.Pow(BigInt.From(10), BigInt.From(s));
         if (t < BigInt.Int64Min || t > BigInt.Int64Max)
             throw new OverflowException(FrameworkResources.Overflow_Int64);
-        return BigInt.AsIntN(64, t);
+        return BigInt.ToNumber(t);
     }
 
+    [Jazor(Op.Import, "float64 System.Decimal::ToDouble(System.Decimal)", DifferentialCase = SignCase)]
     [Jazor(Op.Import, "float64 System.Decimal::op_Explicit(System.Decimal)", DifferentialCase = "DecimalOps.ToDouble")]
     public static double _da4461a69ca58341(object? d)
     {
+        if (JsRuntime.GetBoolean(d, DecimalLayout.NegativeZero)) return -0d;
         return JsRuntime.ToNumber(DecimalToString(d));
     }
 }

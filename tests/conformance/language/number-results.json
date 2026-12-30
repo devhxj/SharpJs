@@ -1,0 +1,14 @@
+[
+  {"Source":"audit/numeric/GenericWidths.cs","Input":3,"CoreClr":536821828,"JavaScript":536821827,"Reason":"The low bits at 2^63 disappear before conversion to float."},
+  {"Source":"audit/numeric/GenericWidths.cs","Input":1,"CoreClr":-2147483394,"JavaScript":-2147483395,"Reason":"The low bits at 2^63 disappear before conversion to float."},
+  {"Source":"audit/numeric/GenericWidths.cs","Input":2,"CoreClr":1073709184,"JavaScript":1073709183,"Reason":"The low bits at 2^63 disappear before conversion to float."},
+  {"Source":"audit/numeric/GenericWidths.cs","Input":255,"CoreClr":66178,"JavaScript":66177,"Reason":"The low bits at 2^63 disappear before conversion to float."},
+  {"Source":"audit/numeric/GenericWidths.cs","Input":256,"CoreClr":-131077,"JavaScript":-131078,"Reason":"The low bits at 2^63 disappear before conversion to float."},
+  {"Source":"enums/BoxedEnumText.cs","Input":-1,"CoreClr":["Tuesday","Tuesday","Tuesday","Tuesday","Tuesday","2","other","AlsoTwo","-1","-1","-1","-1","Low, High","Low, High","Low, High","Low, High","Low, High"],"JavaScript":["Tuesday","Tuesday","Tuesday","Tuesday","Tuesday","2","other","AlsoTwo","-1","-1","-1","-1","High","High","High","High","High"],"Reason":"The low flag rounds away next to the high flag in the stored number."},
+  {"Source":"m13-numeric/M13BinaryOps.cs","Input":-1,"CoreClr":-1216907539,"JavaScript":-1216907197,"Reason":"Unsigned division of the all-ones slot yields a quotient above 2^53 before the XOR."},
+  {"Source":"m13-numeric/M13WideOperators.cs","Input":-1,"CoreClr":-536870906,"JavaScript":-536870905,"Reason":"The checked result -2^63 + 1 rounds to -2^63 before narrowing."},
+  {"Source":"m13-values/M13EnumComposite.cs","Input":-1,"CoreClr":1,"JavaScript":0,"Reason":"The two low flags round away at 2^63."},
+  {"Source":"m15-numeric/M15SingleRounding.cs","Input":3,"CoreClr":415,"JavaScript":400,"Reason":"The first rounding at 2^60 lands on a tie before conversion to float."},
+  {"Source":"m15-numeric/M15SingleRounding.cs","Input":1,"CoreClr":415,"JavaScript":400,"Reason":"The first rounding at 2^60 lands on a tie before conversion to float."},
+  {"Source":"m15-numeric/M15SingleRounding.cs","Input":2,"CoreClr":415,"JavaScript":400,"Reason":"The first rounding at 2^60 lands on a tie before conversion to float."}
+]

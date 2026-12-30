@@ -1,0 +1,101 @@
+using Acornima;
+using Acornima.Ast;
+using SharpJs.Compiler.Bindings;
+using Xunit;
+
+namespace SharpJs.Compiler.Tests;
+
+public sealed class InlineTemplateTests
+{
+    [Theory]
+    [InlineData("Number.isNaN()")]
+    [InlineData("a => Number.isNaN(a)")]
+    [InlineData("a || b")]
+    public void AliasMustNameACallableReference(string source)
+    {
+        Assert.False(InlineTemplate.TryParse(source, 1, out _, out var error, alias: true));
+        Assert.Contains("别名", error);
+    }
+
+    [Fact]
+    public void AliasAndDirectCallAgreeOnTheExactNaNPredicate()
+    {
+        Assert.True(InlineTemplate.TryParse("Number.isNaN", 1, out var alias, out var error, alias: true), error);
+        Assert.True(Parse("Number.isNaN(__arg1)").SameOperation(alias));
+        foreach (var source in new[]
+        {
+            "Number.isNaN", "isNaN(__arg1)", "globalThis.Number.isNaN(__arg1)", "Math.isNaN(__arg1)",
+            "Number.isFinite(__arg1)", "Number['isNaN'](__arg1)", "Number?.isNaN(__arg1)",
+            "Number.isNaN?.(__arg1)", "Number.isNaN(__arg1, __arg2)", "Number.isNaN(+__arg1)", "Number.isNaN(__arg2)"
+        })
+            Assert.False(Parse(source).SameOperation(alias), source);
+    }
+
+    [Fact]
+    public void ProofComparisonRequiresTheSameOperatorAndArguments()
+    {
+        var expected = Parse("(__arg1 ?? '') + (__arg2 ?? '')");
+        Assert.True(expected.SameOperation(Parse(StringExpressions.Concat)));
+        foreach (var source in new[]
+        {
+            "(__arg1 ?? 0) + (__arg2 ?? '')", "(__arg1 ?? '') + (__arg2 ?? 'x')",
+            "(__arg1 || '') + (__arg2 ?? '')", "(__arg2 ?? '') + (__arg1 ?? '')",
+            "(__arg1 ?? '') - (__arg2 ?? '')", "(__arg1 ?? '') + __arg2"
+        })
+            Assert.False(expected.SameOperation(Parse(source)), source);
+        var unsupported = Parse("x => x");
+        Assert.False(unsupported.SameOperation(unsupported));
+        Assert.Throws<InvalidDataException>(() => InlineTemplate.Required("__arg2", 1));
+    }
+
+    [Fact]
+    public void CharacterReadRequiresBothInt32CoercionsAndTheOriginalOperands()
+    {
+        const string read = "__arg1.charCodeAt(__arg2 | 0)";
+        Assert.True(Parse(read + " | 0").SameOperation(Parse(StringExpressions.Character)));
+        foreach (var source in new[]
+        {
+            read, read + " & 0", read + " | x", read + " | 1", "__arg1 | 0", "charCodeAt(__arg2 | 0) | 0",
+            "__arg1['charCodeAt'](__arg2 | 0) | 0", "__arg1?.charCodeAt(__arg2 | 0) | 0",
+            "text.value.charCodeAt(__arg2 | 0) | 0", "__arg2.charCodeAt(__arg2 | 0) | 0",
+            "__arg1.codePointAt(__arg2 | 0) | 0", "__arg1.charCodeAt(__arg2 | 0, 1) | 0",
+            "__arg1.charCodeAt(__arg2) | 0", "__arg1.charCodeAt(__arg2 & 0) | 0",
+            "__arg1.charCodeAt(+__arg2 | 0) | 0", "__arg1.charCodeAt(__arg1 | 0) | 0",
+            "__arg1.charCodeAt(__arg2 | index) | 0", "__arg1.charCodeAt(__arg2 | 1) | 0"
+        })
+            Assert.False(Parse(source).SameOperation(Parse(StringExpressions.Character)), source);
+    }
+
+    [Fact]
+    public void CapturedValuesAndComputedKeysAreCheckedButPropertyNamesAreLiteral()
+    {
+        const string declaration = "class { __arg9 = __arg1; [__arg2] = __arg; async load() { return await __arg1 } }";
+        var type = Parse(declaration);
+        var call = Assert.IsType<CallExpression>(type.Expand([new Identifier("read"), new Identifier("key")]));
+        Assert.IsType<ArrowFunctionExpression>(call.Callee);
+        Assert.False(InlineTemplate.TryParse(declaration, 1, out _, out var error));
+        Assert.Contains("__arg2", error);
+        Assert.False(InlineTemplate.TryParse("({[__arg2]: __arg1})", 1, out _, out error));
+        Assert.Contains("__arg2", error);
+        Assert.True(InlineTemplate.TryParse("({__arg2: __arg1, __argX: __arg1.__arg3})", 1, out _, out error), error);
+    }
+
+    [Fact]
+    public void DeferredTemplateLiteralsWithCallsAreEvaluatedOnceAtEntry()
+    {
+        var parser = new Parser();
+        var repeated = Parse("__arg1 + __arg1");
+        var simple = repeated.Expand([parser.ParseExpression("`value=${name}:${42}`")]);
+        Assert.IsAssignableFrom<BinaryExpression>(simple);
+        var effect = repeated.Expand([parser.ParseExpression("`value=${next()}`")]);
+        var call = Assert.IsType<CallExpression>(effect);
+        Assert.IsType<TemplateLiteral>(Assert.Single(call.Arguments));
+        Assert.IsType<ArrowFunctionExpression>(call.Callee);
+    }
+
+    private static InlineTemplate Parse(string source)
+    {
+        Assert.True(InlineTemplate.TryParse(source, 2, out var template, out var error), error);
+        return template;
+    }
+}

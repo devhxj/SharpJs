@@ -7,7 +7,7 @@ namespace SharpJs.BCL;
 
 /// <summary>执行动态站点选择的运算、转换与成员访问。</summary>
 [SharpJs.Web.Chunk("bcl/DynamicModule.js")]
-internal static class DynamicModule
+internal static partial class DynamicModule
 {
     private static System.Exception BinderError(string message)
     {
@@ -22,6 +22,11 @@ internal static class DynamicModule
         RuntimeModule.IsBoxOf(value, "System.Int32") ||
             JsRuntime.Equal(JsRuntime.TypeOf(value), "number") && JsRuntime.IsInteger(JsRuntime.ToNumber(value));
 
+    // CIL 在栈上用 i4 携带 bool。动态绑定必须在拆箱前用真实类型区分 false 和整数 0。
+    // char 等其余托管操作数继续使用原来的载荷，避免改变数值运算。
+    private static object? Operand(object? value) => RuntimeModule.IsBoxOf(value, "System.Boolean")
+        ? JsRuntime.LiftBool(JsRuntime.Truthy(RuntimeModule.ReadBox(value))) : RuntimeModule.Payload(value);
+
     private static object? IntResult(object? value, int flags)
     {
         var n = JsRuntime.ToNumber(value);
@@ -29,11 +34,38 @@ internal static class DynamicModule
         return JsRuntime.ToI32Object(n);
     }
 
+    // 所有定宽整数都使用 number。装箱类型决定算术宽度，不能用 typeof 或整数形状猜测。
+    private static bool IsWideOperand(object? source) => RuntimeModule.IsBoxOf(source, "System.Int64")
+        || RuntimeModule.IsBoxOf(source, "System.UInt64");
+
+    private static bool IsFloatingOperand(object? source, object? value) =>
+        RuntimeModule.IsBoxOf(source, "System.Double") || RuntimeModule.IsBoxOf(source, "System.Single") ||
+        !JsRuntime.IsInteger(JsRuntime.ToNumber(value));
+
+    private static double WideArithmetic(double a, double b, string operation, int flags)
+    {
+        var check = (flags & (int)CSharpBinderFlags.CheckedContext) != 0;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Add)) || JsRuntime.Equal(operation, nameof(ExpressionType.AddChecked)))
+            return check ? NumericModule.AddCheckedInt64(a, b) : a + b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Subtract)) || JsRuntime.Equal(operation, nameof(ExpressionType.SubtractChecked)))
+            return check ? NumericModule.SubtractCheckedInt64(a, b) : a - b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Multiply)) || JsRuntime.Equal(operation, nameof(ExpressionType.MultiplyChecked)))
+            return check ? NumericModule.MultiplyCheckedInt64(a, b) : a * b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Divide))) return NumericModule.DivideInt64(a, b);
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Modulo))) return NumericModule.RemainderInt64(a, b);
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.LeftShift))) return (long)a << (int)b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.RightShift))) return (long)a >> (int)b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.And))) return (long)a & (long)b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.Or))) return (long)a | (long)b;
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return (long)a ^ (long)b;
+        throw BinderError("Invalid binary operator.");
+    }
+
     [Jazor(Op.Import, RuntimeOp.DynamicBinary)]
     public static object? DynamicBinary(object? left, object? right, string operation, int flags)
     {
-        var a = RuntimeModule.Payload(left);
-        var b = RuntimeModule.Payload(right);
+        var a = Operand(left);
+        var b = Operand(right);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Equal))) return JsRuntime.LiftBool(JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.NotEqual))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Add)) && (RuntimeModule.IsString(a) || RuntimeModule.IsString(b)))
@@ -54,6 +86,8 @@ internal static class DynamicModule
             if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.LiftBool(!JsRuntime.StrictEquals(a, b));
             throw BinderError("Invalid boolean operation.");
         }
+        if ((IsWideOperand(left) || IsWideOperand(right)) && !IsFloatingOperand(left, a) && !IsFloatingOperand(right, b))
+            return JsRuntime.RawNumber(WideArithmetic(JsRuntime.ToNumber(a), JsRuntime.ToNumber(b), operation, flags));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.And))) return JsRuntime.BitAnd(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Or))) return JsRuntime.BitOr(a, b);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.ExclusiveOr))) return JsRuntime.BitXor(a, b);
@@ -86,12 +120,13 @@ internal static class DynamicModule
     [Jazor(Op.Import, RuntimeOp.DynamicUnary)]
     public static object? DynamicUnary(object? operand, string operation, int flags)
     {
-        var value = RuntimeModule.Payload(operand);
+        var value = Operand(operand);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Not))) return JsRuntime.LiftBool(DynamicIsFalse(value) != 0);
         if (JsRuntime.Equal(operation, nameof(ExpressionType.UnaryPlus))) return value;
-        if (JsRuntime.Equal(operation, nameof(ExpressionType.OnesComplement))) return JsRuntime.BitXor(value, JsRuntime.SignedNumber(-1));
+        // 常量从数值形参进入 JS。走 object 形参会先装箱，Number(box) 再截断会把 ±1 变成 0。
+        if (JsRuntime.Equal(operation, nameof(ExpressionType.OnesComplement))) return JsRuntime.BitXor(value, JsRuntime.ToI32Object(-1));
         if (JsRuntime.Equal(operation, nameof(ExpressionType.Increment)) || JsRuntime.Equal(operation, nameof(ExpressionType.Decrement)))
-            return DynamicBinary(operand, JsRuntime.SignedNumber(1), JsRuntime.Equal(operation, nameof(ExpressionType.Increment)) ? nameof(ExpressionType.Add) : nameof(ExpressionType.Subtract), flags);
+            return DynamicBinary(operand, JsRuntime.ToI32Object(1), JsRuntime.Equal(operation, nameof(ExpressionType.Increment)) ? nameof(ExpressionType.Add) : nameof(ExpressionType.Subtract), flags);
         if (!JsRuntime.Equal(operation, nameof(ExpressionType.Negate)) && !JsRuntime.Equal(operation, nameof(ExpressionType.NegateChecked))) throw BinderError("Invalid unary operator.");
         var result = JsRuntime.Negated(value);
         return IsInt32Operand(operand) ? IntResult(result, flags) : result;
@@ -100,7 +135,7 @@ internal static class DynamicModule
     [Jazor(Op.Import, RuntimeOp.DynamicIsTrue)]
     public static int DynamicIsTrue(object? value)
     {
-        var payload = RuntimeModule.Payload(value);
+        var payload = Operand(value);
         if (!JsRuntime.Equal(JsRuntime.TypeOf(payload), "boolean")) throw BinderError("Expected a Boolean.");
         return JsRuntime.Truthy(payload) ? 1 : 0;
     }
@@ -108,140 +143,27 @@ internal static class DynamicModule
     [Jazor(Op.Import, RuntimeOp.DynamicIsFalse)]
     public static int DynamicIsFalse(object? value) => 1 - DynamicIsTrue(value);
 
+    /// <summary>目标签名由编译器闭合。隐式转换和参数绑定共享来源表，显式转换另允许数值窄化。</summary>
     [Jazor(Op.Import, RuntimeOp.DynamicConvert)]
-    public static object? DynamicConvert(object? value, string tag, int flags)
+    public static object? DynamicConvert(object? value, string tag, int flags, int storage, Array<string>? sources)
     {
-        if (JsRuntime.Equal(tag, "System.Object")) return value;
-        var item = RuntimeModule.Payload(value);
-        if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(DynamicIsTrue(item) != 0);
-        if (JsRuntime.Equal(tag, "System.String") && (JsRuntime.IsNullish(item) || RuntimeModule.IsString(item))) return item;
-        if (JsRuntime.Equal(JsRuntime.TypeOf(item), "number") || JsRuntime.Equal(JsRuntime.TypeOf(item), "bigint"))
+        if (JsRuntime.IsNullish(value))
         {
-            if (JsRuntime.Equal(tag, "System.Int32")) return IntResult(JsRuntime.Truncated(item), flags);
-            if (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single")) return JsRuntime.NumericValue(item);
-            if (JsRuntime.Equal(tag, "System.Int64")) return JsRuntime.ToBigInt(item);
+            if (storage != (int)DynamicStorage.Value) return null;
+            throw BinderError("Null cannot be converted to a non-nullable value.");
         }
-        if (JsRuntime.IsNotNullish(value) && JsRuntime.StrictEquals(JsRuntime.Get(value, "$type"), tag)) return value;
+        if (storage == (int)DynamicStorage.Reference)
+        {
+            if (RuntimeModule.IsInstance(value, tag, sources) != null) return value;
+            throw BinderError("Invalid dynamic reference conversion.");
+        }
+        var source = ArgumentType(value, null);
+        var item = Operand(value);
+        if (JsRuntime.Equal(source, tag)) return RuntimeModule.Clone(item);
+        if (IsNumber(source) && IsNumber(tag) &&
+            ((flags & (int)CSharpBinderFlags.ConvertExplicit) != 0 || sources != null && JsRuntime.ArrayIncludes(sources, source)))
+            return ConvertNumber(item, source, tag, (flags & (int)CSharpBinderFlags.CheckedContext) != 0);
         throw BinderError("Invalid dynamic conversion.");
     }
 
-    private static object? FindMember(object? receiver, string name, int arity)
-    {
-        var prefix = JsRuntime.Concat2(name, "__");
-        var type = receiver;
-        while (JsRuntime.IsNotNullish(type))
-        {
-            var names = JsRuntime.OwnNames(type);
-            for (int i = 0; i < names.Length; i++)
-            {
-                var key = names[i];
-                if (!JsRuntime.StartsWithName(key, prefix) && !JsRuntime.Equal(key, name)) continue;
-                var method = JsRuntime.Get(type, key);
-                if (JsRuntime.Callable(method) && JsRuntime.Length(method) == arity) return method;
-            }
-            type = JsRuntime.Prototype(type);
-        }
-        return null;
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicGetMember)]
-    public static object? DynamicGetMember(object? target, string name, string field, string staticField)
-    {
-        if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
-        if (JsRuntime.Equal(name, "Length") && (JsRuntime.IsArray(target) || JsRuntime.IsTypedArray(target) || RuntimeModule.IsString(target)))
-            return JsRuntime.ToI32Object(JsRuntime.Length(target));
-        if (JsRuntime.HasProperty(target, field)) return JsRuntime.Get(target, field);
-        if (JsRuntime.HasProperty(target, staticField)) return JsRuntime.Get(target, staticField);
-        var getter = JsRuntime.Concat2(JsRuntime.Concat2("get_", field), "__");
-        if (JsRuntime.HasProperty(target, getter)) return JsRuntime.InvokeMethod0(target, getter);
-        throw BinderError(JsRuntime.Concat2("Unknown dynamic member ", name));
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicSetMember)]
-    public static object? DynamicSetMember(object? target, string name, string field, string staticField, object? value)
-    {
-        if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
-        if (JsRuntime.HasProperty(target, field)) JsRuntime.Set(target, field, RuntimeModule.Payload(value));
-        else if (JsRuntime.HasProperty(target, staticField)) JsRuntime.Set(target, staticField, RuntimeModule.Payload(value));
-        else
-        {
-            var setter = FindMember(target, JsRuntime.Concat2("set_", field), 1);
-            if (JsRuntime.IsNullish(setter)) throw BinderError(JsRuntime.Concat2("Unknown dynamic member ", name));
-            JsRuntime.ApplyMember(setter, target, JsRuntime.ArrayFilled(1, RuntimeModule.Payload(value)));
-        }
-        return value;
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicGetIndex)]
-    public static object? DynamicGetIndex(object? target, object? indices)
-    {
-        if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
-        if (JsRuntime.Length(indices) == 1)
-        {
-            var key = RuntimeModule.Payload(JsRuntime.GetIndex(indices, 0));
-            if (JsRuntime.IsArray(target) || JsRuntime.IsTypedArray(target)) return ArrayModule.GetArrayElement(target, key, true);
-            if (RuntimeModule.IsString(target)) return JsRuntime.ToI32Object(JsRuntime.CharCodeAt(target, JsRuntime.ToInt32(JsRuntime.ToNumber(key))));
-            if (JsRuntime.HasProperty(target, JsRuntime.ObjectText(key))) return JsRuntime.IndexRead(target, key);
-        }
-        return DynamicInvokeMember(target, "get_Item", "get_Item", "", null, indices, 0);
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicSetIndex)]
-    public static object? DynamicSetIndex(object? target, object? indices, object? value)
-    {
-        if (JsRuntime.IsNullish(target)) throw BinderError("Null dynamic receiver.");
-        var count = JsRuntime.Length(indices);
-        if (count == 1 && (JsRuntime.IsArray(target) || JsRuntime.IsTypedArray(target)))
-            ArrayModule.SetArrayElement(target, RuntimeModule.Payload(JsRuntime.GetIndex(indices, 0)), RuntimeModule.Payload(value), true);
-        else
-        {
-            JsRuntime.SetIndex(indices, count, value);
-            DynamicInvokeMember(target, "set_Item", "set_Item", "", null, indices, 0);
-        }
-        return value;
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicRegisterType)]
-    public static void DynamicRegisterType(string name, object? type) =>
-        JsRuntime.Set(RuntimeModule.TypeHandle(name), "$class", type);
-
-    private static object? DynamicArguments(object? args)
-    {
-        var values = JsRuntime.NewArray();
-        for (int i = 0; i < JsRuntime.Length(args); i++)
-            JsRuntime.SetIndex(values, i, RuntimeModule.Payload(JsRuntime.GetIndex(args, i)));
-        return values;
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicInvokeMember)]
-    public static object? DynamicInvokeMember(object? target, string name, string methodBase, string typeArguments,
-        string? staticTag, object? args, int flags)
-    {
-        var receiver = staticTag == null ? target : JsRuntime.Get(RuntimeModule.TypeHandle(staticTag), "$class");
-        if (JsRuntime.IsNullish(receiver)) throw BinderError("Null dynamic receiver.");
-        if (RuntimeModule.IsString(receiver))
-        {
-            if (JsRuntime.Equal(name, "ToUpper")) return JsRuntime.ToUpperCase(JsRuntime.ObjectText(receiver));
-            if (JsRuntime.Equal(name, "ToLower")) return JsRuntime.ToLowerCase(JsRuntime.ObjectText(receiver));
-            if (JsRuntime.Equal(name, "Trim")) return JsRuntime.Trim(JsRuntime.ObjectText(receiver));
-        }
-        var method = FindMember(receiver, methodBase, JsRuntime.Length(args));
-        if (JsRuntime.IsNullish(method)) throw BinderError(JsRuntime.Concat2("Missing dynamic method ", name));
-        return JsRuntime.ApplyMember(method, receiver, DynamicArguments(args));
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicInvokeConstructor)]
-    public static object? DynamicInvokeConstructor(string typeTag, object? args, int flags) =>
-        DynamicInvokeMember(null, ".ctor", "$new", "", typeTag, args, flags);
-
-    [Jazor(Op.Import, RuntimeOp.DynamicInvoke)]
-    public static object? DynamicInvoke(object? target, object? args)
-    {
-        if (!JsRuntime.Callable(target)) throw BinderError("Expected a delegate.");
-        return JsRuntime.ApplyMember(target, null, DynamicArguments(args));
-    }
-
-    [Jazor(Op.Import, RuntimeOp.DynamicIsEvent)]
-    public static int DynamicIsEvent(object? target, string name) =>
-        JsRuntime.IsNotNullish(FindMember(target, JsRuntime.Concat2("add_", name), 1)) ? 1 : 0;
 }

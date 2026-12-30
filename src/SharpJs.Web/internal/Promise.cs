@@ -12,7 +12,7 @@ namespace SharpJs.Web;
 /// JavaScript Promise 的实例形状，用于 <c>then</c>、<c>catch</c> 和 <c>finally</c>；该桥接接口被刻意隐藏，
 /// 使编辑器补全聚焦于 <see cref="Promise"/> 等运行时宿主。
 /// </summary>
-[Realm]
+[Realm, Wire("Promise")]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IPromise
 {
@@ -210,7 +210,7 @@ public interface IPromise
 /// This is a bridge contract, so it stays hidden from normal editor completion.
 /// 带兑现值类型标注的 JavaScript Promise 实例形状；它是桥接契约，故对正常编辑器补全隐藏。
 /// </summary>
-[Realm]
+[Realm, Wire("Promise")]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IPromise<T> : IPromise
 {

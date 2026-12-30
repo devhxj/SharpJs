@@ -15,7 +15,7 @@
 
 ## 变换边界
 
-1. **先核对操作身份。** [BindingFacts](Analysis/BindingFacts.cs) 将实现证明绑定到实际使用的绑定行。[局部函数发现](Recovery/LocalFunctions.cs) 通过 `CompilerGeneratedName.TryLocalFunction` 提取候选名，再结合 [ILSpy 使用点](Recovery/MethodUseSites.cs) 和 [栈槽验证](../Binding/LocalFunctionVerification.cs) 决定是否允许嵌套。
+1. **先核对操作身份。** [BindingFacts](Analysis/BindingFacts.cs) 将实现证明绑定到实际使用的绑定行。[局部函数发现](Recovery/LocalFunctions.cs) 通过 `CompilerGeneratedName.TryDecodeMethod` 提取候选名，再结合 [ILSpy 声明和捕获](Recovery/MethodUseSites.cs) 与 [模块调用和取址](../Binding/LocalFunctionVerification.cs) 决定能否嵌套。移除闭包帧还需证明入口初始化支配读取，且没有捕获值写回或地址逃逸。
 2. **按执行位置计数。** `Blocks` 供块内改写使用。结构恢复后，分支和循环可能已接管原块出口，重复访问出口会放大读取次数。[变量分析](Analysis/VariableAnalysis.cs) 与 [声明放置](Analysis/DeclareVariables.cs) 都从 `Body` 出发。新增区域时同时检查词法遍历、[子区域重写](Transforms/RewriteChildren.cs) 和发射器。
 3. **保持求值与存储语义。** [重排判断](Analysis/SemanticHelper.cs) 考虑异常、写入和取址别名。短路右侧只能在原分支执行。改变定义、读点或取址后，在依赖计数的下一阶段前重算。[副本合并](Transforms/CopyFacts.cs) 只能使用本次重算的字段接收者证据。
 4. **保留异常和恢复顺序。** [异常计划](Analysis/ExceptionRegions.cs) 区分过滤器搜索和清理展开。`ProtocolSite` 使用验证图块编号和 IL 偏移。多个 await 可以复用同一字段，必须同时匹配挂起分支和唯一返回当前 GetResult 的恢复块。

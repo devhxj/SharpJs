@@ -248,7 +248,7 @@ public sealed class WhiteListLookupTests
                     enc.OpCode(ILOpCode.Ret);
                 })], modulePath: "messages.js");
         });
-        using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
         var key = $"instance string System.{refused ?? "Exception"}::get_Message()";
         var result = ProducerFixture.Compile(set, refused == null ? null :
             new BindingTable([new BindingEntry(key, "", "blocked", Kind: BindingKind.Reject)]));
@@ -304,7 +304,7 @@ public sealed class WhiteListLookupTests
                 enc.OpCode(ILOpCode.Ret);
             })], modulePath: "messages.mjs");
         });
-        using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var dir = Path.GetDirectoryName(path)!;

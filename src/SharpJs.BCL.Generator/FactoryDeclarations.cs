@@ -15,11 +15,20 @@ internal static class FactoryDeclarations
             nameof(Expression.Convert), nameof(Expression.ConvertChecked), nameof(Expression.Lambda), nameof(Expression.Field),
             nameof(Expression.Add), nameof(Expression.AddChecked), nameof(Expression.Subtract), nameof(Expression.SubtractChecked),
             nameof(Expression.Multiply), nameof(Expression.MultiplyChecked), nameof(Expression.Divide), nameof(Expression.Modulo),
-            nameof(Expression.And), nameof(Expression.Or), nameof(Expression.ExclusiveOr))
+            nameof(Expression.And), nameof(Expression.Or), nameof(Expression.ExclusiveOr),
+            nameof(Expression.LeftShift), nameof(Expression.RightShift),
+            nameof(Expression.GreaterThan), nameof(Expression.GreaterThanOrEqual), nameof(Expression.LessThan),
+            nameof(Expression.LessThanOrEqual), nameof(Expression.Equal), nameof(Expression.NotEqual),
+            nameof(Expression.Condition), nameof(Expression.AndAlso), nameof(Expression.OrElse), nameof(Expression.Coalesce),
+            nameof(Expression.Negate), nameof(Expression.NegateChecked), nameof(Expression.TypeIs),
+            nameof(Expression.NewArrayInit), nameof(Expression.ArrayIndex), nameof(Expression.New),
+            nameof(Expression.Property), nameof(Expression.MemberInit), nameof(Expression.Bind),
+            nameof(Expression.Call), nameof(Expression.Invoke))
         .Concat(Read(set, typeof(Expression<>), true, nameof(LambdaExpression.Compile)));
 
     internal static IEnumerable<string> Fields(AssemblySet set) =>
-        Read(set, typeof(FieldInfo), false, nameof(FieldInfo.GetFieldFromHandle));
+        Read(set, typeof(FieldInfo), false, nameof(FieldInfo.GetFieldFromHandle))
+        .Concat(Read(set, typeof(MethodBase), false, nameof(MethodBase.GetMethodFromHandle)));
 
     internal static IEnumerable<string> Sites(AssemblySet set) =>
         Read(set, typeof(CallSite<>), false, nameof(CallSite<Action>.Create));
@@ -44,8 +53,11 @@ internal static class FactoryDeclarations
             var name = metadata.GetString(method.Name);
             if (!members.Contains(name)) continue;
             var signature = method.DecodeSignature(formatter, Instantiation.Empty);
-            // 只有无参 Compile 能以直接委托消费。带解释器参数的重载必须保留原调用或明确失败。
-            if (signature.Header.IsInstance != instance || instance && !signature.ParameterTypes.IsEmpty) continue;
+            if (signature.Header.IsInstance != instance) continue;
+            // Compile(bool) 的解释偏好不改变委托语义，但必须求值。调试信息生成器需要额外协议。
+            if (instance && !signature.ParameterTypes.IsEmpty &&
+                !(signature.ParameterTypes is [var preference] &&
+                    preference == PrimitiveSignature.Decode(System.Reflection.Metadata.PrimitiveTypeCode.Boolean))) continue;
             remaining.Remove(name);
             yield return Naming.MethodSignatureText(signature, owner.FullName + "::" + name);
         }

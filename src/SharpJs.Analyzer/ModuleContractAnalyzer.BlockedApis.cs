@@ -9,13 +9,13 @@ public sealed partial class ModuleContractAnalyzer
 {
     private const string JsImportAttributeName = "System.Runtime.InteropServices.JavaScript.JSImportAttribute";
 
-    private static void AnalyzeBlockedApi(OperationAnalysisContext context)
+    private static void AnalyzeBlockedApi(OperationAnalysisContext context, ModuleUsage usage)
     {
         var operation = context.Operation;
         for (var parent = operation.Parent; parent != null; parent = parent.Parent)
             if (parent is INameOfOperation) return;
 
-        var inModule = IsInsideChunkClass(context.ContainingSymbol);
+        var requiresModule = false;
         switch (operation)
         {
             case IPropertyReferenceOperation property:
@@ -33,7 +33,8 @@ public sealed partial class ModuleContractAnalyzer
                 return;
             case IFieldReferenceOperation field:
                 var (load, store) = Access(field);
-                var address = field.Parent is IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } or IAddressOfOperation;
+                usage.Reference(context.ContainingSymbol, field.Field);
+                var address = TakesAddress(field, context.ContainingSymbol);
                 var error = load ? FrameworkWhiteList.Check(context.Compilation, field.Field, false, address) : null;
                 if (store) error ??= FrameworkWhiteList.Check(context.Compilation, field.Field, true, false);
                 Report(field.Field, error);
@@ -59,16 +60,22 @@ public sealed partial class ModuleContractAnalyzer
         string? Check(IMethodSymbol? member)
         {
             if (member?.ContainingType == null) return null;
-            if (inModule && ContractMetadata.FindAttribute(member, JsImportAttributeName) != null)
+            usage.Reference(context.ContainingSymbol, member);
+            if (ContractMetadata.FindAttribute(member, JsImportAttributeName) != null)
+            {
+                requiresModule = true;
                 return "[JSImport] is rejected as a SharpJs contract (D2)";
-            return FrameworkWhiteList.Check(context.Compilation, member, inModule);
+            }
+            return FrameworkWhiteList.Check(context.Compilation, member, out requiresModule);
         }
 
         void Report(ISymbol target, string? reason)
         {
-            if (reason != null)
-                context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.BlockedApiInModule,
-                    operation.Syntax.GetLocation(), target.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat), reason));
+            if (reason == null) return;
+            var diagnostic = Diagnostic.Create(DiagnosticDescriptors.BlockedApiInModule,
+                operation.Syntax.GetLocation(), target.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat), reason);
+            if (requiresModule) usage.Defer(context.ContainingSymbol, diagnostic);
+            else context.ReportDiagnostic(diagnostic);
         }
     }
 
@@ -96,12 +103,13 @@ public sealed partial class ModuleContractAnalyzer
         _ => (true, false)
     };
 
-    private static bool IsInsideChunkClass(ISymbol? symbol)
+    // 只有直接引用字段存储才对应 ldflda/ldsflda。值转换或隐式临时变量切断地址传播。
+    private static bool TakesAddress(IFieldReferenceOperation field, ISymbol owner) => field.Parent switch
     {
-        for (var type = symbol?.ContainingType; type != null; type = type.ContainingType)
-            if (type.TypeKind == TypeKind.Class &&
-                ContractMetadata.FindAttribute(type, ContractNames.ChunkAttribute) != null)
-                return true;
-        return false;
-    }
+        IAddressOfOperation or IArgumentOperation { Parameter.RefKind: not RefKind.None } => true,
+        ISimpleAssignmentOperation { IsRef: true } => true,
+        IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind: not RefKind.None } } => true,
+        IReturnOperation => owner is IMethodSymbol { RefKind: not RefKind.None } or IPropertySymbol { RefKind: not RefKind.None },
+        _ => false
+    };
 }

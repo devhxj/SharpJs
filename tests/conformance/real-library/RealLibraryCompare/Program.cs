@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using System.Reflection.Metadata.Ecma335;
 using System.Runtime.Loader;
 using System.Text;
 using Acornima;
+using Acornima.Ast;
 using SharpJs.Compiler;
 using SharpJs.Compiler.Metadata;
 using SharpJs.NodeHost;
@@ -60,16 +60,6 @@ internal static class Program
         (FastenshteinAssembly, "Fastenshtein.AutoCompleteLevenshtein", "Distance"),
     ];
 
-    private static readonly string[] RequiredRealTypes =
-    [
-        "ICSharpCode.Decompiler.Util.Interval",
-        "ICSharpCode.Decompiler.Util.LongInterval",
-        "ICSharpCode.Decompiler.Util.NewLine",
-        "ICSharpCode.Decompiler.Util.BitSet",
-        "Fastenshtein.Levenshtein",
-        "Fastenshtein.AutoCompleteLevenshtein",
-    ];
-
     private static readonly string[] RequiredThirdPartyAssemblies =
     [
         DecompilerAssembly,
@@ -116,9 +106,7 @@ internal static class Program
         if (!compilation.Success)
             throw new InvalidOperationException("SharpJs compilation failed:\n" + string.Join("\n", compilation.Diagnostics));
 
-        AssertRealLibraryReachable(compilation);
-        AssertDeterministic(compilation, assemblyPath, searchDirectories);
-        var modules = ParseAndCheckModules(compilation);
+        var modules = CheckRecompilation(compilation, assemblyPath, searchDirectories);
 
         var nodeResult = RunSharpJs(compilation, outDir);
         var nodeRepeat = RunSharpJs(compilation, outDir);
@@ -199,7 +187,7 @@ internal static class Program
         var directories = new List<string>
         {
             Path.GetDirectoryName(assemblyPath)!,
-            AssemblySet.FrameworkDirectory,
+            SharpJs.Tests.TestRuntime.Directory,
         };
         var assets = Path.Combine(projectDir, "obj", "project.assets.json");
         if (File.Exists(assets))
@@ -238,7 +226,7 @@ internal static class Program
         return new CompileStats(timings[timings.Count / 2], timings[0], timings[^1], allocations[allocations.Count / 2]);
     }
 
-    private static void AssertRealLibraryReachable(CompilationResult compilation)
+    private static HashSet<string> RequiredClassNames(CompilationResult compilation)
     {
         if (compilation.Diagnostics.Any(d => d.Id == "SJS0009"))
             throw new InvalidOperationException("unmapped API diagnostics:\n" + string.Join("\n", compilation.Diagnostics));
@@ -250,38 +238,41 @@ internal static class Program
                 throw new InvalidOperationException($"third-party assembly was not reached: {assembly}");
         }
 
+        var classes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (assembly, type, method) in RequiredRealMethods)
         {
-            var prefix = type + "::";
-            var reached = compilation.Reachability.Methods.Where(m =>
-                m.Assembly.Name == assembly &&
-                m.DisplayName.Contains(prefix, StringComparison.Ordinal) &&
-                m.DisplayName.Contains(" " + method + "(", StringComparison.Ordinal)).ToArray();
-            if (reached.Length == 0)
+            var reached = new HashSet<int>();
+            foreach (var member in compilation.Reachability.Methods.Where(m => m.Assembly.Name == assembly))
+            {
+                var metadata = member.Assembly.Metadata;
+                var definition = metadata.GetMethodDefinition(member.Handle);
+                if (!metadata.StringComparer.Equals(definition.Name, method) ||
+                    member.Assembly.TypeName(definition.GetDeclaringType()) != type) continue;
+                reached.Add(member.Token);
+                classes.Add(metadata.GetString(metadata.GetTypeDefinition(definition.GetDeclaringType()).Name));
+            }
+            if (reached.Count == 0)
                 throw new InvalidOperationException($"real library method was not reached: {assembly}::{type}::{method}");
-            if (!compilation.MethodTranslations.Any(t => t.Assembly == assembly && reached.Any(m => m.Token == t.Token)))
+            if (!compilation.MethodTranslations.Any(t => t.Assembly == assembly && reached.Contains(t.Token)))
                 throw new InvalidOperationException($"missing translated body: {assembly}::{type}::{method}");
         }
 
         var reachedDefinitions = compilation.Reachability.Methods
             .Where(m => RequiredThirdPartyAssemblies.Contains(m.Assembly.Name, StringComparer.Ordinal))
-            .Select(m => (m.Assembly.Name, m.Handle))
+            .Select(m => (m.Assembly.Name, m.Token))
             .ToHashSet();
         var emittedRealBodies = compilation.MethodTranslations
             .Where(t => RequiredThirdPartyAssemblies.Contains(t.Assembly, StringComparer.Ordinal) &&
-                reachedDefinitions.Contains((t.Assembly, MetadataTokens.MethodDefinitionHandle(t.Token))))
+                reachedDefinitions.Contains((t.Assembly, t.Token)))
             .ToList();
         foreach (var body in emittedRealBodies)
             if (!body.Structured || body.Profile != "ilspy-estree-v3" || !body.VisitedNodes.Contains("ILFunction"))
                 throw new InvalidOperationException($"unstructured library body: {body.Method} {body.FallbackReason}");
 
-        var scripts = compilation.Files.Where(f => Path.GetExtension(f.RelativePath) is ".js" or ".mjs");
-        foreach (var type in RequiredRealTypes)
-            if (!scripts.Any(file => file.Content.Contains(type, StringComparison.Ordinal)))
-                throw new InvalidOperationException($"real library type was not emitted: {type}");
+        return classes;
     }
 
-    private static void AssertDeterministic(
+    private static int CheckRecompilation(
         CompilationResult first,
         string assemblyPath,
         IReadOnlyList<string> searchDirectories)
@@ -305,9 +296,11 @@ internal static class Program
             if (!leftBytes.AsSpan().SequenceEqual(rightBytes))
                 throw new InvalidOperationException($"non-deterministic output bytes for {left.RelativePath}.");
         }
+        // The measured runs have released their PE readers. Resolve declaring types while this set is alive.
+        return ParseAndCheckModules(second, RequiredClassNames(second));
     }
 
-    private static int ParseAndCheckModules(CompilationResult compilation)
+    private static int ParseAndCheckModules(CompilationResult compilation, HashSet<string> missing)
     {
         var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
         var moduleCount = 0;
@@ -316,12 +309,20 @@ internal static class Program
         {
             if (!file.RelativePath.EndsWith(".js", StringComparison.Ordinal) &&
                 !file.RelativePath.EndsWith(".mjs", StringComparison.Ordinal)) continue;
-            parser.ParseModule(file.Content, file.RelativePath);
+            var module = parser.ParseModule(file.Content, file.RelativePath);
             moduleCount++;
-            if (file.RelativePath == ModuleFile)
-                hasEntry = file.Content.Contains("export function Run(", StringComparison.Ordinal);
+            // Static classes have no instance type tag. A tag in a string literal also cannot prove emission.
+            foreach (var statement in module.Body)
+            {
+                var declaration = statement is ExportNamedDeclaration export ? export.Declaration : statement;
+                if (declaration is ClassDeclaration { Id: { } id }) missing.Remove(id.Name);
+                if (file.RelativePath == ModuleFile && statement is ExportNamedDeclaration
+                    { Declaration: FunctionDeclaration { Id.Name: EntryMethod } }) hasEntry = true;
+            }
         }
         if (!hasEntry) throw new InvalidOperationException($"{ModuleFile} does not export Run.");
+        if (missing.Count != 0)
+            throw new InvalidOperationException($"missing library class declarations: {string.Join(", ", missing.Order())}");
         return moduleCount;
     }
 

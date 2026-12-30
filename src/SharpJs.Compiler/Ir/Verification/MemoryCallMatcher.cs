@@ -26,22 +26,22 @@ internal readonly record struct MemoryCallMatch(MemoryProtocol Protocol, TypeInf
 /// </remarks>
 internal static class MemoryCallMatcher
 {
-    internal static MemoryCallMatch Match(TypeInfo parent, string name,
+    internal static MemoryCallMatch Match(AssemblySet set, TypeInfo parent, string name,
         MethodSignature<TypeInfo> signature)
     {
-        if (!IsFrameworkMemoryType(parent)) return MemoryCallMatch.None;
+        if (!signature.Header.IsInstance || signature.GenericParameterCount != 0) return MemoryCallMatch.None;
         var definition = parent.DefinitionName;
-        if (IsSpan(definition) && parent.Args is [var element])
+        // 门面可公开 Span。验证实际转发的定义，避免给只声明同名类型的其他库赋予内存语义。
+        if (IsSpan(definition) && parent.Args is [var element] && parent.Owner is { } owner &&
+            FrameworkTypeInfo.IsCoreIdentity(set, owner, parent, definition))
             return MatchSpan(element, name, signature);
-        if (definition == typeof(ArgIterator).FullName)
+        if (definition == typeof(ArgIterator).FullName && FrameworkAssembly.IsCoreScope(parent))
             return MatchArgIterator(name, signature);
         return MemoryCallMatch.None;
     }
 
     private static MemoryCallMatch MatchSpan(TypeInfo element, string name, MethodSignature<TypeInfo> signature)
     {
-        if (!signature.Header.IsInstance || signature.GenericParameterCount != 0)
-            return MemoryCallMatch.None;
         if (name == ".ctor" && IsVoid(signature.ReturnType))
         {
             var parameters = signature.ParameterTypes;
@@ -59,8 +59,6 @@ internal static class MemoryCallMatcher
 
     private static MemoryCallMatch MatchArgIterator(string name, MethodSignature<TypeInfo> signature)
     {
-        if (!signature.Header.IsInstance || signature.GenericParameterCount != 0)
-            return MemoryCallMatch.None;
         var parameters = signature.ParameterTypes;
         if (name == ".ctor" && IsVoid(signature.ReturnType) && parameters.Length == 1 &&
             parameters[0].DefinitionName == typeof(RuntimeArgumentHandle).FullName &&
@@ -76,9 +74,6 @@ internal static class MemoryCallMatcher
             return new(MemoryProtocol.ArgIteratorRemainingCount);
         return MemoryCallMatch.None;
     }
-
-    private static bool IsFrameworkMemoryType(TypeInfo type) =>
-        FrameworkAssembly.IsCoreScope(type) || type.DeclaredAssemblyName == "System.Memory";
 
     private static bool IsSpan(string definition) =>
         definition == typeof(Span<>).FullName || definition == typeof(ReadOnlySpan<>).FullName;

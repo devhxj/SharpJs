@@ -6,7 +6,7 @@ namespace SharpJs.Compiler.Metadata;
 internal sealed record SourcePosition(string Document, int Line, int Column);
 
 /// <summary>Portable PDB readers belong to one compilation, not to the process or its search path.</summary>
-internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePositions = true) : IDisposable
+internal sealed partial class SourceSymbols(List<Diagnostic> diagnostics, bool includePositions = true) : IDisposable
 {
     internal bool IncludePositions { get; } = includePositions;
     private readonly Dictionary<LoadedAssembly, MetadataReaderProvider?> _readers = [];
@@ -39,10 +39,16 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
     {
         var key = (assembly, method);
         if (_methods.TryGetValue(key, out var cached)) return cached;
+        return _methods[key] = ReadSymbols(assembly, method, ReadMethod);
+    }
+
+    private TResult? ReadSymbols<THandle, TResult>(LoadedAssembly assembly, THandle handle,
+        Func<MetadataReader, THandle, TResult?> read) where TResult : class
+    {
         try
         {
             var pdb = OpenReader(assembly);
-            return _methods[key] = pdb == null ? null : ReadMethod(pdb, method);
+            return pdb == null ? null : read(pdb, handle);
         }
         catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException)
         {
@@ -77,7 +83,7 @@ internal sealed class SourceSymbols(List<Diagnostic> diagnostics, bool includePo
                 var local = pdb.GetLocalVariable(localHandle);
                 if (local.Attributes.HasFlag(LocalVariableAttributes.DebuggerHidden) || local.Name.IsNil) continue;
                 var name = pdb.GetString(local.Name);
-                if (JsIdentifier.CanBindImport(name))
+                if (JsIdentifier.CanBind(name))
                     result.Locals.Add((local.Index, name, scope.StartOffset, scope.EndOffset));
             }
         }

@@ -21,10 +21,13 @@ public sealed class M11SemanticsGoldenTests : TranslationTest
         return result;
     });
 
-    [Fact]
-    public void CompleteModuleMatchesGolden()
+    [Theory]
+    [InlineData("m11-semantics.js")]
+    [InlineData("GenericBox.js")]
+    [InlineData("GenericBox$1.js")]
+    [InlineData("GenericPair.js")]
+    public void CompleteModuleMatchesGolden(string path)
     {
-        const string path = "m11-semantics.js";
         var actual = Assert.Single(Compiled.Value.Files, file => file.RelativePath == path).Content;
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), actual);
     }

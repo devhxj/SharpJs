@@ -9,25 +9,28 @@ namespace SharpJs.Compiler.Bindings;
 /// <summary>将构建期生成的白名单连接到本次编译打开的内部映像。应用程序集不提供规则。</summary>
 public static partial class BindingScanner
 {
-    // 声明对象对应唯一 MVID。跨编译只保留声明身份和与读取器无关的条目。
+    // 跨编译只保留声明身份和与读取器无关的条目。
     private readonly record struct PreparedMember(BindingEntry Entry, ModuleExport? Export);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
     public const string InlineAttributeFullName = ContractNames.SnippetAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
     public const string BclAssemblyFileName = WhiteList.AssemblyName + ".dll";
 
-    /// <summary>只读取与生成表的程序集名和 MVID 一致的映像。拒绝把应用中的同名类型作为实现。</summary>
+    /// <summary>核实版本和实现签名。生产者仅从工具目录加载，应用中的同名类型不能替代实现。</summary>
     public static BindingTable LoadBuiltIns(AssemblySet set, List<Diagnostic> diagnostics)
     {
         var entries = new List<BindingEntry>();
-        var sources = new Dictionary<LoadedAssembly, BindingDeclarations>();
-        var operations = new Dictionary<Ir.RuntimeOp, SelfHostedBinding>();
-        foreach (var (assembly, source) in LoadAssemblies(set, diagnostics))
+        var sources = new Dictionary<LoadedAssembly, LinkedProducer>();
+        var formatter = new TypeNameFormatter(set);
+        var operations = new Dictionary<RuntimeOp, SelfHostedBinding>();
+        foreach (var (assembly, source) in LoadAssemblies(set, formatter, diagnostics))
         {
-            sources.Add(assembly, source);
             try
             {
-                entries.AddRange(Attach(assembly, source, operations));
+                var linked = Attach(assembly, source, formatter);
+                sources.Add(assembly, linked);
+                entries.AddRange(linked.Entries);
+                foreach (var (key, method) in linked.Operations) operations.Add(key, method);
             }
             catch (InvalidDataException ex)
             {
@@ -57,31 +60,36 @@ public static partial class BindingScanner
         }
     }
 
-    /// <summary>将声明令牌连接到当前读取器。同名导出在使用方分配局部别名。</summary>
-    internal static List<BindingEntry> Attach(LoadedAssembly assembly, BindingDeclarations source,
-        Dictionary<Ir.RuntimeOp, SelfHostedBinding>? operations = null)
+    /// <summary>绑定到当前映像。只有在整个生产者核实之后才将结果交给模块目录与操作索引。</summary>
+    internal static LinkedProducer Attach(LoadedAssembly assembly, BindingDeclarations source, TypeNameFormatter formatter)
     {
+        var producer = new LinkedProducer(ReferenceEquals(source, WhiteList.Bcl));
+        var definitions = producer.ResolveModules(assembly, source.Modules, formatter);
         var implementations = new Dictionary<ModuleExport, SelfHostedBinding>();
         SelfHostedBinding Resolve(ModuleExport export)
         {
             if (implementations.TryGetValue(export, out var known)) return known;
-            var handle = (MethodDefinitionHandle)MetadataTokens.EntityHandle(export.Token);
+            if (!definitions.TryGetValue(export.Method, out var target))
+                throw new InvalidDataException($"找不到自举实现 {export.Method}（{assembly.Path}）。");
+            var (module, handle) = target;
             var method = assembly.Metadata.GetMethodDefinition(handle);
-            var name = $"{assembly.Name}::{assembly.TypeName(method.GetDeclaringType())}.{assembly.Metadata.GetString(method.Name)}";
-            if (!JsIdentifier.CanBindImport(export.ExportName))
+            var name = $"{assembly.Name}::{export.Method.Type}.{export.Method.Name}";
+            if (module.Path != export.ModulePath || !JsIdentifier.IsIdentifierName(export.ExportName) ||
+                module.Names.TryGetValue(handle, out var alias) && alias != export.ExportName)
                 throw new InvalidDataException($"Invalid Import export '{export.ExportName}' for {name}.");
-            return implementations[export] = new(assembly, handle, export.Token, export.ExportName, export.ModulePath, name);
+            // 自举方法可以用 Import 显式指定导出，私有方法还需固定其重载名。
+            if ((method.Attributes & System.Reflection.MethodAttributes.MemberAccessMask) != System.Reflection.MethodAttributes.Public ||
+                export.Method.Name != export.ExportName)
+                module.Names[handle] = export.ExportName;
+            return implementations[export] = new(assembly, handle, MetadataTokens.GetToken(handle), export.ExportName, export.ModulePath, name)
+                { Definition = export.Method, IsBuiltIn = producer.IsBuiltIn };
         }
 
-        // 两个索引共用当前编译的实现对象。跨编译缓存仅含不可变的声明，不持有映像或读取器。
-        if (operations != null)
-            foreach (var (key, export) in source.Operations)
-                operations.Add(key, Resolve(export));
-        var members = Prepared.GetValue(source, Prepare);
-        var entries = new List<BindingEntry>(members.Length);
-        foreach (var (entry, export) in members)
-            entries.Add(export == null ? entry : entry with { SelfHosted = Resolve(export) });
-        return entries;
+        foreach (var (key, export) in source.Operations)
+            producer.Operations.Add(key, Resolve(export));
+        foreach (var (entry, export) in Prepared.GetValue(source, Prepare))
+            producer.Entries.Add(export == null ? entry : entry with { SelfHosted = Resolve(export) });
+        return producer;
     }
 
     private static PreparedMember[] Prepare(BindingDeclarations source)
@@ -95,7 +103,7 @@ public static partial class BindingScanner
             // 短别名只从当前声明程序集补足宿主对象，已限定的目标保持原样。
             if (row.Kind == BindingKind.Alias && target != null && !target.Contains('.') &&
                 SignatureTemplate.TryParse(row.Signature, true, out var signature) && !signature.IsInstance &&
-                FindTypeAlias(source.Types, signature.DeclaringTypeBase) is { } owner)
+                source.Types.GetValueOrDefault(signature.DeclaringType.DefinitionName) is { } owner)
                 target = owner + "." + target;
             var entry = new BindingEntry(row.Signature, export,
                 row.Note ?? string.Empty, row.DifferentialCase ?? string.Empty,
@@ -111,23 +119,12 @@ public static partial class BindingScanner
                 RawStack = row.RawStack,
                 DefaultValueFor = row.DefaultValueFor,
                 RuntimeOperation = row.Operation,
-                ExceptionConstructor = row.Operation == Ir.RuntimeOp.NewException
+                ExceptionConstructor = row.Operation == RuntimeOp.NewException
                     ? WhiteList.Exceptions.GetValueOrDefault(row.Signature) : null
             };
             members[index++] = new(entry, row.Implementation);
         }
         return members;
-    }
-
-    private static string? FindTypeAlias(Dictionary<string, string?> types, string declaringTypeBase)
-    {
-        if (types.TryGetValue(declaringTypeBase, out var direct)) return direct;
-        foreach (var (key, alias) in types)
-        {
-            if (alias is null) continue;
-            if (BindingTable.NormalizeTypeBase(key) == declaringTypeBase) return alias;
-        }
-        return null;
     }
 
     /// <summary>读取方法首个内联声明的模板文本。调用方在知道实参数量后再解析占位符。</summary>

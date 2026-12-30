@@ -1,3 +1,6 @@
+using System.Reflection.Metadata;
+using SharpJs.Compiler.Ir;
+
 namespace SharpJs.WebIDL.Generator;
 
 /// <summary>为 WebIDL 映射器和发射器提供宿主类型、命名冲突和缓冲区转换规则。</summary>
@@ -168,6 +171,32 @@ internal static class WebIdlTypeCatalog
         return host.IsArrayBufferView || typeName is "ArrayBuffer" or "SharedArrayBuffer"
             ? $"typeof {typeName} === 'function' && __arg1 instanceof {typeName}" : null;
     }
+
+    /// <summary>WebIDL 序列接受普通 JS 数组，也接受相同元素存储的托管向量。可空元素仍由普通数组承载。</summary>
+    public static string SequenceGuard(string element)
+    {
+        var code = element switch
+        {
+            "byte" => PrimitiveTypeCode.Byte,
+            "sbyte" => PrimitiveTypeCode.SByte,
+            "short" => PrimitiveTypeCode.Int16,
+            "ushort" => PrimitiveTypeCode.UInt16,
+            "int" => PrimitiveTypeCode.Int32,
+            "uint" => PrimitiveTypeCode.UInt32,
+            "long" => PrimitiveTypeCode.Int64,
+            "ulong" => PrimitiveTypeCode.UInt64,
+            "float" => PrimitiveTypeCode.Single,
+            "double" => PrimitiveTypeCode.Double,
+            _ => default
+        };
+        const string array = "Array.isArray(__arg1)";
+        var typed = PrimitiveStorage.FromCode(code).TypedArray;
+        return typed == null ? array : $"({array} || ({BufferGuard(typed)}))";
+    }
+
+    /// <summary>字典没有专有构造器。排除普通数组、所有视图和共享及非共享缓冲区。</summary>
+    public static string DictionaryGuard { get; } =
+        $"__arg1 != null && typeof __arg1 === 'object' && !Array.isArray(__arg1) && !{BufferGuard("IAllowSharedBufferSource")}";
 
     public static bool IsNonConstHostTypeName(string typeName)
         => (HostTypesByName.TryGetValue(typeName, out var hostType) && hostType.IsNonConst)

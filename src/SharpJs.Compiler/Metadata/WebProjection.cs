@@ -10,20 +10,50 @@ namespace SharpJs.Compiler.Metadata;
 /// <remarks>IL 中的扩展调用已是静态方法。接收者、成员名和访问方式来自声明，不能从调用处的拼写推断。</remarks>
 internal static class WebProjection
 {
-    private sealed class Cache
+    private sealed class Cache(LoadedAssembly image)
     {
+        internal readonly bool IsPlatform = WebPlatform.Contract.Accepts(image) && WebPlatform.Types.All(name =>
+            image.TryFindType(name, out var handle) &&
+            (image.Metadata.GetTypeDefinition(handle).Attributes & TypeAttributes.VisibilityMask) == TypeAttributes.Public);
         internal readonly ConcurrentDictionary<TypeDefinitionHandle, HostDeclaration?> Hosts = new();
         internal readonly ConcurrentDictionary<MethodDefinitionHandle, HostMember?> Members = new();
     }
 
     private static readonly ConditionalWeakTable<LoadedAssembly, Cache> Images = new();
 
+    private static Cache For(LoadedAssembly image) => Images.GetValue(image, static assembly => new(assembly));
+
     internal static bool IsPlatform(LoadedAssembly assembly) =>
-        assembly.Name == ContractNames.WebAssembly &&
-        assembly.Metadata.GetGuid(assembly.Metadata.GetModuleDefinition().Mvid) == WebPlatform.ModuleId;
+        assembly.Name == ContractNames.WebAssembly && For(assembly).IsPlatform;
+
+    /// <summary>版本验证后核对公开契约的构造器和访问器。公共 Web API 的新增与方法重排不影响这组协议。</summary>
+    internal static bool HasContract(LoadedAssembly image, TypeNameFormatter formatter)
+    {
+        if (!IsPlatform(image)) return false;
+        var remaining = WebPlatform.Members.ToHashSet();
+        foreach (var name in WebPlatform.Types)
+        {
+            image.TryFindType(name, out var handle);
+            var type = image.Metadata.GetTypeDefinition(handle);
+            if (name == ContractNames.IShapeObject)
+            {
+                if ((type.Attributes & TypeAttributes.Interface) == 0) return false;
+            }
+            else if (type.BaseType.Kind != HandleKind.TypeReference ||
+                Naming.TypeReferenceFullName(image.Metadata, (TypeReferenceHandle)type.BaseType) != typeof(Attribute).FullName)
+                return false;
+            foreach (var member in type.GetMethods())
+            {
+                var method = image.Metadata.GetMethodDefinition(member);
+                if ((method.Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Public)
+                    remaining.Remove(ProducerMethod.Read(image, method, formatter));
+            }
+        }
+        return remaining.Count == 0;
+    }
 
     internal static HostDeclaration? Host(LoadedAssembly assembly, TypeDefinitionHandle handle) =>
-        IsPlatform(assembly) ? Images.GetOrCreateValue(assembly).Hosts.GetOrAdd(handle,
+        IsPlatform(assembly) ? For(assembly).Hosts.GetOrAdd(handle,
             static (type, image) => HostDeclaration.Resolve(image, type), assembly) : null;
 
     internal static bool IsHost(LoadedAssembly assembly, TypeDefinitionHandle handle) => Host(assembly, handle) != null;
@@ -37,7 +67,7 @@ internal static class WebProjection
         Instantiation? instantiation = null)
     {
         if (!IsPlatform(assembly)) return null;
-        var member = Images.GetOrCreateValue(assembly).Members.GetOrAdd(handle,
+        var member = For(assembly).Members.GetOrAdd(handle,
             static (method, context) => Read(context.assembly, method, context.formatter), (assembly, formatter));
         // MethodDef 缓存只含形参索引。闭合类型随调用点而变，不能把首个具体数组缓存到后续调用。
         if (member?.SelfTypeParameter is not int index) return member;
@@ -111,21 +141,29 @@ internal static class WebProjection
             (global, name) = HostDeclaration.StaticMember(global, name);
         }
 
-        var spread = false;
-        var optional = 0;
-        foreach (var parameterHandle in method.GetParameters())
-        {
-            var parameter = reader.GetParameter(parameterHandle);
-            if (parameter.SequenceNumber == 0) continue;
-            var attributes = parameter.GetCustomAttributes();
-            // 只有末尾 params 可展开。Pack 表示宿主接收的是整个可迭代对象。
-            spread = AttributeDecoder.Decode(assembly, attributes, formatter, typeof(ParamArrayAttribute).FullName).Any() &&
-                !AttributeDecoder.Decode(assembly, attributes, formatter, ContractNames.PackAttribute).Any();
-            optional = parameter.Attributes.HasFlag(ParameterAttributes.Optional) ? optional + 1 : 0;
-        }
+        var (spread, optional) = HostParameters(assembly, method, formatter, platform: true);
         return new(operation, global, name, computed, spread, optional, parameterIndex);
 
         string? Name(EntityHandle member) =>
             AttributeDecoder.WireName(assembly, member, formatter) is { Length: > 0 } value ? value : null;
+    }
+
+    /// <summary>外部模块和宿主方法共享 params 和可选实参语义。仅平台契约解释 Pack。</summary>
+    internal static (bool Spread, int Optional) HostParameters(LoadedAssembly assembly, MethodDefinition method,
+        TypeNameFormatter formatter, bool platform)
+    {
+        var spread = false;
+        var optional = 0;
+        foreach (var parameterHandle in method.GetParameters())
+        {
+            var parameter = assembly.Metadata.GetParameter(parameterHandle);
+            if (parameter.SequenceNumber == 0) continue;
+            var attributes = parameter.GetCustomAttributes();
+            // 只有末尾 params 可展开。Pack 表示宿主接收的是整个可迭代对象。
+            spread = AttributeDecoder.Decode(assembly, attributes, formatter, typeof(ParamArrayAttribute).FullName).Any() &&
+                (!platform || !AttributeDecoder.Decode(assembly, attributes, formatter, ContractNames.PackAttribute).Any());
+            optional = parameter.Attributes.HasFlag(ParameterAttributes.Optional) ? optional + 1 : 0;
+        }
+        return (spread, optional);
     }
 }

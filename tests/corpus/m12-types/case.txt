@@ -183,14 +183,17 @@ call GenericArithmetic(1)
 # @scenario m12.generic.positive | Compare larger operands and compute the remainder.
 call GenericArithmetic(15)
 # @scenario m12.generic.boundary | Increment and decrement at the integer bounds, then negate.
+# @number int32:1503 | int32:1203 | Unit increments at the signed endpoints disappear in binary64.
 call GenericBounds(-3)
 # @scenario m12.generic.overflow | Abs on MinValue raises OverflowException after unchecked operations.
+# @number int32:-15 | int32:-12 | Endpoint increments round away before the checked absolute value throws.
 call GenericBounds(-2147483648)
 # @scenario m12.bcl.atomic | Atomic read-modify-write operations retain the location and return the correct old or new value.
 call Atomic(2)
 # @scenario m12.bcl.dateequal | Round-trip a leap day via ticks.
 call DateTicks(0)
 # @scenario m12.bcl.datenotequal | Distinguish a single tick.
+# @number int32:2071 | int32:2182 | The projected date tick count has spacing greater than one tick.
 call DateTicks(-1)
 # @scenario m12.bcl.guid | Parse mixed case, normalize and compare against Guid.Empty.
 call GuidIdentity()

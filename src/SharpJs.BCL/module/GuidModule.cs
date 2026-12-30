@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>System.Guid 绑定：使用规范化的小写 36 字符 UUID 文本表示。</summary>
-[Jazor(Op.Allowed, "System.Guid")]
+[Jazor(Op.Allowed, "System.Guid", Carrier = ValueCarrier.String)]
 [SharpJs.Web.Chunk("bcl/GuidModule.js")]
 internal static class GuidModule
 {

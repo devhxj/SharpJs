@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis;
 
 namespace SharpJs.Tests;
@@ -12,10 +11,9 @@ internal static class ApplicationReferences
 
     private static ImmutableArray<MetadataReference> Load()
     {
-        var framework = Path.TrimEndingDirectorySeparator(RuntimeEnvironment.GetRuntimeDirectory());
         var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Where(path => Path.GetDirectoryName(path) == framework)
+            .Where(path => Path.GetDirectoryName(path) == TestRuntime.Directory)
             .Append(typeof(Web.ChunkAttribute).Assembly.Location);
         return [.. paths.Distinct(StringComparer.Ordinal).Select(path => MetadataReference.CreateFromFile(path))];
     }

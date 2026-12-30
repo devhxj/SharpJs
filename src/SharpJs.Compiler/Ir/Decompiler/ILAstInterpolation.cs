@@ -25,14 +25,27 @@ internal sealed partial class ILAstTranslation
             List<int> strings = [];
             for (var i = 1; i < block.Instructions.Count; i++)
             {
-                if (block.Instructions[i] is not IL.Call { Arguments: [_, var value] } append ||
-                    owner.Site(append) is not [var target] || !BuiltIn(target)) return null;
+                if (block.Instructions[i] is not IL.Call { Arguments: [_, var value] } append) return null;
+                // AppendFormatted<T> 在绑定时为格式化器补入装箱。这里只折叠已证明与
+                // 模板字符串等价的 int/string，不能丢弃调用点上的其他操作。
+                var site = owner.Site(append);
+                var type = append.Method.Parameters[0].Type;
+                if (site is [BoundBox { IsValueType: true, Nullable: false } box, BoundCall
+                    { Target: IrBoundCallTarget { Binding.ExtraArguments.Payload: ImportPayload.FormatValue } } call])
+                {
+                    // 只有第二个操作数被装箱且箱子只取代原值时，才能直接插入原始表达式。
+                    var inputs = owner.Projection(append).Arguments;
+                    if (box.TypeTag != owner.Types.Tag(type) || !inputs.TryGetValue(box, out var source) ||
+                        source is not [1] || !inputs.TryGetValue(call, out var arguments) ||
+                        arguments is not [0, -1]) return null;
+                }
+                else if (site is not [BoundCall]) return null;
+                if (!BuiltIn(site[^1])) return null;
                 if (append.Method.Name == nameof(DefaultInterpolatedStringHandler.AppendLiteral) && value is IL.LdStr literal)
                 {
                     literals[^1] += literal.Value;
                     continue;
                 }
-                var type = append.Method.Parameters[0].Type;
                 if (type.IsKnownType(KnownTypeCode.String)) strings.Add(values.Count);
                 else if (!type.IsKnownType(KnownTypeCode.Int32)) return null;
                 values.Add(value);

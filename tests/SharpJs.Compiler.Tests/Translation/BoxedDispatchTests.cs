@@ -9,11 +9,9 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class BoxedDispatchTests : TranslationTest
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ExactBoxesCallTheOverrideAndKeepTheNullCheckAfterArguments(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExactBoxesCallTheOverrideAndKeepTheNullCheckAfterArguments(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
@@ -50,8 +48,8 @@ public sealed class BoxedDispatchTests : TranslationTest
                     }
                 }
                 """);
-            using var set = AssemblySet.Open(file, [dir.FullName, AssemblySet.FrameworkDirectory]);
-            var result = SharpJsCompiler.Compile(set, sourceMap: maps, whitelistOptimizations: optimize);
+            using var set = AssemblySet.Open(file, [dir.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set, sourceMap: maps);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             var js = Assert.Single(result.Files, f => f.RelativePath == "box.mjs").Content;
             var functions = Functions(new Acornima.Parser().ParseModule(js));
@@ -59,8 +57,8 @@ public sealed class BoxedDispatchTests : TranslationTest
             Assert.DoesNotContain("CreateReference", js);
             Assert.Empty(Calls(functions["Direct"], "EnsureNotNull"));
             Assert.Empty(Calls(functions["Direct"], "Clone"));
-            Assert.Single(MemberCalls(functions["Direct"], "GetHashCode__"));
-            var comparison = Assert.Single(MemberCalls(functions["Compare"], "Equals__object"));
+            Assert.Single(MemberCalls(functions["Direct"], "GetHashCode"));
+            var comparison = Assert.Single(MemberCalls(functions["Compare"], "Equals"));
             Assert.Single(Calls(Assert.Single(comparison.Arguments), "Next"));
             Assert.Single(Calls(functions["Nullable"], "EnsureNotNull"));
             Assert.Single(Calls(functions["Branch"], "EnsureNotNull"));
@@ -73,7 +71,7 @@ public sealed class BoxedDispatchTests : TranslationTest
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import * as p from "./box.mjs";
-                const isNull = e => e.$type === "System.NullReferenceException";
+                const isNull = e => e.name === "System.NullReferenceException";
                 assert.equal(p.Direct(5), 11);
                 assert.equal(p.Compare(-4), true);
                 assert.equal(p.Calls, 1);
@@ -89,32 +87,31 @@ public sealed class BoxedDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ClosedReceiversUseTheCallersArgumentsWithoutFixingReferenceBoxes(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClosedReceiversUseTheCallersArgumentsWithoutFixingReferenceBoxes(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "ClosedDispatch", optimize, maps);
+            var result = CompileCase(dir, "ClosedDispatch", maps);
             var functions = Functions(Parse(result, "probe.js"));
-            var direct = new[] { "Exact", "Class", "Same", "Maybe", "Make__G_int32", "Make__G_string",
-                "Box__G_Cell_3Cint32_3E", "Box__G_Cell_3Cstring_3E" };
+            var direct = new[] { "Exact", "Class", "Same", "Maybe", ClosedName(result, "Make", "int32"), ClosedName(result, "Make", "string"),
+                ClosedName(result, "Box", "[ClosedDispatch]Cell`1<int32>"), ClosedName(result, "Box", "[ClosedDispatch]Cell`1<string>") };
             foreach (var name in direct)
             {
-                Assert.Single(MemberCalls(functions[name], "GetHashCode__"));
+                Assert.Single(MemberCalls(functions[name], "GetHashCode"));
                 Assert.Empty(Calls(functions[name], "ObjectHash"));
                 Assert.Empty(Calls(functions[name], "EnsureNotNull"));
             }
             Assert.Single(Nodes(functions["Maybe"]).OfType<ChainExpression>());
-            foreach (var name in new[] { "Mixed", "Select__G_Cell_3Cstring_3E", "Box__G_Holder_3Cstring_3E" })
+            foreach (var name in new[] { "Mixed",
+                ClosedName(result, "Select", "[ClosedDispatch]Cell`1<string>"), ClosedName(result, "Box", "[ClosedDispatch]Holder`1<string>") })
             {
                 Assert.Single(Calls(functions[name], "ObjectHash"));
                 Assert.Contains(Nodes(functions[name]), n => n is Identifier id && id.Name.StartsWith("$v$", StringComparison.Ordinal));
             }
-            Assert.Single(Calls(functions["Capture__G_Holder_3Cstring_3E"], "CreateDelegate"));
+            Assert.Single(Calls(functions[ClosedName(result, "Capture", "[ClosedDispatch]Holder`1<string>")], "CreateDelegate"));
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import { Run } from "./probe.js";
@@ -124,12 +121,10 @@ public sealed class BoxedDispatchTests : TranslationTest
         finally { dir.Delete(true); }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task MergedReceiversKeepDynamicDispatchAndOnlyProvenGuardsRemoveChecks(bool optimize)
+    [Fact]
+    public async Task MergedReceiversKeepDynamicDispatchAndOnlyProvenGuardsRemoveChecks()
     {
-        var result = CompileApplication("""
+        var result = Compile("""
             using SharpJs.Web;
             public struct Cell(int n)
             {
@@ -161,7 +156,7 @@ public sealed class BoxedDispatchTests : TranslationTest
                     return Both(a, b) + Either(a, b);
                 }
             }
-            """, set => SharpJsCompiler.Compile(set, whitelistOptimizations: optimize));
+            """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var js = Assert.Single(result.Files, f => f.RelativePath == "mixed.mjs").Content;
         var functions = Functions(new Acornima.Parser().ParseModule(js));
@@ -185,23 +180,21 @@ public sealed class BoxedDispatchTests : TranslationTest
                 assert.equal(p.Test(true, true), 24);
                 assert.equal(p.Test(true, false), 11);
                 assert.equal(p.Test(false, false), 0);
-                assert.throws(() => p.Test(false, true), e => e.$type === "System.NullReferenceException");
+                assert.throws(() => p.Test(false, true), e => e.name === "System.NullReferenceException");
                 """);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ManagedStoragePreservesAliasesAndOnlyEscapingAddressesNeedCells(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ManagedStoragePreservesAliasesAndOnlyEscapingAddressesNeedCells(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "BoxedDispatch", optimize, maps);
+            var result = CompileCase(dir, "BoxedDispatch", maps);
             var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
             var module = new Acornima.Parser().ParseModule(js);
             var functions = Functions(module);
@@ -213,10 +206,10 @@ public sealed class BoxedDispatchTests : TranslationTest
             Assert.DoesNotContain(".prototype.", js);
             Assert.NotEmpty(Calls(functions["Run"], "UnboxValue"));
             Assert.NotEmpty(Calls(functions["Run"], "UnboxAny"));
-            Assert.Empty(Calls(Method("Advance__"), "CreateReference"));
-            Assert.Empty(Calls(Method("ReplaceAndRead__Pair"), "CreateReference"));
-            Assert.Single(Calls(Method("Replace__int32"), "CreateReference"));
-            foreach (var name in new[] { "Assign__int32", "Clear__" })
+            Assert.Empty(Calls(Method("Advance"), "CreateReference"));
+            Assert.Empty(Calls(Method("ReplaceAndRead"), "CreateReference"));
+            Assert.Single(Calls(Method("Replace"), "CreateReference"));
+            foreach (var name in new[] { "Assign", "Clear" })
             {
                 var method = Method(name);
                 Assert.Empty(Calls(method, "CreateReference"));
@@ -224,7 +217,7 @@ public sealed class BoxedDispatchTests : TranslationTest
             }
             var copies = functions["CheckCopies"];
             Assert.Empty(Calls(copies, "GetArrayElementReference"));
-            Assert.Contains(MemberCalls(copies, "Advance__"), call => call.Callee is MemberExpression
+            Assert.Contains(MemberCalls(copies, "Advance"), call => call.Callee is MemberExpression
             {
                 Object: MemberExpression { Object: CallExpression { Callee: Identifier { Name: "GetArrayElement" } },
                     Property: Identifier { Name: "Inner" } }
@@ -234,7 +227,7 @@ public sealed class BoxedDispatchTests : TranslationTest
             var address = Assert.Single(Calls(update, "GetArrayElement"));
             Assert.Empty(Calls(update, "GetArrayElementReference"));
             Assert.Empty(Calls(update, "CreateReference"));
-            Assert.Single(MemberCalls(update, "Add__int32"));
+            Assert.Single(MemberCalls(update, "Add"));
             var effects = Calls(update, "Mark").ToArray();
             Assert.Equal(2, effects.Length);
             Assert.True(address.Start < effects[0].Start && effects[0].End < address.End && address.End < effects[1].Start);
@@ -249,16 +242,14 @@ public sealed class BoxedDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ModuleSettersAndElementReferencesWriteIntoTheOriginalStorage(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ModuleSettersAndElementReferencesWriteIntoTheOriginalStorage(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "StructStorage", optimize, maps);
+            var result = CompileCase(dir, "StructStorage", maps);
             var state = Parse(result, "state.js");
             var setter = Functions(state)["__set_Current"];
             Assert.True(Assert.Single(Calls(setter, "Clone")).Arguments is
@@ -300,16 +291,14 @@ public sealed class BoxedDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task InlineArraysKeepExistingViewsAndCopyOnlyValueElements(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InlineArraysKeepExistingViewsAndCopyOnlyValueElements(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "InlineStorage", optimize, maps);
+            var result = CompileCase(dir, "InlineStorage", maps);
             var module = Parse(result, "probe.js");
             var run = Functions(module)["Run"];
             var window = Functions(module)["CheckWindow"];
@@ -358,22 +347,20 @@ public sealed class BoxedDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task AggregateDefaultsRetainOnlyTheConstructedLayouts(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AggregateDefaultsRetainOnlyTheConstructedLayouts(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "AggregateDefaults", optimize, maps);
+            var result = CompileCase(dir, "AggregateDefaults", maps);
             var module = Parse(result, "probe.js");
             var types = module.Body.OfType<ClassDeclaration>().ToDictionary(c => c.Id!.Name);
             foreach (var leaf in new[] { "BufferValue", "FieldValue", "PairValue", "TaskValue" })
-                Assert.Contains("$AggregateDefaults_" + leaf, types.Keys);
-            Assert.DoesNotContain(types.Keys, t => t.Contains("Absent") || t.Contains("_Row"));
-            Assert.DoesNotContain(Nodes(types["$AggregateDefaults_BufferValue"]).OfType<MethodDefinition>(),
+                Assert.Contains(leaf, types.Keys);
+            Assert.DoesNotContain(types.Keys, t => t.Contains("Absent") || t == "Row");
+            Assert.DoesNotContain(Nodes(types["BufferValue"]).OfType<MethodDefinition>(),
                 method => method.Key is Identifier id && id.Name.StartsWith("$ctor", StringComparison.Ordinal));
 
             var arrays = Calls(Functions(module)["Run"], "RectangularArray").ToArray();
@@ -403,8 +390,8 @@ public sealed class BoxedDispatchTests : TranslationTest
                 Assert.Empty(Calls(module, helper));
                 Assert.DoesNotContain(helper, emitted);
             }
-            Assert.Single(MemberCalls(types["$AggregateDefaults_Initial"], "Read__"));
-            Assert.Single(Calls(types["$AggregateDefaults_Origin"], "CreateTypeInitializationError"));
+            Assert.Single(MemberCalls(types["Initial"], "Read"));
+            Assert.Single(Calls(types["Origin"], "CreateTypeInitializationError"));
             await Execute(dir, result, """
                 import assert from "node:assert/strict";
                 import { Run } from "./probe.js";
@@ -415,16 +402,14 @@ public sealed class BoxedDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task TupleCopiesUseTheDeclaredFieldTypesIncludingNestedRest(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TupleCopiesUseTheDeclaredFieldTypesIncludingNestedRest(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "TupleStorage", optimize, maps, "records-tuples");
+            var result = CompileCase(dir, "TupleStorage", maps, "records-tuples");
             var module = Parse(result, "probe.js");
             var constructors = Calls(module, "TupleCreate").ToArray();
             Assert.All(constructors, call => Assert.True(call.Arguments is [StringLiteral, NumericLiteral, ArrayExpression]));
@@ -439,7 +424,7 @@ public sealed class BoxedDispatchTests : TranslationTest
             Assert.DoesNotContain(Calls(module, "TupleGet"), call =>
                 call.Arguments[0] is CallExpression { Callee: Identifier { Name: "Clone" } });
             Assert.DoesNotContain(Calls(module, "Clone"), call => call.Arguments is
-                [CallExpression { Callee: MemberExpression { Property: Identifier { Name: "$new__int32" } } }]);
+                [CallExpression { Callee: MemberExpression { Property: Identifier { Name: "$new" } } }]);
             // 唯一传出的是 Assign 的目标，使用点可证明的 getter/setter 共用原字段。
             var reference = Assert.Single(Calls(module, "CreateReference"));
             Assert.Same(reference, Assert.Single(Calls(module, "Assign")).Arguments[0]);

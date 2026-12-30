@@ -37,12 +37,70 @@ internal sealed partial class ILAstPipeline
     }
 
     internal static StatementTransform Initializers() => new(new ArrayWrites(new TransformArrayInitializers()),
-        new TransformCollectionAndObjectInitializers(), new TransformExpressionTrees(), new NamedArgumentTransform(),
+        new TransformCollectionAndObjectInitializers(), new TreeConstants(), new TransformExpressionTrees(), new NamedArgumentTransform(),
         new InterpolatedStringTransform());
 
-    // ILSpy creates a fresh newarr and fresh stores, including padding for
-    // missing elements. Only the RHS objects survive the transformation.
-    // Reattach each verified site by identity and discard synthetic padding.
+    /// <summary>挂起方法的入口只构造状态机。还原正文后才能识别表达式工厂和它的参数数组。</summary>
+    /// <remarks>这里只合并工厂需要的初始化器。一般复合赋值仍保留 MoveNext 的原始站点。</remarks>
+    private sealed class StateMachineTrees : IBlockTransform
+    {
+        private readonly StatementTransform trees = new(new ILInlining(), new ArrayWrites(new TransformArrayInitializers()),
+            new TreeConstants(), new TransformExpressionTrees());
+
+        public void Run(Block block, BlockTransformContext context)
+        {
+            if (block.Descendants.OfType<Call>().Any(c => c.Method.Name == nameof(System.Linq.Expressions.Expression.Lambda)
+                && c.Method.DeclaringType?.FullName == typeof(System.Linq.Expressions.Expression).FullName))
+                trees.Run(block, context);
+        }
+    }
+
+    /// <summary>装箱的空 Nullable 常量经 initobj 和临时变量产生。把它还原到使用点，避免拆散工厂参数。</summary>
+    private sealed class TreeConstants : IStatementTransform
+    {
+        public void Run(Block block, int pos, StatementTransformContext context)
+        {
+            var statement = block.Instructions[pos];
+            if (statement is StObj { Target: LdLoca address, Value: DefaultValue value } && pos + 1 < block.Instructions.Count &&
+                value.Type.IsKnownType(KnownTypeCode.NullableOfT) && value.Type.Equals(address.Variable.Type) &&
+                BoxedConstant(block, pos, address.Variable) is { } read)
+            {
+                read.ReplaceWith(value);
+                block.Instructions.RemoveAt(pos);
+                context.RequestRerun(pos);
+                return;
+            }
+            // ILSpy 要求形参声明紧邻 lambda。空值内联后，先前被这条赋值隔开的工厂调用
+            // 也可以在不改变求值顺序的前提下，按普通栈槽规则内联。
+            if (statement is StLoc { Variable.Kind: VariableKind.StackSlot, Value: Call call } &&
+                call.Method.DeclaringType?.FullName == typeof(System.Linq.Expressions.Expression).FullName)
+                ILInlining.InlineOneIfPossible(block, pos, InliningOptions.None, context);
+        }
+
+        // Roslyn 可让多处空值共用一个临时量。每个读点都必须紧跟其 initobj，且没有逃逸地址。
+        private static LdLoc? BoxedConstant(Block block, int pos, ILVariable variable)
+        {
+            foreach (var address in variable.AddressInstructions)
+                if (address is not LdLoca { Parent: StObj { Value: DefaultValue } }) return null;
+            LdLoc? result = null;
+            foreach (var load in variable.LoadInstructions)
+            {
+                var owner = load.Ancestors.FirstOrDefault(a => a.Parent == block);
+                if (owner == null || owner.ChildIndex < 1 || owner.ChildIndex > block.Instructions.Count ||
+                    block.Instructions[owner.ChildIndex - 1] is not StObj { Target: LdLoca previous, Value: DefaultValue } ||
+                    previous.Variable != variable) return null;
+                if (owner.ChildIndex != pos + 1) continue;
+                if (result != null || load is not LdLoc { Parent: Box { Parent: Call constant } } read ||
+                    constant.Method.DeclaringType?.FullName != typeof(System.Linq.Expressions.Expression).FullName ||
+                    constant.Method.Name != nameof(System.Linq.Expressions.Expression.Constant)) return null;
+                result = read;
+            }
+            return result;
+        }
+    }
+
+    // ILSpy 会把稀疏写入补成完整的初始化器。按源写入的下标和右值身份恢复站点，
+    // 只有原 IL 没有写入的位置才是补位，不能从右值是否为零或 null 反推。
     private sealed class ArrayWrites(IStatementTransform transform) : IStatementTransform
     {
         public void Run(Block block, int pos, StatementTransformContext context)
@@ -50,29 +108,44 @@ internal sealed partial class ILAstPipeline
             var instructions = block.Instructions;
             if (instructions[pos] is not StLoc { Value: NewArr { Indices.Count: 1 } array } allocation ||
                 pos + 1 >= instructions.Count || instructions[pos + 1] is not StObj first) return;
-            List<StObj> stores = [];
-            for (int i = pos + 1; i < instructions.Count &&
-                instructions[i] is StObj { Target: LdElema { Array: LdLoc read } } store &&
-                read.Variable == allocation.Variable; i++) stores.Add(store);
-            // A separate address temporary plus stind has distinct reference
-            // semantics and cannot be substituted by an element store.
-            if (stores.Count == 0 || pos + 1 + stores.Count < instructions.Count &&
-                instructions[pos + 1 + stores.Count] is StLoc { Value: LdElema { Array: LdLoc address } } &&
-                address.Variable == allocation.Variable) return;
+            var stores = new List<(int Index, StObj Store)>();
+            for (int i = pos + 1; i < instructions.Count; i++)
+            {
+                // 独立取址后经临时变量写回时，必须保留原地址站点，不能替换成元素写入。
+                if (instructions[i] is StLoc { Value: LdElema address } && address.Array.MatchLdLoc(allocation.Variable))
+                    return;
+                if (instructions[i] is not StObj { Target: LdElema target } store ||
+                    !target.Array.MatchLdLoc(allocation.Variable)) break;
+                if (target.Indices is not [var subscript] || !subscript.MatchLdcI4(out int index)) return;
+                stores.Add((index, store));
+            }
+            if (stores.Count == 0) return;
             transform.Run(block, pos, context);
-            if (first.Value.Parent is not StObj { Parent: Block { Kind: BlockKind.ArrayInitializer } group } ||
+            if (UpdatedStore(first)?.Parent is not Block { Kind: BlockKind.ArrayInitializer } group ||
                 group.Instructions[0] is not StLoc { Value: NewArr replacement }) return;
             replacement.AddILRange(array);
-            int next = 0;
-            for (int i = 1; i < group.Instructions.Count; i++)
+            var writes = group.Instructions;
+            foreach (var (index, original) in stores)
             {
-                if (group.Instructions[i] is not StObj write) return;
-                if (next < stores.Count && ReferenceEquals(write.Value, stores[next].Value))
-                    write.AddILRange(stores[next++]);
-                else if (write.Value.ILRangeIsEmpty && write.Value is
-                    LdcI4 { Value: 0 } or LdcI8 { Value: 0 } or LdcF4 { Value: 0 } or LdcF8 { Value: 0 } or LdNull or DefaultValue)
-                    group.Instructions.RemoveAt(i--);
+                if ((uint)index >= writes.Count - 1 || UpdatedStore(original) is not { } write ||
+                    writes[index + 1] != write)
+                    throw new InvalidOperationException("Array initializer lost a verified element write.");
+                write.AddILRange(original);
             }
+            if (stores.Count == writes.Count - 1) return;
+            int next = 0;
+            // 上游要求下标严格递增。按原位置一次压缩，保留首项分配和显式默认值。
+            writes.RemoveAll(item =>
+            {
+                if (item is not StObj) return false;
+                if (next == stores.Count || stores[next].Index + 1 != item.ChildIndex) return true;
+                next++;
+                return false;
+            });
+
+            // StElem 发现栈宽不同时会插入无 IL 来源的转换，首项和后续项遵循同一规则。
+            static StObj? UpdatedStore(StObj original) =>
+                (original.Value.Parent is Conv { ILRangeIsEmpty: true } conv ? conv.Parent : original.Value.Parent) as StObj;
         }
     }
 

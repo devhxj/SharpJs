@@ -24,8 +24,6 @@ public static partial class IrBuilder
         AssemblySet set,
         ModuleRecord? ownerModule,
         MemberContext members,
-        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
-        BindingTable bindings,
         LoweringScope scope,
         string display,
         bool isInstance,
@@ -34,20 +32,21 @@ public static partial class IrBuilder
         List<SlotState> stack,
         ImmutableArray<IrOp>.Builder ops,
         Dictionary<int, int> blockIdByOffset,
-        int maxStackSlots,
-        List<Diagnostic> diagnostics)
+        int maxStackSlots)
     {
         public AssemblySet Set = set;
         public required ILAstSession Session;
+        public readonly BoundaryContext Boundaries => new(Set, Session, OwnerAssembly, Formatter, Bindings, Scope);
         public readonly bool NativeMember(ResolvedMethod method) =>
             WebProjection.IsNativeMember(method.Assembly, method.DeclaringType, method.Handle) ||
-            Session.Records.Resolve(method.Assembly, method.DeclaringType, Formatter)?.Members.ContainsKey(method.Handle) == true;
+            Scope.External.IsExternal(method.Assembly, method.DeclaringType) ||
+            Session.Shapes.Resolve(method.Assembly, method.DeclaringType, Formatter)?.Members.ContainsKey(method.Handle) == true;
         public ModuleRecord? OwnerModule = ownerModule;
         public readonly MemberContext Members = members;
         public readonly LoadedAssembly OwnerAssembly => Members.Assembly;
-        public IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> ModuleByType = moduleByType;
+        public readonly IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> ModuleByType => Scope.ModuleByType;
         public readonly TypeNameFormatter Formatter => Members.Formatter;
-        public BindingTable Bindings = bindings;
+        public readonly BindingTable Bindings => Scope.Bindings;
         public LoweringScope Scope = scope;
         public SourcePosition? Origin;
         public readonly Instantiation Inst => Members.Context;
@@ -69,7 +68,7 @@ public static partial class IrBuilder
         /// 当前 callvirt 的用户实现槽名，只在本指令降级时有效。缺少槽时才执行白名单载体实现。
         /// </summary>
         public string? DispatchSlot;
-        public List<Diagnostic> Diagnostics = diagnostics;
+        public readonly List<Diagnostic> Diagnostics => Scope.Diagnostics;
 
         // 负槽只在当前块的 IR 展开中存活。取号后必须立即追加定义操作，不能推进 CIL 栈。
         public readonly int TemporarySlot => -1 - Ops.Count;
@@ -83,22 +82,49 @@ public static partial class IrBuilder
         }
 
         public int Push(StackType type, bool isFloat32 = false, bool isStruct = false, TypeInfo? exactType = null)
-            => Push(new SlotState(type, isFloat32, isStruct, exactType));
-
-        public bool TryPop(IlInstruction insn, out int slot, out SlotState state)
         {
-            if (Stack.Count == 0)
-            {
-                Diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error, $"{Display} 在 IL_{insn.Offset:X4} ({insn.Mnemonic}) 发生求值栈下溢。"));
-                slot = -1;
-                state = default;
-                return false;
-            }
-            slot = Stack.Count - 1;
+            // CIL 的 F 栈槽同时容纳 single 和 double。已知声明类型时，从同一份存储布局
+            // 取精度。没有签名的常量与算术节点保留指令自身的精度。
+            if (type == StackType.Float64 && exactType != null)
+                isFloat32 = PrimitiveStorage.FromType(exactType).IsFloat32;
+            return Push(new SlotState(type, isFloat32, isStruct, exactType));
+        }
+
+        // 这里只为当前站点取得值表示。合流和跨块输入由 ILSpy 决定，不重新验证栈深。
+        // 一个绑定若缺少必需的操作数，在 LowerBlock 统一附加指令位置并报告，禁止发布半个站点。
+        private readonly int Start(int count) => (uint)count <= (uint)Stack.Count
+            ? Stack.Count - count : throw new BadImageFormatException("发生求值栈下溢。");
+
+        public readonly SlotState Peek(int depth) => Stack[Start(depth)];
+
+        public readonly int Pop(out SlotState state)
+        {
+            int slot = Start(1);
             state = Stack[slot];
             Stack.RemoveAt(slot);
-            return true;
+            return slot;
         }
+
+        public readonly int Pop() => Pop(out _);
+
+        /// <summary>一次取出连续的调用参数，保持 CIL 求值顺序。接收者在显式实参之前。</summary>
+        public readonly int[] PopArguments(int count)
+        {
+            int first = Start(count);
+            var slots = new int[count];
+            for (int i = 0; i < slots.Length; i++) slots[i] = first + i;
+            Stack.RemoveRange(first, count);
+            return slots;
+        }
+
+        public readonly IrParameter Parameter(int index) => (uint)index < (uint)Parameters.Length
+            ? Parameters[index] : throw new BadImageFormatException($"参数索引 {index} 越界。");
+
+        public readonly IrLocal Local(int index) => (uint)index < (uint)Locals.Length
+            ? Locals[index] : throw new BadImageFormatException($"局部变量索引 {index} 越界。");
+
+        public bool CallError(IlInstruction instruction, string signature, string id, string reason) =>
+            Error(id, $"{Display} 在 IL_{instruction.Offset:X4} 调用 {signature} 时，{reason}。");
 
         public bool Error(string id, string message)
         {
@@ -110,7 +136,7 @@ public static partial class IrBuilder
     }
 
     /// <summary>需要按值复制与存储可原位借用是两项独立事实。可空载荷可被 null 替换，始终使用对象表示。</summary>
-    private static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type, bool copy = false)
+    internal static StackType StorageStack(TypeNameFormatter formatter, TypeInfo type, bool copy = false)
         => copy && !NullableTypeInfo.IsNullable(type) ? StackType.ValueType : StackTypeOf(formatter.EnumStorage(type) ?? type);
 
     /// <summary>保留取址时的闭合表示。Span 等值类型可以用 JS 对象表示，同时无需深复制。</summary>
@@ -131,20 +157,11 @@ public static partial class IrBuilder
     private static int ArgumentCount(MethodSignature<TypeInfo> signature) =>
         signature.ParameterTypes.Length + (signature.Header.IsInstance ? 1 : 0);
 
-    // CIL 从右向左弹出，IR 按求值顺序保存。实例接收者在显式实参之前。
-    private static bool TryPopArgs(ref LowerContext ctx, IlInstruction instruction, int count, out int[] slots)
-    {
-        slots = new int[count];
-        for (var i = count - 1; i >= 0; i--)
-            if (!ctx.TryPop(instruction, out slots[i], out _)) return false;
-        return true;
-    }
-
     private static void AddRuntime(ref LowerContext ctx, RuntimeOp operation, int[] arguments,
         StackType? resultType, TypeInfo? exactType = null, bool cloneReturn = false, StackType? valueStorage = null)
     {
         int? result = resultType.HasValue
-            ? ctx.Push(resultType.Value, exactType?.Display == "float32", resultType == StackType.ValueType, exactType: exactType)
+            ? ctx.Push(resultType.Value, isStruct: resultType == StackType.ValueType, exactType: exactType)
             : null;
         ctx.Ops.Add(new IrRuntimeCall(result, resultType, operation, [.. arguments], CloneReturn: cloneReturn)
             { ValueStorage = valueStorage });
@@ -173,9 +190,10 @@ public static partial class IrBuilder
     }
 
     // call .ctor 与 initobj 都要写回参数下方的地址。新构造的值虽然独立，目标可能已有活动别名。
-    private static bool StoreConstructedValue(ref LowerContext ctx, IlInstruction insn, TypeInfo type)
+    private static bool StoreConstructedValue(ref LowerContext ctx, TypeInfo type)
     {
-        if (!ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var address, out _)) return false;
+        var value = ctx.Pop();
+        var address = ctx.Pop();
         ctx.Ops.Add(new IrStoreIndirect(address, value, TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter),
             MarshallingTable.For(type)));
         return true;

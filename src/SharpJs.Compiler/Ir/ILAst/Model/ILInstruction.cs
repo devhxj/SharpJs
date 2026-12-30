@@ -53,6 +53,7 @@ internal abstract class ILInstruction(StackType? type, SourcePosition? origin)
     public bool Reads(ILVariable variable)
     {
         if (this is LdLoc load) return load.Variable == variable;
+        if (this is ContainerValue region) return SemanticHelper.Reads(region, variable);
         foreach (var child in Children)
             if (child.Reads(variable)) return true;
         return false;

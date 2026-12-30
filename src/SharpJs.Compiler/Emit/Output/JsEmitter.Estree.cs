@@ -8,6 +8,8 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
+    private static Identifier Global(string name) => Bindings.JsGlobal.Mark(new Identifier(name));
+
     // CIL constants stay CLR values until their expression is built here.
     private static Expression Constant(object? value) => value switch
     {
@@ -18,8 +20,8 @@ public static partial class JsEmitter
         sbyte or byte or short or ushort => Integer(Convert.ToInt32(value, CultureInfo.InvariantCulture)),
         int i => Integer(i),
         uint u => FloatingPoint(u),
-        long l => BigIntegerValue(l),
-        ulong u => BigIntegerValue(u),
+        long l => FloatingPoint(l),
+        ulong u => FloatingPoint(u),
         BigInteger n => BigIntegerValue(n),
         float f => MathMethod("fround", FloatingPoint(f)),
         double d => FloatingPoint(d),
@@ -32,8 +34,8 @@ public static partial class JsEmitter
         var magnitude = Math.Abs(value);
         Expression result = magnitude switch
         {
-            double.NaN => new Identifier("NaN"),
-            double.PositiveInfinity => new Identifier("Infinity"),
+            double.NaN => Global("NaN"),
+            double.PositiveInfinity => Global("Infinity"),
             _ => new NumericLiteral(magnitude, magnitude.ToString("R", CultureInfo.InvariantCulture))
         };
         return double.IsNegative(value) ? Unary(Operator.UnaryNegation, result) : result;
@@ -102,13 +104,13 @@ public static partial class JsEmitter
         Invoke(new Identifier(name), arguments);
 
     private static CallExpression BigIntMethod(string name, params Expression[] arguments) =>
-        Invoke(Member(new Identifier("BigInt"), name), arguments);
+        Invoke(Member(Global("BigInt"), name), arguments);
 
     private static CallExpression NumberCall(Expression argument) =>
-        Invoke(new Identifier("Number"), argument);
+        Invoke(Global("Number"), argument);
 
     private static CallExpression MathMethod(string name, params Expression[] arguments) =>
-        Invoke(Member(new Identifier("Math"), name), arguments);
+        Invoke(Member(Global("Math"), name), arguments);
 
     /// <summary>Accumulates AST statements in emission order; no JavaScript text is concatenated here.</summary>
     private sealed class StatementBuilder
@@ -124,7 +126,8 @@ public static partial class JsEmitter
 
     }
 
-    private static Expression NewExpressionOf(string callee) => new NewExpression(new Identifier(callee), NodeList.Empty<Expression>());
+    private static Expression NewExpressionOf(string callee) => NewExpressionOf(new Identifier(callee));
+    private static Expression NewExpressionOf(Expression callee) => new NewExpression(callee, NodeList.Empty<Expression>());
 
     private static Statement ExportDeclaration(Declaration declaration) =>
         new ExportNamedDeclaration(declaration, NodeList.Empty<ExportSpecifier>(), null, NodeList.Empty<ImportAttribute>());
@@ -139,16 +142,19 @@ public static partial class JsEmitter
         PropertyKind kind = PropertyKind.Method) =>
         new(kind,
             // 闭合接口桥的键可以包含类型参数和命名空间，保留原始属性名供运行时按类型查找。
-            JsIdentifier.IsIdentifierName(name) ? new Identifier(name) : Literal(name),
+            name == "constructor" && kind != PropertyKind.Constructor || !JsIdentifier.IsIdentifierName(name)
+                ? Literal(name) : new Identifier(name),
             new FunctionExpression(null,
                 NodeList.From(parameters.Select(static p => (Node)new Identifier(p)).ToArray()),
                 body, generator: false, async: false),
-            computed: false,
+            computed: name == "constructor" && kind != PropertyKind.Constructor,
             isStatic,
             NodeList.Empty<Decorator>());
 
+    // ES2022 排除非计算的 constructor 字段。计算键仍然定义同名自有属性，读写与取址无需改名。
     private static PropertyDefinition FieldOf(string name, Expression? value, bool isStatic) =>
-        new(new Identifier(name), value, computed: false, isStatic, NodeList.Empty<Decorator>());
+        new(name == "constructor" ? Literal(name) : new Identifier(name), value,
+            computed: name == "constructor", isStatic, NodeList.Empty<Decorator>());
 
     private static ClassDeclaration ClassOf(string name, string? baseName, IEnumerable<Node> members) =>
         new(new Identifier(name),

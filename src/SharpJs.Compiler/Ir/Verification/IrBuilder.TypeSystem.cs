@@ -14,34 +14,51 @@ public static partial class IrBuilder
 
     private static object? ElementBox(AssemblySet set, TypeNameFormatter formatter, LoweringScope scope, TypeInfo element)
     {
-        if (NullableTypeInfo.TryGetUnderlying(set, element, out var payload)) element = payload;
-        if (!TypeFacts.IsValueType(set, element, formatter)) return null;
-        return formatter.EnumDefinition(element) is { } definition
-            ? scope.EnumTable(formatter, definition, element) : TypeFacts.RuntimeTypeTag(element);
+        var box = ResolveBox(set, formatter, element, scope);
+        return box.Enum is { } table ? table : box.IsValueType ? box.Tag : null;
     }
 
-    private static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(ref LowerContext ctx, TypeInfo element) =>
-        [.. CovariantElementTags(ref ctx, element).Select(static tag => tag + "[]")];
+    /// <summary>CIL、恢复的表达式树和数组装箱共用闭合类型。Nullable 的无值分支保留 null，枚举携带名称表。</summary>
+    internal readonly record struct BoxingPlan(string Tag, bool IsValueType, bool Nullable, EnumDescriptor? Enum);
 
-    private static List<string> CovariantElementTags(ref LowerContext ctx, TypeInfo element)
+    internal static BoxingPlan ResolveBox(AssemblySet set, TypeNameFormatter formatter, TypeInfo type, LoweringScope? scope = null)
     {
+        var nullable = NullableTypeInfo.TryGetUnderlying(set, type, out var payload);
+        var concrete = nullable ? payload : type;
+        var tag = TypeFacts.RuntimeTypeTag(concrete);
+        var isValue = nullable || TypeFacts.IsValueType(set, type, formatter);
+        var table = isValue && formatter.EnumDefinition(concrete) is { } definition
+            ? scope?.EnumTable(formatter, definition, concrete) ?? EnumMetadata(formatter, definition, tag)
+            : null;
+        return new(tag, isValue, nullable, table);
+    }
+
+    /// <summary>只登记闭包内可以观察到的数组转换。isinst、castclass 和协变存储由同一个类型测试集驱动。</summary>
+    internal static System.Collections.Immutable.ImmutableArray<string> CovariantArrayTags(AssemblySet set,
+        TypeNameFormatter formatter, ShapeProjection shapes, IReadOnlyDictionary<string, TypeInfo> tests, TypeInfo element)
+    {
+        if (tests.Count == 0) return [];
+        var origin = element.Owner ?? set.Main;
+        var source = formatter.GetSZArrayType(element);
+        var identity = TypeFacts.RuntimeTypeTag(source);
         var tags = new List<string>();
-        if (TypeShapeInfo.IsSZArray(element, out var nested))
+        foreach (var (tag, type) in tests)
         {
-            tags.Add("System.Array");
-            if (StackTypeOf(nested) == StackType.Object && !TypeFacts.NeedsValueCopy(ctx.Set, nested, ctx.Formatter))
+            if (tag == identity) continue;
+            if (TypeShapeInfo.IsSZArray(type, out var item))
             {
-                tags.Add("System.Object[]");
-                tags.AddRange(CovariantArrayTags(ref ctx, nested));
+                // 引用数组统一处理 object[]。Shape 没有托管接口身份，不能由标记接口推断可写性。
+                if (FrameworkTypeInfo.IsObject(set, origin, item)) continue;
+                if (TypeFacts.TryResolve(set, origin, element, out var owner, out var definition) &&
+                    shapes.Resolve(owner, definition, formatter) != null &&
+                    TypeFacts.TryResolve(set, origin, item, out var image, out var target) &&
+                    TypeFacts.IsInterfaceDefinition(image, target)) continue;
             }
+            else if (!TypeVariance.IsVectorInterface(set, origin, type)) continue;
+            if (TypeVariance.ReferenceConversion(set, formatter, origin, source, type))
+                tags.Add(tag);
         }
-        else if (element.IsNamed && TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, element, out var assembly, out var type) &&
-            !FrameworkAssembly.IsFramework(assembly) && !TypeFacts.IsValueTypeDefinition(ctx.Set, assembly, type, ctx.Formatter))
-        {
-            foreach (var tag in TypeFacts.CollectAssignableTypeTags(ctx.Set, assembly, type, ctx.Formatter, element.Args).Skip(1))
-                if (tag != "System.Object") tags.Add(tag);
-        }
-        return tags;
+        return [.. tags];
     }
 
     private static bool LoadToken(ref LowerContext ctx, IlInstruction instruction)
@@ -74,11 +91,13 @@ public static partial class IrBuilder
         return true;
     }
 
-    private static bool LowerTypeOperation(ref LowerContext ctx, IlInstruction insn)
+    private static bool LowerTypeOperation(ref LowerContext ctx, IlInstruction insn) =>
+        LowerTypeOperation(ref ctx, insn, OperandType(ref ctx, insn));
+
+    private static bool LowerTypeOperation(ref LowerContext ctx, IlInstruction insn, TypeInfo typeInfo)
     {
         var m = insn.OpCode;
-        var typeInfo = OperandType(ref ctx, insn);
-        if (!ctx.TryPop(insn, out var src, out var input)) return false;
+        var src = ctx.Pop(out var input);
         if (m == ILOpCode.Box)
         {
             BoxOperand(ref ctx, src, input.Type, typeInfo, temporary: false);
@@ -116,21 +135,19 @@ public static partial class IrBuilder
     {
         // 一旦写入 object 局部或传入 Enum 形参，调用点就无法再还原具体枚举。
         // 在仍有类型令牌的装箱站点携带同一份格式化元数据，空 Nullable 仍装为 null。
-        var nullable = NullableTypeInfo.TryGetUnderlying(ctx.Set, type, out var payload);
-        var concrete = nullable ? payload : type;
-        if (ctx.Formatter.EnumDefinition(concrete) is { } definition)
+        var plan = ResolveBox(ctx.Set, ctx.Formatter, type, ctx.Scope);
+        if (plan.Enum is { } table)
         {
-            var map = LiteralArgument(ref ctx, ctx.Scope.EnumTable(ctx.Formatter, definition, concrete));
+            var map = LiteralArgument(ref ctx, table);
             var box = temporary ? ctx.TemporarySlot : ctx.Push(StackType.Object, exactType: type);
             ctx.Ops.Add(new IrRuntimeCall(box, StackType.Object, RuntimeOp.BoxEnum, [source, map]));
             return box;
         }
-        var isValue = nullable || TypeFacts.IsValueType(ctx.Set, type, ctx.Formatter);
         var result = temporary ? ctx.TemporarySlot : ctx.Push(StackType.Object, exactType: type);
-        ctx.Ops.Add(new IrBox(result, source, TypeFacts.RuntimeTypeTag(concrete), isValue)
+        ctx.Ops.Add(new IrBox(result, source, plan.Tag, plan.IsValueType)
         {
-            Nullable = nullable,
-            ReferenceIdentity = input == StackType.Object && !isValue && !type.IsGenericParameter &&
+            Nullable = plan.Nullable,
+            ReferenceIdentity = input == StackType.Object && !plan.IsValueType && !type.IsGenericParameter &&
                 !TypeFacts.IsOpenGeneric(type.Args) &&
                 (FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, type) ||
                  FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, type) ||
@@ -149,13 +166,15 @@ public static partial class IrBuilder
         var array = call.Parent;
         if (!TypeShapeInfo.TryGetArray(array, out var element, out var rank) || rank < 2) return null;
         var sig = call.Signature;
-        if (create != (name == ".ctor") || !sig.Header.IsInstance ||
+        if (create != (name == ".ctor") || !sig.Header.IsInstance || sig.GenericParameterCount != 0 ||
+            sig.Header.CallingConvention != SignatureCallingConvention.Default || sig.Header.HasExplicitThis ||
             sig.ParameterTypes.Length != rank + (name == "Set" ? 1 : 0) ||
             sig.ParameterTypes.Take(rank).Any(t => !TypeShapeInfo.IsPrimitive(t, PrimitiveTypeCode.Int32)) ||
             (name == "Set" && !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, sig.ParameterTypes[^1], element)) ||
             !MatchesRectangularReturn(ref ctx, name, sig.ReturnType, element))
-            return ctx.Error(DiagnosticIds.UnsupportedIL, $"Unsupported array signature {array.Display}::{name}.");
-        if (!TryPopArgs(ref ctx, instruction, sig.ParameterTypes.Length + (create ? 0 : 1), out var slots)) return false;
+            return ctx.Error(DiagnosticIds.UnsupportedIL,
+                $"{ctx.Display} 在 IL_{instruction.Offset:X4} 遇到不支持的数组签名 {array.Display}::{name}。");
+        var slots = ctx.PopArguments(sig.ParameterTypes.Length + (create ? 0 : 1));
         if (create) return AllocateArray(ref ctx, instruction, array, element, [.. slots]);
         var op = name switch
         {

@@ -8,18 +8,18 @@ namespace SharpJs.Compiler.Bindings;
 public sealed class BindingTable
 {
     /// <summary>加载时核实的声明映像。是否提供 Import、声明是否被选用都不改变其身份。</summary>
-    internal IReadOnlyDictionary<Metadata.LoadedAssembly, BindingDeclarations> Sources { get; init; } =
-        System.Collections.Immutable.ImmutableDictionary<Metadata.LoadedAssembly, BindingDeclarations>.Empty;
+    internal IReadOnlyDictionary<Metadata.LoadedAssembly, LinkedProducer> Sources { get; init; } =
+        System.Collections.Immutable.ImmutableDictionary<Metadata.LoadedAssembly, LinkedProducer>.Empty;
     internal bool IsProducer(Metadata.LoadedAssembly assembly) => Sources.ContainsKey(assembly);
     /// <summary>无成员签名的 CIL 操作与需要调用点语义的协议共用自举导出。</summary>
-    internal IReadOnlyDictionary<Ir.RuntimeOp, SelfHostedBinding> Operations { get; init; } =
-        System.Collections.Immutable.ImmutableDictionary<Ir.RuntimeOp, SelfHostedBinding>.Empty;
+    internal IReadOnlyDictionary<RuntimeOp, SelfHostedBinding> Operations { get; init; } =
+        System.Collections.Immutable.ImmutableDictionary<RuntimeOp, SelfHostedBinding>.Empty;
     internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
     private readonly Dictionary<string, string> _defaultValues = new(StringComparer.Ordinal);
     private readonly SignatureIndex<BindingEntry> _index;
-    private readonly HashSet<string> _boundCtorTypeBases;
-    private readonly HashSet<string> _explicitCtorTypeBases = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _boundCtorTypes;
+    private readonly HashSet<string> _explicitCtorTypes = new(StringComparer.Ordinal);
     private readonly HashSet<string> _exceptionBases = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BindingTable> _scoped = new(StringComparer.OrdinalIgnoreCase);
 
@@ -56,7 +56,7 @@ public sealed class BindingTable
             HasFieldBindings |= members.HasFieldBindings;
         }
         _index = new(_entries, static e => e.FullSignature, static e => e.Kind == BindingKind.Reject);
-        _boundCtorTypeBases = new HashSet<string>(StringComparer.Ordinal);
+        _boundCtorTypes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in _entries.Values)
         {
             if (entry is { Status: BindingStatus.Bound, ExceptionConstructor: { } constructor })
@@ -66,8 +66,8 @@ public sealed class BindingTable
             if (entry.Status == BindingStatus.Bound &&
                 SignatureIndex<BindingEntry>.Declaration(entry.FullSignature) is { MethodName: ".ctor" } template)
             {
-                _boundCtorTypeBases.Add(template.DeclaringTypeBase);
-                if (entry.Scope == BindingScope.Explicit) _explicitCtorTypeBases.Add(template.DeclaringTypeBase);
+                _boundCtorTypes.Add(template.DeclaringType.DefinitionName);
+                if (entry.Scope == BindingScope.Explicit) _explicitCtorTypes.Add(template.DeclaringType.DefinitionName);
             }
         }
     }
@@ -126,34 +126,19 @@ public sealed class BindingTable
     /// <summary>只判断内部声明接管的类型。JS 原生类型另由实际 Web 声明确定。</summary>
     internal bool IsRuntimeInterceptedType(string fullTypeName, bool framework, string? assembly = null)
     {
-        var baseName = NormalizeTypeBase(fullTypeName);
+        var baseName = fullTypeName.Contains('<') && SignatureTemplate.TypeNode.TryParse(fullTypeName, out var type)
+            ? type.DefinitionName : fullTypeName;
         return new SignatureScope(assembly, framework).TargetAssembly is { } name && _scoped.TryGetValue(name, out var scoped) &&
-                   scoped._boundCtorTypeBases.Contains(baseName) ||
-               framework && HasRuntimeProjection(fullTypeName, baseName) ||
-               (framework ? _boundCtorTypeBases : _explicitCtorTypeBases).Contains(baseName);
-    }
-
-    internal static string NormalizeTypeBase(string fullTypeName)
-    {
-        var genericTick = fullTypeName.IndexOf('<');
-        var baseName = genericTick >= 0 ? fullTypeName[..genericTick] : fullTypeName;
-        return Metadata.Naming.StripArity(baseName);
+                   scoped._boundCtorTypes.Contains(baseName) ||
+               framework && WhiteList.Bcl.Types.ContainsKey(baseName) ||
+               (framework ? _boundCtorTypes : _explicitCtorTypes).Contains(baseName);
     }
 
     /// <summary>无内部声明时的空表。正常编译使用白名单生成的索引。</summary>
     public static BindingTable Default { get; } = new([]);
 
-    private static readonly Lazy<HashSet<string>> ProjectionBases = new(() =>
-        new HashSet<string>(
-            WhiteList.Bcl.Types.Keys.Select(NormalizeTypeBase),
-            StringComparer.Ordinal));
-
     internal static bool IsRuntimeProjection(Metadata.AssemblySet set, Metadata.TypeInfo type) =>
-        HasRuntimeProjection(type.Display, NormalizeTypeBase(type.Display)) && Metadata.FrameworkAssembly.IsFramework(set, type);
-
-    private static bool HasRuntimeProjection(string fullTypeName, string baseName) =>
-        WhiteList.Bcl.Types.ContainsKey(fullTypeName) ||
-        ProjectionBases.Value.Contains(baseName);
+        WhiteList.Bcl.Types.ContainsKey(type.DefinitionName) && Metadata.FrameworkAssembly.IsFramework(set, type);
 
     /// <summary>精确签名优先。开放模板依次按具体匹配数降序、变量数升序、签名字典序选择。</summary>
     /// <remarks>显式拒绝也是命中，调用方需检查 <see cref="BindingEntry.Status"/>。</remarks>

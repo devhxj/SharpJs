@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Analyzer;
 
@@ -20,7 +21,6 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
         DiagnosticDescriptors.ModuleNotStaticClass,
         DiagnosticDescriptors.DuplicateModulePath,
         DiagnosticDescriptors.ExportedGenericMethod,
-        DiagnosticDescriptors.ExportedMethodOverload,
         DiagnosticDescriptors.EmptyContractArgument,
         DiagnosticDescriptors.BlockedApiInModule,
     ];
@@ -32,6 +32,8 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static compilationContext =>
         {
+            var usage = new ModuleUsage();
+            var imports = new ConcurrentBag<(string Path, string TypeName, Location Location)>();
             var modulePaths = new ConcurrentBag<(string Path, string TypeName, Location Location)>();
 
             compilationContext.RegisterSymbolAction(symbolContext =>
@@ -41,8 +43,11 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                     return;
 
                 if (type.BaseType is { SpecialType: not SpecialType.System_Object } parent &&
-                    FrameworkWhiteList.IsFramework(symbolContext.Compilation, parent) &&
-                    WhiteList.NativeAliases.Contains(CilSignature.Definition(parent)))
+                    (FrameworkWhiteList.IsFramework(symbolContext.Compilation, parent) &&
+                        WhiteList.NativeAliases.Contains(CilSignature.Definition(parent)) ||
+                     parent.ContainingAssembly.Name == ContractNames.WebAssembly &&
+                        !SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, symbolContext.Compilation.Assembly) &&
+                        WebPlatform.NativeBases.Contains(CilSignature.Definition(parent))))
                     symbolContext.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.BlockedApiInModule,
                         type.Locations.FirstOrDefault(), parent.ToDisplayString(),
                         "native JS projections cannot serve as a managed base class"));
@@ -62,7 +67,23 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                         displayName));
                 }
 
-                if (TryGetModulePath(moduleAttr, out var path))
+                if (moduleAttr.NamedArguments.FirstOrDefault(pair => pair.Key == ExternalModule.Import) is
+                    { Key: ExternalModule.Import, Value: var import })
+                {
+                    if (!ExternalModule.TryRead(!moduleAttr.ConstructorArguments.IsEmpty, import.Value as string,
+                            out var source, out var reason))
+                        symbolContext.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.ModuleWithoutPath,
+                            location, displayName, reason));
+                    else
+                    {
+                        if (source.StartsWith("./", StringComparison.Ordinal))
+                            imports.Add((source.Substring(2), displayName, location));
+                        AnalyzeExternalMembers(symbolContext, type);
+                    }
+                    return;
+                }
+
+                if (TryGetModulePath(type, moduleAttr, out var path))
                 {
                     if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason))
                     {
@@ -81,7 +102,7 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                 AnalyzeExportedMembers(symbolContext, type, displayName);
             }, SymbolKind.NamedType);
 
-            compilationContext.RegisterOperationAction(AnalyzeBlockedApi,
+            compilationContext.RegisterOperationAction(operation => AnalyzeBlockedApi(operation, usage),
                 OperationKind.Invocation, OperationKind.ObjectCreation, OperationKind.MethodReference,
                 OperationKind.PropertyReference, OperationKind.FieldReference, OperationKind.EventAssignment,
                 OperationKind.Binary, OperationKind.Unary, OperationKind.Increment, OperationKind.Decrement,
@@ -89,7 +110,9 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
 
             compilationContext.RegisterCompilationEndAction(endContext =>
             {
-                foreach (var (path, owners) in ModuleOutputPath.FindConflicts(modulePaths, static entry => entry.Path))
+                usage.Report(endContext);
+                foreach (var (path, owners) in ModuleOutputPath.FindConflicts(modulePaths, static entry => entry.Path,
+                             external: imports.OrderBy(entry => entry.TypeName, StringComparer.Ordinal)))
                 {
                     var ordered = owners.OrderBy(static entry => entry.TypeName, StringComparer.Ordinal).ToArray();
                     var allNames = string.Join(", ", ordered.Select(static entry => entry.TypeName));
@@ -106,11 +129,15 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private static bool TryGetModulePath(AttributeData attribute, out string? path)
+    private static bool TryGetModulePath(INamedTypeSymbol type, AttributeData attribute, out string? path)
     {
         if (attribute.ConstructorArguments.Length == 0)
         {
-            path = null;
+            var parts = new Stack<string>();
+            for (var ns = type.ContainingNamespace; !ns.IsGlobalNamespace; ns = ns.ContainingNamespace)
+                parts.Push(ns.Name);
+            path = ModuleOutputPath.FromSource(string.Join(".", parts), type.Name,
+                type.DeclaringSyntaxReferences.Select(declaration => declaration.SyntaxTree.FilePath));
             return true;
         }
 

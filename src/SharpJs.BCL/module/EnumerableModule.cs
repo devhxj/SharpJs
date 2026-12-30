@@ -21,12 +21,12 @@ internal static partial class EnumerableModule
         ElementAtOffset(source, index, false, null);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAtOrDefault(System.Collections.Generic.IEnumerable<T>, int32)",
-        PassResultDefault = true, DifferentialCase = PositionCase)]
+        Context = ImportContext.ResultDefault, DifferentialCase = PositionCase)]
     public static object? ElementAtOrDefault(object? source, int index, object? missing, int copy) =>
         ElementAtPosition(source, index, true, missing);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::ElementAtOrDefault(System.Collections.Generic.IEnumerable<T>, System.Index)",
-        PassResultDefault = true, DifferentialCase = PositionCase)]
+        Context = ImportContext.ResultDefault, DifferentialCase = PositionCase)]
     public static object? ElementAtIndexOrDefault(object? source, object? index, object? missing, int copy) =>
         ElementAtOffset(source, index, true, missing);
 
@@ -119,13 +119,13 @@ internal static partial class EnumerableModule
     }
 
     [Jazor(Op.Import, "generic<1> T[] System.Linq.Enumerable::ToArray(System.Collections.Generic.IEnumerable<T>)",
-        PassSequenceType = true, DifferentialCase = "language:arrays/SequenceArrays.cs")]
+        Context = ImportContext.Sequence, DifferentialCase = "language:arrays/SequenceArrays.cs")]
     public static object ToArray(object? source, string type, object factory) => ArrayModule.SequenceToArray(source, type, factory);
 
     /// <summary>generic&lt;1&gt; System.Collections.Generic.List&lt;T&gt; System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable&lt;T&gt;)</summary>
     [Jazor(Op.Import,
         "generic<1> System.Collections.Generic.List<T> System.Linq.Enumerable::ToList(System.Collections.Generic.IEnumerable<T>)",
-        PassSequenceType = true,
+        Context = ImportContext.Sequence,
         Note = "Materializes iterable into a new JS Array.",
         DifferentialCase = "Collections.LinqToList")]
     public static SharpJs.Web.Array<object?> ToList(object source, string types, object? box) =>
@@ -136,13 +136,13 @@ internal static partial class EnumerableModule
     public static bool Any(object? source)
         => AnyPredicate(source, JsRuntime.Undefined());
 
-    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>)", PassKeyType = "T",
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "language:linq/LINQDistinct.cs")]
     public static object? Distinct(object? source, string tag)
         => CreateDistinctQuery(source, tag, null, null, null);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Distinct(System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IEqualityComparer<T>)",
-        PassKeyType = "T", PassComparerSlots = "T", DifferentialCase = ComparerCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots, DifferentialCase = ComparerCase)]
     public static object DistinctWithComparer(object? source, object? comparer, string tag, string? equals, string? hash)
         => CreateDistinctQuery(source, tag, comparer, equals, hash);
 
@@ -156,45 +156,45 @@ internal static partial class EnumerableModule
     public static object? OrderByDescending(object? source, object? keySelector)
         => CreateOrderByQuery(source, keySelector, null, true);
 
-    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)", PassKeyType = "TKey",
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)", ComparisonType = "TKey", Compare = ComparisonUse.Key,
         DifferentialCase = "language:linq/LinqGroupBy.cs")]
     public static object? GroupBy(object? source, object? keySelector, string tag)
         => CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag, null, null, null);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, T>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IEqualityComparer<TKey>)",
-        PassKeyType = "TKey", PassComparerSlots = "TKey", DifferentialCase = ComparerCase)]
+        ComparisonType = "TKey", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots, DifferentialCase = ComparerCase)]
     public static object GroupByWithComparer(object? source, object? keySelector, object? comparer, string tag, string? equals, string? hash)
         => CreateGroupByQuery(source, keySelector, JsRuntime.Undefined(), tag, comparer, equals, hash);
 
-    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", ComparisonType = "TKey", Compare = ComparisonUse.Key,
         DifferentialCase = "language:m15-collections/M15GroupProjection.cs")]
     public static object? GroupByProjected(object? source, object? keySelector, object? elementSelector, string tag)
         => CreateGroupByQuery(source, keySelector, elementSelector, tag, null, null, null);
 
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<System.Linq.IGrouping<TKey, TElement>> System.Linq.Enumerable::GroupBy(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>, System.Collections.Generic.IEqualityComparer<TKey>)",
-        PassKeyType = "TKey", PassComparerSlots = "TKey", DifferentialCase = ComparerCase)]
+        ComparisonType = "TKey", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots, DifferentialCase = ComparerCase)]
     public static object GroupByProjectedWithComparer(object? source, object? keySelector, object? elementSelector,
         object? comparer, string tag, string? equals, string? hash)
         => CreateGroupByQuery(source, keySelector, elementSelector, tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.Dictionary<TKey, T> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>)",
-        PassKeyType = "TKey", PassSequenceType = true, DifferentialCase = MaterializeCase)]
+        ComparisonType = "TKey", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, DifferentialCase = MaterializeCase)]
     public static object ToDictionaryByKey(object? source, object? keySelector, string types, object? box, string tag)
         => ToDictionaryWithComparer(source, keySelector, JsRuntime.Undefined(), null, types, box, tag, null, null);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.Dictionary<TKey, T> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Collections.Generic.IEqualityComparer<TKey>)",
-        PassKeyType = "TKey", PassSequenceType = true, PassComparerSlots = "TKey", DifferentialCase = MaterializeCase)]
+        ComparisonType = "TKey", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, Comparer = ComparerUse.Slots, DifferentialCase = MaterializeCase)]
     public static object ToDictionaryByKeyWithComparer(object? source, object? keySelector, object? comparer,
         string types, object? box, string tag, string? equals, string? hash)
         => ToDictionaryWithComparer(source, keySelector, JsRuntime.Undefined(), comparer, types, box, tag, equals, hash);
 
-    [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", PassKeyType = "TKey",
-        PassSequenceType = true, DifferentialCase = "language:audit/linq/ToDictionary.cs")]
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>)", ComparisonType = "TKey", Compare = ComparisonUse.Key,
+        Context = ImportContext.Sequence, DifferentialCase = "language:audit/linq/ToDictionary.cs")]
     public static object? ToDictionary(object? source, object? keySelector, object? elementSelector, string types, object? box, string tag)
         => ToDictionaryWithComparer(source, keySelector, elementSelector, null, types, box, tag, null, null);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.HashSet<T> System.Linq.Enumerable::ToHashSet(System.Collections.Generic.IEnumerable<T>)",
-        PassKeyType = "T", PassSequenceType = true, DifferentialCase = MaterializeCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, DifferentialCase = MaterializeCase)]
     public static object ToHashSet(object? source, string types, object? box, string tag)
         => ToHashSetWithComparer(source, null, types, box, tag, null, null, null);
 

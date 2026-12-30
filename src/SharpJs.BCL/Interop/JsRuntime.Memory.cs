@@ -13,6 +13,24 @@ internal static partial class JsRuntime
     [Snippet("new Uint8Array(__arg1.buffer, __arg1.byteOffset, __arg1.byteLength)")]
     internal static extern object AsBytes(object? view);
 
+    [Snippet("new Uint8Array(__arg1.buffer)")]
+    internal static extern object BufferBytes(object? view);
+
+    [Snippet("__arg1.buffer")]
+    internal static extern object BufferOf(object? view);
+
+    [Snippet("new Float64Array(__arg1.buffer, 0, Math.floor(__arg1.buffer.byteLength / 8))")]
+    internal static extern object NumberElements(object? view);
+
+    [Snippet("new DataView(__arg1.buffer)")]
+    internal static extern object BufferWindow(object? view);
+
+    [Snippet("__arg1.byteOffset")]
+    internal static extern int ByteOffset(object? view);
+
+    [Snippet("__arg1.buffer === __arg2.buffer")]
+    internal static extern bool SameBuffer(object? left, object? right);
+
     [Snippet("(__arg1.BYTES_PER_ELEMENT | 0)")]
     internal static extern int ElementWidth(object? view);
 
@@ -22,20 +40,34 @@ internal static partial class JsRuntime
     [Snippet("new __arg1(__arg2.buffer, __arg2.byteOffset + __arg3, __arg4)")]
     internal static extern object View(object? ctor, object? buffer, int offset, int length);
 
+    [Snippet("new DataView(__arg1.buffer, __arg1.byteOffset + __arg2, __arg3)")]
+    internal static extern object DataWindow(object bytes, int offset, int count);
+
+    [Snippet("ArrayBuffer.isView(__arg1)")]
+    internal static extern bool IsBufferView(object? view);
+
+    // 直接调用 %TypedArray%.prototype 的品牌读取器。跨 realm 仍识别相同存储，
+    // 不访问实例自己的 constructor、Symbol.toStringTag，也不把 DataView 当作元素数组。
+    [Snippet("Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag).get.call(__arg1)")]
+    internal static extern string? TypedArrayName(object? view);
+
+    [Snippet("ArrayBuffer.isView(__arg1) && __arg1 instanceof DataView")]
+    internal static extern bool IsDataWindow(object? view);
+
+    [Snippet("Number(__arg1['get' + __arg3](__arg2, true))")]
+    internal static extern object DataRead(object? view, int index, string format);
+
+    [Snippet("__arg1['set' + __arg3](__arg2, __arg3 === 'BigInt64' ? BigInt(__arg4) : __arg4, true)")]
+    internal static extern void DataWrite(object? view, int index, string format, object? value);
+
+    [Snippet("__arg1 instanceof __arg2")]
+    internal static extern bool IsViewOf(object? view, object ctor);
+
     [Snippet("new TextEncoder().encode(__arg1)")]
     internal static extern object EncodeUtf8(string text);
 
-    [Snippet("Int8Array")]
-    internal static extern object Int8View();
-
     [Snippet("Uint8Array")]
     internal static extern object Uint8View();
-
-    [Snippet("Int16Array")]
-    internal static extern object Int16View();
-
-    [Snippet("Uint16Array")]
-    internal static extern object Uint16View();
 
     [Snippet("Int32Array")]
     internal static extern object Int32View();
@@ -43,15 +75,4 @@ internal static partial class JsRuntime
     [Snippet("Uint32Array")]
     internal static extern object Uint32View();
 
-    [Snippet("BigInt64Array")]
-    internal static extern object BigInt64View();
-
-    [Snippet("BigUint64Array")]
-    internal static extern object BigUint64View();
-
-    [Snippet("Float32Array")]
-    internal static extern object Float32View();
-
-    [Snippet("Float64Array")]
-    internal static extern object Float64View();
 }

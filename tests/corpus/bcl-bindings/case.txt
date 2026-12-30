@@ -163,6 +163,7 @@ call ClampUInt()
 # @scenario bcl-bindings.mathops.clamp-long | The error keeps every digit of the two signed long limits.
 call ClampLong()
 # @scenario bcl-bindings.mathops.clamp-ulong | Both unsigned limits exceed long.MaxValue and require exact BigInt text.
+# @number string:"'18446744073709551615' cannot be greater than 9223372036854775809." | string:"'18446744073709551615' cannot be greater than 9223372036854775808." | 2^63 + 1 loses its unit before the bound is formatted.
 call ClampULong()
 # @scenario bcl-bindings.mathops.clamp-native | The native signed limits follow the 64-bit baseline.
 call ClampNative()
@@ -243,6 +244,7 @@ call DoubleUnsignedBits(-1.0000000000000002)
 # @scenario bcl-bindings.bits.double-min | The lowest positive binary64 subnormal is not rounded down.
 call DoubleFromBits(1L)
 # @scenario bcl-bindings.bits.double-negative | A uint64 pattern with nonzero low bits must retain its precision.
+# @number float64:-1.0000000000000002 | float64:-1 | The low mantissa bit is lost at the unsigned number input.
 call DoubleFromUnsignedBits(13830554455654793217UL)
 # @scenario bcl-bindings.bits.single-classify-zero | A negative zero is finite and neither normal nor subnormal.
 call ClassifySingle(-2147483648)

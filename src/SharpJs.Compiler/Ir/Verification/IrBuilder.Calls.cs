@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
@@ -16,7 +17,12 @@ public static partial class IrBuilder
     {
         bool isVirtual = insn.OpCode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn;
         ctx.Receiver = isVirtual ? input.ReceiverAt(insn.NextOffset, ctx.Members) : default;
-        if (!ResolveCallSite(ref ctx, insn, isVirtual, out var raw, out var resolved, out var lookup)) return false;
+        return LowerInvocation(ref ctx, insn, ctx.Members.Method(insn.Entity), isVirtual);
+    }
+
+    private static bool LowerInvocation(ref LowerContext ctx, IlInstruction insn, RawCall call, bool isVirtual)
+    {
+        if (!ResolveCallSite(ref ctx, insn, call, isVirtual, out var raw, out var resolved, out var lookup)) return false;
         if (insn.OpCode is ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
             return LowerLoadFunction(ref ctx, insn, raw, resolved, lookup, isVirtual);
         return LowerResolvedInvocation(ref ctx, insn, raw, resolved, lookup, isVirtual, out _);
@@ -49,11 +55,10 @@ public static partial class IrBuilder
 
     /// <summary>直接调用和取方法指针共享闭合签名、声明范围、禁项和继承解析。</summary>
     /// <remarks>ldvirtftn 的栈顶只有接收者。其余实参要等到委托调用时才存在。</remarks>
-    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, bool isVirtual, out RawCall? raw,
+    private static bool ResolveCallSite(ref LowerContext ctx, IlInstruction insn, RawCall call, bool isVirtual, out RawCall? raw,
         out ResolvedMethod? resolved, out WhiteListLookup.Result lookup)
     {
-        var call = ctx.Members.Method(insn.Entity);
-        raw = call.Definition.IsNil ? call : null;
+        raw = call.Definition.IsNil || call.Parent.Owner != ctx.OwnerAssembly ? call : null;
         var signature = call.Signature;
         var known = isVirtual ? MethodDispatch.ResolveKnownOverride(ctx.Set, ctx.OwnerAssembly, call,
             ctx.Receiver, insn.OpCode, ctx.ConstrainedType, ctx.Formatter) : null;
@@ -95,7 +100,7 @@ public static partial class IrBuilder
         {
             if (!method.Signature.Header.IsInstance || method.Name == ".ctor") return null;
             if (ReceiverType(ref ctx, true, method.Signature) is { } receiver && IsNativeReceiver(ref ctx, receiver)) return null;
-            var name = MethodDispatch.SlotName(ctx.Set, method.Assembly, method.Handle, method.Name, method.Signature, method.Inst, ctx.Formatter);
+            var name = ctx.Session.MemberNames.Slot(method.Declaration);
             // 外部适配不一定实现了内置载体的判空协议。单独验证一个方法也没有完整的分派闭包。
             if (lookup.Entry is not null and not { SelfHosted.IsBuiltIn: true } || ctx.Scope.DispatchBridges == null)
                 return name;
@@ -104,7 +109,7 @@ public static partial class IrBuilder
         if (lookup.Entry is not { Status: BindingStatus.Bound } || ctx.Scope.DispatchBridges is not { Count: > 0 })
             return null;
         var declaration = lookup.InheritedDeclaration ?? resolved?.Declaration;
-        return declaration?.BoundClassSlot(ctx.Set, ctx.Formatter) is { } slot ? ReachableSlot(ref ctx, slot) : null;
+        return declaration is { } methodSlot && ctx.Session.MemberNames.BoundClassSlot(methodSlot) is { } slot ? ReachableSlot(ref ctx, slot) : null;
     }
 
     /// <summary>已绑定类槽和接口槽共享闭合实现集合。没有可调用的桥时，由载体在实参求值后检查接收者。</summary>
@@ -143,14 +148,14 @@ public static partial class IrBuilder
         bool bound = lookup.Entry != null;
         if (!bound)
         {
-            if (!create && ProtocolFactory(ref ctx, insn, call, lookup.Protocol, isVirtual) is bool factory) return factory;
-            if (MemoryCall(ref ctx, insn, call, create) is bool memory) return memory;
-            if (call.IsFramework && ConfiguredAsyncCall(ref ctx, insn, call) is bool asyncResult) return asyncResult;
+            if (!create && ProtocolFactory(ref ctx, call, lookup.Protocol, isVirtual) is bool factory) return factory;
+            if (MemoryCall(ref ctx, call, create) is bool memory) return memory;
+            if (call.IsFramework && ConfiguredAsyncCall(ref ctx, call) is bool asyncResult) return asyncResult;
             if (CollectionCall(ref ctx, insn, call, create) is bool collection) return collection;
         }
         // constrained. 的元组等值类型自有相等、散列及格式化语义，Object 的适配只适用于其基实现。
         if ((!bound || ctx.ConstrainedType != null && FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, call.Parent)) &&
-            LanguageCall(ref ctx, insn, call, create, isVirtual) is bool language) return language;
+            LanguageCall(ref ctx, call, create, isVirtual) is bool language) return language;
 
         // 多维数组的 Get/Set/Address 是 CIL 伪方法，沿用数组指令语义，不经过普通成员分派。
         if (RectangularCall(ref ctx, insn, call, create) is bool rectangular) return rectangular;
@@ -164,27 +169,29 @@ public static partial class IrBuilder
     private static TypeInfo? ReceiverType(ref LowerContext ctx, bool isVirtual, MethodSignature<TypeInfo> signature)
     {
         if (!isVirtual || !signature.Header.IsInstance) return null;
-        var receiver = ctx.Stack.Count - signature.ParameterTypes.Length - 1;
-        return ctx.ConstrainedType ?? (receiver >= 0 ? ctx.Stack[receiver].ExactType : null);
+        return ctx.ConstrainedType ?? ctx.Peek(ArgumentCount(signature)).ExactType;
     }
 
     private static bool LowerExternalCall(ref LowerContext ctx, IlInstruction insn, RawCall call, WhiteListLookup.Result lookup, bool isVirtual)
     {
         var mFull = call.FullSignature;
-        if (TryLowerBoundCall(ref ctx, insn, lookup, call.Name, call.Signature, call.Parent) is bool bound)
+        if (TryLowerBoundCall(ref ctx, insn, lookup, call.Name, call.Signature, call.Parent, reference: call) is bool bound)
             return bound;
         if (IsObjectConstructor(call.Parent, call.Name, call.Signature))
-            return ctx.TryPop(insn, out _, out _);
-        if (CoreOperation(ref ctx, insn, lookup.RawOperation, call.Signature, isVirtual) is bool externalCore)
+        {
+            ctx.Pop();
+            return true;
+        }
+        if (CoreOperation(ref ctx, lookup.RawOperation, call.Signature, isVirtual) is bool externalCore)
             return externalCore;
-        if (TryLowerDelegateRuntimeCall(ref ctx, insn, call.Parent, call.Name, call.Signature) is bool invoked)
+        if (TryLowerDelegateRuntimeCall(ref ctx, call.Parent, call.Name, call.Signature) is bool invoked)
             return invoked;
         return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析 {mFull} 的实现，且没有可用的适配。");
     }
 
     private static bool? TryLowerBoundCall(ref LowerContext ctx, IlInstruction insn, WhiteListLookup.Result lookup,
         string name, MethodSignature<TypeInfo> signature, TypeInfo owner,
-        MethodDefinitionHandle definition = default)
+        MethodDefinitionHandle definition = default, RawCall? reference = null)
     {
         if (lookup.Entry is not { } binding) return null;
         // 自托管绑定的实现体必须继续解析，避免调用自身。未解析的外部引用没有定义句柄。
@@ -198,7 +205,7 @@ public static partial class IrBuilder
         {
             // 实际重写的导入已经优先匹配。其余值接收者没有 object 身份，使用闭合的值语义。
             // Nullable<T> 的装箱身份是 T，空值由同一实现按 null 处理。
-            if (!TryPopArgs(ref ctx, insn, ArgumentCount(signature), out var args)) return false;
+            var args = ctx.PopArguments(ArgumentCount(signature));
             var payload = NullableTypeInfo.TryGetUnderlying(ctx.Set, type, out var element) ? element : type;
             var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(payload));
             var op = binding.RuntimeOperation == RuntimeOp.ObjectEquals ? RuntimeOp.ValueEqualsObject : RuntimeOp.ValueHash;
@@ -207,12 +214,11 @@ public static partial class IrBuilder
         }
         if (name == ".ctor" && signature.Header.IsInstance)
         {
-            int receiverIndex = ctx.Stack.Count - ArgumentCount(signature);
+            var receiver = ctx.Peek(ArgumentCount(signature));
             if (binding.ExceptionConstructor is { } constructor && ctx.IsConstructor && ctx.IsInstance &&
-                insn.OpCode == ILOpCode.Call && receiverIndex >= 0 &&
-                ctx.Stack[receiverIndex].ExactType == ctx.Parameters[0].Type && ctx.Bindings.IsExceptionBase(owner))
-                return LowerExceptionBase(ref ctx, insn, constructor, signature);
-            if (receiverIndex >= 0 && ctx.Stack[receiverIndex].Type != StackType.ManagedRef) return null;
+                insn.OpCode == ILOpCode.Call && receiver.ExactType == ctx.Parameters[0].Type && ctx.Bindings.IsExceptionBase(owner))
+                return LowerExceptionBase(ref ctx, constructor, signature);
+            if (receiver.Type != StackType.ManagedRef) return null;
             if (!definition.IsNil) owner = owner with { Display = Naming.TypeWithArgs(owner.Display, owner.Args) };
             return LowerBoundInitialization(ref ctx, insn, binding, signature.ParameterTypes, owner);
         }
@@ -222,14 +228,15 @@ public static partial class IrBuilder
             if (callback.Target is not { } target)
                 return ctx.Error(DiagnosticIds.UnmappedApi,
                     $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析状态机的 IAsyncStateMachine.MoveNext：{lookup.Signature}。");
-            callbackSlot = target.Slot(ctx.Set, ctx.Formatter);
+            callbackSlot = ctx.Session.MemberNames.Slot(target);
         }
         var comparison = binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
             MethodDispatch.DefaultComparerElement(ctx.Set, ctx.OwnerAssembly, owner, name, signature) is { } elementType
             ? TypeShapeInfo.PrimitiveCode(elementType) : default;
         return LowerBindingCall(ref ctx, insn, binding, lookup.Signature, signature.ParameterTypes, signature.ReturnType,
             hasReceiver: signature.Header.IsInstance, callbackSlot: callbackSlot, declaringType: lookup.BindingOwner ?? owner,
-            defaultComparison: comparison);
+            defaultComparison: comparison, declaration: definition.IsNil ? null : owner.Owner!.Metadata.GetMethodDefinition(definition),
+            reference: reference);
     }
 
     private static bool LowerCall(ref LowerContext ctx, IlInstruction insn, ResolvedMethod method,
@@ -253,8 +260,8 @@ public static partial class IrBuilder
                 sig, implementation.Owner.Type, implementation.Owner.Inst, fullSig);
             declInfo = method.OwnerType();
         }
-        if (CoreOperation(ref ctx, insn, lookup.RawOperation, sig, isVirtual) is bool core) return core;
-        return TryLowerDelegateRuntimeCall(ref ctx, insn, declInfo, method.Name, sig)
+        if (CoreOperation(ref ctx, lookup.RawOperation, sig, isVirtual) is bool core) return core;
+        return TryLowerDelegateRuntimeCall(ref ctx, declInfo, method.Name, sig)
             ?? LowerManagedCall(ref ctx, insn, method, declInfo, isVirtual);
     }
 
@@ -266,27 +273,19 @@ public static partial class IrBuilder
         // 抽象实例槽仍可能动态分派到实现。静态调用经过宿主、内联和约束解析后必须有真实方法体。
         if (!isInstanceCall && !FrameworkAssembly.IsFramework(targetAsm) &&
             targetAsm.Metadata.GetMethodDefinition(targetHandle).RelativeVirtualAddress == 0)
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {fullSig} 时没有托管实现或适配。");
-        // 仅接收者的引用形态影响分派。在弹出实参之前读取，栈不足仍由 TryPopArgs 报告。
+            return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "没有托管实现或适配");
+        // 仅接收者的引用形态影响分派。在弹出实参之前读取。
         var totalArgs = ArgumentCount(sig);
-        var receiverIndex = ctx.Stack.Count - totalArgs;
-        var recvState = isInstanceCall && receiverIndex >= 0 ? ctx.Stack[receiverIndex] : default;
-        if (!TryPopArgs(ref ctx, insn, totalArgs, out var argSlots)) return false;
+        var recvState = isInstanceCall ? ctx.Peek(totalArgs) : default;
+        var argSlots = ctx.PopArguments(totalArgs);
 
         IrCallTarget target;
         if (!isInstanceCall)
         {
             if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
             {
-                var isCross = ctx.OwnerModule is null || targetModule != ctx.OwnerModule;
-                var jsName = TypePlan.ModuleMethodName(targetModule, targetHandle, methodName, targetInst.MethodArgs, ctx.Formatter);
-                var result = MarshallingTable.Boundary(sig.ReturnType, ctx.Formatter);
-                target = new IrModuleCallTarget(targetAsm, targetHandle, jsName, isCross ? targetModule.OutputPath : null, isCross,
-                    result, [.. sig.ParameterTypes.Select(MarshallingTable.For)])
-                {
-                    Web = result.NeedsBoundaryWrapper && ModuleRecord.IsExport(method.Declaration.Definition)
-                        ? new WebSignature([], result, 0) : null
-                };
+                target = ModuleCall(targetModule, targetHandle, targetInst, sig, ctx.Formatter, ctx.Session.Structs,
+                    ctx.Bindings.IsProducer(targetAsm), targetModule != ctx.OwnerModule);
             }
             else
             {
@@ -294,11 +293,11 @@ public static partial class IrBuilder
                 if (framework && ctx.Scope.FrameworkBodies?.Contains(targetAsm, targetHandle, targetInst) != true)
                 {
                     var reason = ctx.Scope.FrameworkBodies?.Limitation(targetAsm, targetHandle, targetInst) ?? "当前调用上下文需要框架适配";
-                    return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 调用 {fullSig} 时，{reason}。");
+                    return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, reason);
                 }
                 target = new IrInternalStaticCallTarget(targetAsm, targetHandle,
-                    TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs),
-                    TypePlan.MangledMethodName(methodName, sig, targetInst.MethodArgs))
+                    TypePlan.InternalTypeKey(targetAsm, declaringType, targetInst.TypeArgs),
+                    ctx.Session.MemberNames.Slot(targetAsm, targetHandle, targetInst))
                 {
                     Signature = fullSig,
                     DeclaringScope = new(targetAsm.Name, framework)
@@ -309,8 +308,8 @@ public static partial class IrBuilder
         {
             var declIsVt = TypeFacts.IsStructType(ctx.Set, declInfo, ctx.Formatter);
             var recvIsByRefCell = recvState.Type == StackType.ManagedRef;
-            var declTypeJs = TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs);
-            var mangled = MethodDispatch.SlotName(ctx.Set, targetAsm, targetHandle, methodName, sig, targetInst, ctx.Formatter);
+            var declaringTypeKey = TypePlan.InternalTypeKey(targetAsm, declaringType, targetInst.TypeArgs);
+            var mangled = ctx.Session.MemberNames.Slot(targetAsm, targetHandle, targetInst);
             var constrainedNeedsBox = false;
             string? constrainedTag = null;
             var effectiveVirtual = isVirtual;
@@ -330,8 +329,8 @@ public static partial class IrBuilder
                         declaringType = ctDef;
                         targetHandle = dm.Handle;
                         targetInst = dm.Owner.Inst;
-                        mangled = dm.Slot(ctx.Set, ctx.Formatter);
-                        declTypeJs = TypePlan.InternalTypeJsName(ctAsm, ctDef, ct.Args);
+                        mangled = ctx.Session.MemberNames.Slot(dm);
+                        declaringTypeKey = TypePlan.InternalTypeKey(ctAsm, ctDef, ct.Args);
                         declIsVt = true;
                         effectiveVirtual = false;
                     }
@@ -364,7 +363,7 @@ public static partial class IrBuilder
             // 以此区分直接调用箱内实例和经 constrained. 操作值的地址。
             var valueReceiver = recvState.Type != StackType.Object && (declIsVt || recvState.IsStruct);
             target = new IrInstanceCallTarget(
-                targetAsm, targetHandle, declTypeJs, mangled,
+                targetAsm, targetHandle, declaringTypeKey, mangled,
                 effectiveVirtual && targetAsm.Metadata.GetMethodDefinition(targetHandle).Attributes
                     .HasFlag(System.Reflection.MethodAttributes.Virtual),
                 valueReceiver, recvIsByRefCell,

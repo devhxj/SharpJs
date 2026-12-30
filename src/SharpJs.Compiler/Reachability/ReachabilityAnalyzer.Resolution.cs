@@ -28,16 +28,19 @@ internal static partial class ReachabilityAnalyzer
             }
             // C# 已选定扩展实现所在的类型。原生声明没有需要追踪的托管实现，
             // 具体操作和实参形状由验证阶段按同一映像的 MethodDef 解释。
-            if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) && WebProjection.IsPlatform(image) &&
+            if (TypeFacts.TryResolve(set, from, parentType, out var image, out var type) &&
+                (WebProjection.IsPlatform(image) || catalog.External.IsExternal(image, type) ||
+                 session.Shapes.Resolve(image, type, _formatter) != null) &&
                 call.Resolve(image, type, _formatter) is { } member &&
-                (WebProjection.IsNativeMember(image, type, member) ||
-                 session.Records.Resolve(image, type, _formatter)?.Members.ContainsKey(member) == true))
+                (WebProjection.IsNativeMember(image, type, member) || catalog.External.IsExternal(image, type) ||
+                 CheckShape(image, type, member)))
             {
                 if (bindings.Restriction(set, call) is { } denied)
                     RecordBindingHit(call.FullSignature, denied, item.Module);
                 return null;
             }
-            if (!call.Definition.IsNil)
+            // 表达式树和泛型构造工厂能直接给出外部 MethodDef，其令牌仍属于声明映像。
+            if (!call.Definition.IsNil && call.Parent.Owner == from)
             {
                 var method = call.Definition;
                 if (BindingScanner.TryReadInlineAttribute(from, method, _formatter, out _)) return null;
@@ -50,7 +53,7 @@ internal static partial class ReachabilityAnalyzer
                     RecordBoundCall(item, call, site, direct);
                     return null;
                 }
-                if (direct.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
+                if (direct.RawOperation is not (null or RuntimeOp.ObjectString)) return null;
                 return new ResolvedMethod(from, method, signatureContext, call.DirectOwner);
             }
 
@@ -71,7 +74,14 @@ internal static partial class ReachabilityAnalyzer
             }
 
             // VM 原语没有需要扫描的框架实现。ObjectString 仍要登记 ToString 槽，保留用户重写。
-            if (lookup.RawOperation is not (null or Ir.RuntimeOp.ObjectString)) return null;
+            if (lookup.RawOperation is not (null or RuntimeOp.ObjectString)) return null;
+            if (lookup.RawOperation == RuntimeOp.ObjectString && receiver != null &&
+                NullableTypeInfo.TryGetUnderlying(set, receiver, out var payload))
+            {
+                // Nullable<T> 无值时返回空串，有值时由载荷的对象槽负责格式化。
+                DiscoverText(payload, item.Module);
+                return null;
+            }
             if (PrimitiveMath.Resolve(parentType, name, signature, constrainedType) != null) return null;
             if (lookup.Protocol != WhiteListLookup.Factory.None)
             {
@@ -119,7 +129,11 @@ internal static partial class ReachabilityAnalyzer
         {
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
             var signature = call.Signature;
-            if (binding.RuntimeOperation == Ir.RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
+            if (binding.ExtraArguments.Payload == ImportPayload.FormatValue)
+                DiscoverText(signature.ParameterTypes[0], item.Module);
+            if (binding.ExtraArguments.Payload == ImportPayload.ResultFactory)
+                RecordResultFactory(item, signature.ReturnType);
+            if (binding.RuntimeOperation == RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
                 DiscoverJson(root, item.Module);
             if (binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
                 signature.ReturnType.Args is [var payloadType])
@@ -132,37 +146,38 @@ internal static partial class ReachabilityAnalyzer
             {
                 var element = comparison.Resolve(signature.ParameterTypes);
                 var extra = binding.ExtraArguments;
-                if ((extra & ImportArguments.Key) == ImportArguments.Key)
+                if (extra.RequiresKey)
                     DiscoverCollectionKey(element, signature.Header.IsInstance ? call.Parent : signature.ParameterTypes[0], item.Module);
-                if ((extra & ImportArguments.ComparerSlots) != 0 &&
+                if (extra.Comparer != ComparerUse.None &&
                     MethodDispatch.ResolveComparerSlots(set, _formatter, item.Assembly, signature.ParameterTypes[comparison.Parameter]) is { } slots)
                 {
                     // 仅存储比较器的工厂不会执行比较。即时查询（如 Contains）只登记实际使用的槽。
-                    if ((extra & ImportArguments.Key) == 0) RecordStoredComparer(element, slots, item.Assembly);
+                    if (!extra.RequiresComparison) RecordStoredComparer(element, slots, item.Assembly);
                     else
                     {
                         RecordVirtualSlot(slots.Equality);
-                        if ((extra & ImportArguments.Hash) != 0) RecordVirtualSlot(slots.Hash);
-                        if ((extra & ImportArguments.ComparerDefault) != 0)
+                        if (extra.RequiresHash) RecordVirtualSlot(slots.Hash);
+                        if (extra.Comparer == ComparerUse.WithDefault)
                         {
                             RecordComparisonPayload(element);
-                            RecordObjectCallback(signature.ParameterTypes[comparison.Parameter], Ir.RuntimeOp.ObjectEquals, item.Module);
+                            RecordObjectCallback(signature.ParameterTypes[comparison.Parameter], RuntimeOp.ObjectEquals, item.Module);
                         }
                     }
                 }
-                if ((extra & ImportArguments.Equality) != 0)
+                if (extra.RequiresEquality)
                 {
                     DiscoverEquality(element, item.Module);
-                    if ((extra & (ImportArguments.Hash | ImportArguments.ComparerSlots)) != 0 ||
+                    if (extra.RequiresHash || extra.Comparer != ComparerUse.None ||
                         FrameworkTypeInfo.IsCoreIdentity(set, item.Assembly, call.Parent, typeof(IEqualityComparer<>).FullName!))
                         RecordComparisonInput(element, item.Module);
                 }
-                if ((extra & ImportArguments.Hash) != 0) DiscoverHash(element, item.Module);
-                if (comparison.ReferenceArray && !TypeFacts.IsValueType(set, element, _formatter))
+                if (extra.RequiresHash) DiscoverHash(element, item.Module);
+                if (extra.MayUseArrayEquality && !TypeFacts.IsValueType(set, element, _formatter))
                     DiscoverEquality(element, item.Module, objectComparison: true);
             }
             // CIL 中没有显式的 initobj。声明需要默认值时也必须扫描它的工厂和依赖。
-            if (binding.DefaultArgumentType(signature.ReturnType, signature.ParameterTypes) is { } defaultType)
+            if (binding.DefaultArgumentType(signature.ReturnType, signature.ParameterTypes,
+                signature.Header.IsInstance ? lookup.BindingOwner ?? call.Parent : null) is { } defaultType)
             {
                 MarkTypeInfo(defaultType, item.Assembly.Metadata, item.Module);
                 RecordConstructedDefault(defaultType, item.Module);
@@ -170,11 +185,11 @@ internal static partial class ReachabilityAnalyzer
             if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.RuntimeOperation, signature) is { } callback)
                 EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
             if (site.OpCode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
-            if (binding.RuntimeOperation is Ir.RuntimeOp.ObjectEquals or Ir.RuntimeOp.ObjectHash && site.Constraint is { } constraint &&
+            if (binding.RuntimeOperation is RuntimeOp.ObjectEquals or RuntimeOp.ObjectHash && site.Constraint is { } constraint &&
                 TypeFacts.IsValueType(set, constraint, _formatter))
             {
                 var payload = NullableTypeInfo.TryGetUnderlying(set, constraint, out var element) ? element : constraint;
-                if (binding.RuntimeOperation == Ir.RuntimeOp.ObjectEquals)
+                if (binding.RuntimeOperation == RuntimeOp.ObjectEquals)
                     DiscoverEquality(payload, item.Module, objectComparison: true);
                 else DiscoverHash(payload, item.Module);
             }
@@ -190,8 +205,25 @@ internal static partial class ReachabilityAnalyzer
             // 值类型的直接重写已经由 ResolveKnownOverride 解析。其余 constrained. 调用只可能
             // 使用该值的协议或基实现。登记全局虚槽会让无关记录也被迫生成重写和托管布局。
             else if ((site.Constraint == null || !TypeFacts.IsValueType(set, site.Constraint, _formatter)) &&
-                declaration.BoundClassSlot(set, _formatter) is { } slot)
+                session.MemberNames.BoundClassSlot(declaration) is { } slot)
                 RecordVirtualSlot(declaration, slot, site.Sources, binding.RuntimeOperation);
+        }
+
+        /// <summary>工厂体虽然没有对应的 newobj 站点，实例化、静态初始化和虚槽仍按真实分配登记。</summary>
+        private void RecordResultFactory(MethodItem item, TypeInfo result)
+        {
+            var plan = ParameterlessConstruction.Resolve(set, _formatter, item.Assembly, result);
+            if (plan.Mode == ParameterlessConstruction.Kind.Default)
+            {
+                MarkTypeInfo(result, item.Assembly.Metadata, item.Module);
+                RecordConstructedDefault(result, item.Module);
+                return;
+            }
+            if (plan.Mode != ParameterlessConstruction.Kind.Constructor) return;
+            var call = plan.Constructor;
+            var site = new CallSite(ILOpCode.Newobj, null, null);
+            if (ResolveMethod(item, call, site) is { } target)
+                ProcessMethodTarget(item, target, site);
         }
 
         private (LoadedAssembly Assembly, TypeDefinitionHandle Handle)? DefinitionOf(TypeInfo type, MetadataReader fallbackReader) =>

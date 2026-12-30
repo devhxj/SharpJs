@@ -26,7 +26,7 @@ internal sealed partial class ILAstTranslation
                 scratch = null;
                 var value = Read(nodes[i], local);
                 var force = op != null && ILInlining.RequiresSnapshot(op, i, values[0]) && !ILInlining.IsStable(value) &&
-                    !(i > 0 && nodes[0] is IL.NullableUnwrap { RefInput: false } && CanUseOptionalAccess(op)) &&
+                    !(i > 0 && nodes[0] is IL.NullableUnwrap { RefInput: false } && CallTargetFacts.CanUseOptionalAccess(op)) &&
                     !(op is BoundStoreIndirect && i == 1 && values[0] is Instruction
                         { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } && SemanticHelper.IsPure(value.Flags));
                 if (local.Count != 0 || force)
@@ -81,9 +81,13 @@ internal sealed partial class ILAstTranslation
             var site = owner.Site(call);
             var origin = owner.Origin(call);
             IL.ILInstruction[] nodes = [.. call.Arguments];
-            if (site.Length == 0 && IsTreeCompile(call) && nodes is [var tree] &&
+            if (site.Length == 0 && IsTreeCompile(call) && nodes is [var tree, ..] &&
                 (tree is IL.ILFunction || tree is IL.LdLoc { Variable.StoreInstructions: [IL.StLoc { Value: IL.ILFunction }] }))
-                return Operation(new BoundInvokeDelegate(StackType.Object, 0, false), origin, Read(tree, prefix));
+            {
+                if (DirectTreeCompile(call)) return Read(tree, prefix);
+                // 工厂不依赖解释偏好。照常传入实参，保证其副作用和异常发生在创建委托之前。
+                return Apply(call, new BoundInvokeDelegate(StackType.Object, nodes.Length - 1, false), nodes, prefix);
+            }
             // ILSpy can contract stobj(ldloca v, newobj(...)) into a stloc
             // with the original ctor range. Its outer store now performs the
             // write. Evaluate just the verified constructor and its literals.
@@ -135,16 +139,19 @@ internal sealed partial class ILAstTranslation
             var values = Arguments(nodes, prefix, op);
             // A direct RVA initializer needs only the bytes. Do not embed the
             // input MVID and field identity in a literal array initializer.
-            if (op.RuntimeOperation == RuntimeOp.InitializeArray &&
-                values is [_, Instruction { Operation: BoundLoadConst { Value: string field } }] &&
+            if (op.RuntimeOperation is RuntimeOp.InitializeArray or RuntimeOp.InitializeSpan &&
+                values is [.., Instruction { Operation: BoundLoadConst { Value: string field } }] &&
                 field.IndexOf('\0') is >= 0 and var start)
-                values[1] = Constant(field[start..], StackType.Object, origin);
+                values[^1] = Constant(field[start..], StackType.Object, origin);
             if (op is BoundNewException exception)
             {
-                // The runtime has a fixed message/inner/parameter order.
-                var order = owner.Projection(call).Arguments[exception];
-                if (order.Any(index => (uint)index >= values.Length))
-                    throw new Rejected(call, "invalid exception argument");
+                // These constructors only permute message, inner exception and parameter.
+                // A changed call must not silently drop an argument or evaluate another twice.
+                if (!owner.Projection(call).Arguments.TryGetValue(exception, out var order) ||
+                    order.Length != values.Length || order.Length != op.OperandCount)
+                    throw new Rejected(call, "invalid exception argument count");
+                for (int index = 0; index < order.Length; index++)
+                    if (!order.Contains(index)) throw new Rejected(call, "invalid exception argument order");
                 return Operation(op, origin, order.Select(index => values[index]).ToArray());
             }
             if (site.Length == 1)
@@ -154,7 +161,7 @@ internal sealed partial class ILAstTranslation
                 // 闭合标量的本地地址只在自举入口读一次。先保存可能改写它的实参，再读取局部。
                 // 不提前读取字段、数组或外部 ref，它们的取址可能先抛异常或执行用户代码。
                 if (values is [Instruction { Operation: BoundMakeRef
-                    { ValueStorage: not null and not StackType.ValueType, NeedsClone: false, Marshal.TextEnum: null } local } cell, _, ..] &&
+                    { ValueStorage: not null and not StackType.ValueType, NeedsClone: false, Marshal.StoresBoundaryValue: false } local } cell, _, ..] &&
                     owner.target.LocalStorage(local) is { } variable &&
                     owner.target.Bindings?.ReferenceReads?.AcceptsValue(op) == true)
                 {
@@ -181,7 +188,7 @@ internal sealed partial class ILAstTranslation
             var origin = owner.Origin(address);
             return value switch
             {
-                Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } reference }
+                Instruction { Operation: BoundMakeRef { Marshal.StoresBoundaryValue: false } reference }
                     when address is IL.LdLoca local && reference.NeedsClone == (read.Type == StackType.ValueType) =>
                     new LdLoc(owner.Variable(local.Variable), origin),
                 Instruction location when location.ImmediateRead(read.Type) is { } load => load,
@@ -217,7 +224,7 @@ internal sealed partial class ILAstTranslation
             // ldloca/ldarga 选中的是位置。本次展开只解引用一次时，把读取留在所有
             // 实参的快照之后。先读值会错过实参中经 ref 写回的更改。
             ILVariable? receiver = null;
-            if (values is [Instruction { Operation: BoundMakeRef { Marshal.TextEnum: null } local }, ..] &&
+            if (values is [Instruction { Operation: BoundMakeRef { Marshal.StoresBoundaryValue: false } local }, ..] &&
                 site is [BoundLoadIndirect { NeedsClone: false } read, ..] &&
                 owner.target.LocalStorage(local) is { } storage && storage.StackType == read.Type &&
                 owner.Projection(node).ReadsAddressOnce(site))
@@ -302,8 +309,8 @@ internal sealed partial class ILAstTranslation
                 field.Field.DeclaringType.IsReferenceType == true)
             {
                 owner.visited.Add(nameof(IL.LdFlda));
-                var op = new BoundLoadField(Representation(load.ResultType), Emit.TypePlan.MangledInstanceFieldName(field.Field.Name),
-                    false, false, false);
+                var op = owner.Types.LoadField(field.Field, owner.memberNames ??
+                    throw new Rejected(field, "missing field layout"));
                 return Operation(op, owner.Origin(load), Read(field.Target, prefix));
             }
             return Memory(load, load.Target, null, prefix);

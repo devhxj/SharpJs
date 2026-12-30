@@ -221,6 +221,18 @@ public static class ExceptionConstructors
         }
     }
 
+    public static string CreateFormatException()
+    {
+        try { throw new FormatException("bad format"); }
+        catch (FormatException ex) { return ex.Message; }
+    }
+
+    public static string CreateSynchronizationLockException()
+    {
+        try { throw new System.Threading.SynchronizationLockException("not entered"); }
+        catch (System.Threading.SynchronizationLockException ex) { return ex.Message; }
+    }
+
     public static string CreateSystemException()
     {
         var root = new SystemException();

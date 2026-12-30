@@ -18,8 +18,6 @@ internal static class JsIdentifier
         "arguments", "eval",
     };
 
-    private static readonly string[] CompilerPrefixes = ["__set_", "$pc", "$type"];
-
     /// <summary>Escapes one CLR identifier. The enclosing scope checks for collisions.</summary>
     internal static string Escape(string name)
     {
@@ -27,39 +25,35 @@ internal static class JsIdentifier
         var encoded = EncodeCharacters(name);
         if (encoded[0] is >= '0' and <= '9') return "$" + encoded;
         if (ReservedWords.Contains(encoded)) return "$" + encoded;
-        foreach (var prefix in CompilerPrefixes)
-            if (encoded.StartsWith(prefix, StringComparison.Ordinal)) return "$" + encoded;
         return encoded;
     }
 
-    internal static string ModuleMember(string rawName)
+    // 属性访问只需要 IdentifierName。关键字也能用作属性，不需要做变量转义。
+    internal static bool IsIdentifierName(string name)
     {
-        var name = Escape(rawName);
-        return IsEmitterName(name) ? "$" + name : name;
-    }
-
-    internal static bool IsEmitterName(string name)
-    {
-        if (name is "NaN" or "Infinity" or "undefined" or "Boolean" ||
-            Compiler.Metadata.WebPlatform.Globals.Contains(name) || Compiler.Bindings.WhiteList.Globals.Contains(name))
-            return true;
-        if (name.Length < 2 || name[0] is not ('s' or 'l')) return false;
-        for (var i = 1; i < name.Length; i++)
-            if (name[i] is < '0' or > '9') return false;
+        if (name.Length == 0 || name[0] is >= '0' and <= '9') return false;
+        foreach (var c in name)
+        {
+            if (c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '$') continue;
+            if (c <= 127) return false;
+            // Unicode 的 ID_Start/ID_Continue 以目标解析器为准。属性位置允许关键字，
+            // 完整比对排除注释、转义和后续表达式，不能把合法的 Σ 先编码成 _3A3。
+            try
+            {
+                return new Acornima.Parser().ParseExpression("$." + name) is Acornima.Ast.MemberExpression
+                    { Computed: false, Property: Acornima.Ast.Identifier id } && id.Name == name;
+            }
+            catch (Acornima.SyntaxErrorException) { return false; }
+        }
         return true;
     }
 
-    // 属性访问只需要 IdentifierName。关键字和已占用的全局名也能用作属性，不需要做变量转义。
-    internal static bool IsIdentifierName(string name) =>
-        name.Length > 0 && name[0] is not (>= '0' and <= '9') &&
-        name.All(static c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '$');
-
-    // Generated setters are legal imports even though user declarations cannot use their prefix.
-    internal static bool CanBindImport(string name) =>
-        IsIdentifierName(name) && !ReservedWords.Contains(name) && !IsEmitterName(name);
+    internal static bool CanBind(string name) =>
+        IsIdentifierName(name) && !ReservedWords.Contains(name);
 
     internal static string EncodeCharacters(string value)
     {
+        if (IsIdentifierName(value)) return value;
         var builder = new StringBuilder(value.Length);
         foreach (var c in value)
         {

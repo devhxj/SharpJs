@@ -4,7 +4,13 @@ namespace SharpJs.Web;
 [AttributeUsage(AttributeTargets.Enum, Inherited = false)]
 public sealed class StringAttribute : Attribute;
 
-/// <summary>在构造结构化记录时把该属性的可枚举自有成员展开到外层对象。</summary>
+/// <summary>将纯数据引用类型声明为 JavaScript 普通对象。实现 <see cref="IShapeObject"/> 具有相同效果。</summary>
+/// <remarks>公开自动属性使用原名或 <see cref="WireAttribute"/> 指定的键。构造器只应传递或存入实参。
+/// 依赖托管原型或类型身份的操作无法在普通对象上保真，编译器会报告冲突。</remarks>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class ShapeAttribute : Attribute;
+
+/// <summary>在构造 <see cref="ShapeAttribute"/> 值对象时把该属性的可枚举自有成员展开到外层对象。</summary>
 [AttributeUsage(AttributeTargets.Property, Inherited = false)]
 public sealed class SpreadAttribute : Attribute;
 

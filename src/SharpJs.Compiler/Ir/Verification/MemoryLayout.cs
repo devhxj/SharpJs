@@ -10,7 +10,7 @@ namespace SharpJs.Compiler.Ir;
 internal readonly record struct MemoryLayout(int Size, int Alignment)
 {
     // 畸形字段可能在递归时不断扩张泛型实参。仅按 TypeDef 判环会误拒绝合法的 Box<Box<int>>。
-    private const int MaxLayoutDepth = 64;
+    internal const int MaxLayoutDepth = 64;
     private static readonly int ReferenceSize = PrimitiveStorage.FromCode(PrimitiveTypeCode.IntPtr).Width;
     private static readonly MemoryLayout Reference = new(ReferenceSize, ReferenceSize);
 

@@ -45,9 +45,10 @@ internal static partial class ModuleGraph
         }
         documents.RemoveAll(document => !paths.ContainsKey(document.Path));
         if (edges.Count != 0 && !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
-            CheckLinks(documents, paths, diagnostics);
-        if (edges.Count != 0 && documents.Any(d => d.HasTopLevelAwait || d.InitializerReads?.Count > 0))
-            CheckInitialization(documents, edges, diagnostics);
+        {
+            var imports = CheckLinks(documents, paths, diagnostics);
+            CheckInitialization(documents, edges, imports, diagnostics);
+        }
         return [.. edges.OrderBy(e => e.FromModule, StringComparer.Ordinal).ThenBy(e => e.ToModule, StringComparer.Ordinal)];
     }
 
@@ -80,11 +81,12 @@ internal static partial class ModuleGraph
         return string.Join('/', parts);
     }
 
-    private static void CheckInitialization(IReadOnlyList<ModuleDocument> documents, HashSet<ModuleDependency> edges,
-        List<Diagnostic> diagnostics)
+    /// <summary>规划类的归属和校验最终模块初始化共用同一个强连通分量算法。类型键和文件路径采用各自的比较器。</summary>
+    internal static Dictionary<string, List<string>> Components(IEnumerable<string> keys, IEnumerable<ModuleDependency> edges,
+        StringComparer comparer)
     {
-        var forward = documents.ToDictionary(m => m.Path, _ => new List<string>(), StringComparer.Ordinal);
-        var reverse = documents.ToDictionary(m => m.Path, _ => new List<string>(), StringComparer.Ordinal);
+        var forward = keys.ToDictionary(key => key, _ => new List<string>(), comparer);
+        var reverse = forward.Keys.ToDictionary(key => key, _ => new List<string>(), comparer);
         foreach (var edge in edges)
         {
             forward[edge.FromModule].Add(edge.ToModule);
@@ -93,7 +95,7 @@ internal static partial class ModuleGraph
 
         // Iterative Kosaraju. A long acyclic chain must not consume the CLR call stack.
         var finished = new Stack<string>();
-        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var visited = new HashSet<string>(comparer);
         var work = new Stack<(string Path, bool Exit)>();
         foreach (var root in forward.Keys)
         {
@@ -107,7 +109,7 @@ internal static partial class ModuleGraph
             }
         }
 
-        var component = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var component = new Dictionary<string, List<string>>(comparer);
         var pending = new Stack<string>();
         while (finished.TryPop(out var root))
         {
@@ -122,6 +124,14 @@ internal static partial class ModuleGraph
             }
         }
 
+        return component;
+    }
+
+    private static void CheckInitialization(List<ModuleDocument> documents, HashSet<ModuleDependency> edges,
+        Dictionary<ModuleSymbol, ModuleSymbol> imports, List<Diagnostic> diagnostics)
+    {
+        var component = Components(documents.Select(d => d.Path), edges, ModuleOutputPath.Comparer);
+        InitializerTrace? trace = null;
         foreach (var document in documents)
         {
             var path = document.Path;
@@ -133,13 +143,12 @@ internal static partial class ModuleGraph
                     $"模块 {path} 包含顶层 await，处于循环依赖中，已拒绝发射产物。循环分量包含 {string.Join("、", group.Order(StringComparer.Ordinal))}。"));
                 continue;
             }
-            if (document.InitializerReads is not { Count: > 0 } reads) continue;
-            foreach (var target in reads.Order(StringComparer.Ordinal))
-            {
-                if (component.TryGetValue(target, out var other) && ReferenceEquals(group, other))
-                    diagnostics.Add(new Diagnostic(DiagnosticIds.SyncCycleCctorTdz, DiagnosticSeverity.Warning,
-                        $"模块 {path} 的静态构造函数在顶层读取了循环依赖模块 {target} 的导出字段，可能触发暂时性死区（TDZ）。"));
-            }
+            trace ??= new InitializerTrace(documents, imports);
+            bool SameComponent(string target) => ReferenceEquals(group, component.GetValueOrDefault(target));
+            foreach (var target in trace.Reads(document, SameComponent).Order(StringComparer.Ordinal))
+                diagnostics.Add(new Diagnostic(DiagnosticIds.SyncCycleCctorTdz, DiagnosticSeverity.Warning,
+                    $"模块 {path} 的顶层初始化读取了循环依赖模块 {target} 的词法绑定，可能触发暂时性死区（TDZ）。"));
         }
+        trace?.InitializeEarlyStorage(documents);
     }
 }

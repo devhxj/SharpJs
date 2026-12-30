@@ -1,42 +1,36 @@
 using System.Reflection.Metadata;
-using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
 
-/// <summary>基础实现与显式限制。可选改写及其排除项只在优化索引中表示。</summary>
+/// <summary>基础实现与显式限制。改写声明及其排除项只在优化索引中表示。</summary>
 public enum BindingKind { Import, Inline, Alias, Compile, Reject }
 
-/// <summary>生成器校验自举方法的附加形参，验证器按调用点的闭合签名提供实参。</summary>
-/// <remarks>序列工厂可以同时接收比较标记和用户槽。Key 同时请求相等和散列，两种回调可以独立保留。</remarks>
-[Flags]
-internal enum ImportArguments
+/// <summary>生成器按目标和实现签名解析的载体。闭合调用方不再组合或猜测可选标志。</summary>
+internal enum ImportPayload
 {
-    None = 0,
-    SequenceType = 1,
-    ResultDefault = 2,
-    ResultType = 4,
-    Equality = 8,
-    Hash = 16,
-    Key = Equality | Hash,
-    ComparerSlots = 32,
-    ComparerDefault = 64,
-    ArrayFactory = 128,
-    ArrayElement = 256
+    None, Sequence, ResultDefault, ElementDefault, ResultType, ArrayFactory, GenericVector, AsyncArrayFactory,
+    ArrayElement, ProjectValue, FormatValue, ResultFactory
 }
 
-/// <summary>只判断相等的即时查询不接收散列槽。工厂保存的比较器在后续操作中可能用到两个槽。</summary>
-internal static class ComparerArguments
+/// <summary>声明对应的参数布局。验证、可达性和优化共用相同的比较操作及尾部参数数量。</summary>
+internal readonly record struct ImportArguments(ImportPayload Payload = default, ComparisonUse Comparison = default,
+    ComparerUse Comparer = default)
 {
-    internal static int ComparerSlotCount(this ImportArguments extra) =>
-        (extra & ImportArguments.ComparerSlots) == 0 ? 0 : (extra & ImportArguments.Key) == ImportArguments.Equality ? 1 : 2;
+    internal bool RequiresComparison => Comparison != ComparisonUse.None;
+    internal bool RequiresEquality => Comparison is not (ComparisonUse.None or ComparisonUse.Hash);
+    internal bool RequiresHash => Comparison is ComparisonUse.Hash or ComparisonUse.Key or ComparisonUse.ArrayKey;
+    internal bool RequiresKey => RequiresEquality && RequiresHash;
+    internal bool MayUseArrayEquality => Comparison is ComparisonUse.ArrayKey or ComparisonUse.ArrayEquality;
+    internal bool ProjectsValue => Payload is ImportPayload.ProjectValue or ImportPayload.AsyncArrayFactory;
 
-    internal static int ComparerArgumentCount(this ImportArguments extra) =>
-        extra.ComparerSlotCount() + ((extra & ImportArguments.ComparerDefault) == 0 ? 0 : 1);
+    /// <summary>普通哈希没有单独的用户比较器；工厂保存的比较器需要同时支持相等与散列。</summary>
+    internal int ComparerSlotCount => Comparer == ComparerUse.None ? 0 : RequiresEquality && !RequiresHash ? 1 : 2;
+    internal int ComparerArgumentCount => ComparerSlotCount + (Comparer == ComparerUse.WithDefault ? 1 : 0);
 }
 
 /// <summary>生成器从开放签名记录比较类型所在的形参和泛型实参。直接形参的类型实参索引为 -1。</summary>
-internal readonly record struct ComparisonArgument(int Parameter, int Argument, bool ReferenceArray = false)
+internal readonly record struct ComparisonArgument(int Parameter, int Argument)
 {
     internal TypeInfo Resolve(System.Collections.Immutable.ImmutableArray<TypeInfo> parameters)
     {
@@ -45,26 +39,39 @@ internal readonly record struct ComparisonArgument(int Parameter, int Argument, 
     }
 }
 
-/// <summary>内部映像内一个自举方法的完整导出身份。成员和指令可同时引用同一实现。</summary>
-internal sealed record ModuleExport(int Token, string ModulePath, string ExportName);
+/// <summary>自举定义在不同构建间的身份。类型实参使用带程序集范围的 CIL 签名，方法体和元数据行号不参与。</summary>
+internal sealed record ProducerMethod(string Assembly, string Type, string Name, string Signature)
+{
+    internal static ProducerMethod Read(LoadedAssembly image, MethodDefinition method, TypeNameFormatter formatter)
+    {
+        var signature = method.DecodeSignature(formatter, Instantiation.Empty);
+        var key = Naming.SignatureKey(signature);
+        return new(image.Name, image.TypeName(method.GetDeclaringType()), image.Metadata.GetString(method.Name), key);
+    }
+}
 
-/// <summary>生成器将声明按完整签名写入 WhiteList，扫描器再用对应模块的令牌定位实现。</summary>
+/// <summary>白名单只持久化生产者的声明身份，当前映像中的句柄在连接时解析。</summary>
+internal sealed record ProducerType(string Type, string Path);
+internal sealed record ModuleExport(ProducerMethod Method, string ModulePath, string ExportName);
+
+/// <summary>生成器将声明按完整签名写入 WhiteList，扫描器再在当前模块中定位实现。</summary>
 internal sealed record MemberDeclaration(string Signature, BindingKind Kind, ModuleExport? Implementation, string? InlineTemplate,
     string? Note, string? DifferentialCase, string? DefaultValueFor, RuntimeOp? Operation, bool CompilerGenerated = false,
     string? TargetAssembly = null,
-    ImportArguments ExtraArguments = ImportArguments.None, bool RawStack = false, ComparisonArgument? Comparison = null,
-    int? OutDefault = null, string? ResultDefinition = null);
+    ImportArguments ExtraArguments = default, bool RawStack = false, ComparisonArgument? Comparison = null,
+    int? OutDefault = null, string? ResultDefinition = null, bool ModuleDiagnostic = false);
 
 /// <summary>默认值工厂及所需的泛型实参索引。-1 表示无参工厂。</summary>
 internal readonly record struct RuntimeDefault(RuntimeOp Operation, int ArgumentIndex);
 
-/// <summary>构建期生成的声明记录，供编译器按映像和方法令牌解析。</summary>
-/// <remarks>只记录可序列化的数据。令牌仅在同一 MVID 下有效，不能跨编译复用已打开的程序集。</remarks>
+/// <summary>构建期生成的可序列化声明。只保存跨构建稳定的数据，禁止嵌入映像句柄。</summary>
 internal sealed class BindingDeclarations
 {
     /// <summary>包括只被直接调用、没有成员或指令索引的模块。这里的声明不构成应用入口。</summary>
-    public List<ModuleDeclaration> Modules { get; } = [];
+    public List<ProducerType> Modules { get; } = [];
     public Dictionary<string, string?> Types { get; } = new(StringComparer.Ordinal);
+    /// <summary>以含泛型元数的框架定义名索引，只在已核实框架身份后访问。</summary>
+    public Dictionary<string, ValueCarrier> Carriers { get; } = new(StringComparer.Ordinal);
     public List<MemberDeclaration> Members { get; } = [];
     public Dictionary<string, RuntimeDefault> Defaults { get; } = new(StringComparer.Ordinal);
     /// <summary>纯 CIL 操作与有成员签名的协议都指向声明模块的实际导出。</summary>
@@ -92,9 +99,11 @@ internal sealed class BindingDeclarations
     }
 
     // 运行时操作按独立协议提供零个或一个类型实参。
-    internal static bool IsRuntimeFactory(string type, MethodSignature<Metadata.TypeInfo> signature, int argumentIndex) =>
-        !string.IsNullOrWhiteSpace(type) && signature.ParameterTypes.Length == (argumentIndex < 0 ? 0 : 1) &&
-        signature.GenericParameterCount == 0 && signature.ReturnType.Display != "void";
+    internal static bool IsRuntimeFactory(string type, MethodSignature<Metadata.TypeInfo> signature, int argumentIndex,
+        ImportArguments extra = default) =>
+        !string.IsNullOrWhiteSpace(type) && signature.ParameterTypes.Length ==
+            (argumentIndex < 0 ? 0 : 1) + (extra.ProjectsValue ? 1 : 0) &&
+        signature.GenericParameterCount == 0 && signature.ReturnType != TypeInfo.Void;
 
     /// <summary>具体类型允许无参工厂。开放默认值构造器必须逐项接收自身的类型参数。</summary>
     /// <remarks>开放工厂通过闭合构造器签名重新查找，确保显式禁项同样约束隐式初始化。</remarks>
@@ -114,7 +123,7 @@ internal sealed class BindingDeclarations
             var input = target.Parameters[i];
             if (!target.TypeVariables.Contains(type.Base) || !type.Args.IsEmpty || type.Suffix.Length != 0 ||
                 input.Base != type.Base || !input.Args.IsEmpty || input.Suffix.Length != 0 ||
-                signature.ParameterTypes[i] is not { Source: TypeSource.Other, Display: "object" }) return false;
+                signature.ParameterTypes[i] != PrimitiveSignature.Decode(PrimitiveTypeCode.Object)) return false;
         }
         return true;
     }

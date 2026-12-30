@@ -7,6 +7,63 @@ namespace SharpJs.Compiler.Tests;
 public sealed class MethodDispatchTests : TranslationTest
 {
     [Fact]
+    public async Task TaskCurrentPreservesDispatchAndBoxedCursorState()
+    {
+        var result = Compile("""
+            using System;
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+            using SharpJs.Web;
+            [Chunk("probe.js")]
+            public static class Api
+            {
+                public static Task<int> First(int value)
+                {
+                    var list = new List<Task<int>> { Task.FromResult(value) };
+                    var cursor = list.GetEnumerator();
+                    cursor.MoveNext();
+                    return cursor.Current;
+                }
+
+                private sealed class Cursor : IEnumerator<Task<int>>
+                {
+                    public Task<int> Current => Task.FromResult(73);
+                    object System.Collections.IEnumerator.Current => Current;
+                    public bool MoveNext() => true;
+                    public void Reset() {}
+                    public void Dispose() {}
+                }
+
+                public static Task<int> Choose(bool useList)
+                {
+                    IEnumerator<Task<int>> cursor = useList
+                        ? new List<Task<int>> { Task.FromResult(29) }.GetEnumerator() : new Cursor();
+                    cursor.MoveNext();
+                    return cursor.Current;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
+        Assert.Contains("TagTask(GetCollectionEnumeratorCurrent(", js);
+        Assert.Contains("$get_Current", js);
+        Assert.Contains("export function Choose(useList: boolean): Promise<number>;", dts);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                assert.equal(await p.First(21), 21);
+                assert.equal(await p.Choose(true), 29);
+                assert.equal(await p.Choose(false), 73);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task ResourceDelegateAndExplicitReimplementationUseTheSameSlot()
     {
         await Check("""

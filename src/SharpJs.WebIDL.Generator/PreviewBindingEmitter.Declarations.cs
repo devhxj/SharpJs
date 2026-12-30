@@ -113,7 +113,8 @@ internal sealed partial class PreviewBindingEmitter
         var partialKeyword = declaration.Partial == true ? " partial" : string.Empty;
         var builder = new StringBuilder();
         AppendDocumentation(builder, declaration.Documentation);
-        builder.AppendLine($"public{partialKeyword} sealed record {callbackInterfaceName}Literal");
+        builder.AppendLine("[Shape]");
+        builder.AppendLine($"public{partialKeyword} sealed class {callbackInterfaceName}Literal");
         builder.AppendLine("{");
 
         var bodyMembers = new List<string>();

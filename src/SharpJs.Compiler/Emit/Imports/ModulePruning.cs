@@ -1,3 +1,4 @@
+using SharpJs.Compiler.Modules;
 using Acornima;
 using Acornima.Ast;
 
@@ -9,12 +10,12 @@ internal static class ModulePruning
     /// <summary>从最终的模块求值和入口沿引用保留内部类，回收已内联的托管叶方法。</summary>
     /// <remarks>只有编译器分配了归属的类才是候选。内部类的 export 只用于模块间链接。
     /// 以实际引用为根，避免自引用、互相引用以及未使用的导入保活整组声明。</remarks>
-    internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlyDictionary<string, string> owners,
-        IReadOnlySet<(string Owner, string Method)> rewritten)
+    internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlySet<ModuleSymbol> owners,
+        IReadOnlySet<(ModuleSymbol Owner, string Method)> rewritten)
     {
         if (owners.Count == 0) return;
-        var unusedTypes = new Dictionary<string, ClassDeclaration>(StringComparer.Ordinal);
-        var aliases = new Dictionary<(string Path, string Local), string>();
+        var unusedTypes = new Dictionary<ModuleSymbol, ClassDeclaration>();
+        var aliases = new Dictionary<ModuleSymbol, ModuleSymbol>();
         var unusedMethods = rewritten.ToHashSet();
         var effects = new HashSet<string>(StringComparer.Ordinal);
         var roots = new Stack<(string Path, Node Value)>();
@@ -27,21 +28,20 @@ internal static class ModulePruning
                     // 命名空间和再导出允许外部按任意键访问，在没有完整使用方时保留原声明。
                     if (import.Specifiers.Any(s => s is ImportNamespaceSpecifier)) return;
                     if (import.Specifiers.Count == 0) effects.Add(document.Path);
+                    if (ModuleGraph.Resolve(document.Path, import.Source.Value) is not { } path) continue;
                     foreach (var spec in import.Specifiers.OfType<ImportSpecifier>())
                     {
-                        var name = ModuleGraph.Name(spec.Imported);
-                        if (owners.TryGetValue(name, out var owner) && import.Source.Value == JsNaming.RelativeSpecifier(document.Path, owner))
-                            aliases.Add((document.Path, spec.Local.Name), name);
+                        var target = new ModuleSymbol(path, ModuleGraph.Name(spec.Imported));
+                        if (owners.Contains(target)) aliases.Add(new(document.Path, spec.Local.Name), target);
                     }
                     continue;
                 }
                 if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
-                if (Class(statement) is { Id: { } id } type && owners.GetValueOrDefault(id.Name) == document.Path &&
-                    CanElide(type)) unusedTypes.Add(id.Name, type);
+                if (Class(statement) is { Id: { } id } type && owners.Contains(new(document.Path, id.Name)) &&
+                    CanElide(type)) unusedTypes.Add(new(document.Path, id.Name), type);
                 else
                 {
-                    if (statement is not (FunctionDeclaration or ExportNamedDeclaration { Declaration: FunctionDeclaration }))
-                        effects.Add(document.Path);
+                    if (RequiresEvaluation(statement)) effects.Add(document.Path);
                     roots.Push((document.Path, statement));
                 }
             }
@@ -50,12 +50,19 @@ internal static class ModulePruning
         var pending = new Stack<Node>();
         while (roots.TryPop(out var root))
         {
-            string Resolve(string name) => aliases.GetValueOrDefault((root.Path, name), name);
+            ModuleSymbol Resolve(string name)
+            {
+                var local = new ModuleSymbol(root.Path, name);
+                return aliases.GetValueOrDefault(local, local);
+            }
             pending.Push(root.Value);
             while (pending.TryPop(out var node))
             {
-                if (node is Identifier id && unusedTypes.Remove(Resolve(id.Name), out var type))
-                    roots.Push((owners[type.Id!.Name], type.Body));
+                if (node is Identifier id)
+                {
+                    var reference = Resolve(id.Name);
+                    if (unusedTypes.Remove(reference, out var type)) roots.Push((reference.Module, type.Body));
+                }
                 if (unusedMethods.Count != 0 && node is MemberExpression { Object: Identifier target } member)
                 {
                     var owner = Resolve(target.Name);
@@ -74,18 +81,18 @@ internal static class ModulePruning
             documents[i] = Filter(doc, statement =>
             {
                 if (Class(statement) is not { Id: { } id, SuperClass: null, Decorators.Count: 0 } type ||
-                    owners.GetValueOrDefault(id.Name) != doc.Path) return statement;
-                if (unusedTypes.ContainsKey(id.Name)) return null;
+                    !owners.Contains(new(doc.Path, id.Name))) return statement;
+                if (unusedTypes.ContainsKey(new(doc.Path, id.Name))) return null;
                 if (unusedMethods.Count == 0) return statement;
                 var kept = type.Body.Body.Where(member => member is not MethodDefinition
-                    { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((id.Name, method.Name))).ToArray();
+                    { Static: true, Computed: false, Key: Identifier method } || !unusedMethods.Contains((new(doc.Path, id.Name), method.Name))).ToArray();
                 if (kept.Length == type.Body.Body.Count) return statement;
                 var updated = new ClassDeclaration(id, null, new ClassBody(NodeList.From(kept)), type.Decorators);
                 return statement is ExportNamedDeclaration export
                     ? new ExportNamedDeclaration(updated, export.Specifiers, export.Source, export.Attributes) : updated;
             });
         }
-        foreach (var group in rewritten.Select(r => r.Owner).Concat(unusedTypes.Keys).Distinct().Where(owners.ContainsKey).GroupBy(n => owners[n]))
+        foreach (var group in rewritten.Select(r => r.Owner).Concat(unusedTypes.Keys).Distinct().GroupBy(n => n.Module, n => n.Name))
             Prune(documents, group.Key, new SortedSet<string>(group, StringComparer.Ordinal), effects.Contains(group.Key));
 
         static ClassDeclaration? Class(Statement statement) =>
@@ -99,6 +106,18 @@ internal static class ModulePruning
             member is MethodDefinition { Computed: false, Decorators.Count: 0 } ||
             member is PropertyDefinition { Computed: false, Decorators.Count: 0 } field &&
                 (!field.Static || field.Value == null || Constant(field.Value)));
+
+    // 普通方法体不会在模块加载时执行。把类声明本身标为副作用会通过依赖环
+    // 保留已内联调用的所有导入。计算键、基类求值和静态初始化仍是求值根。
+    private static bool RequiresEvaluation(Statement statement) =>
+        (statement is ExportNamedDeclaration export ? export.Declaration : statement) switch
+        {
+            FunctionDeclaration => false,
+            ClassDeclaration type => !CanElide(type),
+            VariableDeclaration variables => variables.Declarations.Any(d =>
+                d.Id is not Identifier || d.Init != null && !Constant(d.Init)),
+            _ => true
+        };
 
     private static bool Constant(Expression value) => value is
         NullLiteral or NumericLiteral or StringLiteral or BigIntLiteral or BooleanLiteral or
@@ -161,8 +180,7 @@ internal static class ModulePruning
                 {
                     // 公开入口、类、可执行初始化器和字段导出可能观察到其他声明。
                     pending.Push((path, statement));
-                    if (statement is not (FunctionDeclaration or ExportNamedDeclaration { Declaration: FunctionDeclaration }))
-                        effects.Add(path);
+                    if (RequiresEvaluation(statement)) effects.Add(path);
                 }
             }
         }

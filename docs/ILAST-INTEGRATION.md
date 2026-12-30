@@ -10,7 +10,7 @@ ILSpy 恢复 `MatchInstruction` 后，原 `isinst` 和 `unbox.any` 可能已从�
 
 同步迭代器在执行计划的原位置启用 ILSpy 的 `YieldReturnDecompiler`，保留属性读写各自的调用站点。入口构造器已解析的声明类型提供闭合实参。导入、翻译和阶段记录只消费恢复后的正文，入口构造状态机的块数不能用于简化恢复后的控制流。即使没有 `yield return`，第一次推进也可能有副作用。被提升的局部按 ILSpy 的 `StateMachineField` 回到字段签名，普通局部使用所属方法的槽。结构体在挂起点保存副本，恢复后对原位置的写入不能改变已经返回的元素。
 
-同步迭代器先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredIterator](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredIterator.cs) 将恢复树中的操作关联到各原方法已验证的站点。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。指令范围可能从 `constrained.` 前缀开始，站点仍落在实际调用上。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
+迭代器和候选原生异步方法先核对 ILSpy 返回的 `MoveNextMethod` 所属映像、状态机定义和协议。[RecoveredStateMachine](../src/SharpJs.Compiler/Ir/Decompiler/RecoveredStateMachine.cs) 将恢复树中的操作关联到各原方法已验证的站点。ILSpy 会把清理方法的块移入 `finally`，每个原方法有自己的偏移空间。从已解析的成员边取得候选，用完整块范围、指令位置和成员身份核对。指令范围可能从 `constrained.` 前缀开始，站点仍落在实际调用上。遇到多个相同位置的调用时，再用 ILSpy 比较参数表达式。即使调用只经释放路径到达，也须保留其依赖和显式禁项。
 
 可达性、绑定和翻译复用上述投影。清理方法内的赋值按该方法的 PDB 定位。未跨越挂起点的 `finally` 可以直接位于 `MoveNext` 或外层清理方法中，继承所在方法的偏移空间。无法确定来源的符号不借用同偏移的 `MoveNext` 序列点。最终模块按实际引用和声明求值副作用保留内部类，恢复成功的状态机和动态缓存适用相同规则。见[同步迭代器样本](../tests/conformance/language/async-iterators/IteratorCleanup.cs)、[生成结构和源码位置](../tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)与[模块图回归](../tests/SharpJs.Compiler.Tests/ModuleGraphTests.cs)。
 
@@ -93,7 +93,7 @@ Linux x64，.NET SDK 11.0.100，运行时 11.0.0，Release，net11.0。SharpJs.N
 
 ## 4. 当时执行的命令
 
-在仓库根目录执行，使用已有还原结果及本机已配置的 ildasm。前九条为构建、测试、差分、对照、产物检查和 CLI 输出，最后两条度量全语料和结构恢复。固定旧 DLL 的三版本对照需要另行保存的输入，参数见 §2。
+在仓库根目录执行，使用已有还原结果及本机已配置的 ildasm。下方的 `runtime` 变量指向本次 CoreCLR 对照使用的实现目录。前九条为构建、测试、差分、对照、产物检查和测试工具输出，最后两条度量全语料和结构恢复。固定旧 DLL 的三版本对照需要另行保存的输入，参数见 §2。
 
 ```sh
 dotnet build SharpJs.slnx -c Release --no-restore --no-incremental
@@ -104,7 +104,7 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- ru
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
 dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- /tmp/sharpjs-adoption/diff/sharpjs /tmp/sharpjs-adoption/maps/sharpjs
-dotnet run --project src/SharpJs.Cli -c Release --no-build -- emit tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll --out /tmp/sharpjs-adoption/js --framework --verbose
+dotnet run --project tests/SharpJs.Cli -c Release --no-build -- emit tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll --out /tmp/sharpjs-adoption/js --ref "$runtime" --verbose
 DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 11
 DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-structure.cs -c Release -- 31
 ```
@@ -216,8 +216,8 @@ dotnet run --file scripts/csharp/inspect-emission.cs -c Release -p:NuGetAudit=fa
 dotnet run --file scripts/csharp/measure-estree.cs -c Release -p:NuGetAudit=false > "$D/estree.jsonl"
 dotnet run --project tests/conformance/il-reader/corpus/SyntaxCases -c Release --no-build
 dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release --no-build -- tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll tests/corpus/exceptions/bin/Release/net11.0/Exceptions.dll tests/corpus/async-delegates-generics/bin/Release/net11.0/AsyncDelegatesGenerics.dll tests/corpus/two-modules/bin/Release/net11.0/TwoModules.dll
-dotnet publish src/SharpJs.Cli -c Release --no-restore --no-build -o "$D/publish"
-dotnet "$D/publish/sharpjs.dll" emit tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll --out "$D/published-js" --framework --verbose
+dotnet publish tests/SharpJs.Cli -c Release --no-restore --no-build -o "$D/publish"
+dotnet "$D/publish/sharpjs.dll" emit tests/corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll --out "$D/published-js" --ref "$runtime" --verbose
 for project in SharpJs.Web SharpJs.BCL SharpJs.Compiler; do
     dotnet pack "src/$project" -c Release --no-build -p:IsPackable=true -o "$D/packages"
 done

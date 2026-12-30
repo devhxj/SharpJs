@@ -7,13 +7,23 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// <summary>由验证后的调用和真实 MethodImpl 识别枚举器及释放协议。接收者占一个操作数。</summary>
 internal static class CallTargetFacts
 {
+    /// <summary>ILSpy 可空区域与目标控制流共用可选链边界。按址操作、复制返回值和虚方法的基类调用必须保留原调用。</summary>
+    internal static bool CanUseOptionalAccess(BoundOperation operation) => operation switch
+    {
+        BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false, NeedsClone: false } => true,
+        BoundInvokeDelegate { CloneReturn: false, Boundary: null } => true,
+        BoundCall { CloneReturn: false, DispatchSlot: null, SpreadLast: false, Target: IrInstanceCallTarget { ReceiverIsValueType: false,
+            ReceiverIsByRef: false, ConstrainedNeedsBox: false, IsConstructorCall: false } method } =>
+            method.RequiresNullCheck || !method.Assembly.Metadata.GetMethodDefinition(method.Handle)
+                .Attributes.HasFlag(System.Reflection.MethodAttributes.Virtual),
+        _ => false
+    };
+
     internal static bool IsInstanceCall(BoundCall call, string name) =>
         call.Arity == 1 && (call.Target switch
         {
             IrInstanceCallTarget target => MemberName(target, allowExplicit: false) == name,
-            IrBoundCallTarget bound => bound.Binding.Status == BindingStatus.Bound &&
-                SignatureTemplate.TryParse(bound.Binding.FullSignature, false, out var method) &&
-                method.IsInstance && method.GenericArity == 0 && method.Parameters.IsEmpty && method.MethodName == name,
+            IrBoundCallTarget bound => InstanceMember(bound)?.MethodName == name,
             _ => false
         });
 
@@ -46,11 +56,15 @@ internal static class CallTargetFacts
         return count == 0 ? name : null;
     }
 
-    internal static bool IsDisposeBinding(IrBoundCallTarget bound) =>
+    // 协议分析与结构恢复对实例调用使用同一签名约束，避免把 Dispose<T>() 记成释放事件。
+    private static SignatureTemplate? InstanceMember(IrBoundCallTarget bound) =>
         bound.Binding.Status == BindingStatus.Bound &&
         SignatureTemplate.TryParse(bound.Binding.FullSignature, false, out var method) &&
-        method.DeclaringType.Base == typeof(IDisposable).FullName && method.IsInstance &&
-        method.MethodName == nameof(IDisposable.Dispose) && method.Parameters.IsEmpty && method.ReturnType.Base == "void";
+        method.IsInstance && method.GenericArity == 0 && method.Parameters.IsEmpty ? method : null;
+
+    internal static bool IsDisposeBinding(IrBoundCallTarget bound) =>
+        InstanceMember(bound) is { MethodName: nameof(IDisposable.Dispose), ReturnType: { Base: "void", Suffix: "" },
+            DeclaringType: { Args.IsEmpty: true, Suffix: "" } owner } && owner.Base == typeof(IDisposable).FullName;
 
     /// <summary>值类型和 byref 调用必须保留寻址和复制。</summary>
     internal static bool IsDisposeCall(BoundOperation operation, out BoundCall call)

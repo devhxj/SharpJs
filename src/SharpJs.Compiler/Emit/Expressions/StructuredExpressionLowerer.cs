@@ -31,8 +31,59 @@ public static partial class JsEmitter
 {
     /// <summary>按值、条件或布尔边界消费结构化 IR，构造带源码位置的 ESTree 表达式。</summary>
     /// <remarks>表达式中的语句区域交回当前 MethodWriter，沿用外层方法的变量、捕获和导入别名。</remarks>
-    private sealed partial class StructuredExpressionLowerer(StructuredMethodIr function, ModuleScope imports, bool isExport, MethodWriter writer)
+    private sealed partial class StructuredExpressionLowerer(StructuredMethodIr function, ModuleScope imports, bool isExport,
+        MethodWriter writer, Dictionary<string, string>? bindings = null)
     {
+        // 方法指针和表达式树的参数名是 ILAst 内部的绑定键。进入独立箭头函数时再分配
+        // JS 标识符，不能改写共享的 ILAst，也不能把外层闭包的捕获名一起重命名。
+        private StructuredExpressionLowerer Child(IEnumerable<(string Key, string Name)> parameters)
+        {
+            var scope = writer.ChildScope();
+            var names = bindings == null ? new Dictionary<string, string>(StringComparer.Ordinal) : new(bindings);
+            foreach (var inherited in names.Values) scope.Reserve(inherited);
+            foreach (var (parameter, name) in scope.DeclareNumbered(parameters,
+                static p => string.IsNullOrEmpty(p.Name) ? p.Key : JsIdentifier.Escape(p.Name)))
+                names[parameter.Key] = name;
+            return new(function, imports, isExport, writer, names);
+        }
+
+        private Identifier Binding(string name) => new(bindings?.GetValueOrDefault(name) ?? name);
+
+        private Expression ExpressionFactory(ExpressionFactoryValue tree)
+        {
+            var child = Child(tree.Parameters);
+            var creation = tree.Creation;
+            var arity = Integer(creation.InvokeArity);
+            var names = tree.Parameters.Select(p => (Node)child.Binding(p.Key)).ToArray();
+            var statements = CallbackInputs(names, creation.InvokeArity, creation.Boundary);
+            var result = tree.Locals.Count == 0 ? child.Lower(tree.Body) : child.LambdaBody(tree, statements);
+            var lambda = CallbackBody(names, statements, result, creation.Boundary);
+            // 每次 Compile 都有自己的目标身份。普通委托的调用列表和类型测试也适用于恢复的 lambda。
+            var callback = CreateDelegate(creation, new ObjectExpression(NodeList.Empty<Node>()), lambda, Literal(""), arity);
+            return tree.IsDelegate ? callback : new ArrowFunctionExpression(NodeList.Empty<Node>(), callback, true, false);
+        }
+
+        /// <summary>只拆开正文顶层的顺序求值。条件分支和短路右侧的前缀仍留在原表达式内。</summary>
+        private Expression LambdaBody(ExpressionFactoryValue tree, List<Statement> statements)
+        {
+            var body = tree.Body;
+            var start = statements.Count;
+            var locals = new HashSet<ILVariable>(tree.Locals);
+            if (body is OrderedValue ordered)
+            {
+                foreach (var step in ordered.Children.AsSpan(..^1))
+                {
+                    if (step is AssignmentResult { Store.Variable: { IsSingleDefinition: true } local } assignment &&
+                        locals.Remove(local))
+                        statements.Add(MethodWriter.Declare(local, Lower(assignment.Store.Value), constant: true));
+                    else statements.Add(new NonSpecialExpressionStatement(Lower(step)));
+                }
+                body = ordered.Children[^1];
+            }
+            statements.InsertRange(start, tree.Locals.Where(locals.Contains).Select(v => (Statement)MethodWriter.Declare(v, null)));
+            return Lower(body);
+        }
+
         // Conditions only consume truthiness. Boolean boundaries require an actual
         // JavaScript boolean. CIL consumers of comparisons require an integer 0/1.
         private enum ExpressionUse { Value, Condition, Boolean }
@@ -77,13 +128,10 @@ public static partial class JsEmitter
                 NullableRegion region => new TranslatedExpression(NullableChain(region), region),
                 NullableRead read => new TranslatedExpression(imports.RuntimeCall(RuntimeOp.NullableRead, Lower(read.Children[0]),
                     ExprBoolean(read.RefInput), ExprBoolean(read.RefOutput), ExprBoolean(read.ResultType == StackType.ValueType),
-                    new Identifier("$nullExit")), read),
-                CapturedValue capture => new TranslatedExpression(new Identifier(capture.Name), capture),
+                    writer.Temporary("$nullExit")), read),
+                CapturedValue capture => new TranslatedExpression(Binding(capture.Name), capture),
                 InterpolatedStringValue text => new TranslatedExpression(Template(text), text),
-                ExpressionFactoryValue tree => new TranslatedExpression(new ArrowFunctionExpression(
-                    NodeList.Empty<Node>(), new ArrowFunctionExpression(
-                        NodeList.From<Node>(tree.Parameters.Select(p => (Node)new Identifier(p)).ToArray()),
-                        Lower(tree.Body), true, false), true, false), tree),
+                ExpressionFactoryValue tree => new TranslatedExpression(ExpressionFactory(tree), tree),
                 LdLoc load => new TranslatedExpression(Variable(load.Variable), instruction),
                 ComparisonValue comparison => new TranslatedExpression(
                     LowerCondition((Transfer)comparison.Children[0], true), comparison, ExpressionUse.Boolean),
@@ -111,8 +159,8 @@ public static partial class JsEmitter
         // arguments and writes. User exceptions propagate with their identity.
         private Expression NullableChain(NullableRegion region)
         {
-            var marker = new Identifier("$nullExit");
-            var error = new Identifier("$nullError");
+            var marker = writer.Temporary("$nullExit");
+            var error = writer.Temporary("$nullError");
             var handler = new CatchClause(error, Block(
                 new IfStatement(Binary(Operator.StrictEquality, error, marker), Block(new ReturnStatement(Null())), null),
                 new ThrowStatement(error)));
@@ -129,27 +177,24 @@ public static partial class JsEmitter
                 (instruction.Operation is BoundCastClass cast && cast.TypeTag == tested.TestedType ||
                  instruction.Operation is BoundIsInst type && type.TypeTag == tested.TestedType))
                 return new(Lower(tested), instruction);
-            if (instruction.Operation is BoundBinary { Op: IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn } shift &&
+            if (instruction is { Operation: BoundConv { Kind: IrConvKind.I4 or IrConvKind.U4 or
+                IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I1 or IrConvKind.U1 } narrow, Children: [var bits] } &&
+                IsWideBitOperation(bits))
+            {
+                var low = NumberCall(BigIntMethod("asIntN", Integer(32), TranslateWideBits(bits)));
+                return new(narrow.Kind is IrConvKind.I4 or IrConvKind.U4 ? low : RenderConv(imports, narrow, low), instruction);
+            }
+            if (IsWideBitOperation(instruction))
+                return new(NumberCall(BigIntMethod("asIntN", Integer(64), TranslateWideBits(instruction))), instruction);
+            if (instruction.Operation is BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn } shift &&
                 instruction.Children is [var operand, Instruction { Operation: BoundBinary { Op: IrBinaryOp.And, Type: StackType.Int32 },
                     Children: [{ ResultType: StackType.Int32 } count, Instruction { Operation: BoundLoadConst { Value: int mask } }] }] &&
-                mask == (shift.Type == StackType.Int32 ? 31 : 63))
+                mask == 31)
                 return new(RenderBinary(imports, shift, Lower(operand), Lower(count)), instruction);
-            if (instruction.Operation is BoundBinary { Op: IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn
-                or IrBinaryOp.Clt or IrBinaryOp.CltUn } comparison)
+            if (instruction.Operation is BoundBinary { ComparisonKind: { } kind } comparison)
             {
-                var left = instruction.Children[0];
-                var right = instruction.Children[1];
-                var expression = comparison.Type == StackType.Int32
-                    ? CompareInt32(comparison.Op switch
-                    {
-                        IrBinaryOp.Ceq => IrCmpKind.Eq,
-                        IrBinaryOp.Clt => IrCmpKind.Lt,
-                        IrBinaryOp.CltUn => IrCmpKind.LtUn,
-                        IrBinaryOp.Cgt => IrCmpKind.Gt,
-                        _ => IrCmpKind.GtUn
-                    }, left, right, true)
-                    : RenderComparison(Lower(left), Lower(right), comparison.Type, comparison.Op);
-                return new(expression, instruction, ExpressionUse.Boolean);
+                var test = new Transfer(new Comparison(comparison.Type, kind), instruction.Children, instruction.Origin);
+                return new(LowerCondition(test, true), instruction, ExpressionUse.Boolean);
             }
             // This synthetic conversion is the runtime binding's requested JS
             // representation, including when spilled before the call.
@@ -168,7 +213,7 @@ public static partial class JsEmitter
                 switch (instruction.Operation)
                 {
                     case BoundInitObj { IsRefCell: true } init:
-                        var initial = NewExpressionOf(init.TypeJsName);
+                        var initial = NewExpressionOf(imports.TypeName(init.TypeKey));
                         return new(storage is Identifier ? Assign(storage, initial)
                             : imports.RuntimeCall(RuntimeOp.CopyValue, initial, storage), instruction);
                     case BoundLoadIndirect load:
@@ -195,6 +240,12 @@ public static partial class JsEmitter
                 return new(WriteStorage(Member(operands[0], fieldStore.FieldJsName),
                     operands[1], fieldStore.NeedsClone, fieldStore.FieldMarshal), instruction);
             }
+            // ldlen 是非负整数。托管向量的长度已经落在 Int32 范围内。
+            if (instruction is { Operation: BoundConv { Kind: IrConvKind.I4 or IrConvKind.U4 },
+                Children: [Instruction { Operation: BoundArrayLength } length] })
+                return new(Lower(length), instruction);
+            if (instruction.Operation is BoundArrayLength && KnownNonNull(instruction.Children[0]))
+                return new(Member(Lower(instruction.Children[0]), "length"), instruction);
             return new(RenderSemantic(instruction.Operation, TranslateOperands(instruction)), instruction);
         }
 
@@ -205,8 +256,8 @@ public static partial class JsEmitter
             Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or BoundLoadConst { Value: string }
                 or BoundBox { AlwaysAllocates: true } } or
                 Instruction { Operation: BoundCall { Target: IrHostCallTarget
-                    { Member.Operation: Metadata.HostOperation.Literal or Metadata.HostOperation.Copy } } } or
-                DelegateValue or LdLoc { NonNull: true } => true,
+                    { Member.Operation: Metadata.HostOperation.Literal } } } or
+                DelegateValue or ExpressionFactoryValue or LdLoc { NonNull: true } => true,
             OrderedValue ordered => KnownNonNull(ordered.Children[^1], depth + 1),
             NullCoalescingStore or NullCoalescingValue => KnownNonNull(value.Children[1], depth + 1),
             // castclass 成功时保留原引用。非空输入至多引发类型异常，不能在成功路径变成 null。
@@ -369,16 +420,8 @@ public static partial class JsEmitter
                 return (kind == IrCmpKind.Eq) == positive ? condition : Negate(condition);
             if (kind == IrCmpKind.GtUn && right is Instruction { Operation: BoundLoadConst { Value: 0 } })
                 return Binary(positive ? Operator.StrictInequality : Operator.StrictEquality, Signed(left), Integer(0));
-            var op = kind switch
-            {
-                IrCmpKind.Eq => positive ? Operator.StrictEquality : Operator.StrictInequality,
-                IrCmpKind.NeUn => positive ? Operator.StrictInequality : Operator.StrictEquality,
-                IrCmpKind.Ge or IrCmpKind.GeUn => positive ? Operator.GreaterThanOrEqual : Operator.LessThan,
-                IrCmpKind.Gt or IrCmpKind.GtUn => positive ? Operator.GreaterThan : Operator.LessThanOrEqual,
-                IrCmpKind.Le or IrCmpKind.LeUn => positive ? Operator.LessThanOrEqual : Operator.GreaterThan,
-                _ => positive ? Operator.LessThan : Operator.GreaterThanOrEqual
-            };
-            return kind is IrCmpKind.GeUn or IrCmpKind.GtUn or IrCmpKind.LeUn or IrCmpKind.LtUn
+            var op = ComparisonOperator(kind, positive);
+            return IsUnsignedOrUnordered(kind)
                 ? Binary(op, Uint32Value(Lower(left)), Uint32Value(Lower(right)))
                 : Binary(op, Signed(left), Signed(right));
         }
@@ -439,7 +482,7 @@ public static partial class JsEmitter
             IrThisReferenceTarget => new ThisExpression(),
             IrParameterReferenceTarget parameter => Variable(function.Parameters[parameter.Index]),
             IrNamedReferenceTarget named => new Identifier(named.Name),
-            IrMemberReferenceTarget member => Member(new Identifier(member.ReceiverName), member.MemberName),
+            IrMemberReferenceTarget member => Member(new Identifier(imports.TypeName(member.ReceiverTypeKey)), member.MemberName),
             _ => throw new InvalidOperationException($"Unknown reference target {target.GetType().Name}.")
         };
     }

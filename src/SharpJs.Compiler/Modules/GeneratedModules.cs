@@ -7,9 +7,9 @@ public sealed record GeneratedModules
 {
     internal static GeneratedModules Empty { get; } = new([]);
     internal GeneratedModules(IEnumerable<string> dependencies) =>
-        Paths = dependencies.ToImmutableSortedSet(StringComparer.Ordinal);
+        Paths = dependencies.ToImmutableSortedSet(ModuleOutputPath.Comparer);
 
-    /// <summary>依赖模块的规范化相对路径，按序号排列。</summary>
+    /// <summary>依赖模块的规范化相对路径，与输出目录使用同一比较规则。</summary>
     public ImmutableSortedSet<string> Paths { get; }
     public bool Contains(string path) => Paths.Contains(path);
     public bool Equals(GeneratedModules? other) => other != null && Paths.SetEquals(other.Paths);

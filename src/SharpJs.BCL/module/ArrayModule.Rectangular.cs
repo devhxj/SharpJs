@@ -6,8 +6,8 @@ namespace SharpJs.BCL;
 internal static partial class ArrayModule
 {
     [Jazor(Op.Import, RuntimeOp.RectangularArray)]
-    public static object? RectangularArray(string element, object dimensions, object? ctor, object? factory,
-        object? hostConstructor = null, bool nativeValue = false)
+    public static object? RectangularArray(string element, object dimensions, object? ctor, object? factory, string? memoryFormat = null,
+        object? hostConstructor = null, bool nativeValue = false, object? primitiveSources = null)
     {
         int rank = JsRuntime.Length(dimensions);
         int length = 1;
@@ -17,10 +17,10 @@ internal static partial class ArrayModule
             if (size < 0) throw new OverflowException();
             length = checked(length * size);
         }
-        var array = CreateArray(ctor, length, element, factory, hostConstructor, nativeValue);
-        JsRuntime.Set(array, "$dimensions", dimensions);
+        var array = CreateArray(ctor, length, element, factory, memoryFormat, hostConstructor, nativeValue, primitiveSources);
+        MetadataModule.Define(array).Dimensions = dimensions;
         var suffix = JsRuntime.Concat2("[", JsRuntime.Concat2(JsRuntime.RepeatText(",", rank - 1), "]"));
-        JsRuntime.Set(array, "$type", JsRuntime.Concat2(element, suffix));
+        MetadataModule.Define(array).TypeName = JsRuntime.Concat2(element, suffix);
         return array;
     }
 
@@ -28,7 +28,7 @@ internal static partial class ArrayModule
     public static int ArrayDimension(object? array, int dimension)
     {
         if (JsRuntime.IsNullish(array)) throw new NullReferenceException();
-        var shape = JsRuntime.Get(array, "$dimensions");
+        var shape = MetadataModule.Read(array).Dimensions;
         if (JsRuntime.IsNullish(shape))
         {
             if (dimension != 0) throw new IndexOutOfRangeException();
@@ -54,19 +54,19 @@ internal static partial class ArrayModule
     /// <summary>与 TupleGet 相同，只借用当前位置。按值读取时由闭合调用的 CloneReturn 隔离副本。</summary>
     [Jazor(Op.Import, RuntimeOp.RectangularGet)]
     public static object? RectangularGet(object? array, object indices) =>
-        JsRuntime.GetIndex(array, RectangularIndex(array, indices));
+        ReadElement(array, RectangularIndex(array, indices), false);
 
     [Jazor(Op.Import, RuntimeOp.RectangularSet)]
     public static void RectangularSet(object? array, object indices, object? value)
     {
         int index = RectangularIndex(array, indices);
-        StoreElement(array, index, JsRuntime.GetBoolean(array, "$elemIsStruct"), value);
+        StoreElement(array, index, MetadataModule.Read(array).CopyElements, value);
     }
 
     [Jazor(Op.Import, RuntimeOp.RectangularAddress)]
     public static object? RectangularAddress(object? array, object indices)
     {
         int index = RectangularIndex(array, indices);
-        return ElementRef(array, index, JsRuntime.GetBoolean(array, "$elemIsStruct"), false);
+        return ElementRef(array, index, MetadataModule.Read(array).CopyElements, false);
     }
 }

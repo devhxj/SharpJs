@@ -43,14 +43,14 @@ internal sealed partial class ILAstTranslation
         {
             var value = Lazy(inst.Argument);
             if (value is Instruction { Children: [NullableRead { RefInput: false, ResultType: StackType.Object } receiver, ..] } call &&
-                CanUseOptionalAccess(call.Operation) && !ContainsRead(receiver.Children[0]) &&
+                CallTargetFacts.CanUseOptionalAccess(call.Operation) && !ContainsRead(receiver.Children[0]) &&
                 !call.Children.Skip(1).Any(ContainsRead))
             {
                 call.Children[0] = receiver.Children[0];
                 var access = new OptionalAccess(call, owner.Origin(inst));
-                // JavaScript chains produce undefined. Reintroduce CLR null
-                // when the result escapes instead of feeding a coalescing op.
-                return inst.ResultType == IL.StackType.Void || inst.Parent is IL.NullCoalescingInstruction or IL.Block
+                // 只有 ?? 的左操作数能消费 undefined。右操作数可能直接成为表达式结果，必须恢复 CLR null。
+                return inst.ResultType == IL.StackType.Void || inst.Parent is IL.Block ||
+                    inst.Parent is IL.NullCoalescingInstruction coalescing && coalescing.ValueInst == inst
                     ? access : new NullCoalescingValue(access, Constant(null, StackType.Object, access.Origin), access.Origin);
             }
             return new NullableRegion(value, NullableRepresentation(inst.ResultType), owner.Origin(inst));
@@ -58,19 +58,6 @@ internal sealed partial class ILAstTranslation
             static bool ContainsRead(ILInstruction value) => value is NullableRead ||
                 value is not NullableRegion && value.Children.Any(ContainsRead);
         }
-
-        // JS 可选链会跳过实参求值。只有接收者可以直接使用且无需装箱或复制返回值时，
-        // 才能把整个可空区域收缩到这一次成员访问。
-        private static bool CanUseOptionalAccess(BoundOperation operation) => operation switch
-        {
-            BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false, NeedsClone: false } => true,
-            BoundInvokeDelegate { CloneReturn: false } => true,
-            BoundCall { CloneReturn: false, Target: IrInstanceCallTarget { ReceiverIsValueType: false,
-                ReceiverIsByRef: false, ConstrainedNeedsBox: false, IsConstructorCall: false } method } =>
-                method.RequiresNullCheck || !method.Assembly.Metadata.GetMethodDefinition(method.Handle)
-                    .Attributes.HasFlag(System.Reflection.MethodAttributes.Virtual),
-            _ => false
-        };
 
         protected override ILInstruction VisitNullableUnwrap(IL.NullableUnwrap inst, List<StLoc> prefix)
         {

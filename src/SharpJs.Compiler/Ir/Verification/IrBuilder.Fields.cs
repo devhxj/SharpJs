@@ -6,6 +6,7 @@ using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
+using FieldAttributes = System.Reflection.FieldAttributes;
 
 namespace SharpJs.Compiler.Ir;
 
@@ -42,31 +43,36 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.UnmappedApi,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
         if (op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda)
-            return LowerInstanceField(ref ctx, insn, fieldName, fieldType);
+            return LowerInstanceField(ref ctx, insn,
+                ctx.Session.MemberNames.Field(fieldAsm, fieldHandle, declaringTypeArgs), fieldType);
         if (op == ILOpCode.Ldsflda)
-            return LowerStaticFieldAddress(ref ctx, fieldAsm, fieldHandle, fieldName, fieldType, declaringType, declaringTypeArgs);
+            return LowerStaticFieldAddress(ref ctx, fieldAsm, fieldHandle, fieldType, declaringType, declaringTypeArgs);
 
         int src = default;
         SlotState srcState = default;
-        if (op == ILOpCode.Stsfld && !ctx.TryPop(insn, out src, out srcState)) return false;
+        if (op == ILOpCode.Stsfld) src = ctx.Pop(out srcState);
         var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
         var moduleField = ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var module);
         var cross = moduleField && (ctx.OwnerModule is null || module != ctx.OwnerModule);
         var path = cross ? module!.OutputPath : null;
-        var typeJs = moduleField ? null : TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
-        if (moduleField) fieldName = module!.NameOf(fieldHandle, fieldName);
-        var name = moduleField ? JsNaming.EscapeModuleMember(fieldName) : TypePlan.MangledStaticFieldName(fieldName);
-        var marshal = MarshallingTable.Field(fieldType, ctx.Formatter, moduleField &&
-            fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes.HasFlag(System.Reflection.FieldAttributes.Public));
+        var typeKey = moduleField ? null : TypePlan.InternalTypeKey(fieldAsm, declaringType, declaringTypeArgs);
+        var name = moduleField ? module!.Symbols.Local(fieldHandle) : ctx.Session.MemberNames.Field(fieldAsm, fieldHandle, declaringTypeArgs);
+        var marshal = MarshallingTable.Field(fieldType, ctx.Formatter, moduleField && !ctx.Bindings.IsProducer(fieldAsm) &&
+            (fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes & FieldAttributes.FieldAccessMask) == FieldAttributes.Public);
         if (op == ILOpCode.Stsfld)
-            ctx.Ops.Add(new IrStoreStaticField(name, fieldName, path, cross, !moduleField, typeJs, src,
+        {
+            var setter = cross ? module!.Symbols.Setter(fieldHandle) : null;
+            if (cross && setter == null)
+                return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 跨模块写入只读字段 {fieldName}。");
+            ctx.Ops.Add(new IrStoreStaticField(name, setter, path, cross, !moduleField, typeKey, src,
                 srcState.Type, marshal, isStruct));
+        }
         else
         {
             var st = StorageStack(ctx.Formatter, fieldType, isStruct);
-            var slot = ctx.Push(st, fieldType.Display == "float32", isStruct, exactType: fieldType);
-            ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeJs, isStruct,
-                marshal.TextEnum == null ? null : marshal));
+            var slot = ctx.Push(st, isStruct: isStruct, exactType: fieldType);
+            ctx.Ops.Add(new IrLoadStaticField(slot, st, name, path, cross, !moduleField, typeKey, isStruct,
+                marshal.StoresBoundaryValue ? marshal : null));
         }
         return true;
     }
@@ -84,7 +90,7 @@ public static partial class IrBuilder
     }
 
     private static bool LowerStaticFieldAddress(ref LowerContext ctx, LoadedAssembly fieldAsm, FieldDefinitionHandle fieldHandle,
-        string fieldName, TypeInfo fieldType, TypeDefinitionHandle declaringType, ImmutableArray<TypeInfo> declaringTypeArgs)
+        TypeInfo fieldType, TypeDefinitionHandle declaringType, ImmutableArray<TypeInfo> declaringTypeArgs)
     {
         var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
         var fieldMarshal = MarshallingTable.For(fieldType);
@@ -92,44 +98,42 @@ public static partial class IrBuilder
         var storage = ValueStorage(ref ctx, fieldType, isStruct);
         if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
         {
-            fieldName = targetModule.NameOf(fieldHandle, fieldName);
-            var jsField = JsNaming.EscapeModuleMember(fieldName);
+            var jsField = targetModule.Symbols.Local(fieldHandle);
             var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
-            fieldMarshal = MarshallingTable.Field(fieldType, ctx.Formatter, attrs.HasFlag(System.Reflection.FieldAttributes.Public));
+            fieldMarshal = MarshallingTable.Field(fieldType, ctx.Formatter, !ctx.Bindings.IsProducer(fieldAsm) &&
+                (attrs & FieldAttributes.FieldAccessMask) == FieldAttributes.Public);
             if (targetModule != ctx.OwnerModule)
             {
-                var readOnly = (attrs & (System.Reflection.FieldAttributes.InitOnly | System.Reflection.FieldAttributes.Literal)) != 0;
-                ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, readOnly ? null : JsNaming.SetterName(fieldName),
-                    fieldMarshal.TextEnum == null ? null : fieldMarshal) { ValueStorage = storage });
+                ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, targetModule.Symbols.Setter(fieldHandle),
+                    fieldMarshal.StoresBoundaryValue ? fieldMarshal : null) { ValueStorage = storage });
                 return true;
             }
             ctx.Ops.Add(new IrMakeRef(slot, new IrNamedReferenceTarget(jsField), fieldMarshal)
                 { NeedsClone = isStruct, ValueStorage = storage });
             return true;
         }
-        var typeJs = TypePlan.InternalTypeJsName(fieldAsm, declaringType, declaringTypeArgs);
-        var sf = TypePlan.MangledStaticFieldName(fieldName);
+        var typeKey = TypePlan.InternalTypeKey(fieldAsm, declaringType, declaringTypeArgs);
+        var sf = ctx.Session.MemberNames.Field(fieldAsm, fieldHandle, declaringTypeArgs);
         ctx.Ops.Add(new IrMakeRef(slot,
-            new IrMemberReferenceTarget(typeJs, sf)
+            new IrMemberReferenceTarget(typeKey, sf)
             {
                 InitializeOnAddress = TypeFacts.HasStaticInitializer(fieldAsm.Metadata, fieldAsm.Metadata.GetTypeDefinition(declaringType))
             },
-            fieldMarshal, TypeJsName: typeJs) { NeedsClone = isStruct, ValueStorage = storage });
+            fieldMarshal, TypeKey: typeKey) { NeedsClone = isStruct, ValueStorage = storage });
         return true;
     }
 
-    private static bool LowerInstanceField(ref LowerContext ctx, IlInstruction insn, string fieldName, TypeInfo fieldType)
+    private static bool LowerInstanceField(ref LowerContext ctx, IlInstruction insn, string name, TypeInfo fieldType)
     {
         var op = insn.OpCode;
         int value = default;
-        if (op == ILOpCode.Stfld && !ctx.TryPop(insn, out value, out _)) return false;
-        if (!ctx.TryPop(insn, out var receiver, out var state)) return false;
+        if (op == ILOpCode.Stfld) value = ctx.Pop();
+        var receiver = ctx.Pop(out var state);
 
         // 保留托管地址。是否能直接访问存储，要在 ILAst 上看到实际使用点才能决定。
         var byRefCell = state.Type == StackType.ManagedRef;
         var valueReceiver = state.IsStruct;
         var clone = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
-        var name = TypePlan.MangledInstanceFieldName(fieldName);
         if (op == ILOpCode.Stfld)
             ctx.Ops.Add(new IrStoreField(receiver, name, value, byRefCell, valueReceiver, clone, MarshallingTable.For(fieldType)));
         else if (op == ILOpCode.Ldflda)
@@ -139,7 +143,7 @@ public static partial class IrBuilder
         else
         {
             var stack = StorageStack(ctx.Formatter, fieldType, clone);
-            var slot = ctx.Push(stack, fieldType.Display == "float32", clone, exactType: fieldType);
+            var slot = ctx.Push(stack, isStruct: clone, exactType: fieldType);
             ctx.Ops.Add(new IrLoadField(slot, stack, receiver, name, byRefCell, valueReceiver, clone));
         }
         return true;

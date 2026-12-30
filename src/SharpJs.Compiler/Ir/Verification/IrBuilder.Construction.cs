@@ -5,14 +5,53 @@ using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
+using SharpJs.Compiler.Dispatching;
+
 namespace SharpJs.Compiler.Ir;
 
 public static partial class IrBuilder
 {
+    /// <summary>闭合工厂复用普通 newobj 或默认值验证。独立求值栈让分配和异常留在回调执行点。</summary>
+    private static bool ResultFactoryArgument(ref LowerContext ctx, IlInstruction site, TypeInfo type, out int slot)
+    {
+        var plan = ParameterlessConstruction.Resolve(ctx.Set, ctx.Formatter, ctx.OwnerAssembly, type);
+        slot = ctx.TemporarySlot;
+        if (plan.Mode == ParameterlessConstruction.Kind.Missing)
+        {
+            slot = LiteralArgument(ref ctx, null);
+            return true;
+        }
+        var body = ctx;
+        body.Stack = [];
+        body.Ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<IrOp>();
+        body.DispatchSlot = null;
+        body.IsConstructor = false;
+        switch (plan.Mode)
+        {
+            case ParameterlessConstruction.Kind.Default:
+                if (!PushDefault(ref body, site, type)) return false;
+                break;
+            case ParameterlessConstruction.Kind.Object:
+                AddRuntime(ref body, RuntimeOp.CreateObject, [], StackType.Object, type);
+                break;
+            case ParameterlessConstruction.Kind.Constructor:
+                var call = plan.Constructor;
+                var target = ResolveMethod(ref body, call);
+                var binding = WhiteListLookup.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, call, null);
+                if (!LowerResolvedInvocation(ref body, site with { OpCode = ILOpCode.Newobj }, null,
+                    target, binding, false, out _)) return false;
+                break;
+            default:
+                return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{site.Offset:X4} 无法解析 {type.Display} 的无参构造。");
+        }
+        ctx.Ops.Add(new IrLoadCallback(slot, new([], body.Ops.ToImmutable())));
+        return true;
+    }
+
     // 核心库的 Object::.ctor 在已有对象上只消耗 this，newobj 则分配空对象。
     // 绑定键不含程序集范围，不能据此跳过用户定义的同名构造器。
     private static bool IsObjectConstructor(TypeInfo owner, string name, MethodSignature<TypeInfo> signature) =>
-        name == ".ctor" && owner.DefinitionName == "System.Object" && owner.Args.IsEmpty &&
+        name == ".ctor" && owner.DefinitionName == typeof(object).FullName && owner.Args.IsEmpty &&
         FrameworkAssembly.IsCoreScope(owner) &&
         signature.Header is { IsInstance: true, HasExplicitThis: false, IsGeneric: false,
             CallingConvention: SignatureCallingConvention.Default } &&
@@ -26,7 +65,7 @@ public static partial class IrBuilder
         TypeShapeInfo.IsPrimitive(pointer, PrimitiveTypeCode.IntPtr);
 
     /// <summary>call 基类构造器只初始化已有 this。newobj 才能分配对象并写入类型链。</summary>
-    private static bool LowerExceptionBase(ref LowerContext ctx, IlInstruction insn, ExceptionConstructor constructor,
+    private static bool LowerExceptionBase(ref LowerContext ctx, ExceptionConstructor constructor,
         MethodSignature<TypeInfo> signature)
     {
         var declaring = (TypeDefinitionHandle)ctx.Parameters[0].Type.Handle!.Value;
@@ -35,7 +74,7 @@ public static partial class IrBuilder
             TokenResolver.TypeOf(ctx.OwnerAssembly, parent, ctx.Formatter, ctx.Inst), constructor.Types[0]))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 只能初始化直接异常基类。");
 
-        if (!TryPopArgs(ref ctx, insn, ArgumentCount(signature), out var args)) return false;
+        var args = ctx.PopArguments(ArgumentCount(signature));
         // 投影层先按 IL 顺序求值，再按生成器记录的参数角色重排，保留两种双字符串重载的顺序。
         var missing = LiteralArgument(ref ctx, null);
         int Argument(int index) => index < 0 ? missing : args[index + 1];
@@ -47,13 +86,15 @@ public static partial class IrBuilder
 
     private static bool LowerDelegateConstructor(ref LowerContext ctx, IlInstruction insn, TypeInfo type)
     {
-        if (!ctx.TryPop(insn, out var function, out _) || !ctx.TryPop(insn, out var target, out _)) return false;
+        var function = ctx.Pop();
+        var target = ctx.Pop();
         // 同一指针可被不同构造点复用，甚至经多个基本块汇合。捕获约定属于这次构造，
         // 不能修改 ldftn 或依赖目标的非空性。缺少 Invoke 时也不能用泛型元数推测。
-        if (TypeFacts.DelegateParameterCount(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter) is not { } arity)
+        if (TypeFacts.DelegateSignature(ctx.Set, ctx.OwnerAssembly, type, ctx.Formatter) is not { } invoke)
             return ctx.Error(DiagnosticIds.InvalidIL, $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法确定委托 {type.Display} 的 Invoke 签名。");
         ctx.Ops.Add(new IrNewDelegate(ctx.Push(StackType.Object, exactType: type), target, function,
-            TypeFacts.RuntimeTypeTag(type), arity));
+            TypeFacts.RuntimeTypeTag(type), invoke.ParameterTypes.Length)
+            { Boundary = DelegateBoundary(invoke, ctx.Boundaries, creation: true) });
         return true;
     }
 
@@ -75,7 +116,7 @@ public static partial class IrBuilder
         }
         // A value type's implicit parameterless constructor has no MethodDef.
         if (mName == ".ctor" && mSig.Header.IsInstance && mSig.ParameterTypes.IsEmpty &&
-            mSig.ReturnType.Display == "void" &&
+            mSig.ReturnType == TypeInfo.Void &&
             (ctx.Bindings.TryGetDefaultValue(ctx.Set, pType, out _) ||
                 DefaultValuePlan.TryGetRuntime(ctx.Set, pType, out _)))
             return PushDefault(ref ctx, insn, pType);
@@ -111,14 +152,20 @@ public static partial class IrBuilder
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} 构造了未映射的框架类型：{fullSig}。");
         }
 
-        if (!TryPopArgs(ref ctx, insn, sig.ParameterTypes.Length, out var args)) return false;
+        var args = ctx.PopArguments(sig.ParameterTypes.Length);
         // 和可达性共用已解析的构造器身份。保留实际的类型实参顺序，避免再次解码入口的引用站点。
         if (ctx.StateMachine is { } machine && machine.CloseIterator(ctx.OwnerAssembly, method.Declaration.Owner) is { } state)
             ctx.StateMachine = machine with { Instance = state };
         typeInfo = method.OwnerType(closed: true);
         var isStruct = TypeFacts.IsStructType(ctx.Set, typeInfo, ctx.Formatter);
         var st = isStruct ? StackType.ValueType : StackType.Object;
-        ctx.Ops.Add(new IrNewObj(ctx.Push(st, isStruct: isStruct, exactType: typeInfo), TypePlan.InternalTypeJsName(targetAsm, declaringType, targetInst.TypeArgs), TypePlan.MangledFactoryName(sig), [.. args], isStruct));
+        var preferred = TypePlan.InternalTypeJsName(targetAsm, declaringType);
+        ctx.Ops.Add(new IrNewObj(ctx.Push(st, isStruct: isStruct, exactType: typeInfo),
+            TypePlan.InternalTypeKey(targetAsm, declaringType, targetInst.TypeArgs),
+            ctx.Session.MemberNames.Factory(targetAsm, targetHandle, targetInst), [.. args], isStruct)
+        {
+            VariableName = JsNaming.ReadableStem(preferred)
+        });
         return true;
     }
 }

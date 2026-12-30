@@ -1,0 +1,60 @@
+# SharpJs SDK
+
+使用 .NET 11 构建。项目的包源需要同时提供 `SharpJs.Sdk` 和 `SharpJs.Web`。前者提供 MSBuild 编译任务和 Roslyn 分析器，后者是业务代码引用的契约与宿主声明。
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="SharpJs.Sdk" Version="1.1.0" />
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpJs.Web" Version="1.1.0" />
+  </ItemGroup>
+</Project>
+```
+
+```csharp
+using SharpJs.Web;
+
+[Chunk("features/greetings.js")]
+public static class Greetings
+{
+    public static string Create(string name) => $"Hello, {name}";
+}
+```
+
+运行 `dotnet build -c Release`。从 `bin/Release/net11.0/sharpjs/` 加载模块，保留入口和依赖之间的相对路径。
+
+```js
+import { Create } from "./features/greetings.js";
+
+console.log(Create("Ada")); // Hello, Ada
+```
+
+## 模块布局和调用
+
+使用 `[Chunk]` 时保留匹配的 Portable PDB 或嵌入式 PDB。命名空间 `Shop.Catalog` 的 `A.cs` 对应 `Shop/Catalog/A.js` 和 `Shop/Catalog/A.d.ts`。同名分部文件优先，缺少源文件位置时报 `SJS0001`。需要固定发布路径时，使用 `[Chunk("features/greetings.js")]`。源码映射开关只控制调试映射的生成。
+
+跨模块调用可直接写 C#。JS 调用方按生成的声明选择导出。仅参数名或返回值不同不会产生新的 JS 参数组。多个组共用一个名字时，首个参数是声明文件中的签名字符串，其余参数按顺序传入。无效签名或错误实参数量会抛出 `TypeError`。每个实现也有独立的具名导出。使用这些导出时，以各自声明的参数类型为准。例如十进制实现接收带尾数和小数位数的对象，即使它和 `double` 属于同一重载组。
+
+## 构建约定
+
+| 项目设置 | 用途 |
+| --- | --- |
+| `SharpJsEmitOutDir` | 指定独立的输出目录，默认 `$(TargetDir)sharpjs`。多目标项目自定义目录时要区分目标框架和 RID |
+| `SharpJsSourceMap` | 设为 `true` 后读取匹配的 Portable PDB，给有源码位置的脚本生成相邻映射 |
+| `SharpJsReference` | 可重复的目录项，例如 `<SharpJsReference Include="../implementations" />`，提供附加的实现 DLL |
+| `SharpJsTopLevelAwait` | 可重复的模块路径项，例如 `<SharpJsTopLevelAwait Include="features/greetings.js" />`。依赖环中的顶层等待会触发 `SJS0013` |
+| `SharpJsAnalyzerEnabled` | 默认启用分析器。设为 `false` 只关闭 Roslyn 预检，编译器照常检查 |
+| `SharpJsEnabled` | 默认启用发射与发布。设为 `false` 可单独运行 C# 构建和分析器 |
+
+`SharpJs.targets` 在 .NET SDK 复制实现程序集后调用编译器。它按项目的框架引用和运行时版本提供实现目录，按目标框架及 RID 读取还原资产。交叉构建缺少匹配实现时，应通过 `SharpJsReference` 指向目标的实现目录。引用程序集只包含签名，不能用于编译方法体。白名单优化在每次编译时执行。
+
+成功编译后，`@(SharpJsOutput)` 列出脚本、声明和映射。后续 MSBuild 目标可用 `AfterTargets="SharpJsEmit"` 消费这些文件。`dotnet publish` 在发布目录的 `sharpjs/` 下保留模块布局。`dotnet publish --no-build` 使用上一次成功构建的清单，请使用相同的配置和输出目录。`dotnet clean` 按归属清单清理构建产物。
+
+保留构建目录中的 `.sharpjs.hash` 供下一次增量校验。不要手动修改生成文件。编译错误会保留上一次成功发布的产物，调用方应以本轮构建结果决定是否部署。
+
+## 许可
+
+SharpJs.Sdk 与 SharpJs.Web 采用 MIT + No Capture License 1.1（`LicenseRef-MITNC-1.1`）。完整授权、排除范围和再分发条件见包内的 `LICENSE`。第三方许可与声明位于 `licenses/`。

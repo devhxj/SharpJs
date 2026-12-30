@@ -11,8 +11,12 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="SharpJs.Tests.TestRuntime" Alias="TestRuntime" />
+    <Using Include="SharpJs.BCL.Contracts" />
     <Compile Include="../Infrastructure/LookalikeMetadata.cs" Link="Infrastructure/LookalikeMetadata.cs" />
     <Compile Include="../Infrastructure/ApplicationReferences.cs" Link="Infrastructure/ApplicationReferences.cs" />
+    <Compile Include="../Infrastructure/SynchronousWaitCases.cs" Link="Infrastructure/SynchronousWaitCases.cs" />
+    <Compile Include="../Infrastructure/ExternalModuleCases.cs" Link="Infrastructure/ExternalModuleCases.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" PrivateAssets="all" />
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
@@ -26,7 +30,11 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs" Link="Infrastructure/BindingDeclarationReader.cs" />
+    <Compile Include="../../src/SharpJs.BCL.Generator/BindingDeclarationReader*.cs" Link="Infrastructure/%(Filename)%(Extension)" />
+    <Compile Include="../../scripts/SharpJs.Manifest/Bindings/*.cs" LinkBase="Infrastructure/Manifest" />
+    <ProjectReference Include="../../scripts/SharpJs.Manifest/SharpJs.Manifest.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../SharpJs.Cli/SharpJs.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/SharpJs.Sdk/SharpJs.Sdk.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />
     <ProjectReference Include="../differential/Differential/Differential.csproj" />

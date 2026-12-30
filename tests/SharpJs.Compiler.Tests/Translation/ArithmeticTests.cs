@@ -77,7 +77,7 @@ public sealed class ArithmeticTests : TranslationTest
     }
 
     [Fact]
-    public void LongSubtractionKeepsSignedBigIntWidth()
+    public void LongSubtractionUsesNativeNumberArithmetic()
     {
         var code = """
             using SharpJs.Web;
@@ -91,8 +91,7 @@ public sealed class ArithmeticTests : TranslationTest
 
         AssertScriptEqual("""
             export function Previous(value) {
-              value = BigInt.asIntN(64, value);
-              return BigInt.asIntN(64, value - 1n);
+              return value - 1;
             }
 
             """, CompileAndEmit(code, "wide.js"));

@@ -5,82 +5,72 @@ using Xunit;
 
 namespace SharpJs.Compiler.Tests.Translation;
 
-/// <summary>核对真实 JS 的操作数、调用目标和依赖。四种配置与语言差分共用输入。</summary>
+/// <summary>核对真实 JS 的操作数、调用目标和依赖。普通输出和 Source Map 输出与语言差分共用输入。</summary>
 public sealed class ComparerTests : TranslationTest
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task OnlyImmediateProvenScalarConsumersDropTheFactory(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnlyImmediateProvenScalarConsumersDropTheFactory(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "ScalarComparers", optimize, maps, "generics");
+            var result = CompileCase(dir, "ScalarComparers", maps, "generics");
             var functions = Functions(Parse(result, "probe.js"));
             foreach (var type in new[] { "int8", "uint8", "int16", "uint16", "int32", "uint32", "char", "int64", "uint64", "string" })
             {
-                var equal = functions["Equal__G_" + type];
-                if (optimize)
-                {
-                    Assert.Empty(Nodes(equal).OfType<CallExpression>());
-                    Assert.True(Assert.Single(Nodes(equal).OfType<ReturnStatement>()).Argument is
-                        BinaryExpression { Operator: Operator.StrictEquality, Left: Identifier { Name: "a" }, Right: Identifier { Name: "b" } });
-                }
-                else Assert.Single(Calls(Assert.Single(Calls(equal, "EqualityComparerEquals")), "EqualityComparerDefault"));
+                var equal = functions[ClosedName(result, "Equal", type)];
+                Assert.Empty(Nodes(equal).OfType<CallExpression>());
+                Assert.True(Assert.Single(Nodes(equal).OfType<ReturnStatement>()).Argument is
+                    BinaryExpression { Operator: Operator.StrictEquality, Left: Identifier { Name: "a" }, Right: Identifier { Name: "b" } });
             }
             foreach (var type in new[] { "int8", "uint8", "int16", "uint16", "int32", "uint32" })
             {
-                var hash = functions["Hash__G_" + type];
-                if (optimize)
-                    Assert.True(Assert.Single(Nodes(hash).OfType<ReturnStatement>()).Argument is
-                        BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier, Right: NumericLiteral { Value: 0 } });
-                else Assert.Single(Calls(Assert.Single(Calls(hash, "EqualityComparerHash")), "EqualityComparerDefault"));
+                var hash = functions[ClosedName(result, "Hash", type)];
+                Assert.True(Assert.Single(Nodes(hash).OfType<ReturnStatement>()).Argument is
+                    BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier, Right: NumericLiteral { Value: 0 } });
             }
-            foreach (var type in new[] { "float32", "float64", "bool", "System_2ENullable_3Cint32_3E" })
-                Assert.Single(Calls(functions["Equal__G_" + type], "EqualityComparerEquals"));
-            foreach (var type in new[] { "char", "int64", "float64", "System_2ENullable_3Cint32_3E" })
-                Assert.Single(Calls(functions["Hash__G_" + type], "EqualityComparerHash"));
+            foreach (var type in new[] { "float32", "float64", "bool", "System.Nullable`1<int32>" })
+                Assert.Single(Calls(functions[ClosedName(result, "Equal", type)], "EqualityComparerEquals"));
+            foreach (var type in new[] { "char", "int64", "float64", "System.Nullable`1<int32>" })
+                Assert.Single(Calls(functions[ClosedName(result, "Hash", type)], "EqualityComparerHash"));
             Assert.Equal([1d, 2d, 3d], Calls(functions["Run"], "Mark").Select(c => Assert.IsType<NumericLiteral>(c.Arguments[0]).Value));
-            if (optimize)
-                Assert.Contains(Nodes(functions["Run"]).OfType<BinaryExpression>(), b => b is
-                    { Operator: Operator.StrictEquality, Left: CallExpression { Callee: Identifier { Name: "Mark" } },
-                        Right: CallExpression { Callee: Identifier { Name: "Mark" } } });
+            Assert.Contains(Nodes(functions["Run"]).OfType<BinaryExpression>(), b => b is
+                { Operator: Operator.StrictEquality, Left: CallExpression { Callee: Identifier { Name: "Mark" } },
+                    Right: CallExpression { Callee: Identifier { Name: "Mark" } } });
             await Expect(dir, result, 69);
 
-            var records = CompileCase(dir, "RecordObject", optimize, maps);
+            var records = CompileCase(dir, "RecordObject", maps);
             var entry = Parse(records, "probe.js");
-            var compares = Nodes(entry).OfType<MethodDefinition>().Where(m => m.Key is Identifier { Name: "Equals__Item" or "Equals__Cell" }).ToArray();
+            var compares = Nodes(entry).OfType<ClassDeclaration>().Where(c => c.Id!.Name is "Item" or "Cell")
+                .Select(c => Assert.Single(Nodes(c).OfType<MethodDefinition>(), m =>
+                    m.Key is Identifier id && id.Name.StartsWith("Equals$", StringComparison.Ordinal))).ToArray();
             Assert.Equal(2, compares.Length);
-            Assert.Equal(optimize ? 0 : 3, compares.Sum(m => Calls(m, "EqualityComparerEquals").Count()));
-            if (optimize)
-                Assert.Equal(3, compares.SelectMany(Nodes).OfType<BinaryExpression>().Count(b => b is
-                    { Operator: Operator.StrictEquality, Left: MemberExpression, Right: MemberExpression }));
+            Assert.Empty(compares.SelectMany(m => Calls(m, "EqualityComparerEquals")));
+            Assert.Equal(3, compares.SelectMany(Nodes).OfType<BinaryExpression>().Count(b => b is
+                { Operator: Operator.StrictEquality, Left: MemberExpression, Right: MemberExpression }));
             await Expect(dir, records, 0);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ClosedDispatchUsesTheRealClassAndInterfaceSlots(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClosedDispatchUsesTheRealClassAndInterfaceSlots(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "ComparerDispatch", optimize, maps, "generics");
+            var result = CompileCase(dir, "ComparerDispatch", maps, "generics");
             var module = Parse(result, "probe.js");
             var functions = Functions(module);
             var classes = Nodes(module).OfType<ClassDeclaration>().ToArray();
-            var user = Assert.Single(classes, c => c.Id!.Name.EndsWith("_2FParity", StringComparison.Ordinal));
+            var user = Assert.Single(classes, c => c.Id!.Name == "Parity");
             var parent = Assert.Single(classes, c => c.Id!.Name == Assert.IsType<Identifier>(user.SuperClass).Name);
             var methods = Methods(parent);
-            Assert.Contains("$ctor__", methods);
+            Assert.Contains("$ctor", methods);
             Assert.DoesNotContain(methods, name => name.StartsWith("$new", StringComparison.Ordinal));
             var slots = Methods(user);
             foreach (var method in new[] { "ViaBase", "ViaInterface", "ViaDelegate" })
@@ -95,7 +85,7 @@ public sealed class ComparerTests : TranslationTest
                 Assert.Single(Calls(function, "EqualityComparerEquals"));
                 Assert.Single(Calls(function, "EqualityComparerHash"));
             }
-            var constrained = functions["ViaConstraint__G_Entry_2FCounter"];
+            var constrained = functions[ClosedName(result, "ViaConstraint", "[ComparerDispatch]Entry/Counter")];
             Assert.Empty(Calls(constrained, "EqualityComparerEquals"));
             Assert.Empty(Calls(constrained, "EqualityComparerHash"));
             Assert.Empty(Calls(constrained, "Box"));
@@ -107,9 +97,9 @@ public sealed class ComparerTests : TranslationTest
             Assert.Equal(2, checks.Length);
             Assert.True(marks[1].End < checks[0].Start && marks[3].End < checks[1].Start);
             await Expect(dir, result, 57);
-            var variants = CompileCase(dir, "ComparerVariance", optimize, maps, "generics");
+            var variants = CompileCase(dir, "ComparerVariance", maps, "generics");
             var item = Assert.Single(Nodes(Parse(variants, "probe.js")).OfType<ClassDeclaration>(),
-                c => c.Id!.Name.EndsWith("_2FItem", StringComparison.Ordinal));
+                c => c.Id!.Name == "Item");
             Assert.Contains("$objectEquals", Methods(item));
             Assert.Contains("$equals:Entry/Item", Methods(item));
             await Expect(dir, variants, 61);
@@ -118,16 +108,14 @@ public sealed class ComparerTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task CustomKeyCallbacksReceiveTheOriginalReceiverAndSeparateArguments(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CustomKeyCallbacksReceiveTheOriginalReceiverAndSeparateArguments(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "CustomComparers", optimize, maps, "collections");
+            var result = CompileCase(dir, "CustomComparers", maps, "collections");
             var module = Parse(result, "probe.js");
             var bridges = Nodes(module).OfType<ClassDeclaration>().SelectMany(Methods).ToHashSet();
             var factories = Nodes(module).OfType<CallExpression>().Where(c => c.Callee is Identifier id &&
@@ -151,7 +139,7 @@ public sealed class ComparerTests : TranslationTest
             Assert.Contains(Nodes(keys["KeySlot"]).OfType<CallExpression>(), c =>
                 c.Callee is MemberExpression { Computed: true } && c.Arguments.Count == 2);
             await Expect(dir, result, 52);
-            var ordinal = CompileCase(dir, "OrdinalComparers", optimize, maps, "collections");
+            var ordinal = CompileCase(dir, "OrdinalComparers", maps, "collections");
             var compare = Functions(Parse(ordinal, "bcl/StringComparerModule.js"))["Compare"];
             Assert.Equal(2, Calls(compare, "OrdinalUpper").Count());
             Assert.Empty(MemberCalls(compare, "toLowerCase"));
@@ -161,20 +149,18 @@ public sealed class ComparerTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task EnumBaseMethodsReceiveBoxesAfterArgumentEvaluation(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EnumBaseMethodsReceiveBoxesAfterArgumentEvaluation(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "EnumFlags", optimize, maps, "enums");
+            var result = CompileCase(dir, "EnumFlags", maps, "enums");
             var functions = Functions(Parse(result, "probe.js"));
             foreach (var suffix in new[] { "E", "High", "Wide" })
             {
-                var generic = functions["Generic__G_Entry_2F" + suffix];
+                var generic = functions[ClosedName(result, "Generic", "[EnumFlags]Entry/" + suffix)];
                 Assert.Empty(Calls(generic, "CreateReference"));
                 Assert.Empty(MemberCalls(generic, "get"));
                 var tables = Calls(generic, "BoxEnum").Select(c => Assert.IsType<Identifier>(c.Arguments[1]).Name).ToArray();
@@ -182,8 +168,8 @@ public sealed class ComparerTests : TranslationTest
                 Assert.Equal(tables[0], tables[1]);
                 Assert.Single(Calls(generic, "EnumHasFlag"));
             }
-            var mutation = functions["Mutate__G_Entry_2FE"];
-            var change = Assert.Single(Calls(mutation, "Replace__G_Entry_2FE"));
+            var mutation = functions[ClosedName(result, "Mutate", "[EnumFlags]Entry/E")];
+            var change = Assert.Single(Calls(mutation, ClosedName(result, "Replace", "[EnumFlags]Entry/E")));
             Assert.Single(Calls(change, "CreateReference"));
             var read = Assert.Single(Calls(mutation, "BoxEnum"), c => c.Arguments[0] is Identifier { Name: "receiver" });
             Assert.True(change.End < read.Start);

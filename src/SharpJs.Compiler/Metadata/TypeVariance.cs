@@ -34,17 +34,91 @@ internal static class TypeVariance
         return true;
     }
 
+    // ECMA-335 I.8.7.1 为一维零基数组提供的接口转换也适用于不变 IList<T>。
+    // 非泛型接口从 System.Array 的元数据继承，多维数组没有这组附加接口。
+    internal static bool IsVectorInterface(AssemblySet set, LoadedAssembly owner, TypeInfo target) =>
+        target.Args.Length == 1 &&
+        (FrameworkTypeInfo.IsCoreIdentity(set, owner, target, typeof(IList<>).FullName!) ||
+         FrameworkTypeInfo.IsCoreIdentity(set, owner, target, typeof(ICollection<>).FullName!) ||
+         FrameworkTypeInfo.IsCoreIdentity(set, owner, target, typeof(IEnumerable<>).FullName!) ||
+         FrameworkTypeInfo.IsCoreIdentity(set, owner, target, typeof(IReadOnlyList<>).FullName!) ||
+         FrameworkTypeInfo.IsCoreIdentity(set, owner, target, typeof(IReadOnlyCollection<>).FullName!));
+
+    /// <summary>动态实参可以经数值提升和可空转换传给形参。泛型约束本身只使用 Assignable。</summary>
+    internal static bool ImplicitArgument(AssemblySet set, TypeNameFormatter formatter, LoadedAssembly owner,
+        TypeInfo source, TypeInfo target)
+    {
+        if (NullableTypeInfo.TryGetUnderlying(set, target, out var payload))
+        {
+            target = payload;
+            if (NullableTypeInfo.TryGetUnderlying(set, source, out var value)) source = value;
+        }
+        return Ir.NumericConversion.Widens(TypeShapeInfo.PrimitiveCode(source), TypeShapeInfo.PrimitiveCode(target)) ||
+            Assignable(set, formatter, owner, source, target);
+    }
+
+    /// <summary>动态站点转换与成员形参的 null 接受规则相同。可空值的有值分支按底层类型拆箱。</summary>
+    internal static DynamicStorage StorageForDynamic(AssemblySet set, TypeNameFormatter formatter, TypeInfo type) =>
+        NullableTypeInfo.IsNullable(set, type) ? DynamicStorage.Nullable :
+        TypeFacts.IsValueType(set, type, formatter) ? DynamicStorage.Value : DynamicStorage.Reference;
+
+    /// <summary>动态转换和重载选择只接受同一套隐式来源。基元没有可供运行时遍历的类层次。</summary>
+    /// <remarks>引用实值仍可由运行时检查声明图。可空值装箱后仅剩底层身份或 null，单列其存储规则。</remarks>
+    internal static ImmutableArray<string> ConversionSources(AssemblySet set, TypeNameFormatter formatter,
+        TypeInfo target, IEnumerable<TypeInfo> sources)
+    {
+        if (FrameworkTypeInfo.IsObject(set, set.Main, target)) return [];
+        if (TypeFacts.IsPrimitiveValueType(target) || NullableTypeInfo.IsNullable(target) ||
+            TypeFacts.TryResolve(set, target.Owner ?? set.Main, target, out var image, out var definition) &&
+            TypeFacts.IsInterfaceDefinition(image, definition))
+            sources = sources.Concat(Enum.GetValues<PrimitiveTypeCode>()
+                .Where(c => PrimitiveSignature.IsValue(c) || c == PrimitiveTypeCode.String).Select(PrimitiveSignature.Decode));
+        var identity = TypeFacts.ComparisonTag(target);
+        return [.. sources.Distinct().Where(t => ImplicitArgument(set, formatter, set.Main, t, target))
+            .Select(TypeFacts.RuntimeTypeTag).Where(tag => tag != identity).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>泛型约束和动态形参允许从值类型装箱到其基类或已实现的接口。变体实参仍只允许引用转换。</summary>
+    internal static bool Assignable(AssemblySet set, TypeNameFormatter formatter, LoadedAssembly owner,
+        TypeInfo from, TypeInfo to)
+    {
+        if (FrameworkTypeInfo.SameType(set, owner, from, to) || FrameworkTypeInfo.IsObject(set, owner, to)) return true;
+        if (!TypeFacts.IsValueType(set, from, formatter)) return ReferenceConversion(set, formatter, owner, from, to);
+        if (TypeFacts.IsValueType(set, to, formatter)) return false;
+        if (FrameworkTypeInfo.IsCoreIdentity(set, owner, to, typeof(ValueType).FullName!)) return true;
+        if (NullableTypeInfo.TryGetUnderlying(set, from, out var payload)) from = payload;
+        if (!TypeFacts.TryResolve(set, from.Owner ?? owner, from, out var image, out var handle) &&
+            !(TypeFacts.IsPrimitiveValueType(from) &&
+              FrameworkTypeInfo.TryFindCoreType(set, TypeFacts.RuntimeTypeTag(from), out image, out handle))) return false;
+        return Implements(set, formatter, image, handle, from, to);
+    }
+
     internal static bool ReferenceConversion(AssemblySet set, TypeNameFormatter formatter, LoadedAssembly owner,
         TypeInfo from, TypeInfo to)
     {
         if (TypeFacts.IsValueType(set, from, formatter) || TypeFacts.IsValueType(set, to, formatter)) return false;
         if (FrameworkTypeInfo.IsObject(set, owner, to)) return true;
-        if (TypeShapeInfo.TryGetArray(from, out var source, out var rank) &&
-            TypeShapeInfo.TryGetArray(to, out var target, out var targetRank))
-            return rank == targetRank && ReferenceConversion(set, formatter, owner, source, target);
+        if (FrameworkTypeInfo.SameType(set, owner, from, to)) return true;
+        if (TypeShapeInfo.TryGetArray(from, out var source, out var rank))
+        {
+            if (TypeShapeInfo.TryGetArray(to, out var target, out var targetRank))
+                return rank == targetRank && ReferenceConversion(set, formatter, owner, source, target);
+            if (rank == 1 && IsVectorInterface(set, owner, to))
+                return FrameworkTypeInfo.SameType(set, owner, source, to.Args[0]) ||
+                    ReferenceConversion(set, formatter, owner, source, to.Args[0]);
+            if (FrameworkTypeInfo.IsCoreIdentity(set, owner, to, typeof(Array).FullName!)) return true;
+            if (!FrameworkTypeInfo.TryFindCoreType(set, typeof(Array).FullName!, out var core, out var array)) return false;
+            from = core.DefinitionType(array);
+        }
         if (!TypeFacts.TryResolve(set, from.Owner ?? owner, from, out var assembly, out var handle) &&
             !(FrameworkTypeInfo.IsString(set, owner, from) &&
               FrameworkTypeInfo.TryFindCoreType(set, typeof(string).FullName!, out assembly, out handle))) return false;
+        return Implements(set, formatter, assembly, handle, from, to);
+    }
+
+    private static bool Implements(AssemblySet set, TypeNameFormatter formatter, LoadedAssembly assembly,
+        TypeDefinitionHandle handle, TypeInfo from, TypeInfo to)
+    {
         foreach (var type in TypeFacts.AssignableTypes(set, assembly, handle, formatter, from.Args))
         {
             if (FrameworkTypeInfo.SameType(set, assembly, type, to)) return true;

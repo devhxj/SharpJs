@@ -1,54 +1,50 @@
-import { ArrayDimension, CreateArray, GetArrayElement, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+import { Item as Item$1 } from "./Item.js";
+import { ArrayDimension, CreateArray, GetArrayElement, RectangularAddress, RectangularArray, RectangularGet, RectangularSet, SetArrayElement } from "./bcl/ArrayModule.js";
 import { DecimalConstant } from "./bcl/DecimalModule.js";
 import { CreateException } from "./bcl/ExceptionModule.js";
+import { RegisterType } from "./bcl/MetadataModule.js";
 import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
 import { LiftedAnd, LiftedOr, NullableValue } from "./bcl/NullableModule.js";
 import { Clone, CreateObject, CreateReference, IsInstance, ObjectString, ObjectType, TypeHandle } from "./bcl/RuntimeModule.js";
 import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
-class $Example_Cell {
-  $type = "Cell";
-  $types = ["Cell", "System.ValueType", "System.Object"];
+class Cell {
+  constructor() {
+    RegisterType(this, ["Cell", "System.ValueType", "System.Object"], Cell.prototype, Cell.$copy);
+  }
   Value = 0;
-  $clone($c) {
-    $c ??= new $Example_Cell;
-    $c.Value = this.Value;
+  static $copy($source, $c) {
+    $c ??= new Cell;
+    $c.Value = $source.Value;
     return $c;
   }
 }
 
-class $Example_Item_601__int32 {
-  $type = "Item<int32>";
-  $types = ["Item<int32>", "IFlag", "System.Object"];
-  Read__int32(value) {
+class Item {
+  constructor() {
+    RegisterType(this, ["Item<System.Int32>", "IFlag", "System.Object"], Item.prototype, null, "Item<int32>");
+  }
+  Read(value) {
     return Math.imul(value, 3);
   }
-  ToString__() {
+  ToString() {
     return "item";
   }
-  static $new__() {
-    const $o = new $Example_Item_601__int32;
-    $o.$ctor__();
+  static $new() {
+    const $o = new Item;
+    $o.$ctor();
     return $o;
   }
-  $ctor__() { }
-}
-
-class $Example_Item_601__string {
-  $type = "Item<string>";
-  $types = ["Item<string>", "IFlag", "System.Object"];
-  static $new__() {
-    const $o = new $Example_Item_601__string;
-    $o.$ctor__();
-    return $o;
+  $ctor() { }
+  $objectString() {
+    return this.ToString();
   }
-  $ctor__() { }
 }
 
 function Acquire(target, count) {
-  const value2 = count.get();
-  count.set(value2 + 1 | 0);
+  const value = count.get();
+  count.set(value + 1 | 0);
   return target;
 }
 function And(a, b) {
@@ -57,9 +53,9 @@ function And(a, b) {
 export function CovariantWrite(invalid) {
   const array = CreateArray(null, 1, "System.String", null);
   try {
-    const value3 = array;
-    const value2 = 0;
-    SetArrayElement(value3, value2, invalid ? CreateObject() : "value", false);
+    const value2 = array;
+    const value = 0;
+    SetArrayElement(value2, value, invalid ? CreateObject() : "value", false);
     return IsInstance(GetArrayElement(array, 0, false), "System.String") === null ? 4 : 3;
   } catch ($caught) {
     if (IsInstance($caught, "System.ArrayTypeMismatchException") !== null) {
@@ -69,9 +65,9 @@ export function CovariantWrite(invalid) {
   }
 }
 export function EmptyString(present) {
-  const value2 = present ? "" : null;
-  const value3 = IsInstance(value2, "System.String") !== null ? 1 : 0;
-  return value3 + ((value2 ?? null) === null ? 10 : 0) | 0;
+  const value = present ? "" : null;
+  const value2 = IsInstance(value, "System.String") !== null ? 1 : 0;
+  return value2 + ((value ?? null) === null ? 10 : 0) | 0;
 }
 function Encode(value) {
   if ((value ?? null) === null) {
@@ -92,34 +88,34 @@ export function Identity(kind) {
   kind = kind | 0;
   let merged;
   if (kind >= 0) {
-    merged = kind ? $Example_Item_601__int32.$new__() : $Example_Item_601__string.$new__();
+    merged = kind ? Item.$new() : Item$1.$new();
   } else {
     merged = null;
   }
-  const value2 = merged;
-  return (Math.imul(IsInstance(value2, "IFlag") !== null ? 1 : 0, 100) + Math.imul(IsInstance(value2, "Item<int32>") !== null ? 1 : 0, 10) | 0) + ((value2 ?? null) !== null ? 1 : 0) | 0;
+  const value = merged;
+  return (Math.imul(IsInstance(value, "IFlag") !== null ? 1 : 0, 100) + Math.imul(IsInstance(value, "Item<System.Int32>") !== null ? 1 : 0, 10) | 0) + ((value ?? null) !== null ? 1 : 0) | 0;
 }
 export function Locked(fail) {
-  const value2 = CreateObject();
+  const value = CreateObject();
   let total = 0;
   try {
-    const value4 = Acquire(value2, CreateReference(() => total, $v => {
+    const value3 = Acquire(value, CreateReference(() => total, $v => {
       total = $v | 0;
     }));
-    MonitorAcquire(value4);
+    MonitorAcquire(value3);
     try {
-      const value3 = value2;
-      MonitorAcquire(value3);
+      const value2 = value;
+      MonitorAcquire(value2);
       try {
         total = total + 10 | 0;
         if (fail) {
           throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
         }
       } finally {
-        MonitorExit(value3);
+        MonitorExit(value2);
       }
     } finally {
-      MonitorExit(value4);
+      MonitorExit(value3);
     }
   } catch ($caught) {
     if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -128,7 +124,7 @@ export function Locked(fail) {
       throw $caught;
   }
   try {
-    MonitorExit(value2);
+    MonitorExit(value);
   } catch ($caught) {
     if (IsInstance($caught, "System.Threading.SynchronizationLockException") !== null) {
       total = total + 100 | 0;
@@ -144,8 +140,8 @@ export function Matrix(row, column) {
   try {
     RectangularSet(array, [row, column], 11);
     const reference = RectangularAddress(array, [row, column]);
-    const value2 = reference.get();
-    reference.set(value2 + 5 | 0);
+    const value = reference.get();
+    reference.set(value + 5 | 0);
     return (RectangularGet(array, [row, column]) + Math.imul(ArrayDimension(array, 0), 100) | 0) + Math.imul(ArrayDimension(array, 1), 10) | 0;
   } catch ($caught) {
     if (IsInstance($caught, "System.IndexOutOfRangeException") !== null) {
@@ -156,13 +152,13 @@ export function Matrix(row, column) {
 }
 export function NestedArray(value) {
   value = value | 0;
-  const array4 = TagArray(CreateArray(null, 2, "System.Int32[]", null), ["System.Array[]"]);
+  const array4 = CreateArray(null, 2, "System.Int32[]", null);
   const array3 = CreateArray(Int32Array, 1, "System.Int32", null);
-  SetArrayElement(array3, 0, value | 0, false);
+  array3[0] = value;
   SetArrayElement(array4, 0, array3, false);
   const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-  SetArrayElement(array2, 0, 2, false);
-  SetArrayElement(array2, 1, 4, false);
+  array2[0] = 2;
+  array2[1] = 4;
   SetArrayElement(array4, 1, array2, false);
   const array = array4;
   const value2 = array;
@@ -170,28 +166,28 @@ export function NestedArray(value) {
   return (result + (IsInstance(value2, "System.Object[]") === null ? 0 : 20) | 0) + (GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0) | 0;
 }
 function Next(count) {
-  const value2 = count.get() + 1 | 0;
-  count.set(value2 | 0);
-  return value2;
+  const value = count.get() + 1 | 0;
+  count.set(value | 0);
+  return value;
 }
 export function OptionalArgument(present) {
-  const result = present ? $Example_Item_601__int32.$new__() : null;
-  let value2 = 0;
-  return (((result ?? null) === null ? null : $Example_Item_601__int32.prototype.Read__int32.call(result, Next(CreateReference(() => value2, $v => {
-    value2 = $v | 0;
-  })))) ?? -1) + Math.imul(10, value2) | 0;
+  const result = present ? Item.$new() : null;
+  let value = 0;
+  return (((result ?? null) === null ? null : Item.prototype.Read.call(result, Next(CreateReference(() => value, $v => {
+    value = $v | 0;
+  })))) ?? -1) + Math.imul(10, value) | 0;
 }
 function Or(a, b) {
   return LiftedOr(a, b);
 }
 export function RuntimeType(text) {
-  const value2 = text ? "x" : $Example_Item_601__int32.$new__();
-  return ObjectType(value2) !== TypeHandle("Item<int32>") ? -1 : _108a0cebdc4430d6(ObjectString(value2));
+  const value = text ? "x" : Item.$new();
+  return ObjectType(value) !== TypeHandle("Item<System.Int32>") ? -1 : _108a0cebdc4430d6(ObjectString(value));
 }
 export function StructMatrix(value) {
   value = value | 0;
-  const array = RectangularArray("Cell", [2, 2], null, () => new $Example_Cell);
-  let cell3 = new $Example_Cell;
+  const array = RectangularArray("Cell", [2, 2], null, () => new Cell);
+  let cell3 = new Cell;
   cell3.Value = value | 0;
   const value2 = Clone(cell3);
   RectangularSet(array, [1, 0], value2);
@@ -202,11 +198,11 @@ export function StructMatrix(value) {
   return (Math.imul(RectangularGet(array, [1, 0]).Value, 100) + Math.imul(cell2.Value, 10) | 0) + cell.Value | 0;
 }
 export function TaskIdentity(number) {
-  const value2 = number ? TagTask(TaskFromResult(3), "System.Threading.Tasks.Task<int32>") : TagTask(TaskFromResult("3"), "System.Threading.Tasks.Task<string>");
-  if (IsInstance(value2, "System.Threading.Tasks.Task<int32>") !== null) {
+  const value = number ? TagTask(TaskFromResult(3), "System.Threading.Tasks.Task<System.Int32>") : TagTask(TaskFromResult("3"), "System.Threading.Tasks.Task<System.String>");
+  if (IsInstance(value, "System.Threading.Tasks.Task<System.Int32>") !== null) {
     return 1;
   }
-  return IsInstance(value2, "System.Threading.Tasks.Task") === null ? 0 : 2;
+  return IsInstance(value, "System.Threading.Tasks.Task") === null ? 0 : 2;
 }
 export function Truth(a, b) {
   a = a | 0;

@@ -113,10 +113,10 @@ internal sealed partial class PreviewBindingEmitter
             _ when _typeMapper.IsEnumType(key) => $"{System.Text.Json.JsonSerializer.Serialize(_typeMapper.EnumTokens(key))}.includes(__arg1)",
             _ when WebIdlTypeCatalog.BufferGuard(key) is { } buffer => buffer,
             _ when _typeMapper.IsOptionalPrimitive(key) => "typeof __arg1 === 'number'",
-            _ when key.EndsWith("[]", StringComparison.Ordinal) => "Array.isArray(__arg1)",
+            _ when key.EndsWith("[]", StringComparison.Ordinal) => WebIdlTypeCatalog.SequenceGuard(key[..^2]),
             _ when _callbackTypes.Contains(key) => "typeof __arg1 === 'function'",
             _ when _hostPaths.TryGetValue(key, out var path) => $"typeof {path} === 'function' && __arg1 instanceof {path}",
-            _ => "__arg1 != null && typeof __arg1 === 'object' && !Array.isArray(__arg1)"
+            _ => WebIdlTypeCatalog.DictionaryGuard
         };
     }
 

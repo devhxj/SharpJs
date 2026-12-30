@@ -11,6 +11,20 @@ public static partial class Global
     [Snippet("__arg1")]
     private static extern Task<T> AsTask<T>(PromiseResult<T> promise);
 
+    // PromiseResult 是 WebIDL 的返回占位类型，IPromise 是原生 Promise 接口。
+    // 两者都将原始对象交给 Task.GetAwaiter，运行时只在首次等待外部 Promise 时建立完成记录。
+    [Snippet("__arg1")]
+    private static extern Task AsTask(IPromise promise);
+
+    [Snippet("__arg1")]
+    private static extern Task<T> AsTask<T>(IPromise<T> promise);
+
+    /// <summary>等待无结果的原生 Promise，包括动态模块加载和 Promise.all。</summary>
+    public static TaskAwaiter GetAwaiter(this IPromise promise) => AsTask(promise).GetAwaiter();
+
+    /// <summary>等待原生 Promise 并读取闭合结果。</summary>
+    public static TaskAwaiter<T> GetAwaiter<T>(this IPromise<T> promise) => AsTask(promise).GetAwaiter();
+
     /// <summary>等待不产生结果的 Promise。</summary>
     public static TaskAwaiter GetAwaiter(this PromiseResult promise) => AsTask(promise).GetAwaiter();
 

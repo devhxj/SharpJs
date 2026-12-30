@@ -6,16 +6,7 @@ namespace SharpJs.Compiler.Metadata;
 internal static class TypeShapeInfo
 {
     /// <summary>同一签名上下文内按元数据映像和结构比较。跨映像解析请使用 FrameworkTypeInfo.SameType。</summary>
-    internal static bool SameSignature(TypeInfo left, TypeInfo right)
-    {
-        if (ReferenceEquals(left, right)) return true;
-        if (left.Source != right.Source || left.Display != right.Display || left.Handle != right.Handle ||
-            left.Owner != right.Owner || left.GenericParameterIndex != right.GenericParameterIndex ||
-            left.Args.Length != right.Args.Length) return false;
-        for (int i = 0; i < left.Args.Length; i++)
-            if (!SameSignature(left.Args[i], right.Args[i])) return false;
-        return true;
-    }
+    internal static bool SameSignature(TypeInfo left, TypeInfo right) => left.Equals(right);
 
     internal static PrimitiveTypeCode PrimitiveCode(TypeInfo type)
     {

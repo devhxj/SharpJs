@@ -5,10 +5,12 @@
 | 要解决的问题 | 入口 |
 | --- | --- |
 | 目标行为、公开契约、架构边界和验收依据是什么 | [GOAL](../GOAL.md) |
+| 如何接入 SDK、配置构建和发布 | [SDK 使用说明](SDK.md)和[本地示例](../samples/Greetings/) |
+| 如何按评审编号查找实现与回归用例 | [评审修复与验证索引](AUDIT-REMEDIATION.md) |
 | 先排查什么，如何复验 | [ROADMAP](../ROADMAP.md#当前推进) 和[复验命令](../ROADMAP.md#复现与验证命令) |
 | 已做过哪些实验，哪些问题仍能复现 | [HANDOFF](../HANDOFF.md)，含 BCL 与 Web 枚举排查、工具链和已知限制 |
 | ILSpy 负责什么，哪些检查仍依赖原始指令 | [IL 读取与验证](CIL-FIRST.md#il-读取与验证)，含带警告的栈合并示例 |
-| 通用翻译、必要适配和可选优化如何取舍 | [CIL 与 ILAst](CIL-FIRST.md)，含[框架方法的现有检查](CIL-FIRST.md#框架-il-的当前边界)和[验收矩阵](CIL-FIRST.md#验收矩阵) |
+| 通用翻译、必要适配和白名单优化如何协作 | [CIL 与 ILAst](CIL-FIRST.md)，含[框架方法的现有检查](CIL-FIRST.md#框架-il-的当前边界)和[验收矩阵](CIL-FIRST.md#验收矩阵) |
 | 自举实现、导出名和模块路径由谁提供 | [内部声明与生成索引](WHITELIST-DESIGN.md#声明索引与消费) |
 | 如何同步宿主投影，怎样生成内部骨架 | [Jazor 迁移对照](JAZOR-ECMASCRIPT-REUSE.md)，含[原生声明的归属](JAZOR-ECMASCRIPT-REUSE.md#原生声明的归属)和[枚举投影](JAZOR-ECMASCRIPT-REUSE.md#枚举投影) |
 | 如何在仓库内工作 | [AGENTS.md](../AGENTS.md) |
@@ -40,4 +42,13 @@
 | [ARCHITECTURE-REVIEW.md](ARCHITECTURE-REVIEW.md) | M7 后早期架构审查、Jazor 比对、Chrome 断点验证与基准 |
 | [M13-AUDIT.tsv](M13-AUDIT.tsv) | M13 96 个独立审查输入的逐项结果 |
 | [ILAST-NODE-WITNESSES.tsv](ILAST-NODE-WITNESSES.tsv) | 当前构建的 98 种有效 ILAst 节点及实际翻译的方法 |
-| [Jazor-LICENSE.txt](Jazor-LICENSE.txt) | 参考项目 Jazor 的 MIT 许可文本 |
+
+## 第三方许可
+
+SharpJs 的 [MITNC-1.1 许可](../LICENSE)不替代以下组件的许可。更新依赖时应核对对应版本的版权声明及打包清单。
+
+| 组件 | 许可与声明 |
+| --- | --- |
+| Jazor | [MIT](Jazor-LICENSE.txt)，适用于从 Jazor 复用的声明和实现 |
+| ICSharpCode.Decompiler 与 ILSpy 改编代码 | [MIT](../src/SharpJs.Compiler/Ir/ILAst/LICENSE)，另见[大型应用样本的许可](../tests/conformance/large-app/LICENSE-ILSpy.txt) |
+| Acornima 与 Acornima.Extras | [BSD-3-Clause](Acornima-LICENSE.txt) 和 [NOTICE](Acornima-NOTICE.txt)，来自 1.9.5 包记录的上游提交 `b672fb982e07dc22f0edbd95ae6f2120a6c24543` |

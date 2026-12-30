@@ -8,13 +8,13 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     // 仅在未识别时继续匹配。已识别的指令即使弹栈失败也不能再交给另一种协议。
-    private static bool? LanguageCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create, bool isVirtual) =>
-        TryLowerEnum(ref ctx, instruction, call)
-        ?? TryLowerEquality(ref ctx, instruction, call, isVirtual)
-        ?? TryLowerGenericMath(ref ctx, instruction, call)
-        ?? TryLowerComponentCall(ref ctx, instruction, call, create);
+    private static bool? LanguageCall(ref LowerContext ctx, RawCall call, bool create, bool isVirtual) =>
+        TryLowerEnum(ref ctx, call)
+        ?? TryLowerEquality(ref ctx, call, isVirtual)
+        ?? TryLowerGenericMath(ref ctx, call)
+        ?? TryLowerComponentCall(ref ctx, call, create);
 
-    private static bool? TryLowerEnum(ref LowerContext ctx, IlInstruction instruction, RawCall call)
+    private static bool? TryLowerEnum(ref LowerContext ctx, RawCall call)
     {
         if (call.Name != "ToString" || call.Signature.Header.IsInstance == false ||
             call.Signature.ParameterTypes.Length != 0 ||
@@ -25,7 +25,7 @@ public static partial class IrBuilder
         var enumType = ctx.ConstrainedType ?? (ctx.Stack is [.., { Type: not StackType.Object } receiver]
             ? receiver.ExactType : null);
         if (enumType == null || ctx.Formatter.EnumDefinition(enumType) is not { } definition) return null;
-        if (!ctx.TryPop(instruction, out var slot, out var state)) return false;
+        var slot = ctx.Pop(out var state);
         var value = ScalarReceiver(ref ctx, slot, state, definition.Storage);
         var map = LiteralArgument(ref ctx, ctx.Scope.EnumTable(ctx.Formatter, definition, enumType));
         AddRuntime(ref ctx, RuntimeOp.EnumToString, [value, map], StackType.Object, call.Signature.ReturnType);
@@ -43,7 +43,7 @@ public static partial class IrBuilder
         var metadata = assembly.Metadata;
         var definitionRow = metadata.GetTypeDefinition(definition);
         var flags = AttributeDecoder.Decode(assembly, definitionRow.GetCustomAttributes(), formatter,
-            "System.FlagsAttribute").Any(static a => a.ArgumentsComplete);
+            typeof(FlagsAttribute).FullName!).Any(static a => a.ArgumentsComplete);
         var code = TypeShapeInfo.PrimitiveCode(storage);
         int width = PrimitiveStorage.FromCode(code).BitWidth;
         if (width == 0) width = sizeof(int) * 8;
@@ -70,14 +70,22 @@ public static partial class IrBuilder
             [.. entries.OrderBy(e => e.Bits)]);
     }
 
-    private static bool? TryLowerEquality(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool isVirtual)
+    private static bool? TryLowerEquality(ref LowerContext ctx, RawCall call, bool isVirtual)
     {
         if (call.Name == "Equals" && call.Signature.Header.IsInstance && call.Signature.ParameterTypes.Length == 1 &&
             FrameworkTypeInfo.IsIEquatable(ctx.Set, ctx.OwnerAssembly, call.Parent))
         {
             var receiverType = ReceiverType(ref ctx, isVirtual, call.Signature);
             if (receiverType is null || !IsLanguageEqualityType(ref ctx, receiverType)) return null;
-            if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
+            var receiver = ctx.Peek(2);
+            var args = ctx.PopArguments(2);
+            if (isVirtual && !TypeFacts.IsValueType(ctx.Set, receiverType, ctx.Formatter))
+            {
+                // IEquatable<T>.Equals 是实例调用。先求完参数，再读取 constrained. 地址并执行 callvirt 判空。
+                var instance = ReadReceiver(ref ctx, args[0], receiver, StackType.Object);
+                args[0] = ctx.TemporarySlot;
+                ctx.Ops.Add(new IrRuntimeCall(args[0], StackType.Object, RuntimeOp.NullCheck, [instance]));
+            }
             var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiverType));
             AddRuntime(ref ctx, RuntimeOp.ValueEquals, [args[0], args[1], tag], StackType.Int32, call.Signature.ReturnType);
             return true;
@@ -89,11 +97,11 @@ public static partial class IrBuilder
     {
         if (type.IsGenericParameter) return false;
         if (TypeFacts.IsPrimitiveValueType(type) || FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, type) ||
-            FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, type, "System.Decimal")) return true;
+            FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, type, typeof(decimal).FullName!)) return true;
         return IsValueTuple(type) || ctx.Formatter.EnumStorage(type) != null;
     }
 
-    private static bool? TryLowerComponentCall(ref LowerContext ctx, IlInstruction instruction, RawCall call,
+    private static bool? TryLowerComponentCall(ref LowerContext ctx, RawCall call,
         bool create)
     {
         var receiver = FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, call.Parent) &&
@@ -104,7 +112,8 @@ public static partial class IrBuilder
             if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, receiver, out _)) return null;
             var tupleType = factory ? call.Signature.ReturnType : call.Parent;
             int count = call.Signature.ParameterTypes.Length;
-            if (count > TupleLayout.Width || !TryPopArgs(ref ctx, instruction, count, out var args)) return false;
+            if (count > TupleLayout.Width) return false;
+            var args = ctx.PopArguments(count);
             // Create<T1,...,T8> receives T8, whereas the eight-argument
             // constructor already receives a nested ValueTuple as Rest.
             if (factory && count == TupleLayout.Width)
@@ -119,14 +128,14 @@ public static partial class IrBuilder
                 [LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(tupleType)),
                  LiteralArgument(ref ctx, TypeFacts.TupleLayoutMask(ctx.Set, tupleType, ctx.Formatter)), .. args],
                 StackType.ValueType, tupleType);
-            return factory || create || StoreConstructedValue(ref ctx, instruction, tupleType);
+            return factory || create || StoreConstructedValue(ref ctx, tupleType);
         }
         if (create || !call.Signature.Header.IsInstance) return null;
         var operation = MethodDispatch.ComponentOperation(ctx.Set, ctx.OwnerAssembly, receiver, call.Name, call.Signature);
         if (operation is null) return null;
         int arity = ArgumentCount(call.Signature);
-        var state = ctx.Stack.Count >= arity ? ctx.Stack[^arity] : default;
-        if (!TryPopArgs(ref ctx, instruction, arity, out var operands)) return false;
+        var state = ctx.Peek(arity);
+        var operands = ctx.PopArguments(arity);
         operands[0] = ReadReceiver(ref ctx, operands[0], state, StackType.ValueType);
         var tag = LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiver));
         AddRuntime(ref ctx, operation.Value, [.. operands, tag],
@@ -141,7 +150,9 @@ public static partial class IrBuilder
     // fields live on the runtime tuple object and use explicit slot indices.
     private static bool? LanguageFieldAccess(ref LowerContext ctx, IlInstruction instruction, FieldSite field)
     {
-        var (parent, name, fieldType, _) = field;
+        var parent = field.Parent;
+        var name = field.Name;
+        var fieldType = field.Type;
         if (!FrameworkTypeInfo.IsValueTuple(ctx.Set, ctx.OwnerAssembly, parent, out var arity))
             return DynamicTarget(ref ctx, instruction, parent, name, fieldType);
 
@@ -155,7 +166,7 @@ public static partial class IrBuilder
         var clone = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
         if (instruction.OpCode == ILOpCode.Ldflda)
         {
-            if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
+            var receiver = ctx.Pop();
             AddRuntime(ref ctx, RuntimeOp.TupleAddress,
                 [receiver, LiteralArgument(ref ctx, index), LiteralArgument(ref ctx, clone ? 1 : 0)],
                 StackType.ManagedRef, fieldType, valueStorage: ValueStorage(ref ctx, fieldType, clone));
@@ -163,7 +174,7 @@ public static partial class IrBuilder
         }
         if (instruction.OpCode == ILOpCode.Ldfld)
         {
-            if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
+            var receiver = ctx.Pop();
             var indexSlot = LiteralArgument(ref ctx, index);
             var stack = StorageStack(ctx.Formatter, fieldType, clone);
             AddRuntime(ref ctx, RuntimeOp.TupleGet, [receiver, indexSlot], stack, fieldType, cloneReturn: clone);
@@ -171,7 +182,7 @@ public static partial class IrBuilder
         }
         if (instruction.OpCode == ILOpCode.Stfld)
         {
-            if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
+            var args = ctx.PopArguments(2);
             var indexSlot = LiteralArgument(ref ctx, index);
             var cloneSlot = LiteralArgument(ref ctx, clone ? 1 : 0);
             AddRuntime(ref ctx, RuntimeOp.TupleSet, [args[0], indexSlot, args[1], cloneSlot], null);

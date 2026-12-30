@@ -14,7 +14,7 @@ public sealed class ValueDispatchTests : TranslationTest
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var dynamicAdd = CompileCase(dir, "DynamicAdd", true, false, "audit/highlevel");
+            var dynamicAdd = CompileCase(dir, "DynamicAdd", false, "audit/highlevel");
             var entry = Parse(dynamicAdd, "probe.js");
             Assert.Empty(Nodes(entry).OfType<ClassDeclaration>());
             Assert.Single(Calls(Functions(entry)["Run"], "DynamicBinary"));
@@ -31,7 +31,7 @@ public sealed class ValueDispatchTests : TranslationTest
                 assert.equal(DynamicBinary(fake, fake, "Equal", 0), true);
                 assert.equal(DynamicBinary(boxed, 1, "Equal", 0), true);
                 """);
-            var json = CompileCase(dir, "Json", true, false, "bcl");
+            var json = CompileCase(dir, "Json", false, "bcl");
             await Execute(dir, json, """
                 import { SerializeJson } from "./bcl/JsonSerializerModule.js";
                 import assert from "node:assert/strict";
@@ -59,20 +59,18 @@ public sealed class ValueDispatchTests : TranslationTest
         Assert.Empty(result.GeneratedModules.Paths);
         var hash = Parse(result, "hash.js");
         Assert.Empty(hash.Body.OfType<ImportDeclaration>());
-        Assert.Empty(Nodes(Functions(hash)["Hash__G_int32"]).OfType<CallExpression>());
+        Assert.Empty(Nodes(Functions(hash)["Hash"]).OfType<CallExpression>());
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ReadOnlyRecordProjectionKeepsLiteralsAndSkipsEqualityDependencies(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ShapeProjectionKeepsLiteralsAndSkipsEqualityDependencies(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "RecordProjection", optimize, maps, "records-tuples");
+            var result = CompileCase(dir, "ShapeProjection", maps, "records-tuples");
             var module = Parse(result, "probe.js");
             Assert.Empty(Nodes(module).OfType<ClassDeclaration>());
             var literals = Nodes(Functions(module)["Run"]).OfType<ObjectExpression>().ToArray();
@@ -89,59 +87,58 @@ public sealed class ValueDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ClosedReceiverReadsStayOnTheCorrectSideOfAnArgumentWrite(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClosedReceiverReadsStayOnTheCorrectSideOfAnArgumentWrite(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "GenericReceivers", optimize, maps);
+            var result = CompileCase(dir, "GenericReceivers", maps);
             var functions = Functions(Parse(result, "probe.js"));
-            var integer = functions["Updated__G_int32"];
-            var reference = functions["Updated__G_object"];
+            var integer = functions[ClosedName(result, "Updated", "int32")];
+            var reference = functions[ClosedName(result, "Updated", "object")];
             Assert.Single(Calls(integer, "CreateReference"));
             Assert.Single(Calls(reference, "CreateReference"));
             Assert.Empty(MemberCalls(integer, "get"));
             Assert.Empty(MemberCalls(reference, "get"));
             var read = Assert.Single(Calls(integer, "ValueEqualsObject"));
             Assert.True(read.Arguments is [Identifier { Name: "current" }, Identifier, StringLiteral { Value: "System.Int32" }]);
-            Assert.True(Assert.Single(Calls(integer, "Replace__G_int32")).End < read.Start);
+            Assert.True(Assert.Single(Calls(integer, ClosedName(result, "Replace", "int32"))).End < read.Start);
             var snapshot = Assert.Single(Nodes(reference).OfType<VariableDeclarator>(),
                 d => d.Init is Identifier { Name: "current" });
-            var replace = Assert.Single(Calls(reference, "Replace__G_object"));
+            var replace = Assert.Single(Calls(reference, ClosedName(result, "Replace", "object")));
             var guard = Assert.Single(Calls(reference, "EnsureNotNull"));
             Assert.True(snapshot.End < replace.Start && replace.End < guard.Start);
             Assert.Equal(Assert.IsType<Identifier>(snapshot.Id).Name, Assert.IsType<Identifier>(guard.Arguments[0]).Name);
             await Expect(dir, result, 8);
 
-            var closed = CompileCase(dir, "ClosedComparers", optimize, maps, "generics");
-            var classes = Nodes(Parse(closed, "probe.js")).OfType<ClassDeclaration>().ToArray();
-            var unused = classes.Where(c => c.Id!.Name.EndsWith("Unused", StringComparison.Ordinal)).ToArray();
+            var closed = CompileCase(dir, "ClosedComparers", maps, "generics");
+            var classes = new[] { "probe.js", "Cell.js", "Child.js" }.SelectMany(p => Nodes(Parse(closed, p)))
+                .OfType<ClassDeclaration>().ToArray();
+            var unused = classes.Where(c => Calls(c, "RegisterType").Any(call =>
+                Nodes(call).OfType<StringLiteral>().Any(s => s.Value is "Entry/Unused" or "Entry/Cell<Entry/Unused>" or "Entry/Child<Entry/Unused>"))).ToArray();
             Assert.Equal(3, unused.Length);
             Assert.DoesNotContain(unused.SelectMany(Nodes).OfType<MethodDefinition>(), m =>
-                m.Key is Identifier { Name: "GetHashCode__" or "$hashCode" });
+                m.Key is Identifier { Name: "GetHashCode" or "$hashCode" });
             var bridge = Assert.Single(classes, c => Nodes(c).OfType<MethodDefinition>()
                 .Any(m => m.Key is Identifier { Name: "$hashCode" }));
-            Assert.EndsWith("Child_601__int32", bridge.Id!.Name);
+            Assert.Equal("Child", bridge.Id!.Name);
+            Assert.Contains(Nodes(bridge), n => n is StringLiteral { Value: "Entry/Child<System.Int32>" });
             await Expect(dir, closed, 10);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ScalarsRequireRealBoxesAndKeepOnlyReferencesThatCanBeWritten(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ScalarsRequireRealBoxesAndKeepOnlyReferencesThatCanBeWritten(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var guid = CompileCase(dir, "GuidProbe", optimize, maps, "bcl");
+            var guid = CompileCase(dir, "GuidProbe", maps, "bcl");
             var module = Parse(guid, "probe.js");
             Assert.Empty(Parse(guid, "bcl/GuidModule.js").Body.OfType<VariableDeclaration>());
             var reference = Assert.Single(Calls(module, "CreateReference"));
@@ -154,39 +151,37 @@ public sealed class ValueDispatchTests : TranslationTest
                 assert.ok(!GuidEqualsObject(Empty(), Empty()));
                 assert.ok(GuidEqualsObject(Empty(), Box("System.Guid", Empty(), true)));
                 """);
-            var date = CompileCase(dir, "DateTimeProbe", optimize, maps, "bcl");
+            var date = CompileCase(dir, "DateTimeProbe", maps, "bcl");
             await Expect(dir, date, 29, """
                 import { MinValue, FromTicks, DateEqualsObject } from "./bcl/DateTimeModule.js";
                 import { Box } from "./bcl/RuntimeModule.js";
                 assert.equal(MinValue(), 0n);
                 const fake = { get $type() { assert.fail(); }, get value() { assert.fail(); } };
                 assert.ok(!DateEqualsObject(MinValue(), fake));
-                assert.ok(!DateEqualsObject(MinValue(), Box("System.Int64", 0n, true)));
-                assert.ok(DateEqualsObject(MinValue(), Box("System.DateTime", FromTicks(0n), true)));
+                assert.ok(!DateEqualsObject(MinValue(), Box("System.Int64", 0, true)));
+                assert.ok(DateEqualsObject(MinValue(), Box("System.DateTime", FromTicks(0), true)));
                 """);
-            var formats = CompileCase(dir, "GuidFormats", optimize, maps, "bcl");
+            var formats = CompileCase(dir, "GuidFormats", maps, "bcl");
             var parsing = Parse(formats, "probe.js");
             var attempts = Calls(parsing, "TryParse").Concat(Calls(parsing, "TryParseExact")).ToArray();
             Assert.NotEmpty(attempts);
             Assert.All(attempts, call => Assert.Single(Calls(call.Arguments[^1], "CreateReference")));
             await Expect(dir, formats, 32);
-            await Expect(dir, CompileCase(dir, "ScalarBoxes", optimize, maps), 62);
+            await Expect(dir, CompileCase(dir, "ScalarBoxes", maps), 62);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task HashCodesAreNumbersAndFieldCallbacksFollowMetadataOrder(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HashCodesAreNumbersAndFieldCallbacksFollowMetadataOrder(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var hashes = CompileCase(dir, "ValueHashes", optimize, maps, "bcl");
-            var simple = Functions(Parse(hashes, "probe.js"))["Hash__G_int32"];
+            var hashes = CompileCase(dir, "ValueHashes", maps, "bcl");
+            var simple = Functions(Parse(hashes, "probe.js"))[ClosedName(hashes, "Hash", "int32")];
             Assert.Empty(Nodes(simple).OfType<CallExpression>());
             Assert.True(Assert.Single(Nodes(simple).OfType<ReturnStatement>()).Argument is
                 BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier, Right: NumericLiteral { Value: 0 } });
@@ -200,31 +195,29 @@ public sealed class ValueDispatchTests : TranslationTest
                 assert.equal(ValueHash(NaN, "System.Single"), 0x7f800000);
                 assert.equal(ValueHash(-0, "System.Double"), 0);
                 """);
-            var fields = CompileCase(dir, "FieldComparisons", optimize, maps);
+            var fields = CompileCase(dir, "FieldComparisons", maps);
             var row = Assert.Single(Nodes(Parse(fields, "probe.js")).OfType<ClassDeclaration>(),
-                c => c.Id!.Name.EndsWith("_2FRow", StringComparison.Ordinal));
+                c => c.Id!.Name == "Row");
             var comparisons = Calls(row, "FieldEquals").Select(c =>
                 Assert.IsType<Identifier>(Assert.IsType<MemberExpression>(c.Arguments[0]).Property).Name);
             Assert.Equal(["Z", "Middle", "A"], comparisons);
             await Expect(dir, fields, 34);
-            await Expect(dir, CompileCase(dir, "TupleCallbacks", optimize, maps, "records-tuples"), 41);
-            await Expect(dir, CompileCase(dir, "DefaultComparers", optimize, maps), 93);
-            await Expect(dir, CompileCase(dir, "NullableCopies", optimize, maps, "nullable"), 31);
+            await Expect(dir, CompileCase(dir, "TupleCallbacks", maps, "records-tuples"), 41);
+            await Expect(dir, CompileCase(dir, "DefaultComparers", maps), 93);
+            await Expect(dir, CompileCase(dir, "NullableCopies", maps, "nullable"), 31);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task DelegateKeysKeepBoxIdentityAndIgnoreUnregisteredFunctions(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DelegateKeysKeepBoxIdentityAndIgnoreUnregisteredFunctions(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "DelegateKeys", optimize, maps, "collections");
+            var result = CompileCase(dir, "DelegateKeys", maps, "collections");
             var runtime = Functions(Parse(result, "bcl/RuntimeModule.js"));
             var identity = runtime["IdentityHash"];
             Assert.Empty(Calls(identity, "HostValue"));
@@ -249,16 +242,14 @@ public sealed class ValueDispatchTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task DictionaryWritesOnceAfterLookupAndUserSlotsSeeOnlyOriginalOperands(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DictionaryWritesOnceAfterLookupAndUserSlotsSeeOnlyOriginalOperands(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "DictionaryDefaults", optimize, maps, "collections");
+            var result = CompileCase(dir, "DictionaryDefaults", maps, "collections");
             var lookup = Functions(Parse(result, "bcl/DictionaryT2Module.js"))["TryGetValue"];
             var search = Assert.Single(Calls(lookup, "FindDictionaryKey"));
             var write = Assert.Single(MemberCalls(lookup, "set"));
@@ -266,7 +257,7 @@ public sealed class ValueDispatchTests : TranslationTest
             Assert.Empty(MemberCalls(lookup, "get"));
             var entry = Parse(result, "probe.js");
             var functions = Functions(entry);
-            var adapter = functions["Find__G_Entry_2FCell"];
+            var adapter = functions[ClosedName(result, "Find", "[DictionaryDefaults]Entry/Cell")];
             Assert.Empty(Nodes(adapter).OfType<ConditionalExpression>());
             var bound = Assert.Single(Calls(adapter, ImportedName(entry, "./bcl/IDictionaryT2Module.js", "TryGetValue")));
             Assert.True(bound.Arguments is [Identifier, Identifier, Identifier, NewExpression, StringLiteral { Value: "System.Int32" }]);
@@ -276,23 +267,48 @@ public sealed class ValueDispatchTests : TranslationTest
                 { Operator: Operator.BitwiseOr, Left: CallExpression { Callee: Identifier { Name: "GuidEquals" } },
                     Right: NumericLiteral { Value: 0 } });
             await Expect(dir, result, 44);
-            var interfaces = CompileCase(dir, "InterfaceCalls", optimize, maps, "collections");
+            var interfaces = CompileCase(dir, "InterfaceCalls", maps, "collections");
             var reads = Functions(Parse(interfaces, "probe.js"));
-            var mixed = reads["Read__G_int32"];
+            var mixed = reads[ClosedName(interfaces, "Read", "int32")];
             var key = Assert.Single(Calls(mixed, "Key"));
             var check = Assert.Single(Calls(mixed, "EnsureNotNull"));
             Assert.True(key.End < check.Start);
             var user = Assert.Single(Nodes(mixed).OfType<CallExpression>(), c => c.Callee is MemberExpression);
             Assert.Equal(2, user.Arguments.Count);
             Assert.Equal(5, Assert.Single(Calls(mixed, "TryGetValue")).Arguments.Count);
-            var direct = reads["Read__G_string"];
+            var direct = reads[ClosedName(interfaces, "Read", "string")];
             Assert.Empty(Nodes(direct).OfType<ConditionalExpression>());
             Assert.True(Assert.Single(Calls(direct, "TryGetValue")).Arguments is
                 [Identifier, CallExpression { Callee: Identifier { Name: "Key" } }, Identifier, NullLiteral, StringLiteral]);
             await Expect(dir, interfaces, 38);
-            await Expect(dir, CompileCase(dir, "CollectionEquality", optimize, maps, "collections"), 28);
-            await Expect(dir, CompileCase(dir, "CollisionKeys", optimize, maps, "collections"), 56);
-            await Expect(dir, CompileCase(dir, "GroupedKeys", optimize, maps, "collections"), 21);
+            await Expect(dir, CompileCase(dir, "CollectionEquality", maps, "collections"), 28);
+            await Expect(dir, CompileCase(dir, "CollisionKeys", maps, "collections"), 56);
+            await Expect(dir, CompileCase(dir, "GroupedKeys", maps, "collections"), 21);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ReplacingAReceiverDuringArgumentEvaluationPreservesItsLocation()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = CompileCase(dir, "ArgumentStorage", maps: true, "audit/highlevel");
+            var functions = Functions(Parse(result, "probe.js"));
+            Assert.Equal(2, Calls(functions["Run"], "Replace").Count());
+            Assert.Equal(2, Calls(functions["Parameter"], "Replace").Count());
+            Assert.Equal(2, Calls(functions["Run"], "Change").Count());
+            var type = System.Reflection.Assembly.Load(File.ReadAllBytes(Path.Combine(dir.FullName, "ArgumentStorage.dll")))
+                .GetType("Entry", true)!;
+            var run = type.GetMethod("Run")!.CreateDelegate<Func<int, int>>();
+            int[] inputs = [int.MinValue, -1, 0, 19, int.MaxValue];
+            await Execute(dir, result, $$"""
+                import assert from "node:assert/strict";
+                import { Run } from "./probe.js";
+                assert.deepEqual({{System.Text.Json.JsonSerializer.Serialize(inputs)}}.map(Run),
+                    {{System.Text.Json.JsonSerializer.Serialize(inputs.Select(run))}});
+                """);
         }
         finally { dir.Delete(true); }
     }

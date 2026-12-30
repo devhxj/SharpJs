@@ -257,4 +257,69 @@ public sealed class ReachabilityAnalyzerTests
         Assert.Equal(["B.js", "C.js"], result.Edges.Where(e => e.ToModule == "a.js" && e.Member == "A::void Run()")
             .Select(e => e.FromModule));
     }
+
+    [Theory]
+    [InlineData("Removed", true)]
+    [InlineData("Removed", false)]
+    [InlineData("Changed", true)]
+    [InlineData("Changed", false)]
+    [InlineData("Matching", true)]
+    [InlineData("Matching", false)]
+    public void MemberReferencesRequireTheDeclaredOwnerAndSignature(string owner, bool readField)
+    {
+        using var fixture = new MetadataFixture();
+        fixture.WriteAssembly("Provider", b =>
+        {
+            foreach (var name in new[] { "Changed", "Matching" })
+            {
+                var field = new BlobBuilder();
+                var type = new BlobEncoder(field).FieldSignature();
+                if (name == "Matching") type.Int32();
+                else type.String();
+                var signature = name == "Matching" ? b.VoidMethodSig(false, 0) : b.VoidMethodSig(false, 0, p => p.String());
+                b.AddStaticClass("Api", name, [new("Run", signature, Body: AssemblyBuilder.RetBody)],
+                    addModuleAttr: false, staticFields: [("Count", b.Metadata.GetOrAddBlob(field))]);
+            }
+        });
+        using var set = fixture.OpenSingle("Consumer", b =>
+        {
+            var provider = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("Provider"),
+                new Version(1, 0, 0, 0), default, default, 0, default);
+            var type = b.AddTypeRef(provider, "Api", owner);
+            var field = new BlobBuilder();
+            new BlobEncoder(field).FieldSignature().Int32();
+            var count = b.AddMemberRef(type, "Count", b.Metadata.GetOrAddBlob(field));
+            var run = b.AddMemberRef(type, "Run", b.VoidMethodSig(false, 0));
+            b.AddStaticClass("", "Entry", [
+                readField ? new("Read", b.MethodSig(false, 0, result => result.Type().Int32()), Body: il =>
+                {
+                    il.OpCode(ILOpCode.Ldsfld);
+                    il.Token(count);
+                    il.OpCode(ILOpCode.Ret);
+                }) : new("Call", b.VoidMethodSig(false, 0), Body: AssemblyBuilder.CallRetBody(run))
+            ], modulePath: "entry.js");
+        });
+
+        var analysis = SharpJsCompiler.Analyze(set);
+        var result = SharpJsCompiler.Compile(set);
+        Assert.Equal(analysis.ExternalReferences.ToArray(), result.Reachability.ExternalReferences.ToArray());
+        if (owner == "Matching")
+        {
+            Assert.Empty(analysis.ExternalReferences);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            if (!readField) Assert.Contains(analysis.Methods, m => m.DisplayName == "Api.Matching::void Run()");
+            return;
+        }
+        var missing = Assert.Single(analysis.ExternalReferences);
+        var member = $"Api.{owner}::" + (readField ? "Count" : "Run");
+        Assert.Equal("Provider", missing.Assembly);
+        Assert.Equal(readField ? "field" : "method", missing.Kind);
+        Assert.Contains(member, missing.FullName, StringComparison.Ordinal);
+        Assert.False(result.Success);
+        Assert.Empty(result.Files);
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal(DiagnosticIds.UnmappedApi, error.Id);
+        Assert.Contains("IL_0000", error.Message, StringComparison.Ordinal);
+        Assert.Contains(member, error.Message, StringComparison.Ordinal);
+    }
 }

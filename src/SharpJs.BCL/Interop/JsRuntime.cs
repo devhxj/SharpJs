@@ -131,6 +131,7 @@ internal static partial class JsRuntime
     [Snippet("(__arg1)[__arg2]")]
     public static extern string GetText(object? target, string key);
 
+
     [Snippet("__arg1")]
     public static extern System.Exception AsException(object? value);
 
@@ -184,6 +185,7 @@ internal static partial class JsRuntime
 
     [Snippet("new Promise(__arg1)")]
     public static extern object PromiseNew(object executor);
+
 
     [Snippet("Promise.resolve(__arg1)")]
     public static extern object? PromiseResolve(object? value);

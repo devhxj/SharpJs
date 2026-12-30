@@ -280,14 +280,24 @@ public static class Intl
     /// <param name="Sensitivity">Base, accent, case, or variant sensitivity. base、accent、case 或 variant 敏感度。</param>
     /// <param name="Collation">Locale-specific collation algorithm. locale 特定排序算法。</param>
     /// <param name="IgnorePunctuation">Whether punctuation participates in comparison. 标点是否参与比较。</param>
-    public record CollatorOptions(
-        [property: Wire("usage")] CollatorUsage? Usage,
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher,
-        [property: Wire("numeric")] bool? Numeric,
-        [property: Wire("caseFirst")] CaseFirst? CaseFirst,
-        [property: Wire("sensitivity")] Sensitivity? Sensitivity,
-        [property: Wire("collation")] Collation? Collation,
-        [property: Wire("ignorePunctuation")] bool? IgnorePunctuation);
+    [Shape]
+    public class CollatorOptions(
+        CollatorUsage? Usage = null,
+        LocaleMatcher? LocaleMatcher = null,
+        bool? Numeric = null,
+        CaseFirst? CaseFirst = null,
+        Sensitivity? Sensitivity = null,
+        Collation? Collation = null,
+        bool? IgnorePunctuation = null)
+    {
+        [Wire("usage")] public CollatorUsage? Usage { get; init; } = Usage;
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("numeric")] public bool? Numeric { get; init; } = Numeric;
+        [Wire("caseFirst")] public CaseFirst? CaseFirst { get; init; } = CaseFirst;
+        [Wire("sensitivity")] public Sensitivity? Sensitivity { get; init; } = Sensitivity;
+        [Wire("collation")] public Collation? Collation { get; init; } = Collation;
+        [Wire("ignorePunctuation")] public bool? IgnorePunctuation { get; init; } = IgnorePunctuation;
+    }
 
     /// <summary>
     /// Resolved runtime options returned by <c>Intl.Collator.prototype.resolvedOptions()</c>.
@@ -300,14 +310,24 @@ public static class Intl
     /// <param name="collation">Resolved collation. 解析后的排序规则。</param>
     /// <param name="caseFirst">Resolved case ordering. 解析后的大小写排序。</param>
     /// <param name="numeric">Resolved numeric comparison setting. 解析后的数值比较设置。</param>
-    public record ResolvedCollatorOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("usage")] CollatorUsage usage,
-        [property: Wire("sensitivity")] Sensitivity sensitivity,
-        [property: Wire("ignorePunctuation")] bool ignorePunctuation,
-        [property: Wire("collation")] Collation collation,
-        [property: Wire("caseFirst")] CaseFirst caseFirst,
-        [property: Wire("numeric")] bool numeric);
+    [Shape]
+    public class ResolvedCollatorOptions(
+        string Locale,
+        CollatorUsage usage,
+        Sensitivity sensitivity,
+        bool ignorePunctuation,
+        Collation collation,
+        CaseFirst caseFirst,
+        bool numeric)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("usage")] public CollatorUsage usage { get; init; } = usage;
+        [Wire("sensitivity")] public Sensitivity sensitivity { get; init; } = sensitivity;
+        [Wire("ignorePunctuation")] public bool ignorePunctuation { get; init; } = ignorePunctuation;
+        [Wire("collation")] public Collation collation { get; init; } = collation;
+        [Wire("caseFirst")] public CaseFirst caseFirst { get; init; } = caseFirst;
+        [Wire("numeric")] public bool numeric { get; init; } = numeric;
+    }
 
     /// <summary>JavaScript <c>Intl.Collator</c> constructor host. JavaScript <c>Intl.Collator</c> 构造器宿主。</summary>
     [Wire("Collator")]
@@ -628,52 +648,100 @@ public static class Intl
         /// The union keeps the public host close to the runtime surface without forcing callers through CLR-only helper wrappers.
         /// JavaScript 在此接受布尔值和字符串模式；联合类型使公开宿主接近运行时表面，无需调用方通过仅 CLR 的辅助包装器。
         /// </summary>
-    public record NumberFormatOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("numberingSystem")] string? NumberingSystem = null,
-        [property: Wire("style")] NumberFormatOptionsStyle? Style = null,
-        [property: Wire("currency")] string? Currency = null,
-        [property: Wire("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay = null,
-        [property: Wire("currencySign")] NumberFormatCurrencySign? CurrencySign = null,
-        [property: Wire("unit")] string? Unit = null,
-        [property: Wire("unitDisplay")] LongShortNarrow? UnitDisplay = null,
-        [property: Wire("notation")] NumberFormatNotation? Notation = null,
-        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay = null,
-        [property: Wire("useGrouping")] IntlUseGrouping? UseGrouping = null,
-        [property: Wire("signDisplay")] NumberFormatSignDisplay? SignDisplay = null,
-        [property: Wire("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
-        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits = null,
-        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits = null,
-        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
-        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
-        [property: Wire("roundingIncrement")] Number? RoundingIncrement = null,
-        [property: Wire("roundingMode")] RoundingMode? RoundingMode = null,
-        [property: Wire("roundingPriority")] RoundingPriority? RoundingPriority = null,
-        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
+    [Shape]
+    public class NumberFormatOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        string? NumberingSystem = null,
+        NumberFormatOptionsStyle? Style = null,
+        string? Currency = null,
+        NumberFormatOptionsCurrencyDisplay? CurrencyDisplay = null,
+        NumberFormatCurrencySign? CurrencySign = null,
+        string? Unit = null,
+        LongShortNarrow? UnitDisplay = null,
+        NumberFormatNotation? Notation = null,
+        CompactDisplay? CompactDisplay = null,
+        IntlUseGrouping? UseGrouping = null,
+        NumberFormatSignDisplay? SignDisplay = null,
+        Number? MinimumIntegerDigits = null,
+        Number? MinimumFractionDigits = null,
+        Number? MaximumFractionDigits = null,
+        Number? MinimumSignificantDigits = null,
+        Number? MaximumSignificantDigits = null,
+        Number? RoundingIncrement = null,
+        RoundingMode? RoundingMode = null,
+        RoundingPriority? RoundingPriority = null,
+        TrailingZeroDisplay? TrailingZeroDisplay = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("numberingSystem")] public string? NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("style")] public NumberFormatOptionsStyle? Style { get; init; } = Style;
+        [Wire("currency")] public string? Currency { get; init; } = Currency;
+        [Wire("currencyDisplay")] public NumberFormatOptionsCurrencyDisplay? CurrencyDisplay { get; init; } = CurrencyDisplay;
+        [Wire("currencySign")] public NumberFormatCurrencySign? CurrencySign { get; init; } = CurrencySign;
+        [Wire("unit")] public string? Unit { get; init; } = Unit;
+        [Wire("unitDisplay")] public LongShortNarrow? UnitDisplay { get; init; } = UnitDisplay;
+        [Wire("notation")] public NumberFormatNotation? Notation { get; init; } = Notation;
+        [Wire("compactDisplay")] public CompactDisplay? CompactDisplay { get; init; } = CompactDisplay;
+        [Wire("useGrouping")] public IntlUseGrouping? UseGrouping { get; init; } = UseGrouping;
+        [Wire("signDisplay")] public NumberFormatSignDisplay? SignDisplay { get; init; } = SignDisplay;
+        [Wire("minimumIntegerDigits")] public Number? MinimumIntegerDigits { get; init; } = MinimumIntegerDigits;
+        [Wire("minimumFractionDigits")] public Number? MinimumFractionDigits { get; init; } = MinimumFractionDigits;
+        [Wire("maximumFractionDigits")] public Number? MaximumFractionDigits { get; init; } = MaximumFractionDigits;
+        [Wire("minimumSignificantDigits")] public Number? MinimumSignificantDigits { get; init; } = MinimumSignificantDigits;
+        [Wire("maximumSignificantDigits")] public Number? MaximumSignificantDigits { get; init; } = MaximumSignificantDigits;
+        [Wire("roundingIncrement")] public Number? RoundingIncrement { get; init; } = RoundingIncrement;
+        [Wire("roundingMode")] public RoundingMode? RoundingMode { get; init; } = RoundingMode;
+        [Wire("roundingPriority")] public RoundingPriority? RoundingPriority { get; init; } = RoundingPriority;
+        [Wire("trailingZeroDisplay")] public TrailingZeroDisplay? TrailingZeroDisplay { get; init; } = TrailingZeroDisplay;
+    }
 
     /// <summary>Resolved options returned by <c>Intl.NumberFormat</c>. <c>Intl.NumberFormat</c> 返回的解析后选项。</summary>
-    public record ResolvedNumberFormatOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("numberingSystem")] string NumberingSystem,
-        [property: Wire("style")] NumberFormatOptionsStyle Style,
-        [property: Wire("currency")] string? Currency,
-        [property: Wire("currencyDisplay")] NumberFormatOptionsCurrencyDisplay? CurrencyDisplay,
-        [property: Wire("currencySign")] NumberFormatCurrencySign? CurrencySign,
-        [property: Wire("unit")] string? Unit,
-        [property: Wire("unitDisplay")] LongShortNarrow? UnitDisplay,
-        [property: Wire("minimumIntegerDigits")] Number MinimumIntegerDigits,
-        [property: Wire("minimumFractionDigits")] Number MinimumFractionDigits,
-        [property: Wire("maximumFractionDigits")] Number MaximumFractionDigits,
-        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits,
-        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits,
-        [property: Wire("useGrouping")] IntlUseGrouping UseGrouping,
-        [property: Wire("notation")] NumberFormatNotation Notation,
-        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay,
-        [property: Wire("signDisplay")] NumberFormatSignDisplay SignDisplay,
-        [property: Wire("roundingIncrement")] Number RoundingIncrement,
-        [property: Wire("roundingMode")] RoundingMode RoundingMode,
-        [property: Wire("roundingPriority")] RoundingPriority RoundingPriority,
-        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
+    [Shape]
+    public class ResolvedNumberFormatOptions(
+        string Locale,
+        string NumberingSystem,
+        NumberFormatOptionsStyle Style,
+        string? Currency,
+        NumberFormatOptionsCurrencyDisplay? CurrencyDisplay,
+        NumberFormatCurrencySign? CurrencySign,
+        string? Unit,
+        LongShortNarrow? UnitDisplay,
+        Number MinimumIntegerDigits,
+        Number MinimumFractionDigits,
+        Number MaximumFractionDigits,
+        Number? MinimumSignificantDigits,
+        Number? MaximumSignificantDigits,
+        IntlUseGrouping UseGrouping,
+        NumberFormatNotation Notation,
+        CompactDisplay? CompactDisplay,
+        NumberFormatSignDisplay SignDisplay,
+        Number RoundingIncrement,
+        RoundingMode RoundingMode,
+        RoundingPriority RoundingPriority,
+        TrailingZeroDisplay TrailingZeroDisplay)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("numberingSystem")] public string NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("style")] public NumberFormatOptionsStyle Style { get; init; } = Style;
+        [Wire("currency")] public string? Currency { get; init; } = Currency;
+        [Wire("currencyDisplay")] public NumberFormatOptionsCurrencyDisplay? CurrencyDisplay { get; init; } = CurrencyDisplay;
+        [Wire("currencySign")] public NumberFormatCurrencySign? CurrencySign { get; init; } = CurrencySign;
+        [Wire("unit")] public string? Unit { get; init; } = Unit;
+        [Wire("unitDisplay")] public LongShortNarrow? UnitDisplay { get; init; } = UnitDisplay;
+        [Wire("minimumIntegerDigits")] public Number MinimumIntegerDigits { get; init; } = MinimumIntegerDigits;
+        [Wire("minimumFractionDigits")] public Number MinimumFractionDigits { get; init; } = MinimumFractionDigits;
+        [Wire("maximumFractionDigits")] public Number MaximumFractionDigits { get; init; } = MaximumFractionDigits;
+        [Wire("minimumSignificantDigits")] public Number? MinimumSignificantDigits { get; init; } = MinimumSignificantDigits;
+        [Wire("maximumSignificantDigits")] public Number? MaximumSignificantDigits { get; init; } = MaximumSignificantDigits;
+        [Wire("useGrouping")] public IntlUseGrouping UseGrouping { get; init; } = UseGrouping;
+        [Wire("notation")] public NumberFormatNotation Notation { get; init; } = Notation;
+        [Wire("compactDisplay")] public CompactDisplay? CompactDisplay { get; init; } = CompactDisplay;
+        [Wire("signDisplay")] public NumberFormatSignDisplay SignDisplay { get; init; } = SignDisplay;
+        [Wire("roundingIncrement")] public Number RoundingIncrement { get; init; } = RoundingIncrement;
+        [Wire("roundingMode")] public RoundingMode RoundingMode { get; init; } = RoundingMode;
+        [Wire("roundingPriority")] public RoundingPriority RoundingPriority { get; init; } = RoundingPriority;
+        [Wire("trailingZeroDisplay")] public TrailingZeroDisplay TrailingZeroDisplay { get; init; } = TrailingZeroDisplay;
+    }
 
     /// <summary>JavaScript <c>Intl.NumberFormat</c> constructor host. JavaScript <c>Intl.NumberFormat</c> 构造器宿主。</summary>
     [Wire("NumberFormat")]
@@ -992,18 +1060,32 @@ public static class Intl
     /// JavaScript options bag for <c>Intl.Locale</c>.
     /// JavaScript <c>Intl.Locale</c> 的 options bag。
     /// </summary>
-    public record LocaleOptions(
-        [property: Wire("language")] string? Language = null,
-        [property: Wire("script")] string? Script = null,
-        [property: Wire("region")] string? Region = null,
-        [property: Wire("variants")] string? Variants = null,
-        [property: Wire("calendar")] string? Calendar = null,
-        [property: Wire("collation")] string? Collation = null,
-        [property: Wire("firstDayOfWeek")] string? FirstDayOfWeek = null,
-        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
-        [property: Wire("caseFirst")] CaseFirst? CaseFirst = null,
-        [property: Wire("numeric")] bool? Numeric = null,
-        [property: Wire("numberingSystem")] string? NumberingSystem = null);
+    [Shape]
+    public class LocaleOptions(
+        string? Language = null,
+        string? Script = null,
+        string? Region = null,
+        string? Variants = null,
+        string? Calendar = null,
+        string? Collation = null,
+        string? FirstDayOfWeek = null,
+        HourCycle? HourCycle = null,
+        CaseFirst? CaseFirst = null,
+        bool? Numeric = null,
+        string? NumberingSystem = null)
+    {
+        [Wire("language")] public string? Language { get; init; } = Language;
+        [Wire("script")] public string? Script { get; init; } = Script;
+        [Wire("region")] public string? Region { get; init; } = Region;
+        [Wire("variants")] public string? Variants { get; init; } = Variants;
+        [Wire("calendar")] public string? Calendar { get; init; } = Calendar;
+        [Wire("collation")] public string? Collation { get; init; } = Collation;
+        [Wire("firstDayOfWeek")] public string? FirstDayOfWeek { get; init; } = FirstDayOfWeek;
+        [Wire("hourCycle")] public HourCycle? HourCycle { get; init; } = HourCycle;
+        [Wire("caseFirst")] public CaseFirst? CaseFirst { get; init; } = CaseFirst;
+        [Wire("numeric")] public bool? Numeric { get; init; } = Numeric;
+        [Wire("numberingSystem")] public string? NumberingSystem { get; init; } = NumberingSystem;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.Locale.prototype.getTextInfo()</c>.
@@ -1167,49 +1249,94 @@ public static class Intl
     }
 
     /// <summary>Configuration object for <c>Intl.DateTimeFormat</c>. <c>Intl.DateTimeFormat</c> 的配置对象。</summary>
-    public record DateTimeFormatOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("calendar")] string? Calendar = null,
-        [property: Wire("numberingSystem")] string? NumberingSystem = null,
-        [property: Wire("weekday")] LongShortNarrow? Weekday = null,
-        [property: Wire("era")] LongShortNarrow? Era = null,
-        [property: Wire("year")] NumericTwoDigit? Year = null,
-        [property: Wire("month")] IntlMonthStyle? Month = null,
-        [property: Wire("day")] NumericTwoDigit? Day = null,
-        [property: Wire("dayPeriod")] LongShortNarrow? DayPeriod = null,
-        [property: Wire("hour")] NumericTwoDigit? Hour = null,
-        [property: Wire("minute")] NumericTwoDigit? Minute = null,
-        [property: Wire("second")] NumericTwoDigit? Second = null,
-        [property: Wire("fractionalSecondDigits")] FractionalSecondDigits? FractionalSecondDigits = null,
-        [property: Wire("timeZoneName")] TimeZoneName? TimeZoneName = null,
-        [property: Wire("formatMatcher")] FormatMatcher? FormatMatcher = null,
-        [property: Wire("hour12")] bool? Hour12 = null,
-        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
-        [property: Wire("dateStyle")] DateTimeStyle? DateStyle = null,
-        [property: Wire("timeStyle")] DateTimeStyle? TimeStyle = null,
-        [property: Wire("timeZone")] string? TimeZone = null);
+    [Shape]
+    public class DateTimeFormatOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        string? Calendar = null,
+        string? NumberingSystem = null,
+        LongShortNarrow? Weekday = null,
+        LongShortNarrow? Era = null,
+        NumericTwoDigit? Year = null,
+        IntlMonthStyle? Month = null,
+        NumericTwoDigit? Day = null,
+        LongShortNarrow? DayPeriod = null,
+        NumericTwoDigit? Hour = null,
+        NumericTwoDigit? Minute = null,
+        NumericTwoDigit? Second = null,
+        FractionalSecondDigits? FractionalSecondDigits = null,
+        TimeZoneName? TimeZoneName = null,
+        FormatMatcher? FormatMatcher = null,
+        bool? Hour12 = null,
+        HourCycle? HourCycle = null,
+        DateTimeStyle? DateStyle = null,
+        DateTimeStyle? TimeStyle = null,
+        string? TimeZone = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("calendar")] public string? Calendar { get; init; } = Calendar;
+        [Wire("numberingSystem")] public string? NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("weekday")] public LongShortNarrow? Weekday { get; init; } = Weekday;
+        [Wire("era")] public LongShortNarrow? Era { get; init; } = Era;
+        [Wire("year")] public NumericTwoDigit? Year { get; init; } = Year;
+        [Wire("month")] public IntlMonthStyle? Month { get; init; } = Month;
+        [Wire("day")] public NumericTwoDigit? Day { get; init; } = Day;
+        [Wire("dayPeriod")] public LongShortNarrow? DayPeriod { get; init; } = DayPeriod;
+        [Wire("hour")] public NumericTwoDigit? Hour { get; init; } = Hour;
+        [Wire("minute")] public NumericTwoDigit? Minute { get; init; } = Minute;
+        [Wire("second")] public NumericTwoDigit? Second { get; init; } = Second;
+        [Wire("fractionalSecondDigits")] public FractionalSecondDigits? FractionalSecondDigits { get; init; } = FractionalSecondDigits;
+        [Wire("timeZoneName")] public TimeZoneName? TimeZoneName { get; init; } = TimeZoneName;
+        [Wire("formatMatcher")] public FormatMatcher? FormatMatcher { get; init; } = FormatMatcher;
+        [Wire("hour12")] public bool? Hour12 { get; init; } = Hour12;
+        [Wire("hourCycle")] public HourCycle? HourCycle { get; init; } = HourCycle;
+        [Wire("dateStyle")] public DateTimeStyle? DateStyle { get; init; } = DateStyle;
+        [Wire("timeStyle")] public DateTimeStyle? TimeStyle { get; init; } = TimeStyle;
+        [Wire("timeZone")] public string? TimeZone { get; init; } = TimeZone;
+    }
 
     /// <summary>Resolved options returned by <c>Intl.DateTimeFormat</c>. <c>Intl.DateTimeFormat</c> 返回的解析后选项。</summary>
-    public record ResolvedDateTimeFormatOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("calendar")] string Calendar,
-        [property: Wire("numberingSystem")] string NumberingSystem,
-        [property: Wire("timeZone")] string TimeZone,
-        [property: Wire("hourCycle")] HourCycle? HourCycle = null,
-        [property: Wire("hour12")] bool? Hour12 = null,
-        [property: Wire("weekday")] string? Weekday = null,
-        [property: Wire("era")] string? Era = null,
-        [property: Wire("year")] string? Year = null,
-        [property: Wire("month")] string? Month = null,
-        [property: Wire("day")] string? Day = null,
-        [property: Wire("dayPeriod")] string? DayPeriod = null,
-        [property: Wire("hour")] string? Hour = null,
-        [property: Wire("minute")] string? Minute = null,
-        [property: Wire("second")] string? Second = null,
-        [property: Wire("fractionalSecondDigits")] Number? FractionalSecondDigits = null,
-        [property: Wire("timeZoneName")] string? TimeZoneName = null,
-        [property: Wire("dateStyle")] DateTimeStyle? DateStyle = null,
-        [property: Wire("timeStyle")] DateTimeStyle? TimeStyle = null);
+    [Shape]
+    public class ResolvedDateTimeFormatOptions(
+        string Locale,
+        string Calendar,
+        string NumberingSystem,
+        string TimeZone,
+        HourCycle? HourCycle = null,
+        bool? Hour12 = null,
+        string? Weekday = null,
+        string? Era = null,
+        string? Year = null,
+        string? Month = null,
+        string? Day = null,
+        string? DayPeriod = null,
+        string? Hour = null,
+        string? Minute = null,
+        string? Second = null,
+        Number? FractionalSecondDigits = null,
+        string? TimeZoneName = null,
+        DateTimeStyle? DateStyle = null,
+        DateTimeStyle? TimeStyle = null)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("calendar")] public string Calendar { get; init; } = Calendar;
+        [Wire("numberingSystem")] public string NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("timeZone")] public string TimeZone { get; init; } = TimeZone;
+        [Wire("hourCycle")] public HourCycle? HourCycle { get; init; } = HourCycle;
+        [Wire("hour12")] public bool? Hour12 { get; init; } = Hour12;
+        [Wire("weekday")] public string? Weekday { get; init; } = Weekday;
+        [Wire("era")] public string? Era { get; init; } = Era;
+        [Wire("year")] public string? Year { get; init; } = Year;
+        [Wire("month")] public string? Month { get; init; } = Month;
+        [Wire("day")] public string? Day { get; init; } = Day;
+        [Wire("dayPeriod")] public string? DayPeriod { get; init; } = DayPeriod;
+        [Wire("hour")] public string? Hour { get; init; } = Hour;
+        [Wire("minute")] public string? Minute { get; init; } = Minute;
+        [Wire("second")] public string? Second { get; init; } = Second;
+        [Wire("fractionalSecondDigits")] public Number? FractionalSecondDigits { get; init; } = FractionalSecondDigits;
+        [Wire("timeZoneName")] public string? TimeZoneName { get; init; } = TimeZoneName;
+        [Wire("dateStyle")] public DateTimeStyle? DateStyle { get; init; } = DateStyle;
+        [Wire("timeStyle")] public DateTimeStyle? TimeStyle { get; init; } = TimeStyle;
+    }
 
     /// <summary>JavaScript <c>Intl.DateTimeFormat</c> constructor host. JavaScript <c>Intl.DateTimeFormat</c> 构造器宿主。</summary>
     [Wire("DateTimeFormat")]
@@ -1466,20 +1593,33 @@ public static class Intl
     /// It stays explicit so callers can see JavaScript option names and value domains directly from C#.
     /// <c>Intl.RelativeTimeFormat</c> 的配置对象；保持显式使调用方可从 C# 直接了解 JavaScript 选项名称和值域。
     /// </summary>
-    public record RelativeTimeFormatOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("numeric")] RelativeTimeFormatNumeric? Numeric = null,
-        [property: Wire("style")] RelativeTimeFormatStyle? Style = null);
+    [Shape]
+    public class RelativeTimeFormatOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        RelativeTimeFormatNumeric? Numeric = null,
+        RelativeTimeFormatStyle? Style = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("numeric")] public RelativeTimeFormatNumeric? Numeric { get; init; } = Numeric;
+        [Wire("style")] public RelativeTimeFormatStyle? Style { get; init; } = Style;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.RelativeTimeFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.RelativeTimeFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedRelativeTimeFormatOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("style")] RelativeTimeFormatStyle Style,
-        [property: Wire("numeric")] RelativeTimeFormatNumeric Numeric,
-        [property: Wire("numberingSystem")] string NumberingSystem);
+    [Shape]
+    public class ResolvedRelativeTimeFormatOptions(
+        string Locale,
+        RelativeTimeFormatStyle Style,
+        RelativeTimeFormatNumeric Numeric,
+        string NumberingSystem)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("style")] public RelativeTimeFormatStyle Style { get; init; } = Style;
+        [Wire("numeric")] public RelativeTimeFormatNumeric Numeric { get; init; } = Numeric;
+        [Wire("numberingSystem")] public string NumberingSystem { get; init; } = NumberingSystem;
+    }
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.RelativeTimeFormat</c> constructor host.
@@ -1619,78 +1759,145 @@ public static class Intl
     /// Per-unit style properties mirror runtime option names directly; the runtime still validates legal combinations for each unit.
     /// JavaScript <c>Intl.DurationFormat</c> 的 options bag；按单位的样式属性直接映射运行时选项名称，合法组合仍由运行时验证。
     /// </summary>
-    public record DurationFormatOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("numberingSystem")] string? NumberingSystem = null,
-        [property: Wire("style")] DurationFormatStyle? Style = null,
-        [property: Wire("years")] LongShortNarrow? Years = null,
-        [property: Wire("yearsDisplay")] DurationDisplay? YearsDisplay = null,
-        [property: Wire("months")] LongShortNarrow? Months = null,
-        [property: Wire("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
-        [property: Wire("weeks")] LongShortNarrow? Weeks = null,
-        [property: Wire("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
-        [property: Wire("days")] LongShortNarrow? Days = null,
-        [property: Wire("daysDisplay")] DurationDisplay? DaysDisplay = null,
-        [property: Wire("hours")] IntlDurationTextStyle? Hours = null,
-        [property: Wire("hoursDisplay")] DurationDisplay? HoursDisplay = null,
-        [property: Wire("minutes")] IntlDurationTextStyle? Minutes = null,
-        [property: Wire("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
-        [property: Wire("seconds")] IntlDurationTextStyle? Seconds = null,
-        [property: Wire("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
-        [property: Wire("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
-        [property: Wire("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
-        [property: Wire("microseconds")] IntlDurationFractionStyle? Microseconds = null,
-        [property: Wire("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
-        [property: Wire("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
-        [property: Wire("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
-        [property: Wire("fractionalDigits")] Number? FractionalDigits = null);
+    [Shape]
+    public class DurationFormatOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        string? NumberingSystem = null,
+        DurationFormatStyle? Style = null,
+        LongShortNarrow? Years = null,
+        DurationDisplay? YearsDisplay = null,
+        LongShortNarrow? Months = null,
+        DurationDisplay? MonthsDisplay = null,
+        LongShortNarrow? Weeks = null,
+        DurationDisplay? WeeksDisplay = null,
+        LongShortNarrow? Days = null,
+        DurationDisplay? DaysDisplay = null,
+        IntlDurationTextStyle? Hours = null,
+        DurationDisplay? HoursDisplay = null,
+        IntlDurationTextStyle? Minutes = null,
+        DurationDisplay? MinutesDisplay = null,
+        IntlDurationTextStyle? Seconds = null,
+        DurationDisplay? SecondsDisplay = null,
+        IntlDurationFractionStyle? Milliseconds = null,
+        DurationDisplay? MillisecondsDisplay = null,
+        IntlDurationFractionStyle? Microseconds = null,
+        DurationDisplay? MicrosecondsDisplay = null,
+        IntlDurationFractionStyle? Nanoseconds = null,
+        DurationDisplay? NanosecondsDisplay = null,
+        Number? FractionalDigits = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("numberingSystem")] public string? NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("style")] public DurationFormatStyle? Style { get; init; } = Style;
+        [Wire("years")] public LongShortNarrow? Years { get; init; } = Years;
+        [Wire("yearsDisplay")] public DurationDisplay? YearsDisplay { get; init; } = YearsDisplay;
+        [Wire("months")] public LongShortNarrow? Months { get; init; } = Months;
+        [Wire("monthsDisplay")] public DurationDisplay? MonthsDisplay { get; init; } = MonthsDisplay;
+        [Wire("weeks")] public LongShortNarrow? Weeks { get; init; } = Weeks;
+        [Wire("weeksDisplay")] public DurationDisplay? WeeksDisplay { get; init; } = WeeksDisplay;
+        [Wire("days")] public LongShortNarrow? Days { get; init; } = Days;
+        [Wire("daysDisplay")] public DurationDisplay? DaysDisplay { get; init; } = DaysDisplay;
+        [Wire("hours")] public IntlDurationTextStyle? Hours { get; init; } = Hours;
+        [Wire("hoursDisplay")] public DurationDisplay? HoursDisplay { get; init; } = HoursDisplay;
+        [Wire("minutes")] public IntlDurationTextStyle? Minutes { get; init; } = Minutes;
+        [Wire("minutesDisplay")] public DurationDisplay? MinutesDisplay { get; init; } = MinutesDisplay;
+        [Wire("seconds")] public IntlDurationTextStyle? Seconds { get; init; } = Seconds;
+        [Wire("secondsDisplay")] public DurationDisplay? SecondsDisplay { get; init; } = SecondsDisplay;
+        [Wire("milliseconds")] public IntlDurationFractionStyle? Milliseconds { get; init; } = Milliseconds;
+        [Wire("millisecondsDisplay")] public DurationDisplay? MillisecondsDisplay { get; init; } = MillisecondsDisplay;
+        [Wire("microseconds")] public IntlDurationFractionStyle? Microseconds { get; init; } = Microseconds;
+        [Wire("microsecondsDisplay")] public DurationDisplay? MicrosecondsDisplay { get; init; } = MicrosecondsDisplay;
+        [Wire("nanoseconds")] public IntlDurationFractionStyle? Nanoseconds { get; init; } = Nanoseconds;
+        [Wire("nanosecondsDisplay")] public DurationDisplay? NanosecondsDisplay { get; init; } = NanosecondsDisplay;
+        [Wire("fractionalDigits")] public Number? FractionalDigits { get; init; } = FractionalDigits;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DurationFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.DurationFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedDurationFormatOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("numberingSystem")] string NumberingSystem,
-        [property: Wire("style")] DurationFormatStyle Style,
-        [property: Wire("years")] LongShortNarrow? Years = null,
-        [property: Wire("yearsDisplay")] DurationDisplay? YearsDisplay = null,
-        [property: Wire("months")] LongShortNarrow? Months = null,
-        [property: Wire("monthsDisplay")] DurationDisplay? MonthsDisplay = null,
-        [property: Wire("weeks")] LongShortNarrow? Weeks = null,
-        [property: Wire("weeksDisplay")] DurationDisplay? WeeksDisplay = null,
-        [property: Wire("days")] LongShortNarrow? Days = null,
-        [property: Wire("daysDisplay")] DurationDisplay? DaysDisplay = null,
-        [property: Wire("hours")] IntlDurationTextStyle? Hours = null,
-        [property: Wire("hoursDisplay")] DurationDisplay? HoursDisplay = null,
-        [property: Wire("minutes")] IntlDurationTextStyle? Minutes = null,
-        [property: Wire("minutesDisplay")] DurationDisplay? MinutesDisplay = null,
-        [property: Wire("seconds")] IntlDurationTextStyle? Seconds = null,
-        [property: Wire("secondsDisplay")] DurationDisplay? SecondsDisplay = null,
-        [property: Wire("milliseconds")] IntlDurationFractionStyle? Milliseconds = null,
-        [property: Wire("millisecondsDisplay")] DurationDisplay? MillisecondsDisplay = null,
-        [property: Wire("microseconds")] IntlDurationFractionStyle? Microseconds = null,
-        [property: Wire("microsecondsDisplay")] DurationDisplay? MicrosecondsDisplay = null,
-        [property: Wire("nanoseconds")] IntlDurationFractionStyle? Nanoseconds = null,
-        [property: Wire("nanosecondsDisplay")] DurationDisplay? NanosecondsDisplay = null,
-        [property: Wire("fractionalDigits")] Number? FractionalDigits = null);
+    [Shape]
+    public class ResolvedDurationFormatOptions(
+        string Locale,
+        string NumberingSystem,
+        DurationFormatStyle Style,
+        LongShortNarrow? Years = null,
+        DurationDisplay? YearsDisplay = null,
+        LongShortNarrow? Months = null,
+        DurationDisplay? MonthsDisplay = null,
+        LongShortNarrow? Weeks = null,
+        DurationDisplay? WeeksDisplay = null,
+        LongShortNarrow? Days = null,
+        DurationDisplay? DaysDisplay = null,
+        IntlDurationTextStyle? Hours = null,
+        DurationDisplay? HoursDisplay = null,
+        IntlDurationTextStyle? Minutes = null,
+        DurationDisplay? MinutesDisplay = null,
+        IntlDurationTextStyle? Seconds = null,
+        DurationDisplay? SecondsDisplay = null,
+        IntlDurationFractionStyle? Milliseconds = null,
+        DurationDisplay? MillisecondsDisplay = null,
+        IntlDurationFractionStyle? Microseconds = null,
+        DurationDisplay? MicrosecondsDisplay = null,
+        IntlDurationFractionStyle? Nanoseconds = null,
+        DurationDisplay? NanosecondsDisplay = null,
+        Number? FractionalDigits = null)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("numberingSystem")] public string NumberingSystem { get; init; } = NumberingSystem;
+        [Wire("style")] public DurationFormatStyle Style { get; init; } = Style;
+        [Wire("years")] public LongShortNarrow? Years { get; init; } = Years;
+        [Wire("yearsDisplay")] public DurationDisplay? YearsDisplay { get; init; } = YearsDisplay;
+        [Wire("months")] public LongShortNarrow? Months { get; init; } = Months;
+        [Wire("monthsDisplay")] public DurationDisplay? MonthsDisplay { get; init; } = MonthsDisplay;
+        [Wire("weeks")] public LongShortNarrow? Weeks { get; init; } = Weeks;
+        [Wire("weeksDisplay")] public DurationDisplay? WeeksDisplay { get; init; } = WeeksDisplay;
+        [Wire("days")] public LongShortNarrow? Days { get; init; } = Days;
+        [Wire("daysDisplay")] public DurationDisplay? DaysDisplay { get; init; } = DaysDisplay;
+        [Wire("hours")] public IntlDurationTextStyle? Hours { get; init; } = Hours;
+        [Wire("hoursDisplay")] public DurationDisplay? HoursDisplay { get; init; } = HoursDisplay;
+        [Wire("minutes")] public IntlDurationTextStyle? Minutes { get; init; } = Minutes;
+        [Wire("minutesDisplay")] public DurationDisplay? MinutesDisplay { get; init; } = MinutesDisplay;
+        [Wire("seconds")] public IntlDurationTextStyle? Seconds { get; init; } = Seconds;
+        [Wire("secondsDisplay")] public DurationDisplay? SecondsDisplay { get; init; } = SecondsDisplay;
+        [Wire("milliseconds")] public IntlDurationFractionStyle? Milliseconds { get; init; } = Milliseconds;
+        [Wire("millisecondsDisplay")] public DurationDisplay? MillisecondsDisplay { get; init; } = MillisecondsDisplay;
+        [Wire("microseconds")] public IntlDurationFractionStyle? Microseconds { get; init; } = Microseconds;
+        [Wire("microsecondsDisplay")] public DurationDisplay? MicrosecondsDisplay { get; init; } = MicrosecondsDisplay;
+        [Wire("nanoseconds")] public IntlDurationFractionStyle? Nanoseconds { get; init; } = Nanoseconds;
+        [Wire("nanosecondsDisplay")] public DurationDisplay? NanosecondsDisplay { get; init; } = NanosecondsDisplay;
+        [Wire("fractionalDigits")] public Number? FractionalDigits { get; init; } = FractionalDigits;
+    }
 
     /// <summary>
     /// JavaScript duration-like input consumed by <c>Intl.DurationFormat</c>.
     /// This is not a global host; it models the object-shaped runtime input directly.
     /// <c>Intl.DurationFormat</c> 使用的 JavaScript duration 类输入；不是全局宿主，直接建模对象形状的运行时输入。
     /// </summary>
-    public record DurationInput(
-        [property: Wire("years")] Number? Years = null,
-        [property: Wire("months")] Number? Months = null,
-        [property: Wire("weeks")] Number? Weeks = null,
-        [property: Wire("days")] Number? Days = null,
-        [property: Wire("hours")] Number? Hours = null,
-        [property: Wire("minutes")] Number? Minutes = null,
-        [property: Wire("seconds")] Number? Seconds = null,
-        [property: Wire("milliseconds")] Number? Milliseconds = null,
-        [property: Wire("microseconds")] Number? Microseconds = null,
-        [property: Wire("nanoseconds")] Number? Nanoseconds = null);
+    [Shape]
+    public class DurationInput(
+        Number? Years = null,
+        Number? Months = null,
+        Number? Weeks = null,
+        Number? Days = null,
+        Number? Hours = null,
+        Number? Minutes = null,
+        Number? Seconds = null,
+        Number? Milliseconds = null,
+        Number? Microseconds = null,
+        Number? Nanoseconds = null)
+    {
+        [Wire("years")] public Number? Years { get; init; } = Years;
+        [Wire("months")] public Number? Months { get; init; } = Months;
+        [Wire("weeks")] public Number? Weeks { get; init; } = Weeks;
+        [Wire("days")] public Number? Days { get; init; } = Days;
+        [Wire("hours")] public Number? Hours { get; init; } = Hours;
+        [Wire("minutes")] public Number? Minutes { get; init; } = Minutes;
+        [Wire("seconds")] public Number? Seconds { get; init; } = Seconds;
+        [Wire("milliseconds")] public Number? Milliseconds { get; init; } = Milliseconds;
+        [Wire("microseconds")] public Number? Microseconds { get; init; } = Microseconds;
+        [Wire("nanoseconds")] public Number? Nanoseconds { get; init; } = Nanoseconds;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DurationFormat.prototype.formatToParts()</c>.
@@ -1818,19 +2025,31 @@ public static class Intl
     /// Configuration object for <c>Intl.ListFormat</c>.
     /// <c>Intl.ListFormat</c> 的配置对象。
     /// </summary>
-    public record ListFormatOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("type")] ListFormatType? Type = null,
-        [property: Wire("style")] LongShortNarrow? Style = null);
+    [Shape]
+    public class ListFormatOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        ListFormatType? Type = null,
+        LongShortNarrow? Style = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("type")] public ListFormatType? Type { get; init; } = Type;
+        [Wire("style")] public LongShortNarrow? Style { get; init; } = Style;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.ListFormat.prototype.resolvedOptions()</c>.
     /// <c>Intl.ListFormat.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedListFormatOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("type")] ListFormatType Type,
-        [property: Wire("style")] LongShortNarrow Style);
+    [Shape]
+    public class ResolvedListFormatOptions(
+        string Locale,
+        ListFormatType Type,
+        LongShortNarrow Style)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("type")] public ListFormatType Type { get; init; } = Type;
+        [Wire("style")] public LongShortNarrow Style { get; init; } = Style;
+    }
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.ListFormat</c> constructor host.
@@ -1909,7 +2128,7 @@ public static class Intl
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Wire("format")]
-        public extern string Format(params string[] list);
+        public extern string Format([Pack] params string[] list);
 
         /// <summary>
         /// Returns the localized list as JavaScript part records instead of a single concatenated string.
@@ -1924,7 +2143,7 @@ public static class Intl
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Wire("formatToParts")]
-        public extern Array<ListFormatPart> FormatToParts(params string[] list);
+        public extern Array<ListFormatPart> FormatToParts([Pack] params string[] list);
 
         /// <summary>Returns runtime-resolved list-format options. 返回运行时解析后的列表格式选项。</summary>
         [Wire("resolvedOptions")]
@@ -1951,40 +2170,73 @@ public static class Intl
     /// Configuration object for <c>Intl.PluralRules</c>.
     /// <c>Intl.PluralRules</c> 的配置对象。
     /// </summary>
-    public record PluralRulesOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("type")] PluralRulesType? Type = null,
-        [property: Wire("notation")] NumberFormatNotation? Notation = null,
-        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay = null,
-        [property: Wire("minimumIntegerDigits")] Number? MinimumIntegerDigits = null,
-        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits = null,
-        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits = null,
-        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits = null,
-        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits = null,
-        [property: Wire("roundingIncrement")] Number? RoundingIncrement = null,
-        [property: Wire("roundingMode")] RoundingMode? RoundingMode = null,
-        [property: Wire("roundingPriority")] RoundingPriority? RoundingPriority = null,
-        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay? TrailingZeroDisplay = null);
+    [Shape]
+    public class PluralRulesOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        PluralRulesType? Type = null,
+        NumberFormatNotation? Notation = null,
+        CompactDisplay? CompactDisplay = null,
+        Number? MinimumIntegerDigits = null,
+        Number? MinimumFractionDigits = null,
+        Number? MaximumFractionDigits = null,
+        Number? MinimumSignificantDigits = null,
+        Number? MaximumSignificantDigits = null,
+        Number? RoundingIncrement = null,
+        RoundingMode? RoundingMode = null,
+        RoundingPriority? RoundingPriority = null,
+        TrailingZeroDisplay? TrailingZeroDisplay = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("type")] public PluralRulesType? Type { get; init; } = Type;
+        [Wire("notation")] public NumberFormatNotation? Notation { get; init; } = Notation;
+        [Wire("compactDisplay")] public CompactDisplay? CompactDisplay { get; init; } = CompactDisplay;
+        [Wire("minimumIntegerDigits")] public Number? MinimumIntegerDigits { get; init; } = MinimumIntegerDigits;
+        [Wire("minimumFractionDigits")] public Number? MinimumFractionDigits { get; init; } = MinimumFractionDigits;
+        [Wire("maximumFractionDigits")] public Number? MaximumFractionDigits { get; init; } = MaximumFractionDigits;
+        [Wire("minimumSignificantDigits")] public Number? MinimumSignificantDigits { get; init; } = MinimumSignificantDigits;
+        [Wire("maximumSignificantDigits")] public Number? MaximumSignificantDigits { get; init; } = MaximumSignificantDigits;
+        [Wire("roundingIncrement")] public Number? RoundingIncrement { get; init; } = RoundingIncrement;
+        [Wire("roundingMode")] public RoundingMode? RoundingMode { get; init; } = RoundingMode;
+        [Wire("roundingPriority")] public RoundingPriority? RoundingPriority { get; init; } = RoundingPriority;
+        [Wire("trailingZeroDisplay")] public TrailingZeroDisplay? TrailingZeroDisplay { get; init; } = TrailingZeroDisplay;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.PluralRules.prototype.resolvedOptions()</c>.
     /// <c>Intl.PluralRules.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedPluralRulesOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("type")] PluralRulesType Type,
-        [property: Wire("notation")] NumberFormatNotation Notation,
-        [property: Wire("compactDisplay")] CompactDisplay? CompactDisplay,
-        [property: Wire("pluralCategories")] string[] PluralCategories,
-        [property: Wire("minimumIntegerDigits")] Number MinimumIntegerDigits,
-        [property: Wire("minimumFractionDigits")] Number? MinimumFractionDigits,
-        [property: Wire("maximumFractionDigits")] Number? MaximumFractionDigits,
-        [property: Wire("minimumSignificantDigits")] Number? MinimumSignificantDigits,
-        [property: Wire("maximumSignificantDigits")] Number? MaximumSignificantDigits,
-        [property: Wire("roundingIncrement")] Number RoundingIncrement,
-        [property: Wire("roundingMode")] RoundingMode RoundingMode,
-        [property: Wire("roundingPriority")] RoundingPriority RoundingPriority,
-        [property: Wire("trailingZeroDisplay")] TrailingZeroDisplay TrailingZeroDisplay);
+    [Shape]
+    public class ResolvedPluralRulesOptions(
+        string Locale,
+        PluralRulesType Type,
+        NumberFormatNotation Notation,
+        CompactDisplay? CompactDisplay,
+        string[] PluralCategories,
+        Number MinimumIntegerDigits,
+        Number? MinimumFractionDigits,
+        Number? MaximumFractionDigits,
+        Number? MinimumSignificantDigits,
+        Number? MaximumSignificantDigits,
+        Number RoundingIncrement,
+        RoundingMode RoundingMode,
+        RoundingPriority RoundingPriority,
+        TrailingZeroDisplay TrailingZeroDisplay)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("type")] public PluralRulesType Type { get; init; } = Type;
+        [Wire("notation")] public NumberFormatNotation Notation { get; init; } = Notation;
+        [Wire("compactDisplay")] public CompactDisplay? CompactDisplay { get; init; } = CompactDisplay;
+        [Wire("pluralCategories")] public string[] PluralCategories { get; init; } = PluralCategories;
+        [Wire("minimumIntegerDigits")] public Number MinimumIntegerDigits { get; init; } = MinimumIntegerDigits;
+        [Wire("minimumFractionDigits")] public Number? MinimumFractionDigits { get; init; } = MinimumFractionDigits;
+        [Wire("maximumFractionDigits")] public Number? MaximumFractionDigits { get; init; } = MaximumFractionDigits;
+        [Wire("minimumSignificantDigits")] public Number? MinimumSignificantDigits { get; init; } = MinimumSignificantDigits;
+        [Wire("maximumSignificantDigits")] public Number? MaximumSignificantDigits { get; init; } = MaximumSignificantDigits;
+        [Wire("roundingIncrement")] public Number RoundingIncrement { get; init; } = RoundingIncrement;
+        [Wire("roundingMode")] public RoundingMode RoundingMode { get; init; } = RoundingMode;
+        [Wire("roundingPriority")] public RoundingPriority RoundingPriority { get; init; } = RoundingPriority;
+        [Wire("trailingZeroDisplay")] public TrailingZeroDisplay TrailingZeroDisplay { get; init; } = TrailingZeroDisplay;
+    }
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.PluralRules</c> constructor host.
@@ -2153,23 +2405,39 @@ public static class Intl
     /// Configuration object for <c>Intl.DisplayNames</c>.
     /// <c>Intl.DisplayNames</c> 的配置对象。
     /// </summary>
-    public record DisplayNamesOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("style")] LongShortNarrow? Style = null,
-        [property: Wire("type")] DisplayNamesType? Type = null,
-        [property: Wire("fallback")] DisplayNamesFallback? Fallback = null,
-        [property: Wire("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
+    [Shape]
+    public class DisplayNamesOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        LongShortNarrow? Style = null,
+        DisplayNamesType? Type = null,
+        DisplayNamesFallback? Fallback = null,
+        DisplayNamesLanguageDisplay? LanguageDisplay = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("style")] public LongShortNarrow? Style { get; init; } = Style;
+        [Wire("type")] public DisplayNamesType? Type { get; init; } = Type;
+        [Wire("fallback")] public DisplayNamesFallback? Fallback { get; init; } = Fallback;
+        [Wire("languageDisplay")] public DisplayNamesLanguageDisplay? LanguageDisplay { get; init; } = LanguageDisplay;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.DisplayNames.prototype.resolvedOptions()</c>.
     /// <c>Intl.DisplayNames.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedDisplayNamesOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("style")] LongShortNarrow Style,
-        [property: Wire("type")] DisplayNamesType Type,
-        [property: Wire("fallback")] DisplayNamesFallback Fallback,
-        [property: Wire("languageDisplay")] DisplayNamesLanguageDisplay? LanguageDisplay = null);
+    [Shape]
+    public class ResolvedDisplayNamesOptions(
+        string Locale,
+        LongShortNarrow Style,
+        DisplayNamesType Type,
+        DisplayNamesFallback Fallback,
+        DisplayNamesLanguageDisplay? LanguageDisplay = null)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("style")] public LongShortNarrow Style { get; init; } = Style;
+        [Wire("type")] public DisplayNamesType Type { get; init; } = Type;
+        [Wire("fallback")] public DisplayNamesFallback Fallback { get; init; } = Fallback;
+        [Wire("languageDisplay")] public DisplayNamesLanguageDisplay? LanguageDisplay { get; init; } = LanguageDisplay;
+    }
 
     /// <summary>
     /// Projection of JavaScript's <c>Intl.DisplayNames</c> constructor host.
@@ -2263,17 +2531,27 @@ public static class Intl
     /// Configuration object for <c>Intl.Segmenter</c>.
     /// <c>Intl.Segmenter</c> 的配置对象。
     /// </summary>
-    public record SegmenterOptions(
-        [property: Wire("localeMatcher")] LocaleMatcher? LocaleMatcher = null,
-        [property: Wire("granularity")] SegmenterGranularity? Granularity = null);
+    [Shape]
+    public class SegmenterOptions(
+        LocaleMatcher? LocaleMatcher = null,
+        SegmenterGranularity? Granularity = null)
+    {
+        [Wire("localeMatcher")] public LocaleMatcher? LocaleMatcher { get; init; } = LocaleMatcher;
+        [Wire("granularity")] public SegmenterGranularity? Granularity { get; init; } = Granularity;
+    }
 
     /// <summary>
     /// JavaScript object shape returned by <c>Intl.Segmenter.prototype.resolvedOptions()</c>.
     /// <c>Intl.Segmenter.prototype.resolvedOptions()</c> 返回的 JavaScript 对象形状。
     /// </summary>
-    public record ResolvedSegmenterOptions(
-        [property: Wire("locale")] string Locale,
-        [property: Wire("granularity")] SegmenterGranularity Granularity);
+    [Shape]
+    public class ResolvedSegmenterOptions(
+        string Locale,
+        SegmenterGranularity Granularity)
+    {
+        [Wire("locale")] public string Locale { get; init; } = Locale;
+        [Wire("granularity")] public SegmenterGranularity Granularity { get; init; } = Granularity;
+    }
 
     /// <summary>
     /// JavaScript object shape produced while iterating <c>Intl.Segmenter</c> results.

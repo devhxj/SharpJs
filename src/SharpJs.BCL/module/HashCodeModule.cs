@@ -53,11 +53,11 @@ internal static class HashCodeModule
         var item = RuntimeModule.Deref(value);
         if (JsRuntime.IsNullish(item)) return 0;
         if (CollectionModule.IsFunction(item)) return DelegateModule.FunctionHash(item!);
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(item, "$hashCode")))
-            return JsRuntime.IntegerValue(JsRuntime.InvokeMethod0(item, "$hashCode"));
+        if (MetadataModule.Method(item, "$hashCode") is { } hash)
+            return JsRuntime.IntegerValue(JsRuntime.Apply0(hash, item));
         if (RuntimeModule.IsBox(item))
         {
-            tag = JsRuntime.GetText(item, "$type");
+            tag = MetadataModule.Read(item).TypeName;
             item = RuntimeModule.ReadBox(item);
         }
         // Boolean 在 JS 边界也可能是 true/false。CIL 的 i4 散列必须始终返回数字。
@@ -65,7 +65,7 @@ internal static class HashCodeModule
         if (JsRuntime.Equal(tag, "System.Guid")) return GuidHash(JsRuntime.ObjectText(item));
         if (JsRuntime.Equal(tag, "System.Decimal")) return DecimalHash(item);
         var kind = JsRuntime.TypeOf(item);
-        if (JsRuntime.Equal(kind, "bigint")) return WideHash(item);
+        if (NumericModule.IntegerWidth(tag) == 64 || JsRuntime.Equal(kind, "bigint")) return WideHash(item);
         if (JsRuntime.Equal(kind, "number"))
         {
             var number = JsRuntime.ToNumber(item);
@@ -79,13 +79,13 @@ internal static class HashCodeModule
         {
             // 第一个值字段或非空引用决定散列。空 Nullable<T> 仍是值字段，不能继续调用 V。
             var fields = RuntimeModule.ClosedArguments(tag);
-            var key = JsRuntime.Get(item, "$key");
+            var key = JsRuntime.Get(item, CarrierKeys.Key);
             return JsRuntime.IsNotNullish(key) || RuntimeModule.OptionalField(fields[0]) ? ValueHash(RuntimeModule.ValueArgument(key), RuntimeModule.FieldType(fields[0])) :
-                ValueHash(RuntimeModule.ValueArgument(JsRuntime.Get(item, "$value")), RuntimeModule.FieldType(fields[1]));
+                ValueHash(RuntimeModule.ValueArgument(JsRuntime.Get(item, CarrierKeys.Value)), RuntimeModule.FieldType(fields[1]));
         }
-        if (JsRuntime.IsTuple(item)) return TupleHash(item);
+        if (MetadataModule.Read(item).Tuple) return TupleHash(item);
         // 空结构体没有可读字段。调用 ToString 既有副作用，也不能保证等值同散列。
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(item, "$clone"))) return TextHash(JsRuntime.GetText(item, "$type"));
+        if (JsRuntime.IsNotNullish(MetadataModule.Read(item).Copy)) return TextHash(MetadataModule.Read(item).TypeName);
         return RuntimeModule.IdentityHash(item!);
     }
 
@@ -100,7 +100,7 @@ internal static class HashCodeModule
         if (count == TupleLayout.Width)
         {
             var rest = JsRuntime.GetIndex(items, --count);
-            if (JsRuntime.IsTuple(rest)) result = TupleHash(rest);
+            if (MetadataModule.Read(rest).Tuple) result = TupleHash(rest);
         }
         for (int i = start; i < count; i++)
             result = result * 31 + ValueHash(ValueTupleModule.TupleReceiver(tuple, i), types[i]);

@@ -23,6 +23,15 @@ internal static partial class ExceptionModule
     public static void LeaveHandler(object? frame)
         => _activeHandler = JsRuntime.Get(frame, "outer");
 
+    /// <summary>挂起时 LeaveHandler 退出本次调用的所有处理器。恢复时保留内部嵌套，
+    /// 将最外帧接到此刻的调用方，避免后续退出时重新激活已结束的调用。</summary>
+    [Jazor(Op.Import, RuntimeOp.HandlerResume)]
+    public static void ResumeHandlers(object? first, object? last)
+    {
+        JsRuntime.Set(first, "outer", _activeHandler);
+        _activeHandler = last;
+    }
+
     private static int SelectClause(object? frame, object? error)
     {
         // Filters run outside the original search. A nested throw in the predicate

@@ -50,7 +50,7 @@ internal sealed partial class ILAstTranslation
                     check = call;
                 }
             }
-            combine ??= FindCombineBinding(inst);
+            combine ??= FindCombineBinding(inst, check);
             if (check == null || combine == null) throw new Rejected(inst, "missing short circuit binding");
             var origin = owner.Origin(inst);
             var left = owner.Snapshot(Read(inst.Left, prefix), prefix, "conditional operator");
@@ -63,16 +63,25 @@ internal sealed partial class ILAstTranslation
         // UserDefinedLogicTransform keeps the condition range on the logic node
         // and removes the bitwise call node. Recover that call through its
         // preserved operands instead of restricting lookup to the node range.
-        private BoundCall? FindCombineBinding(IL.UserDefinedLogicOperator inst)
+        private BoundCall? FindCombineBinding(IL.UserDefinedLogicOperator inst, BoundCall? check)
         {
             var left = RangeOf(inst.Left);
             var right = RangeOf(inst.Right);
+            // ILSpy 可以在合并后将左侧临时量替换为其初值。此时新读取与旧 ldloc 范围不重合，
+            // 仍可用同一真值测试的原始变量身份核实左侧。右侧仍须独立匹配，避免串用另一个短路点。
+            IL.ILVariable? tested = null;
+            foreach (var (node, range) in owner.source.OriginalRanges)
+                if (node is IL.Call { Arguments: [IL.LdLoc read] } &&
+                    owner.Sites.TryGetValue(range.Start, out var test) && test is [var binding] &&
+                    ReferenceEquals(binding, check))
+                    tested = read.Variable;
             BoundCall? combine = null;
             foreach (var (node, range) in owner.source.OriginalRanges)
             {
                 if (node is not IL.CallInstruction call || call.Arguments.Count != 2 ||
                     !call.Method.Equals(inst.Method) ||
-                    !Matches(call.Arguments[0], inst.Left, left) ||
+                    !(call.Arguments[0] is IL.LdLoc input && input.Variable == tested ||
+                        Matches(call.Arguments[0], inst.Left, left)) ||
                     !Matches(call.Arguments[1], inst.Right, right) ||
                     !owner.Sites.TryGetValue(range.Start, out var site) ||
                     site is not [BoundCall bound] || bound.Arity != 2) continue;
@@ -217,17 +226,14 @@ internal sealed partial class ILAstTranslation
 
         private ILInstruction Update(IL.CompoundAssignmentInstruction inst, List<StLoc> prefix)
         {
-            // A postfix update of a local has no original stobj. ILSpy
-            // creates an ldloca over the old ldloc range and keeps the
-            // operator's range on the compound assignment itself.
-            if (inst.Target is IL.LdLoca target &&
-                owner.Site(target) is [BoundLoadLocal { Type: StackType.Int32 } local] &&
-                target.Variable.Index == local.Index && owner.Site(inst) is [BoundBinary { Type: StackType.Int32 } binary])
+            // ILSpy 用原 ldloc 或 ldarg 的位置合成 ldloca。它选择赋值目标，变量本身不是引用单元。
+            // 在右侧可能通过 ref 改写同一位置前先保存旧值。
+            if (inst.Target is IL.LdLoca target && owner.Site(target) is [BoundLoadLocal or BoundLoadArg])
             {
                 var variable = owner.Variable(target.Variable);
                 var position = owner.Origin(inst);
-                var previous = owner.Snapshot(new LdLoc(variable, owner.Origin(target)), prefix, "postfix local");
-                var assigned = Operation(binary, position, previous, Read(inst.Value, prefix));
+                var previous = owner.Snapshot(new LdLoc(variable, owner.Origin(target)), prefix, "compound local");
+                var assigned = ComputeUpdate(inst, inst, previous, prefix);
                 prefix.Add(new StLoc(variable, assigned, position));
                 return inst.EvalMode == IL.CompoundEvalMode.EvaluatesToNewValue
                     ? new LdLoc(variable, position) : new LdLoc(previous.Variable, previous.Origin);
@@ -239,7 +245,6 @@ internal sealed partial class ILAstTranslation
                 update = sites.Updates.Values.FirstOrDefault(u => !u.Operator.ILRangeIsEmpty &&
                     u.Operator.StartILOffset == inst.StartILOffset && u.Operator.EndILOffset == inst.EndILOffset);
             if (update == null || owner.Site(update.Load) is not [var load] || owner.Site(update.Store) is not [var store] ||
-                owner.Site(update.Operator) is not [BoundBinary or BoundCall] ops ||
                 owner.projection.Omitted.Contains(load) || owner.projection.Omitted.Contains(store))
                 throw new Rejected(inst, "compound assignment lost verified operation");
             IL.ILInstruction[] operands = (load, store, inst.Target) switch
@@ -254,14 +259,21 @@ internal sealed partial class ILAstTranslation
                 (BoundCall, BoundCall, IL.CallInstruction getter) => [.. getter.Arguments],
                 _ => throw new Rejected(inst, "compound assignment to unsupported storage")
             };
-            if (operands.Length != load.OperandCount || store.OperandCount != operands.Length + 1 ||
-                ops[0].OperandCount is not (1 or 2)) throw new Rejected(inst, "compound assignment arity mismatch");
+            if (operands.Length != load.OperandCount || store.OperandCount != operands.Length + 1)
+                throw new Rejected(inst, "compound assignment arity mismatch");
             // Freeze receiver and indices before the getter. The getter can
             // throw, and the RHS can mutate the same object or reference.
             var address = new ILInstruction[operands.Length];
             for (int i = 0; i < operands.Length; i++)
             {
                 var value = Read(operands[i], prefix);
+                // ILSpy 可将按值读字段和按地址写字段合并到同一个合成 ldloca。
+                // 此时读写双方借用同一结构体，不能把写入方的接收者解释成带 get() 的引用单元。
+                if (i == 0 && value is LdLoc { IsAddress: true, ResultType: StackType.ValueType })
+                {
+                    load = load.WithValueReceiver() ?? load;
+                    store = store.WithValueReceiver() ?? store;
+                }
                 // A read of the same unaliased local can be used twice. No
                 // user code can replace the reference during the getter.
                 address[i] = value is Instruction { Operation: BoundMakeRef { Target: IrThisReferenceTarget } } ? value :
@@ -272,8 +284,7 @@ internal sealed partial class ILAstTranslation
             }
             var old = owner.Snapshot(Operation(load, owner.Origin(update.Load), [.. address]), prefix, "compound load");
             var origin = owner.Origin(update.Operator);
-            ILInstruction next = ops[0].OperandCount == 1 ? Operation(ops[0], origin, old)
-                : Operation(ops[0], origin, old, Read(inst.Value, prefix));
+            var next = ComputeUpdate(inst, update.Operator, old, prefix);
             if (update.Conversion is { } conversion)
             {
                 if (owner.Site(conversion) is not [BoundConv conv]) throw new Rejected(inst, "missing narrowing conversion");
@@ -286,6 +297,22 @@ internal sealed partial class ILAstTranslation
             prefix.Add(new StLoc(null, Operation(store, write,
                 [.. address.Select(a => a is LdLoc local ? new LdLoc(local.Variable, a.Origin) : a), next]), write));
             return inst.Parent is IL.Block ? Constant(0, StackType.Int32, origin) : result;
+        }
+
+        // 运算可以是动态绑定，读写位置仍由静态字段、属性、数组或托管引用的站点确定。
+        private ILInstruction ComputeUpdate(IL.CompoundAssignmentInstruction inst, IL.ILInstruction operation,
+            LdLoc old, List<StLoc> prefix)
+        {
+            if (inst is IL.DynamicCompoundAssign dynamicUpdate) return DynamicUpdate(dynamicUpdate, old, prefix);
+            if (owner.Site(operation) is not [BoundBinary or BoundCall] ops)
+                throw new Rejected(inst, "compound assignment lost verified operator");
+            var origin = owner.Origin(operation);
+            return ops[0].OperandCount switch
+            {
+                1 => Operation(ops[0], origin, old),
+                2 => Operation(ops[0], origin, old, Read(inst.Value, prefix)),
+                _ => throw new Rejected(inst, "compound assignment operator arity mismatch")
+            };
         }
     }
 }

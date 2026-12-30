@@ -67,6 +67,7 @@ public abstract partial class BigInt
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// C# 便利重载，用于仅传格式化选项并省略前置 locale 参数。
     /// </summary>
+    [Snippet("__arg1.toLocaleString(void 0, __arg2)")]
     [Wire("toLocaleString")]
     public extern string ToLocaleString(Intl.NumberFormatOptions options);
 

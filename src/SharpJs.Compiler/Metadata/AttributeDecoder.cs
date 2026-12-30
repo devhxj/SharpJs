@@ -108,8 +108,9 @@ internal sealed class AttributeTypes(LoadedAssembly assembly, TypeNameFormatter 
     public TypeInfo GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte kind) =>
         formatter.GetTypeFromReference(reader, handle, kind);
     public TypeInfo GetSZArrayType(TypeInfo element) => formatter.GetSZArrayType(element);
-    public TypeInfo GetSystemType() => new("System.Type", TypeSource.Other);
-    public bool IsSystemType(TypeInfo type) => type.Display == "System.Type";
+    public TypeInfo GetSystemType() => new(typeof(Type).FullName!, TypeSource.Other);
+    public bool IsSystemType(TypeInfo type) => type.Display == typeof(Type).FullName &&
+        (type.Source == TypeSource.Other || FrameworkAssembly.IsCoreScope(type));
 
     public TypeInfo GetTypeFromSerializedName(string name)
     {
@@ -125,6 +126,9 @@ internal sealed class AttributeTypes(LoadedAssembly assembly, TypeNameFormatter 
     public PrimitiveTypeCode GetUnderlyingEnumType(TypeInfo type)
     {
         // 猜测枚举宽度会让后面的字符串和命名参数错位。缺少定义时整条特性不可用。
+        // 命名实参的枚举类型以程序集限定名编码，构造器实参则来自已解码的 TypeDef 或 TypeRef。
+        if (type.Source == TypeSource.Other)
+            type = formatter.SerializedEnum(assembly, type.Display) ?? throw new BadImageFormatException();
         if (formatter.EnumStorage(type) is { } storage &&
             PrimitiveSignature.Code(storage.Display) is >= PrimitiveTypeCode.SByte and <= PrimitiveTypeCode.UInt64 and var code)
             return code;

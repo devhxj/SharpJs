@@ -2,15 +2,18 @@
   <PropertyGroup>
     <RootNamespace>SharpJs.BCL</RootNamespace>
     <AssemblyName>SharpJs.BCL</AssemblyName>
+    <!-- 主版本声明契约代际，次版本只允许向后兼容的增量。重编和补丁不改变声明身份。 -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <!-- These method bodies are compiler inputs. Keep local names available
          when NuGet copies the assembly without a sidecar Portable PDB. -->
     <DebugType>embedded</DebugType>
-    <DefineConstants>$(DefineConstants);SHARPJS_BCL</DefineConstants>
     <!-- JS 宿主回调取静态方法的托管函数指针，避免为每个游标构造 CLR 委托。 -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>Self-hosted BCL and CIL implementations compiled on demand from C# modules.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <!-- 声明、索引和 ILAst 引用同一组内部类型。业务编译只引用 SharpJs.Web。 -->
+    <InternalsVisibleTo Include="SharpJs.Compiler" />
     <InternalsVisibleTo Include="SharpJs.BCL.Generator" />
     <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
     <ProjectReference Include="..\SharpJs.Web\SharpJs.Web.csproj" />

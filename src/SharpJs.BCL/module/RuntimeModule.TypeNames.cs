@@ -5,8 +5,7 @@ namespace SharpJs.BCL;
 
 internal static partial class RuntimeModule
 {
-    // Closed tags use IL signature names. Only commas at depth one
-    // separate arguments. Rectangular arrays also contain commas.
+    // 闭合标签已递归使用运行时类型名。仅最外层的逗号分隔实参，多维数组和嵌套泛型也可含逗号。
     internal static Array<string> ClosedArguments(string tag)
     {
         var result = new Array<string>();
@@ -33,7 +32,7 @@ internal static partial class RuntimeModule
         JsRuntime.StartsWith(type, "System.Nullable<") && JsRuntime.EndsWith(type, ">");
 
     internal static string FieldType(string type) =>
-        ArrayModule.CanonicalElement(OptionalField(type) ? ClosedArguments(type)[0] : type);
+        OptionalField(type) ? ClosedArguments(type)[0] : type;
 
     /// <summary>从闭合键值对的元素标签取得两个字段的比较标签。标签按签名语法分隔，保留嵌套参数和数组。</summary>
     internal static Array<string> PairTypes(string tag)

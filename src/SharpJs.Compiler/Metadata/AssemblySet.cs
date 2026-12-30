@@ -1,5 +1,4 @@
 using System.Reflection.Metadata;
-using System.Runtime.InteropServices;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -22,11 +21,8 @@ public sealed class AssemblySet : IDisposable
     private AssemblySet(IEnumerable<string> searchDirectories) =>
         _searchDirectories = searchDirectories.Distinct(ModuleOutputPath.Comparer).ToArray();
 
-    /// <summary>Directory of the shared framework hosting the current process; lets framework references resolve to real IL.</summary>
-    public static string FrameworkDirectory => RuntimeEnvironment.GetRuntimeDirectory();
-
     /// <summary>打开入口映像。元数据解析和 ILSpy 共用调用方指定的依赖目录，按传入顺序查找。</summary>
-    /// <remarks>调用方决定是否加入入口目录和共享框架。释放集合时统一关闭已登记和仅供类型系统借用的 PE。</remarks>
+    /// <remarks>调用方提供入口及依赖目录，解析器不会追加编译进程的运行时目录。释放集合时统一关闭已登记和仅供类型系统借用的 PE。</remarks>
     public static AssemblySet Open(string mainPath, IEnumerable<string>? searchDirectories = null)
     {
         var set = new AssemblySet(searchDirectories ?? []);
@@ -82,6 +78,7 @@ public sealed class AssemblySet : IDisposable
     private LoadedAssembly Register(LoadedAssembly loaded)
     {
         if (Find(loaded.Name) is { } existing) return existing;
+        loaded.EntryAssemblyName = _assemblies.Count == 0 ? loaded.Name : Main.Name;
         _byName.Add(loaded.Name, _assemblies.Count);
         _byReader.Add(loaded.Metadata, loaded);
         _assemblies.Add(loaded);
@@ -90,7 +87,7 @@ public sealed class AssemblySet : IDisposable
 
     private static bool Matches(LoadedAssembly image, string? name, byte[]? token) => name == null ||
         StringComparer.OrdinalIgnoreCase.Equals(name, image.Name) &&
-        (token is not { Length: > 0 } || image.PublicKeyToken.SequenceEqual(token));
+        (token == null || image.PublicKeyToken.SequenceEqual(token));
 
     public LoadedAssembly? ResolveAssembly(MetadataReader from, AssemblyReferenceHandle handle)
     {
@@ -100,7 +97,7 @@ public sealed class AssemblySet : IDisposable
         if (_resolvedAssemblies.TryGetValue(key, out var cached)) return cached;
         var reference = from.GetAssemblyReference(handle);
         var name = from.GetString(reference.Name);
-        var token = reference.PublicKeyOrToken.IsNil ? null : reference.GetAssemblyName().GetPublicKeyToken();
+        var token = reference.PublicKeyOrToken.IsNil ? [] : reference.GetAssemblyName().GetPublicKeyToken();
         if (ResolveImage(name, token) is not { } resolved) return null;
         return _resolvedAssemblies[key] = Register(resolved);
     }

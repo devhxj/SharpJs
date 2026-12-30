@@ -112,7 +112,7 @@ internal sealed class MemberContext(LoadedAssembly assembly, TypeDefinitionHandl
         var member = Metadata.GetMemberReference((MemberReferenceHandle)handle);
         var parent = Parent(member.Parent);
         return new(parent, Metadata.GetString(member.Name),
-            member.DecodeFieldSignature(Formatter, new(parent.Args, [])), default);
+            member.DecodeFieldSignature(Formatter, new(parent.Args, [])), default, member);
     }
 }
 
@@ -137,15 +137,18 @@ internal readonly record struct RawCall(TypeInfo Parent, string Name, MethodSign
         !Context.IsEmpty && Member is { } member ? member.DecodeMethodSignature(formatter, Instantiation.Empty) : Signature;
 
     internal MethodDefinitionHandle? Resolve(LoadedAssembly assembly, TypeDefinitionHandle owner, TypeNameFormatter formatter) =>
-        Definition.IsNil ? assembly.FindMethod(owner, Name, Naming.MethodSignatureText(Declaration(formatter), Name),
+        Definition.IsNil ? assembly.FindMethod(owner, Name, Declaration(formatter),
             Member.HasValue ? Instantiation.Empty : Context, formatter) : Definition;
 }
 
 /// <summary>按声明类型实例化后的字段。读取、写入和取址共享同一成员身份。</summary>
-internal readonly record struct FieldSite(TypeInfo Parent, string Name, TypeInfo Type, FieldDefinitionHandle Definition)
+internal readonly record struct FieldSite(TypeInfo Parent, string Name, TypeInfo Type, FieldDefinitionHandle Definition,
+    MemberReference? Member = null)
 {
     internal Instantiation Context => new(Parent.Args, []);
 
     internal FieldDefinitionHandle? Resolve(LoadedAssembly assembly, TypeDefinitionHandle owner, TypeNameFormatter formatter) =>
-        Definition.IsNil ? assembly.FindField(owner, Name, Type.Display, formatter, Context) : Definition;
+        Definition.IsNil ? assembly.FindField(owner, Name,
+            !Context.IsEmpty && Member is { } member ? member.DecodeFieldSignature(formatter, Instantiation.Empty) : Type,
+            formatter, Member.HasValue ? Instantiation.Empty : Context) : Definition;
 }

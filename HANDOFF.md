@@ -1,10 +1,22 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## SDK、测试和维护入口
+
+2026-12-30，基于 `09ba8f1`。正式项目使用 [SharpJs.Sdk](docs/SDK.md)。[SharpJs.targets](src/SharpJs.Sdk/build/SharpJs.targets) 将工程选择的实现目录、NuGet 资产、目标框架、RID 和模块项交给 [CompileModules](src/SharpJs.Sdk/CompileModules.cs)，直接在 MSBuild 内运行。编译器不推测宿主运行时。对照测试使用 [TestRuntime](tests/Infrastructure/TestRuntime.cs) 指向实际运行参考代码的 CoreCLR。[测试 CLI](tests/SharpJs.Cli/) 保留 IL、可达闭包和发射复现。[SharpJs.Manifest](scripts/SharpJs.Manifest/) 独立生成签名和绑定骨架。两者均不进入 SDK 包。
+
+在 Linux x64 上使用 SDK 11.0.101 和 CoreCLR 11.0.1 构建。已在隔离缓存中只从本地包源还原两个包，验证包含空格的目录、顶层等待、增量跳过、删除后重建、源码映射、分析器检查和 `dotnet clean`。普通发布和跳过构建的发布都保留模块目录，排除用户文件与缓存清单。循环依赖报 `SJS0013`，先前脚本与摘要未变。对应[集成测试](tests/SharpJs.Compiler.Tests/SdkIntegrationTests.cs)和[本地示例](samples/Greetings/Greetings.csproj)，没有向外部推送包。独立部署的 Release 编译器配合当前源码重建的 Debug Web 与 BCL，Node 26.15.1 执行发布模块，整数除法、无符号返回和字符入站分别得到 `-2`、`4294967295`、`66`。
+
+## 白名单优化与评审修复
+
+2026-12-30，基于 `09ba8f1`。白名单优化是通用 ILAst 变换之后的固定编译阶段。所有入口使用同一管线。优化范围由编译器外部的 [BCL 模块](src/SharpJs.BCL/module/)逐步增加声明，生成器构建索引，优化器核对目标身份、签名和实际行为。[新增重载的回归](tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)验证既有规则保持生效、新重载单独命中、相邻重载保留实现，并核对脚本字节数、声明和最终依赖。
+
+评审条目和对应回归见[修复记录](docs/AUDIT-REMEDIATION.md)。以下各节保留历史构建的试验条件和测量值。早期的优化配置对照只适用于当时版本，当前复验以[路线图命令](ROADMAP.md#复现与验证命令)为准。
+
 ## 统一自举模块
 
 2026-12-29，基于 `aa6dfd6`。本轮在 Linux x64 使用 SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Roslyn 5.13.0、LibNode 26.3.28 和 Node 26.15.1。执行[路线图复验命令](ROADMAP.md#复现与验证命令)，本地输出在 `out/values/bcl-final/`。下方各节保留当时的验证范围和数据。
 
-[SharpJs.BCL](src/SharpJs.BCL/module/) 按职责承载自举方法和 CIL 操作。内部契约位于 [Contracts](src/SharpJs.BCL/Contracts/)，只有生成器与内部测试获得友元访问。[生成器](src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)记录 51 个模块、47 个类型、701 条成员声明、170 个操作、12 个优化候选及 2 个排除项。模块路径、导出名和实现方法令牌由声明方决定。业务入口的引用图保持不变。部署时应保留入口和 `bcl/` 下实际导入的相对目录。
+[SharpJs.BCL](src/SharpJs.BCL/module/) 按职责承载自举方法和 CIL 操作。内部契约位于 [Contracts](src/SharpJs.BCL/Contracts/)，只有编译器、生成器与内部测试获得友元访问。[生成器](src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)记录 51 个模块、47 个类型、701 条成员声明、170 个操作、12 个优化候选及 2 个排除项。模块路径、导出名和实现方法令牌由声明方决定。业务入口的引用图保持不变。部署时应保留入口和 `bcl/` 下实际导入的相对目录。
 
 [模块测试](tests/SharpJs.Compiler.Tests/BootstrapModuleTests.cs)验证同一私有方法可同时承载成员和指令操作，导入重名时共享状态，跨模块回调时保留辅助类型，带顶层 await 的环报错。[模块链接测试](tests/SharpJs.Compiler.Tests/M12ModuleLinkTests.cs)检查跨文件递归的保留与裁剪，以及仅为求值而保留的导入。[查询](tests/conformance/language/linq/QuerySingle.cs)和[迭代器](tests/conformance/language/async-iterators/IteratorCompletion.cs)另行验证游标、副作用和清理顺序。
 
@@ -54,7 +66,7 @@ function Nested() {
 }
 ```
 
-**接口与边界。** 内部 `JazorAttribute` 的 `PassEqualityType`、`PassKeyType`、`ReferenceArrayEquality` 和 `PassOutDefault` 由声明生成器验证。元组布局包含复制、可空和散列范围。编译器和自举模块需一起构建。未增加业务特性。同步迭代器的原生恢复仍限于可验证的静态非泛型入口和受支持的参数。清理调用无法关联到唯一原方法时仍有诊断。[任务回归](tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)覆盖普通任务包装、默认值和取消回调，尚未接入 `IValueTaskSource` 或阻塞式等待。
+**接口与边界。** 内部 `JazorAttribute` 的 `Context`、`ComparisonType`、`Compare`、`Comparer` 和 `OutDefault` 由声明生成器验证。元组布局包含复制、可空和散列范围。编译器和自举模块需一起构建。未增加业务特性。同步迭代器的原生恢复仍限于可验证的静态非泛型入口和受支持的参数。清理调用无法关联到唯一原方法时仍有诊断。[任务回归](tests/SharpJs.Compiler.Tests/Translation/SuspensionTests.cs)覆盖普通任务包装、默认值和取消回调，尚未接入 `IValueTaskSource` 或阻塞式等待。
 
 | 检查 | 结果 |
 | --- | --- |
@@ -227,9 +239,9 @@ function ViaGeneric__G_System_2EDayOfWeek(value) {
 
 ## 工程输入与调用点映射
 
-2026-12-28，基于 `99d1de1`，参照 Jazor `10dc49ac`。[工程目标](src/SharpJs.Compiler/build/SharpJs.targets)传入共享框架，CLI 从入口目录、显式引用和工程资产组织输入。直接使用编译器库时，调用方通过 [AssemblySet.Open](src/SharpJs.Compiler/Metadata/AssemblySet.cs) 提供依赖目录。[ILSpy 解析器](src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs)借用同一批映像，按同一顺序核对程序集名和显式公钥标记。只为构建类型系统而打开的映像不会增加业务入口。没有 IL 的声明自身没有 ILAst。宿主和 VM 的映射解释调用方已有的操作。
+2026-12-28，基于 `99d1de1`，参照 Jazor `10dc49ac`。[工程目标](src/SharpJs.Sdk/build/SharpJs.targets)当时向 CLI 传入共享框架，后者从入口目录、显式引用和工程资产组织输入。直接使用编译器库时，调用方通过 [AssemblySet.Open](src/SharpJs.Compiler/Metadata/AssemblySet.cs) 提供依赖目录。[ILSpy 解析器](src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs)借用同一批映像，按同一顺序核对程序集名和显式公钥标记。只为构建类型系统而打开的映像不会增加业务入口。没有 IL 的声明自身没有 ILAst。宿主和 VM 的映射解释调用方已有的操作。
 
-**框架实现。** 在 .NET 11.0.1 上逐项检查原有的 22 个条件适配。全部有托管 IL，提供工程引用时没有一项使用备用实现。已删除这 22 项、备用算法、同步清单字段、生成与查找分支，以及为缺少框架引用准备的委托和内联数组表。复用同一份测试 DLL 执行两次 `emit --framework --verbose`，第二次附加 `--no-whitelist-optimizations`。两次的 22 个重载均进入 ILSpy。开启优化命中 10 个不同签名的 12 个调用点，关闭后为 0。四个整数极值和六个浮点判断只进入优化索引。详见[基础实现和优化的对照](tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)。
+**框架实现。** 在 .NET 11.0.1 上逐项检查原有的 22 个条件适配。全部有托管 IL，提供工程引用时没有一项使用备用实现。已删除这 22 项、备用算法、同步清单字段、生成与查找分支，以及为缺少框架引用准备的委托和内联数组表。复用同一份测试 DLL 执行两次 `emit --verbose`，对照当时的两种配置。两次的 22 个重载均进入 ILSpy。开启优化命中 10 个不同签名的 12 个调用点，关闭后为 0。四个整数极值和六个浮点判断只进入优化索引。详见[基础实现和优化的对照](tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)。
 
 **平台与白名单。** [Web 映射](docs/JAZOR-ECMASCRIPT-REUSE.md#js-原生映射)依据已核实的声明处理宿主访问。`Console.Log` 与 `Global.Clear` 使用 Web 扩展，`Console.WriteLine` 与 `Console.Clear` 使用 [ConsoleModule](src/SharpJs.BCL/module/ConsoleModule.cs)。单独编译 `Console.WriteLine($"{a}bbbb")` 的整数样例，输出 ``console.log(`${a}bbbb`);``，无导入。[输出差分](tests/differential/README.md#用例清单-casetxt-格式)另核对空行、整数边界、`null` 字符串、百分号、正文换行和插值。
 
@@ -237,7 +249,7 @@ function ViaGeneric__G_System_2EDayOfWeek(value) {
 
 **调用方变更。** 删除 `SharpJs.Web.Console`、`SharpJs.Web.Math`、`SharpJs.Web.Object` 和 `SharpJs.Web.String` 四个公开类型。显式引用这些类型的业务代码需要按成员语义改用 .NET 类型、通过 `using SharpJs.Web` 引入的 `Global` 扩展或相应的原生声明，然后重新编译。业务项目仍只需引用 `SharpJs.Web`。
 
-编译器库删除了公开的 `BindingEntry.Fallback` 和已由常规声明接管的部分 `SharpJs.Compiler.Ir.RuntimeOp` 枚举项，保留其余编号。使用已删除成员的调用方需要修改后重新编译。MSBuild 目标直接传入 `--framework`，不再读取 `SharpJsUseSharedFramework`。
+编译器库删除了公开的 `BindingEntry.Fallback` 和已由常规声明接管的部分 `SharpJs.Compiler.Ir.RuntimeOp` 枚举项，保留其余编号。使用已删除成员的调用方需要修改后重新编译。当时的 MSBuild 目标由 CLI 加载共享框架。当前入口见[SDK 使用说明](docs/SDK.md)。
 
 本地为 Linux x64、SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、LibNode 26.3.28（Node 26.15.0）和独立 Node 26.15.1。按[路线图命令](ROADMAP.md#复现与验证命令)复验。运行记录在本地 `out/web-check/`，包括 `full17.log`、`emit17.log` 和四种差分配置的日志。
 
@@ -273,15 +285,15 @@ function ViaGeneric__G_System_2EDayOfWeek(value) {
 
 和 `out/il-front/followup/` 比较，未带映射时四组产物变化。新增的 `bcl-bindings` 方法使委托元数据令牌顺移，另三组 `m12-types`、`scenario-decimal`、`scenario-slices` 消除了多余的构造或默认值导入、导出。带映射时还包含源行位置变更。
 
-补充复验使用 `dotnet run --file` 的临时 C# 程序。前端对照从各组 `case.txt` 定位 DLL，按 `scan --framework --verbose` 核对方法表，再以同一输入对比模块、成员、绑定、外部引用、依赖边、诊断和指令计数。首次在默认禁用 JSON 反射的文件程序中生成 Source Map 时失败，改用与仓库度量脚本一致的 `#:property PublishAot=false` 后完成对照。尚未验证 Native AOT 下生成 Source Map。结果见 `frontends.log`、`stubs.log`、`proberun.log`。编译度量命令为 `DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 1`。
+补充复验使用 `dotnet run --file` 的临时 C# 程序。前端对照从各组 `case.txt` 定位 DLL，按 `scan --verbose` 核对方法表，再以同一输入对比模块、成员、绑定、外部引用、依赖边、诊断和指令计数。首次在默认禁用 JSON 反射的文件程序中生成 Source Map 时失败，改用与仓库度量脚本一致的 `#:property PublishAot=false` 后完成对照。尚未验证 Native AOT 下生成 Source Map。结果见 `frontends.log`、`stubs.log`、`proberun.log`。编译度量命令为 `DOTNET_TieredCompilation=0 dotnet run --file scripts/csharp/measure-compiler.cs -c Release -- 1`。
 
-复用[旧排查](#bcl-与枚举缺口排查2026-12-28)保存的 DLL，分别执行 `emit --framework` 和附加 `--no-whitelist-optimizations` 的版本，在独立 Node 中调用 `Run(7, "123")`。028、B006、B007、B009 从栈溢出变为 `3、3、29、2`，与 CoreCLR 一致。028 的 `probe.mjs` 从 1,271 字节降为 678 字节，无其他导入。B010 和 B011 仍返回 `false`、`1`。另以 257 组输入逐项核对 32 位和 64 位的 `PopCount`、`LeadingZeroCount`、`Log2`。
+复用[旧排查](#bcl-与枚举缺口排查2026-12-28)保存的 DLL，用当时的两种配置执行 `emit`，在独立 Node 中调用 `Run(7, "123")`。028、B006、B007、B009 从栈溢出变为 `3、3、29、2`，与 CoreCLR 一致。028 的 `probe.mjs` 从 1,271 字节降为 678 字节，无其他导入。B010 和 B011 仍返回 `false`、`1`。另以 257 组输入逐项核对 32 位和 64 位的 `PopCount`、`LeadingZeroCount`、`Log2`。
 
 **范围限制。** 逐项核对旧 `survey.tsv` 中 175 行记录涉及的 109 个不同递归目标。按 CoreLib 方法定义查询内置表和框架检查，6 个能力查询与 4 个指令入口有适配，其余 99 个可识别为递归占位体。只检查了目标方法，未重建 175 个合成入口，也未重跑整个 BCL 调查。B008 的 `TrailingZeroCount` 仍在 `Bmi1` 能力查询和 `MemoryMarshal.GetReference` 访问 Span 私有字段时报告 `SJS0009`。枚举、Unicode 和 JSON 缺口仍待处理。未在本地运行 Windows、macOS 或 ARM。
 
 ## 统一编译前端
 
-2026-12-28，基于 `a09d622`。旧 CLI 在 `scan` 中自行加载声明、查找入口、启动可达性分析，动态调用还另开 ILSpy 会话。现在 [CLI](src/SharpJs.Cli/InspectionCommands.cs) 只负责接收输入和打印报告。[编译会话](src/SharpJs.Compiler/Compiler.cs) 统一解析声明、发现模块并从导出和静态初始化器展开依赖。只查依赖用 `SharpJsCompiler.Analyze(set)`。需要文件就直接用 `SharpJsCompiler.Compile(set)`，结果的 `Reachability` 已含同一份分析。分析成功仍可能在绑定、翻译或发射时遇到错误。
+2026-12-28，基于 `a09d622`。旧 CLI 在 `scan` 中自行加载声明、查找入口、启动可达性分析，动态调用还另开 ILSpy 会话。现在 [CLI](tests/SharpJs.Cli/InspectionCommands.cs) 只负责接收输入和打印报告。[编译会话](src/SharpJs.Compiler/Compiler.cs) 统一解析声明、发现模块并从导出和静态初始化器展开依赖。只查依赖用 `SharpJsCompiler.Analyze(set)`。需要文件就直接用 `SharpJsCompiler.Compile(set)`，结果的 `Reachability` 已含同一份分析。分析成功仍可能在绑定、翻译或发射时遇到错误。
 
 [ILSpy 可达块](src/SharpJs.Compiler/Ir/Decompiler/ILAstSites.cs)决定要保留的指令范围。解码时记录块边界和引用站点，绑定直接取回对应指令，泛型擦除限制在绑定站点检查。[同一泛型定义的多个实例](tests/SharpJs.Compiler.Tests/ILAstExecutionTests.cs)复用原始站点，分别持有可变树和闭合类型信息。动态调用从本次分析已恢复的树读取。状态机与局部函数仍需 ILSpy 的完整检查视图，变换失败时仍可用保守配置重试。
 
@@ -361,17 +373,17 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 
 ## D6 与 D8 内部自举重构（2026-12-27 至 2026-12-28）
 
-[GOAL §8](GOAL.md#8-绑定治理m5) 和[翻译管线](docs/CIL-FIRST.md)规定内部适配与可选优化的职责。下文“既有基线”及历史验收保留各阶段当时的测量口径。
+[GOAL §8](GOAL.md#8-绑定治理m5) 和[翻译管线](docs/CIL-FIRST.md)规定内部适配与白名单优化的职责。下文“既有基线”及历史验收保留各阶段当时的测量口径。
 
 - **业务引用**。应用的 SharpJs 引用只有 `SharpJs.Web`。MSBuild 在工具侧加载分析器、调用 CLI。编译器和分析器的 Roslyn 样本共用[业务引用集合](tests/Infrastructure/ApplicationReferences.cs)。[MSBuild 回归](tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)核对实际传给 Csc 的引用、构建产物以及 29 个样例的依赖图。
-- **内部契约**。`SharpJs.BCL` 中的 `JazorAttribute` 和 `Op` 为内部类型。生成器和编译器内部测试通过友元访问同一份定义。[生成器](src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)解析构造器、特性及枚举的实际定义，核对映像和令牌。[内部测试](tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)单独编译自举声明。[同名反例](tests/Infrastructure/LookalikeMetadata.cs)验证业务自行定义的类型无法增加规则、改写调用或解除禁用，内部生成器也会拒绝同名副本。
-- **声明与发射**。以 [StringModule](src/SharpJs.BCL/module/StringModule.cs) 为例，`Op.Import` 的 CIL 方法、模块路径和导出名都由声明给出。构建时保存映像身份和方法令牌，编译时核对程序集名与 MVID。普通方法、可编译的框架方法和自举方法共用 CIL → ILAst → ESTree。[类型归属](src/SharpJs.Compiler/Emit/Modules/EmissionSession.Ownership.cs)取决于实际使用者，跨模块共享静态状态。最终导入与再导出决定模块图。
+- **内部契约**。`SharpJs.BCL` 中的 `JazorAttribute` 和 `Op` 为内部类型。生成器、编译器和内部测试通过友元访问同一份定义。[生成器](src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)解析构造器、特性及枚举的实际定义，核对映像和令牌。[内部测试](tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)单独编译自举声明。[同名反例](tests/Infrastructure/LookalikeMetadata.cs)验证业务自行定义的类型无法增加规则、改写调用或解除禁用，内部生成器也会拒绝同名副本。
+- **声明与发射**。以 [StringModule](src/SharpJs.BCL/module/StringModule.cs) 为例，`Op.Import` 的 CIL 方法、模块路径和导出名都由声明给出。构建时保存程序集契约和实现签名，编译时按实际映像解析方法令牌。普通方法、可编译的框架方法和自举方法共用 CIL → ILAst → ESTree。[类型归属](src/SharpJs.Compiler/Emit/Modules/EmissionSession.Ownership.cs)取决于实际使用者，跨模块共享静态状态。最终导入与再导出决定模块图。
 - **生成与选择**。无论路径来自类还是成员，导出的 CIL 实现均须位于非泛型静态类中，无需补充泛型实参。开放目标签名和排除骨架仍可使用。生成器拒绝无法保留的限定。直接、继承及接收者查找共用[成员解析](src/SharpJs.Compiler/Bindings/WhiteListLookup.cs)，从最近的真实声明确定分派起点。
 - **方法组与间接调用。** [方法指针](src/SharpJs.Compiler/Ir/Verification/IrBuilder.Delegates.cs)在独立形参栈上验证调用体，复用直接调用的协议、禁项、托管分派、适配和宿主投影。[绑定层](src/SharpJs.Compiler/Ir/Binding/BoundInvocation.cs)保留形参位置和求值顺序，创建委托只捕获目标。纯转发保留多播所需的全部实参。依赖收集器沿调用体记录导入和取址，不再为指针维护第二份 JS 目标。局部函数和异步恢复按程序集及 MethodDef 判断哪些模块方法被取址。
 - **静态接口与类型身份。** `constrained. ldftn` 与直接调用共用[静态分派](src/SharpJs.Compiler/Dispatching/MethodDispatch.Static.cs)。可达性保留选中的实现，委托按该实现的闭合身份比较。适配的导出名不参与比较。[框架身份](src/SharpJs.Compiler/Metadata/FrameworkAssembly.Identity.cs)按定义映像或引用核实范围，按实际定义区分委托和同名业务类型。
 - **原始操作数**。只有 `Object.ToString` 仍声明 `RawStack`。验证器先处理接收者协议，再按调用声明读取原始值或地址。同步事件从已验证的 `Monitor` 导入身份识别。
 - **列表与泛型结果**。[列表模块](src/SharpJs.BCL/module/ListT1Module.cs)的构造器和 [ToList](src/SharpJs.BCL/module/EnumerableModule.cs) 请求闭合类型与元素信息，在创建成功后登记载体及版本。排序成功也递增版本。`Find` 的查找、谓词调用和未命中处理都在列表模块。声明请求闭合结果的默认值及复制标志，[构造计划](src/SharpJs.Compiler/Bindings/DefaultValuePlan.cs)供可达性与验证共用，保留实际构造的嵌套默认值工厂。
-- **优化与禁用**。基础表保存适配和显式禁用。`Op.Reject` 需要非空 `Note`，缺失时生成器报告 `SJS0017`。[优化索引](src/SharpJs.Compiler/Bindings/OptimizationIndex.cs)单独接收 10 条有证据的显式候选和 2 条排除项。[优化器](src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs)读取验证阶段确定的声明范围和实际方法体证明，关闭优化时不构造索引。[开关测试](tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)验证清空候选、仅保留适配、同签名同方法体、错误实现令牌和开放模板排除。[模块测试](tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)覆盖多条声明共用同一导出。
+- **优化与禁用**。基础表保存适配和显式禁用。`Op.Reject` 需要非空 `Note`，缺失时生成器报告 `SJS0017`。[优化索引](src/SharpJs.Compiler/Bindings/OptimizationIndex.cs)单独接收 10 条有证据的显式候选和 2 条排除项。[优化器](src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs)读取验证阶段确定的声明范围和实际方法体证明。[白名单测试](tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)验证增加声明、仅保留适配、同签名同方法体、错误实现身份和开放模板排除。[模块测试](tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)覆盖多条声明共用同一导出。
 - **框架浮点方法**。提供 .NET 11 实现时，`Single`、`Double` 的有限值和无穷判断、`Math` 的双精度绝对值、最小值、最大值及分段缩放都编译原始 IL。底层 [UnsafeModule](src/SharpJs.BCL/module/UnsafeModule.cs) 声明八个等宽位转换，使用四个 C# 方法和一个私有 `DataView`。另有六个正规数、次正规数与符号判断通过框架 IL 直接执行。[专项测试](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)覆盖基础 ILAst、实际依赖、负零和不等宽反例。本次未增加优化候选。
 - **整数异常**。提供 .NET 11 实现时，五种整数 `Math.Abs`、`ThrowNegateTwosCompOverflow` 和十种整数 `Math.Clamp` 保留框架 IL。[SRModule](src/SharpJs.BCL/module/SRModule.cs)提供取负溢出的中性消息。[MathModule](src/SharpJs.BCL/module/MathModule.cs)只为 CoreLib 的十种整数 `ThrowMinMaxException<T>` 声明三个共享实现，按位宽和符号格式化上下界。64 位整数使用 `BigInt`。没有接管通用 `SR.Format`。
 - **资源与共享导出**。[同步工具](scripts/csharp/sync-resources.cs)按[清单](src/SharpJs.BCL/Resources/FrameworkResources.json)读取九项中性资源，生成七个常量和两个按需编译的 C# 方法。目标程序集名须和框架身份同时匹配。[导出注释](src/SharpJs.Compiler/Emit/Output/JsEmitter.Declarations.cs)按实际发射的调用、委托和默认值工厂列出重载及用例，解决共用方法时错误标注首个重载的问题。
@@ -394,7 +406,7 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 | 生成数据与分析器 | `du -b` 统计 Release 的 `WhiteList.g.cs` 为 498,675 字节，`SharpJs.Analyzer.dll` 为 89,600 字节。核心绑定 342 个成员，运行时 226 个成员，Web 无内部成员声明。见 `after-sizes.txt`、`generation.log`。独立生成和构建产物逐字节一致 |
 | 编译器覆盖率 | 串行运行 4,423 项，行 98.13%、分支 95.33%，均通过 95% 门槛。报告为 `TestResults/d6-pointers.cobertura.xml` |
 | 业务引用与产物 | 27 个差分项目、大应用、真实库样例的 SharpJs 编译引用、还原依赖和输出都只有 `SharpJs.Web`。MSBuild 集成项目核对 Csc 引用与输出。业务程序集与工具同名时仍检查导出名，映像不匹配时拒绝加载其声明 |
-| 最小示例 | CLI 对 `Greetings.dll` 执行 `emit --framework --verbose`，入口和自举方法都使用 ILSpy。三个产物为 `features/greetings.js`、`features/greetings.d.ts` 与 `bcl/StringModule.js`。另有隐藏的发布清单。独立 Node 调用 `Create("SharpJs")` 得到 `Hello, SharpJs` |
+| 最小示例 | CLI 对 `Greetings.dll` 执行 `emit --verbose`，入口和自举方法都使用 ILSpy。三个产物为 `features/greetings.js`、`features/greetings.d.ts` 与 `bcl/StringModule.js`。另有隐藏的发布清单。独立 Node 调用 `Create("SharpJs")` 得到 `Hello, SharpJs` |
 | [差分](tests/differential/README.md) | 优化与 Source Map 的四种组合各 27 个项目、3,315 步。新增两步混合多播，委托项目共 61 步。CoreCLR、LibNode、模块图、声明与确定性均通过。默认和映射目录也与对应报告逐字节一致 |
 | 发射结构与体积 | 两种优化配置各 132 个模块、132 份映射，0 个栈槽声明、0 个分派循环。打开优化后，普通 JS 连同实际依赖从 1,584,501 减至 1,582,571 字节，减少 1,930 字节 |
 | 结构报告与语言样本 | 两次 ESTree 报告逐字节一致。3,307 个方法体覆盖 90/98 种有效节点，加专项测试为 98/98。语言样本 287/287 通过。按 `preview-readable.cs` 逐份编译源码，审阅四份委托调用变更后更新预期，8 份 JS 逐字节一致 |
@@ -408,34 +420,34 @@ Linux 本地用 [CLI 清单测试](tests/SharpJs.Compiler.Tests/M5BindingAndMsBu
 
 核对实际编译引用时，先构建解决方案，再对每个业务项目执行 `dotnet msbuild <项目> -property:Configuration=Release -property:BuildProjectReferences=false -target:ResolveReferences,FindReferenceAssembliesForReferences -getItem:ReferencePathWithRefAssemblies -nr:false`。同时检查 `project.assets.json`、`.deps.json` 和输出 DLL，29 项记录见 `out/d6/pointers/compiler-references.log`。单独执行 `dotnet src/SharpJs.BCL.Generator/bin/Release/net11.0/SharpJs.BCL.Generator.dll out/d6/pointers/WhiteList.g.cs`，与构建输出逐字节相同。
 
-**跨基本块取址。** [手写 IL](tests/SharpJs.Compiler.Tests/M12ControlTests.cs) 在分支上取不同静态方法的地址，汇合后从同一局部变量构造闭合委托、开放委托并执行 `calli`。固定 `SharedPointer.dll`，前后两版 CLI 各执行 `emit --framework`。对分支 0、1 分别传入空值、字符串，原版 Node 得到 `[24, 24, 468, 468]`，修复后与 CoreCLR 都得到 `[224, 124, 668, 568]`。见 `probe.log`。自动测试还分别开关框架引用和白名单优化。[元数据反例](tests/SharpJs.Compiler.Tests/M16ContractTests.cs) 覆盖同名业务基类、静态同名方法和多个实例 `Invoke`。
+**跨基本块取址。** [手写 IL](tests/SharpJs.Compiler.Tests/M12ControlTests.cs) 在分支上取不同静态方法的地址，汇合后从同一局部变量构造闭合委托、开放委托并执行 `calli`。固定 `SharedPointer.dll`，前后两版 CLI 各执行 `emit`。对分支 0、1 分别传入空值、字符串，原版 Node 得到 `[24, 24, 468, 468]`，修复后与 CoreCLR 都得到 `[224, 124, 668, 568]`。见 `probe.log`。自动测试还分别开关框架引用和白名单优化。[元数据反例](tests/SharpJs.Compiler.Tests/M16ContractTests.cs) 覆盖同名业务基类、静态同名方法和多个实例 `Invoke`。
 
-**多播引用身份。** 对固定的 `AsyncDelegatesGenerics.dll` 执行 `emit --framework`，用独立 Node 调用 `MixedCapture(null)` 和 `MixedCapture("x")`。旧实现移除一项后重新包装委托，两个用例都因引用身份错误返回 `-1`。保留原委托后返回 `1224`、`1325`，与 CoreCLR 一致。见 `identity-before.log`、`identity-after.log`。首次回归中两条 ESTree 断言仍要求旧参数个数或转发闭包，见 `test-first.log`。现核对缓存中的函数引用、方法令牌和参数数目，另行检查直接调用只出现一次。
+**多播引用身份。** 对固定的 `AsyncDelegatesGenerics.dll` 执行 `emit`，用独立 Node 调用 `MixedCapture(null)` 和 `MixedCapture("x")`。旧实现移除一项后重新包装委托，两个用例都因引用身份错误返回 `-1`。保留原委托后返回 `1224`、`1325`，与 CoreCLR 一致。见 `identity-before.log`、`identity-after.log`。首次回归中两条 ESTree 断言仍要求旧参数个数或转发闭包，见 `test-first.log`。现核对缓存中的函数引用、方法令牌和参数数目，另行检查直接调用只出现一次。
 
 **本次迁移成本。** 固定本轮 27 个项目的 Release DLL，使用修改前的 CLI 和修改后的编译器，在开启优化、关闭映射时统计全部 JS 及依赖，排除 `__runner.mjs`。模块集合相同，总量由 1,580,419 增至 1,582,571 字节，增加 2,152 字节，运行时合计增加 2,048 字节。委托项目减少 128 字节。见 `comparison.log`。这与上表在同一版本上对照优化开关的测量口径不同。
 
-**上轮独立调用体验证。** 对新增的[委托语料](tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.cs)执行 `emit --framework`，原实现对 `Math.Sqrt` 和 `Task.FromResult<bool>` 取址报 `SJS0009`。修复后该项目当时的 59 步通过。见 `out/d6/invocation` 内的 `before.log` 和 `plain.log`。[管线测试](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)核对优化开关下的基础 ILAst、诊断、闭包及执行结果，另行验证需要外围表达式恢复的工厂不能取址。
+**上轮独立调用体验证。** 对新增的[委托语料](tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.cs)执行 `emit`，原实现对 `Math.Sqrt` 和 `Task.FromResult<bool>` 取址报 `SJS0009`。修复后该项目当时的 59 步通过。见 `out/d6/invocation` 内的 `before.log` 和 `plain.log`。[管线测试](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)核对优化开关下的基础 ILAst、诊断、闭包及执行结果，另行验证需要外围表达式恢复的工厂不能取址。
 
 **静态接口取址。** 原实现遗漏只通过指针引用的第二个实现，同时把两个委托标为同一接口方法。独立样例 `Run(3)` 在 CoreCLR 返回 `423`，Node 抛出 `TypeError`。修复后两者均为 `423`。见 `out/d6/invocation` 内的 `static-before.log`、`probe.il` 和 `static-after.log`。[分派测试](tests/SharpJs.Compiler.Tests/StaticInterfaceDispatchTests.cs)同时提供同名公开方法和显式实现，业务差分还检查两种约束共享默认实现时的相等性。
 
-**上轮自举方法组。** 固定新增场景后的 [BclBindings](tests/corpus/bcl-bindings/BclBindings.cs) 和 [BclInterfaces](tests/corpus/bcl-interfaces/BclInterfaces.cs) 两份 DLL。迁移前用 CLI 执行 `emit --framework`，对 `List<bool>.Add` 和 `ICollection<int>.Add` 取址均报 `SJS0009`，见 `out/d6/delegates/before.log`。迁移后两项目共 228 步通过，见 `out/d6/delegates/focused.log`。接口方法组依次传入原生列表、公开实现、显式实现和空对象，结果为 `2、20、7、-1`。[内部测试](tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)核对共享导出、默认值工厂调用次数和同名异步方法。[管线对照](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)覆盖优化开关、绑定扩展方法首参和托管 `calli`。
+**上轮自举方法组。** 固定新增场景后的 [BclBindings](tests/corpus/bcl-bindings/BclBindings.cs) 和 [BclInterfaces](tests/corpus/bcl-interfaces/BclInterfaces.cs) 两份 DLL。迁移前用 CLI 执行 `emit`，对 `List<bool>.Add` 和 `ICollection<int>.Add` 取址均报 `SJS0009`，见 `out/d6/delegates/before.log`。迁移后两项目共 228 步通过，见 `out/d6/delegates/focused.log`。接口方法组依次传入原生列表、公开实现、显式实现和空对象，结果为 `2、20、7、-1`。[内部测试](tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)核对共享导出、默认值工厂调用次数和同名异步方法。[管线对照](tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)覆盖优化开关、绑定扩展方法首参和托管 `calli`。
 
 **验证顺序。** 本地一次并发执行覆盖率与普通回归，测试目录中的编译器 DLL 被插桩，普通回归进程退出码为 135，见 `out/d6/delegates/test-concurrent.log`。覆盖率结束后核对 DLL 已与编译器输出逐字节相同，单独复跑完整回归通过。CI 已分步执行这两条命令。
 
 **原始操作数回归。** 合并成员表后的首次全量测试有 130 项失败，见 `out/d6/unified/test.log`。过早处理原始栈操作改变了枚举与元组的格式化，接收者重试还把装箱字符当成字符地址。调整处理顺序，保留调用声明的操作数约定。[查找测试](tests/SharpJs.Compiler.Tests/WhiteListLookupTests.cs)核对两种表示，[内部模块测试](tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)验证覆盖同步操作后不再产生原协议事件。
 
-**列表身份与查找。** 每次迁移分别固定同一份 [BclBindings.dll](tests/corpus/bcl-bindings/BclBindings.cs)，用前后两版 CLI 执行 `emit --framework`，再用独立 Node 调用 `collections.js`。首次修复将 `SequenceIdentity(0..3)` 从 `[29, 22, 1, 1]` 修正为 `[29, 22, 22, 32]`。`MaterializedFirst(-42)` 从拆箱失败变为返回 `-42`。两个排序用例都观察到旧枚举器失效。见 `out/d6/sequence/before.log`、`final.log`。加入查找用例后重新固定输入，迁移前后均通过 9 个查找用例和上述 7 个序列用例。两次各自的体积对照见 `out/d6/returns/comparison.log`。
+**列表身份与查找。** 每次迁移分别固定同一份 [BclBindings.dll](tests/corpus/bcl-bindings/BclBindings.cs)，用前后两版 CLI 执行 `emit`，再用独立 Node 调用 `collections.js`。首次修复将 `SequenceIdentity(0..3)` 从 `[29, 22, 1, 1]` 修正为 `[29, 22, 22, 32]`。`MaterializedFirst(-42)` 从拆箱失败变为返回 `-42`。两个排序用例都观察到旧枚举器失效。见 `out/d6/sequence/before.log`、`final.log`。加入查找用例后重新固定输入，迁移前后均通过 9 个查找用例和上述 7 个序列用例。两次各自的体积对照见 `out/d6/returns/comparison.log`。
 
 **默认值依赖。** 独立生产者为 `Index` 声明带私有调用的默认值工厂。首次验证发现 `List<(Index, int)>.Find` 未登记该私有方法，见 `out/d6/returns/nested-before.log`。共享构造计划后，元组、元组数组和无参 `GetValueOrDefault()` 保留该工厂。显式提供替代值或返回 `default(Index?)` 时不引入工厂，见 `out/d6/returns/nested-all2.log`。工厂被显式禁用时，嵌套构造也报错且无产物。
 
-**输出目录复用。** 在独立目录依次运行以下两条命令。修复前第二次发射报告 4 个产物，实际残留共 8 个文件。修复后目录内有当次的 4 个产物和 `.sharpjs.hash`，见 `out/d6/ownership/` 下的 `before.log` 与 `after.log`。全量发射写空摘要行，增量发射写输入及产物摘要。两种模式按同一清单回收过期文件，跳过非规范路径和符号链接。编译失败保留上一批结果。未登记的旧文件不按名称猜测归属。一个输出目录应只供一个应用发布，未验证多进程并发写入或写盘中断时的事务恢复。
+**输出目录复用。** 当时在独立目录依次发射两个入口。下方是现行测试命令，`runtime` 指向所对照的 CoreCLR 实现目录。修复前第二次发射报告 4 个产物，实际残留共 8 个文件。修复后目录内有当次的 4 个产物和 `.sharpjs.hash`，见 `out/d6/ownership/` 下的 `before.log` 与 `after.log`。全量发射写空摘要行，增量发射写输入及产物摘要。两种模式按同一清单回收过期文件，跳过非规范路径和符号链接。编译失败保留上一批结果。未登记的旧文件不按名称猜测归属。一个输出目录应只供一个应用发布，未验证多进程并发写入或写盘中断时的事务恢复。
 
 ```sh
-dotnet src/SharpJs.Cli/bin/Release/net11.0/sharpjs.dll emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --framework --source-map --out out/d6/ownership/after
-dotnet src/SharpJs.Cli/bin/Release/net11.0/sharpjs.dll emit tests/corpus/scenario-boolean/bin/Release/net11.0/scenario-boolean.dll --framework --out out/d6/ownership/after
+dotnet tests/SharpJs.Cli/bin/Release/net11.0/sharpjs.dll emit tests/corpus/greetings/bin/Release/net11.0/Greetings.dll --ref "$runtime" --source-map --out out/d6/ownership/after
+dotnet tests/SharpJs.Cli/bin/Release/net11.0/sharpjs.dll emit tests/corpus/scenario-boolean/bin/Release/net11.0/scenario-boolean.dll --ref "$runtime" --out out/d6/ownership/after
 ```
 
-**工具映像与缓存。** 在独立的 CLI 副本上对 Greetings 连续执行两次 `emit --framework --incremental`，第二次命中。仅移走工具目录的 `SharpJs.Web.dll`，保留业务目录副本。再次调用报告 `SJS0009`，上次清单逐字节不变。恢复工具映像后重新命中，见 `out/d6/ownership/producer-cache.log`。
+**工具映像与缓存。** 在独立的 CLI 副本上对 Greetings 连续执行两次 `emit --incremental`，第二次命中。仅移走工具目录的 `SharpJs.Web.dll`，保留业务目录副本。再次调用报告 `SJS0009`，上次清单逐字节不变。恢复工具映像后重新命中，见 `out/d6/ownership/producer-cache.log`。
 
 **整数异常与区域设置。** 在 `LC_ALL=sv_SE.UTF-8` 下，CoreCLR 消息中的负号为 `−`，与中性格式的 `-` 产生 5 处差异。按 [GOAL §10](GOAL.md#10-验证体系) 将 CoreCLR 参考执行限定在中性文化后，原文比较通过 163 步，另有 3 项专项测试通过。见 `out/d6/integer` 下的 `sv-test.log`、`sv-final.log` 和 `sv-focus.log`。当前未实现本地化消息、卫星程序集和运行时资源键切换。临时资源清单还验证了新增程序集只需修改清单，未知程序集、缺键、缺少或多余参数均报错，见同目录下的 `resource-boundary.log`。
 
@@ -486,7 +498,7 @@ Compiler 直接引用 ICSharpCode.Decompiler 11.3.0.10298，CLI 经 Compiler 使
 
 ## 相关修改入口
 
-- 白名单收敛的五阶段实现与边界见 [白名单设计与历史验证](docs/WHITELIST-DESIGN.md)。可达性、栈验证和 [manifest 成员清单](src/SharpJs.Compiler/Bindings/BindingManifestGenerator.Members.cs) 通过 [WhiteListLookup](src/SharpJs.Compiler/Bindings/WhiteListLookup.cs) 共享框架重写链和拒绝优先级。分析器从同源索引检查框架调用。内部绑定维护见[生成绑定骨架](docs/JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)。
+- 白名单收敛的五阶段实现与边界见 [白名单设计与历史验证](docs/WHITELIST-DESIGN.md)。可达性、栈验证和 [manifest 成员清单](scripts/SharpJs.Manifest/Bindings/BindingManifestGenerator.Members.cs) 通过 [WhiteListLookup](src/SharpJs.Compiler/Bindings/WhiteListLookup.cs) 共享框架重写链和拒绝优先级。分析器从同源索引检查框架调用。内部绑定维护见[生成绑定骨架](docs/JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)。
 - 修改重载时，从[所属模块](src/SharpJs.BCL/module/)的完整签名和实现入手。缺省参数与显式值由该重载的实现区分，显式禁用优先。新增绑定在对应语料中补充[逐 API 差分](tests/corpus/)。
 - 修改泛型分派时，用 [同一个泛型方法](tests/conformance/language/m15-dispatch/M15NumericInterface.cs) 对照原语和自定义实现。用户运算符必须进入闭包。修改实参或分支恢复时，核对 [副作用与整数结果](tests/conformance/language/m15-ast/)。
 - 修改编译缓存时，先核对模块版本、读取器归属和释放时机。跨会话共享的核心库限于宿主映像。见 [解析测试](tests/SharpJs.Compiler.Tests/M15ResolutionTests.cs) 和 [并发确定性](tests/SharpJs.Compiler.Tests/SessionReuseTests.cs)。

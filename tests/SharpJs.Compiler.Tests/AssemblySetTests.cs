@@ -15,7 +15,7 @@ public sealed class AssemblySetTests
         {
             var metadata = b.Metadata;
             var runtime = System.Reflection.AssemblyName.GetAssemblyName(
-                Path.Combine(AssemblySet.FrameworkDirectory, "System.Runtime.dll"));
+                Path.Combine(TestRuntime.Directory, "System.Runtime.dll"));
             var token = runtime.GetPublicKeyToken()!;
             AssemblyReferenceHandle Reference() => metadata.AddAssemblyReference(
                 metadata.GetOrAddString(runtime.Name!), runtime.Version!, default, metadata.GetOrAddBlob(token), 0, default);

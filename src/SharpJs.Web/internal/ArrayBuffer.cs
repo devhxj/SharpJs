@@ -12,7 +12,12 @@ namespace SharpJs.Web;
 /// 构造可调整大小的 JavaScript <c>ArrayBuffer</c> 时使用的选项。
 /// </summary>
 /// <param name="MaxByteLength">Maximum capacity allowed for a resizable buffer. 可调整缓冲区允许的最大字节容量。</param>
-public record ArrayBufferOption([property: Wire("maxByteLength")] Number? MaxByteLength = null);
+[Shape]
+public class ArrayBufferOption(
+    Number? MaxByteLength = null)
+{
+    [Wire("maxByteLength")] public Number? MaxByteLength { get; init; } = MaxByteLength;
+}
 
 /// <summary>
 /// Marker for JavaScript values accepted where a binary buffer source is required.
@@ -232,15 +237,15 @@ public class DataView : IArrayBufferView, IBufferSource
 
     /// <summary>Gets the backing JavaScript buffer. 获取底层 JavaScript 缓冲区。</summary>
     [Wire("buffer")]
-    public virtual ArrayBuffer Buffer { get; }
+    public virtual extern ArrayBuffer Buffer { get; }
 
     /// <summary>Gets the view length in bytes. 获取此视图的字节长度。</summary>
     [Wire("byteLength")]
-    public virtual Number ByteLength { get; }
+    public virtual extern Number ByteLength { get; }
 
     /// <summary>Gets the view start offset in bytes. 获取视图起始字节偏移量。</summary>
     [Wire("byteOffset")]
-    public virtual Number ByteOffset { get; }
+    public virtual extern Number ByteOffset { get; }
 
     /// <summary>Reads a 32-bit floating-point value using JavaScript's default big-endian order. 以 JavaScript 默认大端序读取 32 位浮点值。</summary>
     [Wire("getFloat32")]
@@ -859,6 +864,7 @@ public abstract class TypedArray<T, TArray> : IArrayBufferView, IBufferSource, I
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// C# 便利重载，用于只传 options 并省略前置 locales 参数。
     /// </summary>
+    [Snippet("__arg1.toLocaleString(void 0, __arg2)")]
     [Wire("toLocaleString")]
     public extern string ToLocaleString(object? options);
 

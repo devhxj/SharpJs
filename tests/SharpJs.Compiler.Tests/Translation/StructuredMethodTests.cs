@@ -23,7 +23,7 @@ public sealed class StructuredMethodTests : TranslationTest
         const string name = "async-order.js";
         var actual = Assert.Single(result.Files, f => f.RelativePath == name).Content;
         Assert.DoesNotContain("$pc", actual);
-        Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
+        Assert.All(methods, m => Assert.Equal(0, m.UnresolvedStackSlots));
         AssertScriptEqual(File.ReadAllText(Path.Combine(directory, "golden", name)), actual);
     }
 
@@ -49,7 +49,7 @@ public sealed class StructuredMethodTests : TranslationTest
         const string path = "readable-structures.js";
         var actual = Assert.Single(result.Files, f => f.RelativePath == path).Content;
         Assert.DoesNotContain("$pc", actual, StringComparison.Ordinal);
-        Assert.DoesNotMatch(@"\bs[0-9]+\b", actual);
+        Assert.All(methods, m => Assert.Equal(0, m.UnresolvedStackSlots));
         var expectedPath = Path.Combine(directory, "golden", path);
         AssertScriptEqual(File.ReadAllText(expectedPath), actual);
     }
@@ -154,23 +154,26 @@ public sealed class StructuredMethodTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            class $Example_Holder {
-              $type = "Holder";
-              $types = ["Holder", "System.Object"];
+            import { RegisterType } from "./bcl/MetadataModule.js";
+
+            class Holder {
+              constructor() {
+                RegisterType(this, ["Holder", "System.Object"], Holder.prototype, null);
+              }
               Value = 0;
-              static $new__int32(value) {
-                const $o = new $Example_Holder;
-                $o.$ctor__int32(value);
+              static $new(value) {
+                const $o = new Holder;
+                $o.$ctor(value);
                 return $o;
               }
-              $ctor__int32(value) {
+              $ctor(value) {
                 this.Value = value | 0;
               }
             }
 
             export function Create(value) {
               value = value | 0;
-              return $Example_Holder.$new__int32(value);
+              return Holder.$new(value);
             }
 
             """, CompileAndEmit(source, "construct.js"));

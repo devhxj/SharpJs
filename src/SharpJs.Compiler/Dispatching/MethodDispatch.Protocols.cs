@@ -104,7 +104,7 @@ internal static partial class MethodDispatch
         {
             nameof(IAsyncDisposable.DisposeAsync) => result.DefinitionName == typeof(ValueTask).FullName,
             nameof(IAsyncEnumerator<int>.MoveNextAsync) => result.DefinitionName == typeof(ValueTask<>).FullName &&
-                result.Args is [{ Display: "bool" }],
+                result.Args is [var value] && PrimitiveStorage.IsBoolean(value),
             "get_Current" => result != TypeInfo.Void,
             _ => false
         };
@@ -124,16 +124,13 @@ internal static partial class MethodDispatch
         bool valid = name switch
         {
             nameof(IAsyncEnumerator<int>.MoveNextAsync) => result.DefinitionName == typeof(ConfiguredValueTaskAwaitable<>).FullName &&
-                result.Args is [{ Display: "bool" }],
+                result.Args is [var value] && PrimitiveStorage.IsBoolean(value),
             nameof(IAsyncDisposable.DisposeAsync) => result.DefinitionName == typeof(ConfiguredValueTaskAwaitable).FullName,
             "get_Current" => TypeShapeInfo.SameSignature(result, element),
             _ => false
         };
         return valid ? RuntimeOp.ConfiguredEnumeratorCall : null;
     }
-
-    internal static string AsyncSlot(AssemblySet set, TypeInfo element, string name) =>
-        AsyncDeclaration(set, element, name).Slot(set, new TypeNameFormatter(set));
 
     internal static Method AsyncDeclaration(AssemblySet set, TypeInfo element, string name)
     {

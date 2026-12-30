@@ -33,7 +33,7 @@ public sealed class CoverageDeepTests
             if (string.IsNullOrEmpty(assemblyName)) assemblyName = projectName + ".dll";
             var assemblyPath = Path.Combine(directory, "bin", "Release", "net11.0", assemblyName);
             Assert.True(File.Exists(assemblyPath), $"Scenario assembly was not built: {assemblyPath}");
-            using var set = AssemblySet.Open(assemblyPath, [Path.GetDirectoryName(assemblyPath)!, webDirectory, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(assemblyPath, [Path.GetDirectoryName(assemblyPath)!, webDirectory, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             Assert.True(result.Success, $"{projectName}: {string.Join("; ", result.Diagnostics)}");
         }
@@ -69,7 +69,7 @@ public sealed class CoverageDeepTests
                     new IrLoadIndirect(4, StackType.Int32, 3, false),
                     new IrStoreIndirect(3, 4, false, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other))),
                     new IrLoadStaticField(4, StackType.Int32, "S", null, false, false, null, false),
-                    new IrStoreStaticField("S", "S", null, false, false, null, 4, StackType.Int32, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other)), false),
+                    new IrStoreStaticField("S", null, null, false, false, null, 4, StackType.Int32, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other)), false),
                     new IrLoadField(4, StackType.Int32, 0, "F", false, false, false),
                     new IrStoreField(0, "F", 4, false, false, false, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other))),
                     new IrNewObj(4, "T", "$new", [0], false),
@@ -94,7 +94,7 @@ public sealed class CoverageDeepTests
                     new IrNewDelegate(4, 0, 1, "System.Action", 0),
                     new IrInvokeDelegate(4, StackType.Int32, 0, [1]),
                     new IrInvokeDelegate(null, null, 0, []),
-                    new IrNewArray(4, [0], new(new TypeInfo("int32", TypeSource.Other), "Int32Array", null)),
+                    new IrNewArray(4, [0], new(new TypeInfo("int32", TypeSource.Other), null)),
                     new IrArrayLength(4, 0),
                     new IrLoadElem(4, StackType.Int32, 0, 1, false, "i4"),
                     new IrStoreElem(0, 1, 2, false, MarshallingTable.For(new TypeInfo("int32", TypeSource.Other))),

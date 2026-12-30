@@ -9,9 +9,8 @@ for (const [name, url] of Object.entries(plan.modules)) modules.set(name, await 
 function argument({ tag, value }) {
   if (value === null) return null;
   switch (tag) {
-    case "int64": case "uint64": return BigInt(value);
     case "float32": return Math.fround(Number(value));
-    case "decimal": return { $type: "System.Decimal", v: BigInt(value.v), s: value.s };
+    case "decimal": return { v: BigInt(value.v), s: value.s, negativeZero: value.negativeZero };
     case "string": case "char": case "bool": return value;
     default: return Number(value);
   }
@@ -29,6 +28,11 @@ function fmt({ tag, prefix }, value) {
     return tag + ":" + (Object.is(value, -0) ? "-0" : String(value));
   }
   if (value === null) return "null";
+  if (tag === "int64" || tag === "uint64") {
+    if (typeof value !== "number" || !Number.isInteger(value))
+      throw new TypeError(prefix + "expected integer number, got " + typeof value);
+    return tag + ":" + String(value);
+  }
   if (tag === "char") return "char:" + JSON.stringify(value);
   if (tag === "decimal") {
     if (value && typeof value === "object" && typeof value.v === "bigint" && typeof value.s === "number") {
@@ -68,7 +72,7 @@ async function callStep(step, fn) {
       return "[" + values.join(",") + "]";
     }
   } catch (err) {
-    return "ex:" + (err && err.$type ? err.$type : (err && err.name ? err.name : "Error"));
+    return "ex:" + (err?.name ?? "Error");
   }
   return fmt(step, val);
 }
@@ -80,6 +84,7 @@ for (const step of plan.steps) {
   const member = module[step.member];
   if (step.args !== null && typeof member !== "function") throw new TypeError(step.prefix + "not callable: " + step.member);
   const args = step.args?.map(argument);
+  if (step.hash != null) args.unshift(step.hash);
   let output = "";
   const original = console.log;
   try {

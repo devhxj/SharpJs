@@ -5,7 +5,10 @@ using SharpJs.Web;
 [Chunk("probe.js")]
 public static class Entry
 {
-    private sealed record Row(int Number);
+    private sealed class Row(int number) : IShapeObject
+    {
+        public int Number { get; } = number;
+    }
     private static int trace;
 
     private static int Tick(int value)

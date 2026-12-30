@@ -7,8 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SharpJs.Compiler.Tests" />
-    <InternalsVisibleTo Include="sharpjs" />
-    <Compile Include="../SharpJs.BCL/Contracts/RuntimeOp.cs" Link="Ir/RuntimeOp.cs" />
+    <InternalsVisibleTo Include="SharpJs.Manifest" />
+    <Using Include="SharpJs.BCL.Contracts" />
     <PackageReference Include="Acornima.Extras" Version="$(AcornimaVersion)" />
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
     <ProjectReference Include="..\SharpJs.BCL\SharpJs.BCL.csproj" />

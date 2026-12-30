@@ -27,15 +27,16 @@ public static partial class IrBuilder
                 !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, a, b) ||
                 !FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, a, args[0]) ||
                 !(TypeFacts.IsPrimitiveValueType(a) ||
-                    FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, "System.Decimal") ||
+                    FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, typeof(decimal).FullName!) ||
                     method == "Equals" && TypeFacts.IsValueType(ctx.Set, a, ctx.Formatter)))
-                return ctx.Error(DiagnosticIds.UnmappedApi, $"未映射的 Nullable 比较 {key}。");
-            if (!ctx.TryPop(instruction, out var right, out _) || !ctx.TryPop(instruction, out var left, out _)) return false;
+                return ctx.CallError(instruction, key, DiagnosticIds.UnmappedApi, "未映射的 Nullable 比较");
+            var right = ctx.Pop();
+            var left = ctx.Pop();
             var tag = TypeFacts.RuntimeTypeTag(a);
             var compare = method == "Compare";
             if (TypeShapeInfo.PrimitiveCode(a) is PrimitiveTypeCode.UInt32 or PrimitiveTypeCode.UInt64 or
                     PrimitiveTypeCode.UIntPtr ||
-                FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, "System.Decimal") ||
+                FrameworkTypeInfo.IsCoreIdentity(ctx.Set, ctx.OwnerAssembly, a, typeof(decimal).FullName!) ||
                 !compare && !TypeFacts.IsPrimitiveValueType(a))
                 AddRuntime(ref ctx, compare ? RuntimeOp.NullableCompareTyped : RuntimeOp.NullableEqualsTyped,
                     [left, right, LiteralArgument(ref ctx, tag)], StackType.Int32, sig.ReturnType);
@@ -59,40 +60,39 @@ public static partial class IrBuilder
         if (name == ".ctor" && parameters.Length == 1 &&
             FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, signature.ReturnType, TypeInfo.Void))
         {
-            if (!ctx.TryPop(instruction, out var input, out _)) return false;
+            var input = ctx.Pop();
             if (TypeShapeInfo.PrimitiveCode(element) == PrimitiveTypeCode.Boolean)
                 ctx.Ops.Add(new IrUnary(input, StackType.Int32, IrUnaryOp.ToBoolean, input));
             int result = ctx.Push(StackType.Object, exactType: type);
             // 构造先取得独立载荷。后续可空值本身的按值传递由统一的存储复制规则负责。
             if (clone) ctx.Ops.Add(new IrRuntimeCall(result, StackType.Object, RuntimeOp.CopyValue, [input]));
             else ctx.Ops.Add(new IrCopy(result, StackType.Object, input));
-            return create || StoreConstructedValue(ref ctx, instruction, type);
+            return create || StoreConstructedValue(ref ctx, type);
         }
         if (create) return null;
         if (name == "get_HasValue" && parameters.IsEmpty &&
             TypeShapeInfo.PrimitiveCode(signature.ReturnType) == PrimitiveTypeCode.Boolean)
         {
-            if (!ctx.TryPop(instruction, out var cell, out _)) return false;
+            var cell = ctx.Pop();
             ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.Int32), StackType.Int32, RuntimeOp.NullableHasValue, [cell]));
             return true;
         }
         if (!FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, signature.ReturnType, element) ||
             !(name == "GetValueOrDefault" || name == "get_Value" && parameters.IsEmpty))
-            return ctx.Error(DiagnosticIds.UnmappedApi, $"未映射的 Nullable 成员 {full}。");
+            return ctx.CallError(instruction, full, DiagnosticIds.UnmappedApi, "未映射的 Nullable 成员");
         var defaulted = name == "GetValueOrDefault";
         int fallback = -1;
         if (defaulted)
         {
             if (NullableTypeInfo.NeedsDefault(ctx.Set, ctx.OwnerAssembly, element, name, signature) &&
                 !PushDefault(ref ctx, instruction, element)) return false;
-            if (!ctx.TryPop(instruction, out fallback, out _)) return false;
+            fallback = ctx.Pop();
             if (!parameters.IsEmpty && TypeShapeInfo.PrimitiveCode(element) == PrimitiveTypeCode.Boolean)
                 ctx.Ops.Add(new IrUnary(fallback, StackType.Int32, IrUnaryOp.ToBoolean, fallback));
         }
-        if (!ctx.TryPop(instruction, out var receiver, out _)) return false;
-        var stack = clone ? StackType.ValueType : StackTypeOf(element);
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(stack, TypeShapeInfo.PrimitiveCode(element) == PrimitiveTypeCode.Single,
-                clone, exactType: element),
+        var receiver = ctx.Pop();
+        var stack = StorageStack(ctx.Formatter, element, clone);
+        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(stack, isStruct: clone, exactType: element),
             stack, defaulted ? RuntimeOp.NullableDefault : RuntimeOp.NullableValue,
             defaulted ? [receiver, fallback] : [receiver], CloneReturn: clone));
         return true;

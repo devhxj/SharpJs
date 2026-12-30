@@ -20,7 +20,7 @@ internal static class IListT1Module
         => CollectionModule.InterfaceListSetItem(self, index, value);
 
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.IList<T>::IndexOf(T)",
-        PassEqualityType = "T", ReferenceArrayEquality = true,
+        ComparisonType = "T", Compare = ComparisonUse.ArrayEquality,
         DifferentialCase = "Interfaces.ListOverArray")]
     public static int IndexOf(object? self, object? item, string tag) => CollectionModule.InterfaceListIndexOf(self, item, tag);
 

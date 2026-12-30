@@ -52,10 +52,44 @@ internal abstract class LexicalFlowVisitor
 
     protected virtual Scope Child(Scope parent) => parent;
     protected virtual void DefineIterationVariable(ILVariable item) { }
+    protected virtual void ReadIterationSource(ILInstruction array, Scope scope) => Read(array, scope);
+    protected virtual void VisitForBody(For loop, Scope scope) => Visit(loop.Body, scope);
     protected virtual void Store(StLoc store, Scope scope) => Read(store, scope);
     protected abstract void Read(ILInstruction instruction, Scope scope);
     protected virtual void VisitBranch(Transfer test, bool positive, Flow? arm, Scope scope) =>
-        Visit(arm, Child(scope));
+        Guarded(test, positive, () => Visit(arm, Child(scope)));
+
+    /// <summary>只在必经分支内传播条件。短路与为真、或为假时才同时满足两侧的条件。</summary>
+    protected void Guarded(Transfer test, bool positive, Action visit)
+    {
+        if (test.Children is [LogicalTest logical] && logical.And == positive)
+            Guarded(logical.Left, positive, () => Guarded(logical.Right, logical.RightPositive == positive, visit));
+        else WithFact(test, positive, visit);
+    }
+
+    protected virtual void WithFact(Transfer test, bool positive, Action visit) => visit();
+
+    /// <summary>条件表达式和短路右值与语句分支共享相同的事实生存期。</summary>
+    protected bool ReadConditional(ILInstruction instruction, Scope scope)
+    {
+        switch (instruction)
+        {
+            case ConditionalValue c:
+                Read(c.Test, scope);
+                Guarded(c.Test, true, () => Read(c.WhenTrue, scope));
+                Guarded(c.Test, false, () => Read(c.WhenFalse, scope));
+                return true;
+            case LogicalTest logical:
+                Read(logical.Left, scope);
+                Guarded(logical.Left, logical.And, () => Read(logical.Right, scope));
+                return true;
+            case ShortCircuitValue shortCircuit:
+                Read(shortCircuit.Test, scope);
+                Guarded(shortCircuit.Test, shortCircuit.And == shortCircuit.Positive, () => Read(shortCircuit.Right, scope));
+                return true;
+            default: return false;
+        }
+    }
 
     protected void Visit(Flow? flow, Scope scope)
     {
@@ -98,14 +132,14 @@ internal abstract class LexicalFlowVisitor
                 break;
             case ForEach iteration:
                 DefineIterationVariable(iteration.Item);
-                Read(iteration.Array, scope);
+                ReadIterationSource(iteration.Array, scope);
                 Visit(iteration.Body, Child(scope));
                 break;
             case For counted:
                 var counter = Child(scope);
                 Store(counted.Start, counter);
                 Read(counted.Condition.Test, counter);
-                Visit(counted.Body, Child(counter));
+                VisitForBody(counted, Child(counter));
                 Store(counted.Step, counter);
                 break;
             case While loop:

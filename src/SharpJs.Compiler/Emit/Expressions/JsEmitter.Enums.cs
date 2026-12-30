@@ -50,20 +50,6 @@ public static partial class JsEmitter
     {
         if (value is NullLiteral) return value;
         var input = new Identifier("$v");
-        if (spec.PromiseResult is { } resultSpec)
-        {
-            var convert = new ArrowFunctionExpression(NodeList.From<Node>(input), ProjectEnum(input, resultSpec, inbound), true, false);
-            return Invoke(Member(value, "then"), convert);
-        }
-        if (spec.ArrayElement is { } element)
-        {
-            var item = new Identifier("$item");
-            var convert = new ArrowFunctionExpression(NodeList.From<Node>(item), ProjectEnum(item, element, inbound), true, false);
-            // TypedArray.map 会强制把文本转回数值，Array.from 保留目标值域。
-            return Once(new ConditionalExpression(NullishTest(input), Null(),
-                Invoke(Member(new Identifier("Array"), "from"), input, convert)));
-        }
-
         var entries = spec.TextEnum!.Values;
         if (!inbound && value is NumericLiteral number)
             foreach (var entry in entries)
@@ -86,7 +72,10 @@ public static partial class JsEmitter
             properties.Add(new ObjectProperty(PropertyKind.Init, key, result, computed: true, shorthand: false, method: false));
         }
         var table = new ObjectExpression(NodeList.From(properties));
-        var lookup = new MemberExpression(table, input, computed: true, optional: false);
+        // 外部无符号元素须先恢复为与枚举表一致的有符号位型。
+        var index = !inbound && spec.EnumStorage is ValueKind.UInt32 or ValueKind.UInt64
+            ? CoerceNumericInput(input, spec.EnumStorage)! : input;
+        var lookup = new MemberExpression(table, index, computed: true, optional: false);
         var expected = Binary(Operator.StrictEquality, Unary(Operator.TypeOf, input), Literal("string"));
         return Once(inbound ? new ConditionalExpression(expected, lookup, input) :
             new ConditionalExpression(Logical(Operator.LogicalOr, expected, NullishTest(input)), input, lookup));

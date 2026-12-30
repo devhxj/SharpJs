@@ -4,21 +4,15 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
-    [Snippet("Object.getOwnPropertyNames(__arg1)")]
-    internal static extern Array<string> OwnNames(object? target);
-
-    // CLR 数组与宿主数组共用 JS 载体。只读取编译器写入的数据属性，避免调用原型或实例上的访问器。
+    // 宿主的动态方法只读取自身数据属性。访问器不能在方法查找期间执行。
     [Snippet("Object.getOwnPropertyDescriptor(__arg1, __arg2)?.value")]
     internal static extern object? OwnData(object? target, string name);
 
     [Snippet("Object.getPrototypeOf(__arg1)")]
     internal static extern object? Prototype(object? target);
 
-    [Snippet("__arg1.startsWith(__arg2)")]
-    internal static extern bool StartsWithName(string name, string prefix);
-
-    [Snippet("__arg2 in Object(__arg1)")]
-    internal static extern bool HasProperty(object? value, string name);
+    [Snippet("Object.hasOwn(__arg1, __arg2)")]
+    internal static extern bool HasOwnProperty(object? value, string name);
 
     [Snippet("Reflect.apply(__arg1, __arg2, __arg3)")]
     internal static extern object? ApplyMember(object? method, object? target, object? args);

@@ -40,16 +40,15 @@ public static class SharpJsCompiler
     /// <summary>从入口程序集构建绑定表和闭包，验证可达方法并生成 ES2022 及声明文件。</summary>
     /// <remarks>
     /// 调用方拥有 AssemblySet。内置白名单仅由编译器构建产物提供。
-    /// whitelistOptimizations 只控制结构恢复后的可选替换。关闭时保留相同的基础调用、必要适配与诊断。
+    /// 结构恢复后统一执行白名单优化。声明描述可用的变换，调用点的语义证明决定能否应用。
     /// 在模块图和全部方法验证完成之前不会写文件，调用方可先检查诊断再决定是否发布产物。
     /// </remarks>
     public static CompilationResult Compile(
         AssemblySet set,
         IReadOnlySet<string>? topLevelAwaitModules = null,
-        bool sourceMap = false,
-        bool whitelistOptimizations = true)
+        bool sourceMap = false)
     {
-        using var compilation = new CompilationSession(set, sourceMap, whitelistOptimizations ? new() : null);
+        using var compilation = new CompilationSession(set, sourceMap);
         return compilation.Emit(topLevelAwaitModules);
     }
 }
@@ -67,7 +66,7 @@ internal sealed class CompilationSession : IDisposable
     private readonly StructuredMethodPipeline frontend;
     private readonly ReachabilityAnalyzer.State graph;
 
-    internal CompilationSession(AssemblySet set, bool sourceMap = false, Ir.ILAst.WhitelistOptimization? optimizations = null,
+    internal CompilationSession(AssemblySet set, bool sourceMap = false, OptimizationIndex? declarations = null,
         Action<Ir.ILAst.StructuredMethodIr>? observeBaseline = null, BindingTable? bindings = null,
         List<Diagnostic>? priorDiagnostics = null)
     {
@@ -76,15 +75,14 @@ internal sealed class CompilationSession : IDisposable
         diagnostics = priorDiagnostics ?? [];
         table = bindings ?? BindingScanner.LoadBuiltIns(set, diagnostics);
         BindingScanner.ValidateDefaultFactories(table, formatter, diagnostics);
-        catalog = ModuleCatalog.Discover(set, formatter, diagnostics, table);
+        symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
+        catalog = ModuleCatalog.Discover(set, formatter, diagnostics, table, symbols);
         if (catalog.Roots.Count == 0)
             diagnostics.Add(new Diagnostic(DiagnosticIds.NoModules, DiagnosticSeverity.Error, $"{Path.GetFileName(set.Main.Path)} 中没有 [Chunk] 模块类。"));
 
-        symbols = new SourceSymbols(diagnostics, includePositions: sourceMap);
-        frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null)
+        frontend = new StructuredMethodPipeline(set, table, sourceMap ? symbols : null, declarations)
         {
-            ObserveBaseline = observeBaseline,
-            Optimizations = optimizations
+            ObserveBaseline = observeBaseline
         };
         graph = new(set, catalog, diagnostics, table, formatter, frontend.Session);
     }

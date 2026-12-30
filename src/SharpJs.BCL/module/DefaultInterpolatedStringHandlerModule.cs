@@ -12,79 +12,46 @@ internal static class DefaultInterpolatedStringHandlerModule
         DifferentialCase = "language:strings/StringInterpolation.cs")]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string)",
         DifferentialCase = "language:strings/StringInterpolation.cs")]
-    public static void AppendFormatted(object? receiver, object? value)
+    public static void AppendFormatted(object? receiver, IFormattedValue? value)
         => AppendFormattedFormat(receiver, value, null);
 
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>)",
         DifferentialCase = "language:strings/StringInterpolation.cs")]
     public static void AppendFormattedSpan(object? receiver, object? value)
-        => AppendFormattedFormat(receiver, SpanModule.SpanToString(value), null);
+        => AppendLiteral(receiver, SpanModule.SpanToString(value));
 
     [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, int32)",
         DifferentialCase = "language:audit/text/FormatAlignment.cs")]
-    public static void AppendFormattedAligned(object? receiver, object? value, int alignment)
+    public static void AppendFormattedAligned(object? receiver, IFormattedValue? value, int alignment)
         => AppendFormattedAlignedFormat(receiver, value, alignment, null);
 
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(System.ReadOnlySpan<char>, int32, string)",
         DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
     public static void AppendFormattedSpanAlignedFormat(object? receiver, object? value, int alignment, string? format)
-        => AppendFormattedAlignedFormat(receiver, SpanModule.SpanToString(value), alignment, format);
+        => AppendAligned(receiver, SpanModule.SpanToString(value), alignment);
 
-    private static bool IsDigit(int c) => c >= '0' && c <= '9';
-
-    private static string FormatInt32(int value)
+    // 栈上的整数可能使用有符号位模式。先恢复声明位宽，宽整数和十六进制不经过 Number。
+    private static string FormatInteger(object? item, string tag, int digits, int code, int upper, object? map)
     {
-        if (value == 0) return "0";
-        var negative = value < 0;
-        var text = "";
-        var n = negative ? -(long)value : (long)value;
-        while (n > 0)
+        int width = map != null ? JsRuntime.GetInt32(map, "width") : NumericModule.IntegerWidth(tag);
+        var number = JsRuntime.ToBigInt(item);
+        string text;
+        if (upper == 'X' || upper == 'B')
         {
-            text = JsRuntime.Concat2(JsRuntime.FromCharCode('0' + (int)(n % 10)), text);
-            n /= 10;
+            text = BigInt.AsUintN(width, number).ToString(upper == 'X' ? 16 : 2);
+            if (code == 'X') text = JsRuntime.ToUpperCase(text);
         }
+        else
+        {
+            var unsigned = map != null ? JsRuntime.GetBoolean(map, "unsigned") : NumericModule.IsUnsignedInteger(tag);
+            text = JsRuntime.ObjectText(unsigned ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number));
+        }
+        if (map != null && upper == 'X') digits = width / 4;
+        bool negative = JsRuntime.StringCharCodeAt(text, 0) == '-';
+        if (negative) text = JsRuntime.SliceText(text, 1, JsRuntime.StringLength(text) - 1);
+        int pad = digits - JsRuntime.StringLength(text);
+        if (pad > 0) text = JsRuntime.Concat2(JsRuntime.RepeatText("0", pad), text);
         return negative ? JsRuntime.Concat2("-", text) : text;
-    }
-
-    private static string FormatNumber(double value, string? format)
-    {
-        if (format is null || JsRuntime.StringLength(format) == 0) return JsRuntime.NumberString(value);
-        var code = JsRuntime.CharCodeAt(format, 0);
-        var upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
-        var digits = 0;
-        var hasDigits = false;
-        for (var i = 1; i < JsRuntime.StringLength(format); i++)
-        {
-            var c = JsRuntime.CharCodeAt(format, i);
-            if (!IsDigit(c)) break;
-            digits = digits * 10 + (c - '0');
-            hasDigits = true;
-        }
-        if (upper == 'D')
-        {
-            var text = FormatInt32(JsRuntime.ToInt32(value));
-            var negative = JsRuntime.StringLength(text) > 0 && JsRuntime.CharCodeAt(text, 0) == '-';
-            var body = negative ? JsRuntime.SliceText(text, 1, JsRuntime.StringLength(text) - 1) : text;
-            var width = hasDigits ? digits : 1;
-            while (JsRuntime.StringLength(body) < width) body = JsRuntime.Concat2("0", body);
-            return negative ? JsRuntime.Concat2("-", body) : body;
-        }
-        if (upper == 'X')
-        {
-            var u = JsRuntime.ToUInt32(JsRuntime.ToInt32(value));
-            var hex = u == 0 ? "0" : "";
-            while (u != 0)
-            {
-                var d = (int)(u & 15u);
-                hex = JsRuntime.Concat2(JsRuntime.FromCharCode(d < 10 ? '0' + d : ('a' - 10) + d), hex);
-                u >>= 4;
-            }
-            if (hasDigits) while (JsRuntime.StringLength(hex) < digits) hex = JsRuntime.Concat2("0", hex);
-            return code >= 'A' && code <= 'Z' ? JsRuntime.ToUpperCase(hex) : hex;
-        }
-        if (upper == 'F') return FormatFixed(value, hasDigits ? digits : 2);
-        if (upper == 'E') return JsRuntime.ToExponential(value, hasDigits ? digits : 6);
-        return JsRuntime.NumberString(value);
     }
 
     // JS toFixed rounds an exact midpoint away from zero. For binary
@@ -93,6 +60,12 @@ internal static class DefaultInterpolatedStringHandlerModule
     private static string FormatFixed(double value, int digits)
     {
         if (digits < 0 || digits > 100) ExceptionModule.ThrowFormat("Format specifier was invalid.");
+        // toFixed 在 1e21 开始改用指数写法。此时所有有限 binary64 都是整数。
+        if (JsRuntime.IsFinite(value) && (value >= 1e21 || value <= -1e21))
+        {
+            string integral = JsRuntime.ObjectText(BigInt.From(value));
+            return digits == 0 ? integral : JsRuntime.Concat2(integral, JsRuntime.Concat2(".", JsRuntime.RepeatText("0", digits)));
+        }
         string text = JsRuntime.ToFixed(value, digits);
         if (!JsRuntime.IsFinite(value)) return text;
         if (value == 0 && 1d / value < 0) return JsRuntime.Concat2("-", text);
@@ -111,9 +84,13 @@ internal static class DefaultInterpolatedStringHandlerModule
         DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(object, int32, string)",
         DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
-    public static void AppendFormattedAlignedFormat(object? receiver, object? value, int alignment, string? format)
+    public static void AppendFormattedAlignedFormat(object? receiver, IFormattedValue? value, int alignment, string? format)
     {
-        var text = ValueText(value, format);
+        AppendAligned(receiver, ValueText(value, format), alignment);
+    }
+
+    private static void AppendAligned(object? receiver, string text, int alignment)
+    {
         int width = alignment < 0 ? -alignment : alignment;
         int length = JsRuntime.StringLength(text);
         if (width > length)
@@ -127,14 +104,38 @@ internal static class DefaultInterpolatedStringHandlerModule
     private static string ValueText(object? value, string? format)
     {
         if (value is null) return "";
-        value = RuntimeModule.Payload(value);
-        var type = JsRuntime.TypeOf(value);
-        if (JsRuntime.Equal(type, "string")) return JsRuntime.ObjectText(value);
-        if (JsRuntime.Equal(type, "boolean")) return JsRuntime.Truthy(value) ? "True" : "False";
-        if (JsRuntime.Equal(type, "number")) return FormatNumber(JsRuntime.ToNumber(value), format);
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
-            return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
-        return JsRuntime.ObjectText(value);
+        var layout = MetadataModule.Read(value);
+        var tag = layout.TypeName;
+        var item = RuntimeModule.Payload(value);
+        var map = layout.EnumMap;
+        if (format is not null && JsRuntime.StringLength(format) > 0)
+        {
+            int code = JsRuntime.StringCharCodeAt(format, 0);
+            int upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
+            int precision = 0;
+            for (int i = 1; i < JsRuntime.StringLength(format); i++)
+            {
+                int digit = JsRuntime.StringCharCodeAt(format, i) - '0';
+                if (digit < 0 || digit > 9)
+                    return RuntimeModule.ValueToString(item, tag);
+                if (precision > 99999999) ExceptionModule.ThrowFormat("Format specifier was invalid.");
+                precision = precision * 10 + digit;
+            }
+            if ((upper == 'D' || upper == 'X' || upper == 'B') &&
+                (map != null || NumericModule.IntegerWidth(tag) != 0))
+                return FormatInteger(item, tag, precision, code, upper, map);
+            bool specified = JsRuntime.StringLength(format) > 1;
+            if (map == null && (upper == 'F' || upper == 'E') &&
+                (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single") ||
+                 NumericModule.IntegerWidth(tag) != 0))
+            {
+                double input = JsRuntime.ToNumber(RuntimeModule.HostValue(value));
+                if (upper == 'F') return FormatFixed(input, specified ? precision : 2);
+                return JsRuntime.ToExponential(input, specified ? precision : 6);
+            }
+        }
+        if (map != null) return EnumModule.EnumToString(item, map);
+        return RuntimeModule.ValueToString(item, tag);
     }
 
     /// <summary>为插值处理器分配独立的片段数组，按 UTF-16 码元累计长度。</summary>
@@ -144,7 +145,7 @@ internal static class DefaultInterpolatedStringHandlerModule
     public static object? Create(int literalLength, int formattedCount)
     {
         var state = JsRuntime.NewObject();
-        JsRuntime.Set(state, "$type", "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler");
+        MetadataModule.Define(state).TypeName = "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler";
         JsRuntime.Set(state, "$parts", JsRuntime.NewArray());
         JsRuntime.SetInt32(state, "$len", 0);
         return state;
@@ -174,7 +175,7 @@ internal static class DefaultInterpolatedStringHandlerModule
 
     [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, string)",
         DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
-    public static void AppendFormattedFormat(object? receiver, object? value, string? format)
+    public static void AppendFormattedFormat(object? receiver, IFormattedValue? value, string? format)
     {
         // 格式化可能进入用户的 ToString，先解引用并验证处理器，只读取一次接收者。
         var state = InterpolatedState(receiver);

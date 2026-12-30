@@ -12,10 +12,11 @@ public static partial class JsEmitter
 
     // Save the search result in this invocation, never on the thrown object. A
     // throwing finally bypasses resume, even if it throws the same object again.
-    private static Statement SearchBeforeFinally(NestedBlockStatement body, NestedBlockStatement cleanup, ModuleScope imports)
+    private static Statement SearchBeforeFinally(NestedBlockStatement body, NestedBlockStatement cleanup, ModuleScope imports,
+        MethodWriter writer)
     {
-        var pending = new Identifier("$unwind");
-        var error = new Identifier(CaughtException);
+        var pending = writer.Temporary("$unwind");
+        var error = writer.Temporary(CaughtException);
         var search = new CatchClause(error, Block(
             new NonSpecialExpressionStatement(Assign(pending, imports.RuntimeCall(RuntimeOp.UnwindSearch, error))),
             new ThrowStatement(error)));
@@ -26,12 +27,12 @@ public static partial class JsEmitter
                     Block(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.UnwindResume, pending))), null))));
     }
 
-    private static Statement SearchableCatch(NestedBlockStatement body, HandlerArm[] handlers, Ir.ILAst.StructuredMethodIr function, ModuleScope imports,
+    private static Statement SearchableCatch(NestedBlockStatement body, HandlerArm[] handlers, Identifier frame,
+        MethodWriter writer, ModuleScope imports,
         Func<Flow, NestedBlockStatement> nested)
     {
-        var error = new Identifier(CaughtException);
-        var frame = new Identifier("$frame");
-        var match = new Identifier("$match");
+        var error = writer.Temporary(CaughtException);
+        var match = writer.Temporary("$match");
         var choices = new List<Statement>();
         // ILSpy gives the filter its own expression temporaries. Captured
         // metadata locals remain shared even during a cross-frame search.

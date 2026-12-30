@@ -59,7 +59,7 @@ internal static class WhiteListLookup
                 if (selected is { RawOperation: null } inherited) return BoundOverride(inherited);
             }
             // 原始栈操作需延后，例如 constrained. int32 的 ToString 可以有独立的绑定。
-            if (receiver != null && receiver.Display != owner.Display)
+            if (receiver != null && receiver != owner)
             {
                 // 泛型实参来自签名，可能使用 int32 等 IL 别名。成员的声明者始终使用核心库类型名。
                 var name = TypeFacts.IsPrimitiveValueType(receiver) ? TypeFacts.RuntimeTypeTag(receiver) : receiver.Display;
@@ -76,7 +76,7 @@ internal static class WhiteListLookup
         // 闭合后签名相同的工厂可能有不同的泛型约束，必须用 MemberRef 的原始形参区分。
         var declaration = call.Context.IsEmpty ? call.FullSignature :
             Naming.MethodSignatureText(call.Declaration(formatter), owner.DefinitionName + "::" + call.Name);
-        return new(call.FullSignature, Protocol: Classify(owner, declaration));
+        return new(call.FullSignature, Protocol: Classify(declaration));
 
         Result? Lookup(TypeInfo target, string key) =>
             table.TryGet(set, target, key, out var entry) ? new(key, entry, BindingOwner: target) : null;
@@ -105,7 +105,7 @@ internal static class WhiteListLookup
     // 只有原声明层可以解释调用点的令牌与开放形参。换到基类或接收者时要按该层的实参匹配。
     private static MethodDefinitionHandle? ResolveAt(RawCall call, MethodDispatch.Owner owner, bool original,
         TypeNameFormatter formatter) => original ? call.Resolve(owner.Assembly, owner.Type, formatter) :
-        owner.Assembly.FindMethod(owner.Type, call.Name, Naming.MethodSignatureText(call.Signature, call.Name), owner.Inst, formatter);
+        owner.Assembly.FindMethod(owner.Type, call.Name, call.Signature, owner.Inst, formatter);
 
     // MemberRef 可用派生类引用继承成员。遇到第一个真实声明后，只有复用虚槽的方法才能
     // 继续向上查找。new 隐藏、非虚方法、接口和用户实现都不能借同名基类成员绕过白名单。
@@ -137,15 +137,14 @@ internal static class WhiteListLookup
         return null;
     }
 
-    private static Factory Classify(TypeInfo owner, string key)
+    // 调用方已核实框架身份。生成器从实际声明提取带完整类型名和形参的签名，
+    // 门面与转发后的实现无需维护两套程序集简单名。
+    private static Factory Classify(string key)
     {
-        var scope = owner.ReferenceAssemblyName;
-        if (scope is "System.Linq.Expressions" or "System.Core")
-        {
-            if (WhiteList.ExpressionFactories.Contains(key)) return Factory.Expression;
-            if (WhiteList.DynamicSites.Contains(key)) return Factory.Dynamic;
-        }
-        if (scope == "Microsoft.CSharp" && WhiteList.DynamicBinders.Contains(key)) return Factory.Dynamic;
-        return FrameworkAssembly.IsCore(scope) && WhiteList.FieldFactories.Contains(key) ? Factory.Expression : Factory.None;
+        if (WhiteList.ExpressionFactories.Contains(key) || WhiteList.FieldFactories.Contains(key))
+            return Factory.Expression;
+        if (WhiteList.DynamicSites.Contains(key) || WhiteList.DynamicBinders.Contains(key))
+            return Factory.Dynamic;
+        return Factory.None;
     }
 }

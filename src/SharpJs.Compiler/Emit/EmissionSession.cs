@@ -30,7 +30,7 @@ public static partial class JsEmitter
         private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, string), IrMethod> lowered = [];
 
         private IrBuilder.LoweringScope NewScope(IReadOnlySet<string>? moduleNames = null) =>
-            new(moduleNames, symbols)
+            new(catalog.External, catalog.ByType, bindings, diagnostics, moduleNames, symbols)
             {
                 DispatchBridges = dispatchBridges, FrameworkBodies = reachability.FrameworkBodies,
                 TypeTests = reachability.TypeTests
@@ -49,8 +49,7 @@ public static partial class JsEmitter
             // 一次闭包扩张只需验证新发现的方法。共享同一实例可保留已绑定的 ILSpy 树和站点。
             var key = (assembly, handle, (instantiation ?? Instantiation.Empty).Key);
             if (lowered.TryGetValue(key, out var existing)) return existing;
-            var ir = IrBuilder.BuildInScope(set, owner, assembly, catalog.ByType, handle, formatter, bindings,
-                diagnostics, scope, frontend, instantiation);
+            var ir = IrBuilder.BuildInScope(set, owner, assembly, handle, formatter, scope, frontend, instantiation);
             if (ir != null) lowered.Add(key, ir);
             return ir;
         }
@@ -69,18 +68,21 @@ public static partial class JsEmitter
                 plan.Imports.CollectRequiredExports(internalExportsByModule);
 
             var documents = new List<ModuleDocument>();
+            string? globalModule = null;
+            string RequestGlobalModule() => globalModule ??= generatedPaths.Claim("globalThis.js");
             foreach (var plan in modulePlans)
             {
                 internalExportsByModule.TryGetValue(plan.ModulePath, out var requiredExports);
-                documents.Add(BuildModule(plan, requiredExports));
+                documents.Add(BuildModule(plan, requiredExports, RequestGlobalModule));
             }
+            if (globalModule != null) documents.Add(GlobalModule(globalModule));
 
             // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
-            ModulePruning.PruneTypes(documents, catalog.TypeOwners,
-                frontend.Optimizations?.RewrittenMethods ?? ImmutableHashSet<(string, string)>.Empty);
+            ModulePruning.PruneTypes(documents, catalog.TypeOwners.Values.ToHashSet(),
+                catalog.EmittedMembers(frontend.RewrittenMethods));
             ModulePruning.PruneDependencies(documents, entries);
-            var planned = new GeneratedModules(modulePlans.Where(p => !p.IsEntry).Select(p => p.ModulePath));
+            var planned = new GeneratedModules(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             dependencies = ModuleGraph.Link(documents, diagnostics, planned);
             catalog.Outputs = new(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];

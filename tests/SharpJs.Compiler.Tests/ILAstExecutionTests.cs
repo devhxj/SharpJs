@@ -12,10 +12,47 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ILAstExecutionTests
 {
     [Fact]
+    public void RecoveredSignaturesCloseBothOwnersInsideVectorsPointersAndReferences()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(folder.FullName, "Signatures.dll");
+            Infrastructure.TranslationTest.EmitAssembly(path, """
+                public unsafe class Holder<T> where T : unmanaged
+                {
+                    public static void Use<U>(ref T item, T[] vector, U[,] matrix, U* pointer,
+                        System.Collections.Generic.List<T[]> arrays, dynamic value) where U : unmanaged { }
+                }
+                """);
+            using var set = AssemblySet.Open(path, [folder.FullName, TestRuntime.Directory]);
+            using var session = new ILAstSession(set, execution: true);
+            var image = set.Main;
+            var reader = image.Metadata;
+            var method = Assert.Single(reader.MethodDefinitions, h => reader.StringComparer.Equals(reader.GetMethodDefinition(h).Name, "Use"));
+            var function = session.BorrowInput(image, method).Tree.Function!;
+            var formatter = new TypeNameFormatter(set);
+            var args = new Instantiation([formatter.GetPrimitiveType(PrimitiveTypeCode.Int32)],
+                [formatter.GetPrimitiveType(PrimitiveTypeCode.UInt64)]);
+            var signature = new ILSpySignature(set, args);
+            var types = function.Method!.Parameters.Select(p => p.Type).ToArray();
+            var expected = reader.GetMethodDefinition(method).DecodeSignature(formatter, args);
+            Assert.Equal(expected.ParameterTypes.Select(t => t.SignatureIdentity),
+                types.Select(t => signature.Close(t).SignatureIdentity));
+            var open = new ILSpySignature(set, Instantiation.Empty);
+            Assert.Throws<StructuredMethodPipeline.TranslationFailure>(() => open.Close(types[0]));
+            Assert.Throws<StructuredMethodPipeline.TranslationFailure>(() => open.Close(types[2]));
+            Assert.Throws<StructuredMethodPipeline.TranslationFailure>(() =>
+                signature.Close(ICSharpCode.Decompiler.TypeSystem.SpecialType.UnknownType));
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
     public void AnalysisAndBindingShareSitesAndSeparateMutableTreesAcrossInstantiations()
     {
         string path = typeof(SharpJsCompiler).Assembly.Location;
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set, execution: true);
         var image = set.Main;
         var method = image.Metadata.MethodDefinitions.First(h =>
@@ -39,7 +76,7 @@ public sealed class ILAstExecutionTests
     public void ProductionReaderProcessesEveryImplementationInTheCompilerAssembly()
     {
         string path = typeof(SharpJsCompiler).Assembly.Location;
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set, execution: true);
         var metadata = set.Main.Metadata;
         int methods = 0;

@@ -28,7 +28,7 @@ internal sealed class MetadataFixture : IDisposable
     }
 
     public AssemblySet OpenSingle(string assemblyName, Action<AssemblyBuilder> build)
-        => AssemblySet.Open(WriteAssembly(assemblyName, build), [_directory, AssemblySet.FrameworkDirectory]);
+        => AssemblySet.Open(WriteAssembly(assemblyName, build), [_directory, TestRuntime.Directory]);
 
     public void Dispose()
     {
@@ -67,13 +67,13 @@ internal sealed class AssemblyBuilder
             _metadata.GetOrAddString("System.Runtime"),
             new Version(11, 0, 0, 0),
             default,
-            default,
+            _metadata.GetOrAddBlob(SharpJs.Compiler.Bindings.WhiteList.FrameworkAssemblies["System.Runtime"]),
             0,
             default);
         _objectRef = AddTypeRef(_coreLib, "System", "Object");
 
         var attrAsm = _metadata.AddAssemblyReference(
-            _metadata.GetOrAddString("SharpJs.Web.Contract"),
+            _metadata.GetOrAddString("SharpJs.Web"),
             new Version(1, 0, 0, 0),
             default,
             default,

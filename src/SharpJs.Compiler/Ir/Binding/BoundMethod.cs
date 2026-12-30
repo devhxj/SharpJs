@@ -33,8 +33,12 @@ internal sealed class BoundMethod
     private Dictionary<BoundOperation, int[]>? _arguments;
 
     internal MethodSignature Signature { get; }
+    internal ILSpySignature? Types { get; init; }
     internal int? RemovedLocal { get; }
     internal Dictionary<int, BoundOperation[]> Sites { get; } = [];
+    internal BoundOperation[][] TreeOperations { get; } = [];
+    internal IEnumerable<BoundOperation[]> AllSites =>
+        TreeOperations.Length == 0 ? Sites.Values : Sites.Values.Concat(TreeOperations);
     /// <summary>按元数据局部索引保留取址契约。ILSpy 复制地址节点时可能不保留原 CIL 区间。</summary>
     internal IReadOnlyDictionary<int, BoundMakeRef> Addressed => _addressed ?? EmptyAddressed;
     internal IReadOnlySet<BoundOperation> Omitted => _omitted ?? EmptyOmitted;
@@ -42,10 +46,15 @@ internal sealed class BoundMethod
     internal IReadOnlyDictionary<BoundOperation, BoundCall> Calls => _calls ?? EmptyCalls;
     internal IReadOnlyDictionary<BoundOperation, int[]> Arguments => _arguments ?? EmptyArguments;
 
-    internal BoundMethod(MethodSignature signature) => Signature = signature;
+    internal BoundMethod(MethodSignature signature, ImmutableArray<IrOp>[]? tree = null)
+    {
+        Signature = signature;
+        TreeOperations = BindTree(tree, null);
+    }
 
     internal BoundMethod(IrMethod input, LocalFunctions.Projection? projection, IReadOnlySet<int>? includedSites = null)
     {
+        if (input.Context is { } set) Types = new(set, input.Instantiation);
         Signature = new(input.DisplayName, input.IsInstance, input.ReturnType, input.ReturnMarshal,
             input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols);
         RemovedLocal = projection?.RemovedLocal;
@@ -60,27 +69,40 @@ internal sealed class BoundMethod
                 // A synthetic handler input has no CIL site. The handler's
                 // ILVariable is bound by VisitTryCatch, including nested filters.
                 if (offsets[start] < 0 || includedSites != null && !includedSites.Contains(offsets[start])) continue;
-                var ops = block.Ops.AsSpan(start, end - start);
-                var site = new BoundOperation[ops.Length];
-                int index = 0;
-                foreach (var op in ops)
-                {
-                    var bound = BoundOperation.Bind(op);
-                    site[index++] = bound;
-                    if (bound is BoundMakeRef { Target: IrLocalReferenceTarget cell } address)
-                        (_addressed ??= []).TryAdd(cell.Index, address);
-                    if (op is IrNewException exception)
-                        (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(bound, ExceptionArguments(exception));
-                    if (projection == null) continue;
-                    if (projection.Omitted.Contains(op)) (_omitted ??= new(ReferenceEqualityComparer.Instance)).Add(bound);
-                    if (projection.Captures.TryGetValue(op, out var name)) (_captures ??= new(ReferenceEqualityComparer.Instance)).Add(bound, name);
-                    if (projection.Calls.TryGetValue(op, out var call))
-                        (_calls ??= new(ReferenceEqualityComparer.Instance)).Add(bound, (BoundCall)BoundOperation.Bind(call));
-                }
-                if (ops.Length > 1) BindExpansion(ops, site);
-                Sites.Add(offsets[start], site);
+                Sites.Add(offsets[start], BindSite(block.Ops.AsSpan(start, end - start), projection));
             }
         }
+        if (includedSites == null) TreeOperations = BindTree(input.TreeOperations, projection);
+    }
+
+    private BoundOperation[][] BindTree(ImmutableArray<IrOp>[]? tree, LocalFunctions.Projection? projection)
+    {
+        if (tree is not { Length: > 0 }) return [];
+        var sites = new BoundOperation[tree.Length][];
+        for (int i = 0; i < tree.Length; i++) sites[i] = BindSite(tree[i].AsSpan(), projection);
+        return sites;
+    }
+
+    private BoundOperation[] BindSite(ReadOnlySpan<IrOp> ops, LocalFunctions.Projection? projection)
+    {
+        var site = new BoundOperation[ops.Length];
+        int index = 0;
+        foreach (var op in ops)
+        {
+            var bound = BoundOperation.Bind(op);
+            site[index++] = bound;
+            if (bound is BoundMakeRef { Target: IrLocalReferenceTarget cell } address)
+                (_addressed ??= []).TryAdd(cell.Index, address);
+            if (op is IrNewException exception)
+                (_arguments ??= new(ReferenceEqualityComparer.Instance)).Add(bound, ExceptionArguments(exception));
+            if (projection == null) continue;
+            if (projection.Omitted.Contains(op)) (_omitted ??= new(ReferenceEqualityComparer.Instance)).Add(bound);
+            if (projection.Captures.TryGetValue(op, out var name)) (_captures ??= new(ReferenceEqualityComparer.Instance)).Add(bound, name);
+            if (projection.Calls.TryGetValue(op, out var call))
+                (_calls ??= new(ReferenceEqualityComparer.Instance)).Add(bound, (BoundCall)BoundOperation.Bind(call));
+        }
+        if (ops.Length > 1) BindExpansion(ops, site);
+        return site;
     }
 
     private static int[] ExceptionArguments(IrNewException exception)

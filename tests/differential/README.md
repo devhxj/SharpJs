@@ -2,7 +2,7 @@
 
 **断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
 
-**状态**　2026-12-28 的 [D6 与 D8 验证](../../HANDOFF.md#工程输入与调用点映射)覆盖优化和 Source Map 开关的四种组合，每组 27 个项目、3,339 步全部通过。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
+**验证范围**　普通输出与带 Source Map 的输出都经过白名单优化。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
 异步入口在 CoreCLR 的独占任务调度器中执行，等待发生在调度器外。这样 `Task.Yield()` 恢复点和调用方当前的同步代码按顺序运行，对照 JS 的单线程执行模型。使用 `ConfigureAwait(false)` 的代码仍可脱离该调度器。此验证不覆盖多线程竞争。
 
@@ -16,15 +16,13 @@
 
 模块图分两层核对。第一层检查 CIL 可达性中的业务模块边与实际业务模块导入。第二层从打印后的 ESM 重新解析静态导入和再导出，与编译器的 `ModuleDependencies` 比较，覆盖所有实际产出的本地依赖。还会检查保留文件是否缺失，以及两次编译返回的依赖顺序是否一致。
 
-传入 `--source-map` 会在两次编译中都启用源码映射，确定性检查包含 `.map` 文件。传入 `--no-whitelist-optimizations` 会在两次编译中都关闭可选的 ILAst 白名单改写，保留基础实现、必要适配和显式禁用。两种开关可以组合。将输出写入不同目录，便于逐项对照。
+白名单优化在每次编译时执行。传入 `--source-map` 会在两次编译中都启用源码映射，确定性检查包含 `.map` 文件。将普通输出和带映射的输出写入不同目录，便于逐项对照。
 
 ```sh
 dotnet run --project tests/differential/Differential -c Release --no-build -- \
-  run --no-build --no-whitelist-optimizations --out tests/differential/out/baseline/coreclr
+  run --no-build --out tests/differential/out/plain/coreclr
 dotnet run --project tests/differential/Differential -c Release --no-build -- \
   run --no-build --source-map --out tests/differential/out/mapped/coreclr
-dotnet run --project tests/differential/Differential -c Release --no-build -- \
-  run --no-build --source-map --no-whitelist-optimizations --out tests/differential/out/baseline-maps/coreclr
 ```
 
 ## 用例清单 `case.txt` 格式

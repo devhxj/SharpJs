@@ -27,7 +27,8 @@ public sealed record SelfHostedBinding(
     string SourceName = "")
 {
     /// <summary>仅构建时核实的自举映像可以参与依赖内置表示约定的结构恢复。</summary>
-    internal bool IsBuiltIn => WhiteList.Find(Assembly) != null;
+    internal bool IsBuiltIn { get; init; }
+    internal ProducerMethod? Definition { get; init; }
 }
 
 /// <summary>由完整 CIL 签名索引的基础适配或限制。Import 的实现必须来自当前映像。</summary>
@@ -52,13 +53,15 @@ public sealed record BindingEntry(
     internal ComparisonArgument? Comparison { get; init; }
     internal int? OutDefault { get; init; }
 
-    /// <summary>默认值的来源由声明指定。可达性与调用验证共享闭合后的返回类型或输出形参的元素类型。</summary>
-    internal TypeInfo? DefaultArgumentType(TypeInfo result, System.Collections.Immutable.ImmutableArray<TypeInfo> parameters) =>
-        ExtraArguments == ImportArguments.ResultDefault ? result :
+    /// <summary>生成器核对开放签名。可达性与调用验证按同一来源构造闭合的返回、输入元素或输出默认值。</summary>
+    internal TypeInfo? DefaultArgumentType(TypeInfo result, System.Collections.Immutable.ImmutableArray<TypeInfo> parameters,
+        TypeInfo? receiver = null) =>
+        ExtraArguments.Payload == ImportPayload.ResultDefault ? result :
+        ExtraArguments.Payload == ImportPayload.ElementDefault ? (receiver ?? parameters[0]).Args[0] :
         OutDefault is { } index && TypeShapeInfo.IsByReference(parameters[index], out var element) ? element : null;
     /// <summary>以原始 CIL 栈表示传给运行时，选定接收者前不转换参数。</summary>
     internal bool RawStack { get; init; }
     internal string? DefaultValueFor { get; init; }
-    internal Ir.RuntimeOp? RuntimeOperation { get; init; }
+    internal RuntimeOp? RuntimeOperation { get; init; }
     internal ExceptionConstructor? ExceptionConstructor { get; init; }
 }

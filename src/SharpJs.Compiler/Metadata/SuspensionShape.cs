@@ -12,10 +12,7 @@ internal readonly record struct SuspensionShape(StateMachineKind? Kind, bool Reu
 {
     internal static SuspensionShape Classify(TypeInfo type)
     {
-        var scope = type.DeclaredAssemblyName;
-        if (type.IsNamed && !FrameworkAssembly.IsCoreScope(type) &&
-            scope is not ("System.Threading.Tasks" or "System.Threading.Tasks.Extensions" or "Microsoft.Bcl.AsyncInterfaces"))
-            return default;
+        if (type.IsNamed && !FrameworkAssembly.IsFrameworkScope(type)) return default;
         var definition = type.DefinitionName;
         // Public callers may construct a signature without a metadata handle.
         // Normalize only a complete, single-argument instantiation at this boundary.
@@ -26,17 +23,14 @@ internal readonly record struct SuspensionShape(StateMachineKind? Kind, bool Reu
         if (definition == typeof(Task).FullName && type.Args.IsEmpty ||
             definition == typeof(Task<>).FullName && type.Args.Length == 1)
             return new(StateMachineKind.Async, IsTask: true);
-        return definition switch
-        {
-            "System.Threading.Tasks.ValueTask" => new(StateMachineKind.Async),
-            "System.Threading.Tasks.ValueTask`1"
-                when type.Args.Length == 1 => new(StateMachineKind.Async),
-            "System.Collections.IEnumerable" or "System.Collections.Generic.IEnumerable`1" =>
-                new(StateMachineKind.Iterator, Reusable: true),
-            "System.Collections.IEnumerator" or "System.Collections.Generic.IEnumerator`1" => new(StateMachineKind.Iterator),
-            "System.Collections.Generic.IAsyncEnumerable`1" => new(StateMachineKind.AsyncIterator, Reusable: true),
-            "System.Collections.Generic.IAsyncEnumerator`1" => new(StateMachineKind.AsyncIterator),
-            _ => default
-        };
+        if (definition == typeof(ValueTask).FullName && type.Args.IsEmpty ||
+            definition == typeof(ValueTask<>).FullName && type.Args.Length == 1)
+            return new(StateMachineKind.Async);
+        if (definition == typeof(System.Collections.IEnumerable).FullName || definition == typeof(IEnumerable<>).FullName)
+            return new(StateMachineKind.Iterator, Reusable: true);
+        if (definition == typeof(System.Collections.IEnumerator).FullName || definition == typeof(IEnumerator<>).FullName)
+            return new(StateMachineKind.Iterator);
+        if (definition == typeof(IAsyncEnumerable<>).FullName) return new(StateMachineKind.AsyncIterator, Reusable: true);
+        return definition == typeof(IAsyncEnumerator<>).FullName ? new(StateMachineKind.AsyncIterator) : default;
     }
 }

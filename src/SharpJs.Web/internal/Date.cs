@@ -552,6 +552,7 @@ public sealed class Date
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
+    [Snippet("__arg1.toLocaleString(void 0, __arg2)")]
     [Wire("toLocaleString")]
     public extern string ToLocaleString(Intl.DateTimeFormatOptions options);
 
@@ -578,6 +579,7 @@ public sealed class Date
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
+    [Snippet("__arg1.toLocaleDateString(void 0, __arg2)")]
     [Wire("toLocaleDateString")]
     public extern string ToLocaleDateString(Intl.DateTimeFormatOptions options);
 
@@ -604,6 +606,7 @@ public sealed class Date
     /// C# convenience overload for the JavaScript form that omits <c>locales</c> and only supplies options.
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// </summary>
+    [Snippet("__arg1.toLocaleTimeString(void 0, __arg2)")]
     [Wire("toLocaleTimeString")]
     public extern string ToLocaleTimeString(Intl.DateTimeFormatOptions options);
 

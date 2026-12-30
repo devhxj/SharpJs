@@ -51,7 +51,8 @@ public sealed class TargetTransformTests
     private readonly StructuredMethodIr method = new(new MethodSignature(
         "Example", false, new("string", TypeSource.Other), Text,
         [new(0, "input", new("string", TypeSource.Other), StackType.Object, Text, false, false, false)],
-        [], [], null));
+        [new(0, new("string", TypeSource.Other), StackType.Object, Text, false, false, false, null),
+         new(1, new("string", TypeSource.Other), StackType.Object, Text, false, false, false, null)], [], null));
 
     private ILVariable Variable(VariableKind kind)
     {
@@ -124,7 +125,7 @@ public sealed class TargetTransformTests
         var read = Read("cache");
         var fresh = Read("fresh");
         var head = Group(test, Store(tested, read));
-        var write = new Instruction(new BoundStoreStaticField("cache", "cache", null, false, false, null,
+        var write = new Instruction(new BoundStoreStaticField("cache", null, null, false, false, null,
             StackType.Object, Text, false), null, [fresh], null);
         var arm = Group(null, Store(null, write));
         var choice = positive ? new Choice(test, null, arm) : new Choice(test, arm, null);
@@ -144,7 +145,7 @@ public sealed class TargetTransformTests
         var read = Read("cache");
         var test = new Transfer(new Predicate(positive, StackType.Object), [read], null);
         var head = Group(test);
-        var write = new Instruction(new BoundStoreStaticField("other", "other", null, false, false, null,
+        var write = new Instruction(new BoundStoreStaticField("other", null, null, false, false, null,
             StackType.Object, Text, false), null, [Read("fresh")], null);
         var arm = Group(null, Store(null, write));
         var choice = positive ? new Choice(test, null, arm) : new Choice(test, arm, null);
@@ -243,7 +244,8 @@ public sealed class TargetTransformTests
         var test = Test(tested, false);
         var read = Read("cache");
         var factory = Read("fresh");
-        var write = new Instruction(new BoundStoreStaticField(destination, destination, null, crossModule,
+        var write = new Instruction(new BoundStoreStaticField(destination, crossModule ? "setCache" : null,
+            crossModule ? "other.js" : null, crossModule,
             false, null, StackType.Object, Text, clone), null, [new LdLoc(created)], null);
         var head = Group(test, Store(tested, read), Store(joined, new LdLoc(tested)));
         var arm = Group(null, Store(created, factory), Store(null, write), Store(joined, new LdLoc(created)));
@@ -302,5 +304,170 @@ public sealed class TargetTransformTests
             Assert.Same(left, first.Block.Statements[1].Value);
             Assert.Same(joined, first.Block.Statements[1].Variable);
         }
+    }
+
+    [Theory]
+    [InlineData("address")]
+    [InlineData("reused")]
+    [InlineData("temporary")]
+    [InlineData("external store")]
+    [InlineData("no break")]
+    [InlineData("missing assignment")]
+    public void SwitchJoiningAnAliasedOrIncompleteResultLeavesAllArmsIntact(string reason)
+    {
+        var variable = Variable(reason == "temporary" ? VariableKind.StackSlot : VariableKind.Local);
+        variable.StoreCount = reason == "external store" ? 3 : 2;
+        variable.LoadCount = reason == "reused" ? 2 : 1;
+        variable.AddressCount = reason == "address" ? 1 : 0;
+        var first = Group(null, Store(variable, Read("first")));
+        var last = reason == "missing assignment" ? Group(null) : Group(null, Store(variable, Read("last")));
+        var test = new Transfer(new SwitchTest(), [new LdLoc(method.Parameters[0])], null);
+        var selection = new Selection(test, [
+            new SwitchArm([0], first, reason != "no break"),
+            new SwitchArm([null], last, reason != "no break")
+        ]);
+        var arms = selection.Arms.ToArray();
+        Assert.False(ReturnTransform.InlineReturns(method, selection, variable));
+        Assert.Equal(arms, selection.Arms);
+        Assert.Same(variable, Assert.Single(first.Block.Statements).Variable);
+        Assert.Equal(reason == "reused" ? 2 : 1, variable.LoadCount);
+    }
+
+    [Theory]
+    [InlineData("direct", true)]
+    [InlineData("different local", false)]
+    [InlineData("side effect", false)]
+    [InlineData("second use", false)]
+    [InlineData("no assignment", false)]
+    public void SwitchConsumesOnlyItsImmediateUniqueSelector(string kind, bool inline)
+    {
+        var selector = method.Locals[0];
+        var source = Read("input");
+        var prefix = Group(null);
+        if (kind != "no assignment") prefix.Block.Statements.Add(Store(selector, source));
+        if (kind == "different local") prefix.Block.Statements.Add(Store(method.Locals[1], Read("other")));
+        if (kind == "side effect") prefix.Block.Statements.Add(Store(null, Read("effect")));
+        var test = new Transfer(new SwitchTest(), [new LdLoc(selector)], null);
+        var selection = new Selection(test, [
+            new SwitchArm([0], new ReturnValue(kind == "second use" ? new LdLoc(selector) : Read("hit")), false),
+            new SwitchArm([null], new ReturnValue(Read("fallback")), false)
+        ]);
+        Run(new Sequence(prefix, selection));
+        if (inline)
+        {
+            Assert.Same(source, selection.Selector);
+            Assert.Empty(prefix.Block.Statements);
+            Assert.Equal(0, selector.LoadCount);
+        }
+        else Assert.Same(selector, Assert.IsType<LdLoc>(selection.Selector).Variable);
+    }
+
+    private sealed class Resource : IDisposable
+    {
+        public void Dispose() { }
+    }
+
+    [Theory]
+    [InlineData("positive", true)]
+    [InlineData("negative", true)]
+    [InlineData("empty branch", true)]
+    [InlineData("extra statement", false)]
+    [InlineData("transfer", false)]
+    [InlineData("other receiver", false)]
+    [InlineData("other guard", false)]
+    [InlineData("missing cleanup", false)]
+    [InlineData("possible null", false)]
+    [InlineData("other call", false)]
+    [InlineData("other condition", false)]
+    [InlineData("consumed result", false)]
+    public void RemovingAResourceGuardPreservesAllObservableCleanup(string kind, bool simplify)
+    {
+        using var set = AssemblySet.Open(typeof(Resource).Assembly.Location);
+        var image = set.Main;
+        Assert.True(image.TryFindType(typeof(Resource).FullName!.Replace('+', '/'), out var type));
+        var reader = image.Metadata;
+        var dispose = Assert.Single(reader.GetTypeDefinition(type).GetMethods(), handle =>
+            reader.StringComparer.Equals(reader.GetMethodDefinition(handle).Name, "Dispose"));
+        var target = new IrInstanceCallTarget(image, dispose, "Resource", "Dispose", false, false, false,
+            false, null, false, true);
+        var resource = method.Locals[0];
+        resource.StoreCount = 1;
+        var acquire = kind == "possible null" ? Read("maybe") :
+            new Instruction(new BoundNewObj("Resource", "make", 0, false), StackType.Object, [], null);
+        var other = method.Parameters[0];
+        var receiver = new LdLoc(kind == "other receiver" ? other : resource);
+        var call = kind == "other call" ? Read("cleanup") :
+            new Instruction(new BoundCall(null, target, 1, false), null, [receiver], null);
+        var release = Group(null, Store(kind == "consumed result" ? other : null, call));
+        Flow? absent = kind switch
+        {
+            "empty branch" => Group(null),
+            "extra statement" => Group(null, Store(null, Read("observe"))),
+            "transfer" => Group(new Transfer(new MethodReturn(false), [], null)),
+            "other condition" => new ReturnValue(Read("other")),
+            _ => null
+        };
+        var present = kind == "missing cleanup" ? Group(null) : release;
+        var positive = kind != "negative";
+        var test = Test(kind == "other guard" ? other : resource, positive);
+        var guard = new Choice(test, positive ? present : absent, positive ? absent : present);
+        var cleanup = new Sequence(Group(null), guard);
+        var body = new Protected(Group(null, Store(null, Read("effect"))), [], cleanup) { Search = true };
+        var tail = new ReturnValue(Read("done"));
+        var flow = new Sequence(Group(null, Store(resource, acquire)), new Sequence(body, tail));
+        var result = Assert.IsType<Sequence>(LoopRecovery.Run(method, flow));
+        var after = Assert.IsType<Sequence>(result.Next);
+        Assert.Same(tail, after.Next);
+        var region = Assert.IsType<Protected>(after.First);
+        Assert.True(region.Search);
+        Assert.Equal(simplify ? 1 : 0, method.Rewrites);
+        if (simplify) Assert.Same(release, region.Cleanup);
+        else Assert.Equal(cleanup, region.Cleanup);
+    }
+
+    [Theory]
+    [InlineData("getter", true)]
+    [InlineData("field", true)]
+    [InlineData("assignment", true)]
+    [InlineData("other receiver", false)]
+    [InlineData("other call", false)]
+    [InlineData("effect first", false)]
+    [InlineData("no assignment", false)]
+    [InlineData("address", false)]
+    [InlineData("many stores", false)]
+    [InlineData("merge", false)]
+    [InlineData("no receiver", false)]
+    public void EnumeratorBindingRequiresTheSameCursorAndOneLocalDefinition(string kind, bool recognized)
+    {
+        var cursor = method.Locals[0];
+        var item = kind == "merge" ? Variable(VariableKind.Merge) : method.Locals[1];
+        item.StoreCount = kind == "many stores" ? 2 : 1;
+        item.AddressCount = kind == "address" ? 1 : 0;
+        var receiver = new LdLoc(kind == "other receiver" ? method.Parameters[0] : cursor);
+        Instruction Call(string signature, ILInstruction argument, StackType type) =>
+            new(new BoundCall(type, new IrBoundCallTarget(new Bindings.BindingEntry(
+                signature, "method", "cursor")), 1, false), type, [argument], null);
+        var move = Call("instance bool Cursor::MoveNext()", new LdLoc(cursor), StackType.Int32);
+        var test = new Transfer(new Predicate(true, StackType.Int32), [move], null);
+        var current = kind switch
+        {
+            "no receiver" => Read("Current"),
+            "other call" => Call("instance string Cursor::Other()", receiver, StackType.Object),
+            "field" => new Instruction(new BoundLoadField(StackType.Object, "current", false, false, false),
+                StackType.Object, [receiver], null),
+            _ => Call("instance string Cursor::get_Current()", receiver, StackType.Object)
+        };
+        var store = Store(item, current);
+        Flow body = kind switch
+        {
+            "assignment" => new AssignValue(store),
+            "effect first" => Group(null, Store(null, Read("effect")), store),
+            "no assignment" => new ReturnValue(current),
+            _ => Group(null, store)
+        };
+        var loop = new While(new Guard(test, true), body);
+        Assert.Same(loop, LoopRecovery.AnnotateEnumeratorIteration(method, loop));
+        Assert.Equal(recognized, item.IsIterationVariable);
+        Assert.Equal(recognized ? 1 : 0, method.Rewrites);
     }
 }

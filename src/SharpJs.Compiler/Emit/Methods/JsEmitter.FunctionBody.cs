@@ -24,8 +24,9 @@ public static partial class JsEmitter
             foreach (var p in ir.Parameters)
             {
                 var parameter = new Identifier(p.Name);
-                if (WrapInboundExpr(parameter, p.Marshal) is { } converted)
-                    w.Add(new NonSpecialExpressionStatement(Assign(new Identifier(p.Name), converted)));
+                if (imports.WrapInboundExpr(parameter, p.Marshal) is { } converted)
+                    w.Add(new NonSpecialExpressionStatement(p.Marshal is { InboundArray: not null, ArrayElement: null }
+                        ? converted : Assign(parameter, converted)));
             }
         }
 
@@ -38,7 +39,7 @@ public static partial class JsEmitter
                     RenderIrBody(child, imports, isExport: false)));
             }
 
-        var plan = ir.ExceptionRegions.IsDefaultOrEmpty ? null : imports.ExceptionPlans[ir];
+        var plan = imports.ExceptionPlans.GetValueOrDefault(ir);
         var function = imports.Frontend.Run(ir, plan, imports.NestedFunctions?.Projections.GetValueOrDefault(ir), isExport);
         nativeAsync = function.Suspension == StateMachineKind.Async;
         var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
@@ -46,10 +47,11 @@ public static partial class JsEmitter
         int start = body.Items.Count;
         var writer = new MethodWriter(function, imports, isExport && !iterator)
         {
+            YieldMarshal = isExport && ir.ReturnMarshal.IteratorElement is { ProjectsValue: true } item ? item : null,
             NonNullThis = ir.IsInstance && ir.Assembly != null &&
                 imports.UncheckedReceivers?.Contains((ir.Assembly, ir.MethodHandle)) == false
         };
-        writer.DeclareVariables(body);
+        writer.DeclareVariables(body, ir);
         writer.RenderFlow(body, function.Body!);
         if (!iterator && writer.NeedsMemoryScope)
         {
@@ -58,14 +60,14 @@ public static partial class JsEmitter
             var guarded = Block([.. w.Items.Skip(start)]);
             w.Items.RemoveRange(start, w.Items.Count - start);
             w.Origin = null;
-            var mark = new Identifier("$memoryMark");
+            var mark = writer.Temporary("$memoryMark");
             w.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
                 new VariableDeclarator(mark, imports.RuntimeCall(RuntimeOp.MemoryMark)))));
             w.Add(new TryStatement(guarded, null, Block(
                 new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
         }
         if (iterator)
-            w.Add(new ReturnStatement(RenderIterator(ir, imports, w, body, function)));
+            w.Add(new ReturnStatement(RenderIterator(ir, imports, w, body, writer)));
 
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report
@@ -77,8 +79,13 @@ public static partial class JsEmitter
 
     /// <summary>生成同步和异步游标。入口只求值一次，序列的每次枚举都有独立的执行环境。</summary>
     private static Expression RenderIterator(IrMethod ir, ModuleScope imports, StatementBuilder outer,
-        StatementBuilder body, StructuredMethodIr function)
+        StatementBuilder body, MethodWriter writer)
     {
+        var function = writer.Function;
+        var yieldMarshal = writer.YieldMarshal;
+        // 显式接口枚举与 LINQ 仍观察 CIL 元素。只有对外改变表示时才附加逆转换。
+        Expression[] restore = yieldMarshal?.NeedsBoundaryWrapper == true
+            ? [imports.ProjectionCallback(yieldMarshal, inbound: true)] : [];
         var asynchronous = function.Suspension == StateMachineKind.AsyncIterator;
         var reusable = SuspensionShape.Classify(ir.ReturnType).Reusable;
         // generator 方法中的 this 默认为序列本身。引用接收者应绑定原对象；值接收者必须在调用入口
@@ -90,11 +97,10 @@ public static partial class JsEmitter
             receiver = imports.RuntimeCall(RuntimeOp.CopyValue, receiver!);
             if (reusable)
             {
-                var name = "$receiver";
-                while (imports.Reserved(name)) name += "$";
+                var name = writer.Temporary("$receiver");
                 outer.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
-                    new VariableDeclarator(new Identifier(name), receiver))));
-                receiver = imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier(name));
+                    new VariableDeclarator(name, receiver))));
+                receiver = imports.RuntimeCall(RuntimeOp.CopyValue, name);
             }
         }
         // 只读参数由生成器直接捕获。写入和取址都可能改变调用方眼中的值，
@@ -115,11 +121,12 @@ public static partial class JsEmitter
             if (ir.Iterator is not { } layout || !imports.UsesManagedCursor(ir)) return value;
             var box = layout.ElementBox is IrBuilder.EnumDescriptor table ? imports.EnumTable(table) : Constant(layout.ElementBox);
             var initial = layout.ElementBox == null ? Null() : imports.Initializer(layout.Element!);
-            return imports.RuntimeCall(RuntimeOp.IteratorCursor, value, ExprBoolean(reusable), Constant(layout.Interfaces), box, initial);
+            return imports.RuntimeCall(RuntimeOp.IteratorCursor,
+                [value, ExprBoolean(reusable), Constant(layout.Interfaces), box, initial, .. restore]);
         }
         if (!reusable) return ManagedResult(OpenCursor());
 
-        var key = Member(new Identifier("Symbol"), asynchronous ? "asyncIterator" : "iterator");
+        var key = Member(Global("Symbol"), asynchronous ? "asyncIterator" : "iterator");
         Expression factory = generator;
         if (mutable.Length > 0 || copyReceiver)
             factory = new ArrowFunctionExpression(NodeList.Empty<Node>(), OpenCursor(), expression: true, async: false);
@@ -129,8 +136,8 @@ public static partial class JsEmitter
             factory, computed: true, shorthand: false, method: factory == generator)));
         if (!asynchronous) return ManagedResult(iterable);
         if (!imports.Frontend.HasManagedCaller(ir)) return iterable;
-        Expression Slot(string name) => Literal(MethodDispatch.AsyncSlot(ir.Context!, ir.ReturnType.Args[0], name));
-        return imports.RuntimeCall(RuntimeOp.AsyncIterable, iterable, Slot("GetAsyncEnumerator"),
-            Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"));
+        Expression Slot(string name) => Literal(imports.Frontend.Session.MemberNames.Slot(MethodDispatch.AsyncDeclaration(ir.Context!, ir.ReturnType.Args[0], name)));
+        return imports.RuntimeCall(RuntimeOp.AsyncIterable, [iterable, Slot("GetAsyncEnumerator"),
+            Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"), .. restore]);
     }
 }

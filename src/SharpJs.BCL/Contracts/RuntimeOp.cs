@@ -1,8 +1,4 @@
-#if SHARPJS_BCL
 namespace SharpJs.BCL.Contracts;
-#else
-namespace SharpJs.Compiler.Ir;
-#endif
 
 /// <summary>前两字节逐项标记复制和 Nullable。其后记录长元组参与散列的首个本层下标。</summary>
 /// <remarks>编译器从闭合元数据生成布局。运行时只解读位标志，不从 JS 对象的形状推断值语义。</remarks>
@@ -14,12 +10,7 @@ internal static class TupleLayout
 }
 
 /// <summary>Stable metadata IDs for operations required by CIL lowering. Never reuse an ID.</summary>
-#if SHARPJS_BCL
-internal
-#else
-public
-#endif
-enum RuntimeOp
+internal enum RuntimeOp
 {
     TaskCompleted = 100,
     TaskFromResult = 101,
@@ -50,6 +41,7 @@ enum RuntimeOp
     UnwindSearch = 502,
     UnwindResume = 503,
     HandlerMatch = 504,
+    HandlerResume = 505,
 
     DivI4 = 600,
     RemI4 = 601,
@@ -75,7 +67,6 @@ enum RuntimeOp
     ConvFloatU8 = 621,
     ConvFloatI4 = 622,
     ConvOvf = 623,
-    ConvI8Float32 = 624,
 
     Box = 700,
     UnboxAny = 701,
@@ -84,7 +75,7 @@ enum RuntimeOp
     CopyValue = 704,
     ManagedReference = 705,
     NewArr = 706,
-    LdLen = 707,
+    CheckArrayLength = 707,
     LdElem = 708,
     StElem = 709,
     LdElemA = 710,
@@ -94,6 +85,10 @@ enum RuntimeOp
     StoreStructField = 714,
     UnboxValue = 715,
     Dereference = 716,
+    AdoptArray = 717,
+    ExportArray = 718,
+    ArraySource = 719,
+    ArrayBoundsFailure = 720,
 
     InlineArrayCreate = 800,
     InlineArrayElementRef = 801,
@@ -186,6 +181,7 @@ enum RuntimeOp
     MemoryStore = 1620,
     MemoryMark = 1621,
     MemoryRelease = 1622,
+    MemoryReference = 1623,
 
     DynamicRegisterType = 1700,
     DynamicBinary = 1701,
@@ -201,12 +197,28 @@ enum RuntimeOp
     DynamicIsEvent = 1711,
     DynamicIsTrue = 1714,
     DynamicIsFalse = 1715,
+    DynamicRegisterMember = 1716,
     PrimitiveString = 1819,
     TaskReferenceSpan = 1824,
     AsyncIterable = 1825,
     ConfiguredEnumerator = 1827,
     ConfiguredEnumeratorCall = 1828,
     InitializeArray = 1829,
+    RegisterType = 1830,
+    InitializeSpan = 1831,
+}
+
+/// <summary>区分数据存储、普通调用与经类型推断闭合的调用。等价签名优先选择非泛型成员。</summary>
+internal enum DynamicMemberKind { Field, Method, InferredMethod }
+
+/// <summary>动态实参转换所需的存储语义。可空值使用底层标签，但允许传入空引用。</summary>
+internal enum DynamicStorage
+{
+    Reference,
+    Value,
+    Nullable,
+    // 与底层存储组合。当前参数为调用点提供了泛型推断依据，不能借用其他站点的闭合实例。
+    Inferred = 4
 }
 
 /// <summary>GenericMathUnary 的整数实参协议。与自举运行时共用源文件，避免两端独立编号。</summary>

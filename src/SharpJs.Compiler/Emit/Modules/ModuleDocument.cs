@@ -7,9 +7,12 @@ namespace SharpJs.Compiler.Emit;
 
 /// <summary>One ESTree per file. Diagnostics inspect exactly the tree handed to the printer.</summary>
 internal sealed record ModuleDocument(
-    string Path, Module Program, bool HasTopLevelAwait, IReadOnlySet<string>? InitializerReads,
+    string Path, Module Program, bool HasTopLevelAwait,
     IReadOnlyDictionary<int, string>? LeadingTrivia)
 {
+    /// <summary>未声明类型初始化器的模块内，仅需标量零值的私有静态字段。链接时可安全提前初始化。</summary>
+    internal IReadOnlySet<string>? PrivateDefaults { get; init; }
+
     public string Print(SourceMapWriter? map, IReadOnlyDictionary<string, string>? exportDocs = null)
     {
         using var output = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
@@ -99,7 +102,26 @@ internal sealed record ModuleDocument(
             return false;
         }
 
-        public ModuleDocument Build(string path, IReadOnlySet<string>? reads = null, bool hasAwait = false)
-            => new(path, EstreeOptimizer.Optimize(new Module(NodeList.From(_body.ToArray()))), hasAwait || _body.Any(ContainsTopLevelAwait), reads, _trivia);
+        public ModuleDocument Build(string path, bool hasAwait = false, Func<string>? globalModule = null)
+        {
+            var program = new Module(NodeList.From(_body.ToArray()));
+            if (globalModule != null)
+            {
+                var globals = new GlobalReferences(program);
+                program = (Module)globals.Visit(program);
+                if (globals.RootImport is { } local)
+                {
+                    var imported = new Identifier(GlobalReferences.RootExport);
+                    var specifier = local == imported.Name ? new ImportSpecifier(imported) :
+                        new ImportSpecifier(imported, new Identifier(local));
+                    var source = JsEmitter.Literal(JsNaming.RelativeSpecifier(path, globalModule()));
+                    var root = new ImportDeclaration(NodeList.From<ImportDeclarationSpecifier>(specifier), source,
+                        NodeList.Empty<ImportAttribute>());
+                    program = new Module(NodeList.From<Statement>([root, .. program.Body]));
+                    _trivia = _trivia?.ToDictionary(pair => pair.Key + 1, pair => pair.Value);
+                }
+            }
+            return new(path, EstreeOptimizer.Optimize(program), hasAwait || _body.Any(ContainsTopLevelAwait), _trivia);
+        }
     }
 }

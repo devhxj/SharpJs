@@ -10,15 +10,15 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/ISetT1Module.js")]
 internal static class ISetT1Module
 {
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Add(T)", PassKeyType = "T",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Add(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.SetOverHashSet")]
     public static bool Add(object? self, object? item, string tag) => CollectionModule.CarrierSetAdd(self, item, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Remove(T)", PassKeyType = "T",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Remove(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.SetOverHashSet")]
     public static bool Remove(object? self, object? item, string tag) => CollectionModule.CarrierSetRemove(self, item, tag);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Contains(T)", PassKeyType = "T",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Contains(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.SetOverHashSet")]
     public static bool Contains(object? self, object? item, string tag) => CollectionModule.CarrierSetContains(self, item, tag);
 }

@@ -125,7 +125,7 @@ public sealed class SessionReuseTests : TranslationTest
                 new("Bad", signature, Body: e => { e.OpCode(ILOpCode.Pop); e.OpCode(ILOpCode.Ret); }),
                 new("Good", signature, Body: e => { e.LoadConstantI4(7); e.OpCode(ILOpCode.Ret); })
             ]);
-        }), [AssemblySet.FrameworkDirectory]);
+        }), [TestRuntime.Directory]);
         using var session = new ILAstSession(set);
 
         var bad = session.Read(set.Main, Find(set, "Bad"), cancellationToken: TestContext.Current.CancellationToken);
@@ -170,7 +170,7 @@ public sealed class SessionReuseTests : TranslationTest
         var secondPath = fixture.WriteAssembly("Second", _ => { });
         EmitAssembly(firstPath, Source);
         EmitAssembly(secondPath, Source);
-        using var set = AssemblySet.Open(firstPath, [Path.GetDirectoryName(firstPath)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(firstPath, TestRuntime.SearchDirectories(firstPath));
         var second = set.LoadFile(secondPath);
         using var session = new ILAstSession(set);
 
@@ -223,7 +223,7 @@ public sealed class SessionReuseTests : TranslationTest
         EmitAssembly(path, Source);
         CompilationResult CompileInput()
         {
-            using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
             return SharpJsCompiler.Compile(set);
         }
 
@@ -271,7 +271,7 @@ public sealed class SessionReuseTests : TranslationTest
         using var fixture = new MetadataFixture();
         var path = fixture.WriteAssembly("Reuse", _ => { });
         EmitAssembly(path, Source);
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         action(set, session);
     }

@@ -1,20 +1,21 @@
 using SharpJs.Web;
+using SharpJs.BCL.Contracts;
 
 namespace SharpJs.BCL;
 
 /// <summary>自举实现内部使用的字符串操作。保留 CLR 的空值和 Int32 约定，业务侧的原生扩展由 Global 声明。</summary>
 internal static partial class JsRuntime
 {
-    [Snippet("((__arg1 ?? \"\") + (__arg2 ?? \"\"))")]
+    [Snippet(StringExpressions.Concat)]
     public static extern string Concat2(string? a, string? b);
 
-    [Snippet("((__arg1).length | 0)")]
+    [Snippet(StringExpressions.Length)]
     public static extern int StringLength(string s);
 
-    [Snippet("((__arg1).charCodeAt((__arg2) | 0) | 0)")]
+    [Snippet(StringExpressions.Character)]
     public static extern int StringCharCodeAt(string s, int index);
 
-    [Snippet("((__arg1 ?? null) === (__arg2 ?? null))")]
+    [Snippet(StringExpressions.Equal)]
     public static extern bool Equal(string? a, string? b);
 
     [Snippet("((__arg1).indexOf(__arg2) | 0)")]

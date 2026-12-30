@@ -62,7 +62,7 @@ public sealed class SharedSemanticsTests : TranslationTest
                     public static void Run(int[] a, int[] b) { {{statement}}; }
                 }
                 """);
-            using var set = AssemblySet.Open(dll, [directory.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(dll, [directory.FullName, TestRuntime.Directory]);
             var table = new BindingTable([new BindingEntry(signature, "", "RefusalProbe", Kind: BindingKind.Reject)]);
             var result = ProducerFixture.Compile(set, table);
             Assert.False(result.Success);
@@ -80,13 +80,7 @@ public sealed class SharedSemanticsTests : TranslationTest
         var (declarations, _) = BindingDeclarationReader.Read(set.Main, new TypeNameFormatter(set));
         var rows = WhiteList.Bcl.Members;
         Assert.NotEmpty(declarations.Modules);
-        Assert.Equal(declarations.Modules.Count, WhiteList.Bcl.Modules.Count);
-        foreach (var (source, generated) in declarations.Modules.Zip(WhiteList.Bcl.Modules))
-        {
-            Assert.Equal(source.TypeToken, generated.TypeToken);
-            Assert.Equal(source.Path, generated.Path);
-            Assert.Equal(source.Names, generated.Names);
-        }
+        Assert.Equal(declarations.Modules.OrderBy(m => m.Type, StringComparer.Ordinal), WhiteList.Bcl.Modules);
         Assert.Equal(declarations.Operations.OrderBy(o => o.Key), WhiteList.Bcl.Operations.OrderBy(o => o.Key));
         Assert.Equal(declarations.Members.OrderBy(r => r.Signature, StringComparer.Ordinal), rows);
         var calls = rows.Where(r => r.Kind == BindingKind.Import && r.Operation != null).ToDictionary(r => r.Signature, r => r.Operation);
@@ -104,7 +98,7 @@ public sealed class SharedSemanticsTests : TranslationTest
     [InlineData("bool", "System.Boolean", 1, "u1", null, "Array<boolean>")]
     [InlineData("char", "System.Char", 2, "u2", "Uint16Array", "Uint16Array")]
     [InlineData("uint32", "System.UInt32", 4, "i4", "Uint32Array", "Uint32Array")]
-    [InlineData("native int", "System.IntPtr", 8, "i64", "BigInt64Array", "BigInt64Array")]
+    [InlineData("native int", "System.IntPtr", 8, "i64", "Float64Array", "Float64Array")]
     [InlineData("float32", "System.Single", 4, "f32", "Float32Array", "Float32Array")]
     [InlineData("string", "System.String", 0, "ref", null, "Array<string>")]
     public void ArrayLayoutAndDeclarationAgree(string keyword, string tag, int width, string coercion,

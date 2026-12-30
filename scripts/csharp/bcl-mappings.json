@@ -5,10 +5,12 @@
     "Digest": "a2f42fed22e907fd68fe76ad837490f6a850386294cd96b4bc35886f7aa28457",
     "Tests": {
       "static System.Math.Acos(double)": "MathOps.Acos",
+      "static System.Math.Acosh(double)": "language:bcl/Hyperbolic.cs",
       "static System.Math.Asin(double)": "MathOps.Asin",
       "static System.Math.Asinh(double)": "MathOps.Asinh",
       "static System.Math.Atan(double)": "MathOps.Atan",
       "static System.Math.Atan2(double, double)": "MathOps.Atan2",
+      "static System.Math.Atanh(double)": "language:bcl/Hyperbolic.cs",
       "static System.Math.Cbrt(double)": "MathOps.Cbrt",
       "static System.Math.Ceiling(double)": "MathOps.DoubleOps",
       "static System.Math.Cos(double)": "MathOps.Cos",
@@ -26,20 +28,16 @@
       "static System.Math.Tanh(double)": "MathOps.Tanh",
       "static System.Math.Truncate(double)": "MathOps.DoubleOps"
     },
-    "Refused": {},
-    "Discarded": {
-      "static System.Math.Acosh(double)": "Acosh(2.0) differs by one ULP between CoreCLR and V8.",
-      "static System.Math.Atanh(double)": "Atanh(0.5) differs by one ULP between CoreCLR and V8."
-    }
+    "Refused": {}
   },
   {
     "Module": "Double",
     "Type": "System.Double",
-    "Optimizations": [
-      "static double.IsNaN(double)",
-      "static double.IsNegativeInfinity(double)",
-      "static double.IsPositiveInfinity(double)"
-    ],
+    "Optimizations": {
+      "static double.IsNaN(double)": "IsNaN",
+      "static double.IsNegativeInfinity(double)": "IsNegativeInfinity",
+      "static double.IsPositiveInfinity(double)": "IsPositiveInfinity"
+    },
     "Digest": "f5f93d6fd4278de45488bf1ff1f8ecdd54985542510923265fb12b28a6dc66c1",
     "Tests": {
       "static double.IsNaN(double)": "MathOps.DoubleFlags",
@@ -51,11 +49,11 @@
   {
     "Module": "Single",
     "Type": "System.Single",
-    "Optimizations": [
-      "static float.IsNaN(float)",
-      "static float.IsNegativeInfinity(float)",
-      "static float.IsPositiveInfinity(float)"
-    ],
+    "Optimizations": {
+      "static float.IsNaN(float)": "IsNaN",
+      "static float.IsNegativeInfinity(float)": "IsNegativeInfinity",
+      "static float.IsPositiveInfinity(float)": "IsPositiveInfinity"
+    },
     "Digest": "be2ce6347ba3997d86df231f488876813099bd672c52197a008983c0171b0231",
     "Tests": {
       "static float.IsNaN(float)": "MathOps.SingleFlags",

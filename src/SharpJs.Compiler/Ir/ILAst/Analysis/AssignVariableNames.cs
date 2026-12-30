@@ -53,7 +53,7 @@ internal static class AssignVariableNames
                 var type when TypeShapeInfo.HasVectorShape(type) => "array",
                 var type when type.DefinitionName == typeof(SharpJs.Web.Map<,>).FullName => "map",
                 _ when local.IsByRef => "reference",
-                _ when local.IsValueType && local.StructInitJsType is not null => TypeName(local.Type.Display),
+                _ when local.IsValueType && local.StructInitTypeKey is not null => TypeName(local.Type.Display),
                 _ => local.Marshal.Kind switch
                 {
                     ValueKind.Boolean => "flag", ValueKind.String => "text", ValueKind.Char => "ch",
@@ -99,7 +99,7 @@ internal static class AssignVariableNames
         }
         if (ambiguous) return null;
         var name = best?.Name;
-        if (name is null || !JsIdentifier.CanBindImport(name) || JsIdentifier.IsEmitterName(name)) return null;
+        if (name is null || !JsIdentifier.CanBind(name)) return null;
         return name;
     }
 
@@ -107,18 +107,18 @@ internal static class AssignVariableNames
     {
         if (variable.Definitions is { Count: > 1 } inputs && variable.Kind == VariableKind.Merge)
         {
-            string? common = null;
+            BoundNewObj? common = null;
             foreach (var input in inputs)
             {
                 var value = input.Value;
                 if (value is Instruction { Operation: BoundLoadConst { Value: null } }) continue;
                 if (value is LdLoc { Variable: { IsSingleDefinition: true, Definitions: [var source] } })
                     value = source.Value;
-                if (value is not Instruction { Operation: BoundNewObj obj } || common != null && common != obj.TypeJsName)
+                if (value is not Instruction { Operation: BoundNewObj obj } || common != null && common.TypeKey != obj.TypeKey)
                     return null;
-                common = obj.TypeJsName;
+                common = obj;
             }
-            return common == null ? null : JsNaming.ReadableStem(JsNaming.TypeStem(common));
+            return common?.VariableName;
         }
         if (variable.Definitions is not [var store]) return null;
         return store.Value switch
@@ -126,7 +126,7 @@ internal static class AssignVariableNames
             Instruction { Operation: BoundCall { Target: IrModuleCallTarget call } } => GetterName(call.JsName),
             Instruction { Operation: BoundCall { Target: IrInstanceCallTarget call } } => GetterName(call.MethodJsName),
             Instruction { Operation: BoundNewArray } => "array",
-            Instruction { Operation: BoundNewObj obj } => JsNaming.ReadableStem(JsNaming.TypeStem(obj.TypeJsName)),
+            Instruction { Operation: BoundNewObj obj } => obj.VariableName,
             DelegateValue or NullCoalescingStore { Children: [_, DelegateValue] } => "callback",
             Instruction { Operation: BoundLoadField field } => JsNaming.ReadableStem(field.FieldJsName),
             Instruction { Operation: BoundLoadStaticField field } => JsNaming.ReadableStem(field.JsName),

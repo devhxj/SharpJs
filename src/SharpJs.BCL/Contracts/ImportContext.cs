@@ -1,0 +1,23 @@
+namespace SharpJs.BCL.Contracts;
+
+/// <summary>自举实现需要从本次调用派生的上下文。每个实现只接收一种，生成器再按真实签名解析载体。</summary>
+internal enum ImportContext
+{
+    None,
+    /// <summary>集合身份和元素装箱信息。向量结果接收数组工厂，异步向量另接收边界投影。</summary>
+    Sequence,
+    /// <summary>闭合返回类型的默认值和复制标志。</summary>
+    ResultDefault,
+    /// <summary>接收者或静态方法首个输入的闭合元素默认值，例如 Span&lt;T&gt;.Clear() 需要 default(T)。</summary>
+    ElementDefault,
+    /// <summary>以方法唯一的泛型实参 T 创建中间向量 T[]，供窗口和分块结果共享。</summary>
+    GenericVector,
+    /// <summary>首个向量参数的可写窗口所需的协变元素类型。</summary>
+    ArrayElement
+}
+
+/// <summary>比较入口实际执行的运算。可进入引用数组集合入口的实现还需保留对象相等重写。</summary>
+internal enum ComparisonUse { None, Equality, Hash, Key, ArrayEquality, ArrayKey }
+
+/// <summary>用户比较器的虚槽需求。保存比较器时保留两个槽，即时比较只请求实际用到的槽。</summary>
+internal enum ComparerUse { None, Slots, WithDefault }

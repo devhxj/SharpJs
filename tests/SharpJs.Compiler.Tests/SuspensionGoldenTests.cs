@@ -16,7 +16,8 @@ public sealed class SuspensionGoldenTests : TranslationTest
         Assert.Equal(3, compiled.MethodTranslations.Count(t => t.CompletedStages.Contains("NativeIterator")));
         Assert.Equal(2, compiled.MethodTranslations.Count(t => t.CompletedStages.Contains("NativeAsyncIterator")));
         Assert.Contains(compiled.MethodTranslations, t => t.CompletedStages.Contains("NativeAsync"));
-        Assert.DoesNotMatch(@"\bs\d+\b|\$pc\d*\b", script);
+        Assert.DoesNotMatch(@"\$pc\d*\b", script);
+        Assert.All(compiled.MethodTranslations, t => Assert.Equal(0, t.UnresolvedStackSlots));
         var declarations = Assert.Single(compiled.Files, file => file.RelativePath == "suspension.d.ts").Content;
         Assert.Contains("Values(seed: number): IterableIterator<number>", declarations);
         Assert.Contains("Reusable(seed: number): Iterable<number>", declarations);

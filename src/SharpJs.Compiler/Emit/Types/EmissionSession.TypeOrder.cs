@@ -11,7 +11,7 @@ public static partial class JsEmitter
     private sealed partial class EmissionSession
     {
         /// <summary>按闭合类型实例去重。JS 在 class 声明时求值 extends，必须先发射可达的基类。</summary>
-        private List<(ReachedType Type, string? BaseName)> OrderInternalTypes()
+        private List<(ReachedType Type, string? BaseKey)> OrderInternalTypes()
         {
             var byKey = new Dictionary<(int Assembly, int Token, string InstKey), ReachedType>();
             foreach (var type in reachability.Types)
@@ -23,7 +23,7 @@ public static partial class JsEmitter
                     continue;
                 }
                 if (bindings.IsRuntimeInterceptedType(type.DisplayName, framework: false, type.Assembly.Name)) continue;
-                if (frontend.Session.Records.Resolve(type.Assembly, type.Handle, formatter) != null) continue;
+                if (frontend.Session.Shapes.Resolve(type.Assembly, type.Handle, formatter) != null) continue;
                 if (WebProjection.IsHost(type.Assembly, type.Handle))
                 {
                     if (type.Assembly.Metadata.GetTypeDefinition(type.Handle).GetMethods()
@@ -34,7 +34,7 @@ public static partial class JsEmitter
                 var isInterface = TypeFacts.IsInterfaceDefinition(type.Assembly, type.Handle);
                 if (reachability.IteratorImplementations is not null || isInterface)
                 {
-                    var name = TypePlan.InternalTypeJsName(type.Assembly, type.Handle, type.TypeArgs);
+                    var name = TypePlan.InternalTypeKey(type.Assembly, type.Handle, type.TypeArgs);
                     if (reachability.IteratorImplementations?.Contains(name) == true) continue;
                     if (isInterface &&
                         !reachability.DispatchBridges.Any(b => b.DefaultOwner == name) &&
@@ -50,7 +50,7 @@ public static partial class JsEmitter
                 byKey.TryAdd((assembly, type.Token, type.InstantiationKey), type);
             }
 
-            var ordered = new List<(ReachedType Type, string? BaseName)>(byKey.Count);
+            var ordered = new List<(ReachedType Type, string? BaseKey)>(byKey.Count);
             var visited = new HashSet<ReachedType>(ReferenceEqualityComparer.Instance);
             foreach (var type in byKey.Values.OrderBy(static t => t.Assembly.Name, StringComparer.Ordinal)
                 .ThenBy(static t => t.DisplayName, StringComparer.Ordinal)
@@ -61,7 +61,7 @@ public static partial class JsEmitter
             void Visit(ReachedType type)
             {
                 if (!visited.Add(type)) return;
-                string? baseName = null;
+                string? baseKey = null;
                 if (TypeFacts.HasDirectBaseInSameSet(set, type.Assembly, type.Handle, formatter,
                     out var baseAsm, out var baseDef, out var baseArgs, type.TypeArgs, includeFramework: true) &&
                     (!FrameworkAssembly.IsFramework(baseAsm) ||
@@ -71,7 +71,7 @@ public static partial class JsEmitter
                     if (byKey.TryGetValue(key, out var baseType))
                     {
                         Visit(baseType);
-                        baseName = TypePlan.InternalTypeJsName(baseAsm, baseDef, baseArgs);
+                        baseKey = TypePlan.InternalTypeKey(baseAsm, baseDef, baseArgs);
                     }
                 }
                 else
@@ -79,9 +79,9 @@ public static partial class JsEmitter
                     // 无托管布局的框架基类没有 JS 原型。第一层用户异常需要原生 Error 的内部槽，后代沿用用户继承链。
                     var parent = type.Assembly.Metadata.GetTypeDefinition(type.Handle).BaseType;
                     if (!parent.IsNil && bindings.IsExceptionBase(TokenResolver.TypeOf(type.Assembly, parent, formatter,
-                        new(type.TypeArgs, [])))) baseName = nameof(Web.Error);
+                        new(type.TypeArgs, [])))) baseKey = nameof(Web.Error);
                 }
-                ordered.Add((type, baseName));
+                ordered.Add((type, baseKey));
             }
         }
 

@@ -47,6 +47,8 @@ internal static partial class ReachabilityAnalyzer
             {
                 // 即使没有 ldfld / newobj 站点，外层的默认初始化器也会构造这些值字段。
                 // 只登记所需的布局，引用字段及未赋值的 Nullable<T> 不需要展开泛型参数。
+                if (FrameworkAssembly.IsFramework(layout.Assembly))
+                    _frameworkBodies.RegisterLayout(set, bindings, layout.Assembly, layout.Type, layout.Inst, _formatter);
                 RecordType(layout.Assembly, layout.Type, layout.Inst.TypeArgs);
                 QueueStaticConstructor(layout.Assembly, layout.Type, layout.Inst, fromModule);
             }
@@ -71,6 +73,7 @@ internal static partial class ReachabilityAnalyzer
 
         private void EnqueueMethod(ResolvedMethod target, string reason, ModuleRecord fromModule)
         {
+            if (CheckShape(target.Assembly, target.DeclaringType, target.Handle)) return;
             var assemblyIndex = set.IndexOf(target.Assembly);
             var token = MetadataTokens.GetToken(target.Handle);
             var key = (assemblyIndex, token, target.Inst.Key);
@@ -84,7 +87,6 @@ internal static partial class ReachabilityAnalyzer
             if (module != null && bindings.IsProducer(target.Assembly))
                 QueueStaticConstructor(target.Assembly, target.DeclaringType, Instantiation.Empty, module);
             var method = target.Assembly.Metadata.GetMethodDefinition(target.Handle);
-            session.Records.Observe(target.Assembly, target.DeclaringType, target.Handle, _formatter);
             if (FrameworkAssembly.IsFramework(target.Assembly))
             {
                 // 虚槽声明不一定有实现。只有实际进入闭包的定义才申请方法体和初始化依赖。
@@ -130,7 +132,7 @@ internal static partial class ReachabilityAnalyzer
             var owner = new MethodDispatch.Owner(assembly, declaring, inst);
             if (TypeFacts.IsInterfaceDefinition(assembly, declaring) &&
                 field.Attributes.HasFlag(System.Reflection.FieldAttributes.Static))
-                _staticInterfaceTypes.Add(owner.ClassName);
+                _staticInterfaceTypes.Add(owner.ClassKey);
             var display = assembly.FieldDisplayName(handle, _formatter, inst);
             var module = RecordDependency(fromModule, assembly, declaring, display);
             if (!_fields.TryAdd(InstanceKey(assembly, handle, inst.Key), new ReachedField(assembly, handle, token, display, inst))) return;
@@ -153,8 +155,14 @@ internal static partial class ReachabilityAnalyzer
         {
             var inst = new Instantiation(args, []);
             var key = inst.Key;
-            _types.TryAdd(InstanceKey(assembly, handle, key), new ReachedType(assembly, handle,
-                MetadataTokens.GetToken(handle), assembly.TypeName(handle) + key, key, args));
+            if (_types.TryAdd(InstanceKey(assembly, handle, key), new ReachedType(assembly, handle,
+                    MetadataTokens.GetToken(handle), assembly.TypeName(handle) + key, key, args)) &&
+                !FrameworkAssembly.IsFramework(assembly) && !WebProjection.IsPlatform(assembly) &&
+                TypeFacts.HasDirectBaseInSameSet(set, assembly, handle, _formatter,
+                    out var parent, out var definition, out _, args) &&
+                WebProjection.IsPlatform(parent) && WebPlatform.NativeBases.Contains(parent.TypeName(definition)))
+                diagnostics.Add(new(Diagnostics.DiagnosticIds.UnmappedApi, Diagnostics.DiagnosticSeverity.Error,
+                    $"{assembly.TypeName(handle)} 不能继承原生 [Realm] 类型 {parent.TypeName(definition)}。"));
             return inst;
         }
 

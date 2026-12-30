@@ -11,27 +11,25 @@ public static partial class IrBuilder
     private static bool LowerInitObj(ref LowerContext ctx, IlInstruction insn)
     {
         var typeInfo = OperandType(ref ctx, insn);
-        if (ctx.Stack.Count == 0) return ctx.TryPop(insn, out _, out _);
-        var targetSlot = ctx.Stack.Count - 1;
         var plan = DefaultValuePlan.Resolve(ctx.Set, ctx.Formatter, ctx.Bindings, typeInfo);
         if (plan.Factory != null || plan.Operation != null || plan.Error != null ||
             NullableTypeInfo.IsNullable(typeInfo) || TypeFacts.IsPrimitiveValueType(typeInfo) ||
             BindingTable.IsRuntimeProjection(ctx.Set, typeInfo) || ctx.Formatter.EnumStorage(typeInfo) != null)
         {
-            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, typeInfo);
         }
         // 泛型 default(T) 在闭合成引用类型后仍然是 initobj。它把 null 写入地址，
         // 不分配对象。特别是 Roslyn 会用 default(T) 判断约束调用是否要保存接收者。
         if (FrameworkTypeInfo.IsObject(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
             FrameworkTypeInfo.IsString(ctx.Set, ctx.OwnerAssembly, typeInfo) ||
             TypeShapeInfo.TryGetArray(typeInfo, out _, out _))
-            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, typeInfo);
         if (!TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, typeInfo, out var asm, out var def))
             return ctx.Error(DiagnosticIds.UnmappedApi, $"{ctx.Display} 在 IL_{insn.Offset:X4} initobj 未解析类型：{typeInfo.Display}。");
         if (!TypeFacts.IsValueTypeDefinition(ctx.Set, asm, def, ctx.Formatter))
-            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, insn, typeInfo);
-        ctx.Stack.RemoveAt(targetSlot);
-        ctx.Ops.Add(new IrInitObj(targetSlot, TypePlan.InternalTypeJsName(asm, def, typeInfo.Args), IsRefCell: true));
+            return PushDefault(ref ctx, insn, typeInfo, plan) && StoreConstructedValue(ref ctx, typeInfo);
+        var targetSlot = ctx.Pop();
+        ctx.Ops.Add(new IrInitObj(targetSlot, TypePlan.InternalTypeKey(asm, def, typeInfo.Args), IsRefCell: true));
         return true;
     }
 
@@ -71,7 +69,7 @@ public static partial class IrBuilder
             return PushDefault(ref ctx, insn, underlying);
         else if (TypeFacts.IsStructType(ctx.Set, type, ctx.Formatter) &&
                  TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, type, out var asm, out var def))
-            ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeJsName(asm, def, type.Args), false));
+            ctx.Ops.Add(new IrInitObj(ctx.Push(StackType.ValueType, isStruct: true), TypePlan.InternalTypeKey(asm, def, type.Args), false));
         else
         {
             object? zero = MarshallingTable.Storage(type, ctx.Formatter).Kind switch

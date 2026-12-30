@@ -1,4 +1,5 @@
 using ICSharpCode.Decompiler.TypeSystem;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
@@ -23,23 +24,35 @@ internal sealed partial class ILAstTranslation
                 invocation = invocation with { Arity = nodes.Length, Target = target with { Member = target.Member with { SpreadLast = false } } };
             }
             var conversions = new List<(int Index, BoundOperation Conversion)>();
+            MarshalSpec[]? actual = null;
             for (int i = 0; i < nodes.Length; i++)
             {
                 var argument = i < fixedCount ? host.Arguments[i] : HostArgument.Value;
                 if (argument == HostArgument.Pass) continue;
                 // 现场的基元装箱直接消去。已有的 object 只能在运行时按真实装箱身份投影。
-                if (nodes[i] is IL.Box box && owner.Site(box) is [BoundBox { IsValueType: true, Nullable: false }] &&
-                    box.Type.GetDefinition()?.KnownTypeCode is KnownTypeCode.SByte or KnownTypeCode.Byte or
-                        KnownTypeCode.Int16 or KnownTypeCode.UInt16 or KnownTypeCode.Int32 or KnownTypeCode.UInt32 or
-                        KnownTypeCode.Int64 or KnownTypeCode.UInt64 or KnownTypeCode.Double or KnownTypeCode.Single or KnownTypeCode.Boolean)
+                if (argument == HostArgument.Value && nodes[i] is IL.Box box &&
+                    owner.Site(box) is [BoundBox { IsValueType: true, Nullable: false } boxed] &&
+                    box.Type.GetDefinition()?.KnownTypeCode is not (null or KnownTypeCode.None) &&
+                    PrimitiveSignature.TagCode(boxed.TypeTag) is var code && PrimitiveSignature.IsValue(code))
                 {
                     nodes[i] = box.Argument;
-                    argument = box.Type.IsKnownType(KnownTypeCode.Boolean) ? HostArgument.Boolean : HostArgument.Pass;
+                    argument = code == System.Reflection.Metadata.PrimitiveTypeCode.Boolean ? HostArgument.Boolean : HostArgument.Pass;
+                    // 消去现场装箱后，仍由真实的标量签名处理 UTF-16 和无符号出站值。
+                    var scalar = MarshallingTable.For(PrimitiveSignature.Decode(code));
+                    if (scalar.NeedsBoundaryWrapper)
+                    {
+                        actual ??= [.. host.Parameters.Take(fixedCount - host.Offset),
+                            .. Enumerable.Repeat(MarshallingTable.For(PrimitiveSignature.Decode(System.Reflection.Metadata.PrimitiveTypeCode.Object)),
+                                nodes.Length - fixedCount)];
+                        actual[i - host.Offset] = scalar;
+                    }
                 }
-                else if (argument == HostArgument.Value && nodes[i] is IL.LdNull or IL.LdStr or IL.NewObj or IL.NewArr
-                    or IL.CallInstruction { Method.ReturnType: ArrayType }) continue;
+                else if (argument == HostArgument.Value && nodes[i] is IL.LdNull or IL.LdStr or IL.NewObj ||
+                    argument == HostArgument.Value && nodes[i] is IL.NewArr { Type.IsReferenceType: false }) continue;
                 if (BoundOperation.HostConversion(argument) is { } conversion) conversions.Add((i, conversion));
             }
+            if (actual != null)
+                invocation = invocation with { Target = invocation.Target with { Web = host with { Parameters = [.. actual] } } };
             var values = Arguments(nodes, prefix, invocation);
             foreach (var (i, conversion) in conversions)
                 values[i] = Operation(conversion, values[i].Origin, values[i]);
@@ -49,10 +62,6 @@ internal sealed partial class ILAstTranslation
         /// <summary>只展开 ILSpy 证明未逃逸且顺序写满的 object[]。共享数组或稀疏写入继续按 spread 传递。</summary>
         private IL.ILInstruction[]? ExpandedArguments(IL.ILInstruction node)
         {
-            if (node is IL.Call { Method: { IsStatic: true, Name: nameof(Array.Empty), TypeArguments.Count: 1 } method,
-                    Arguments.Count: 0 } && method.DeclaringType.IsKnownType(KnownTypeCode.Array) &&
-                owner.Site(node) is [BoundCall { Target: IrInternalStaticCallTarget target }] &&
-                FrameworkAssembly.IsCoreDefinition(target.Assembly)) return [];
             if (node is not IL.Block { Kind: IL.BlockKind.ArrayInitializer, FinalInstruction: IL.LdLoc read } block ||
                 block.Instructions.FirstOrDefault() is not IL.StLoc { Variable: var array,
                     Value: IL.NewArr { Indices: [IL.LdcI4 size] } allocation } ||

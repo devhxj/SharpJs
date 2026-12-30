@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using SharpJs.Compiler.Metadata;
@@ -49,7 +50,7 @@ internal sealed class SourceMapWriter
             {
                 source = sources.Count;
                 indexes.Add(origin.Document, source);
-                sources.Add(DocumentUrl(origin.Document));
+                sources.Add(origin.Document);
             }
 
             if (!first) mappings.Append(',');
@@ -67,21 +68,51 @@ internal sealed class SourceMapWriter
             previousOriginalColumn = originalColumn;
         }
 
-        return JsonSerializer.Serialize(new
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
         {
-            version = 3,
-            file = Path.GetFileName(outputPath),
-            sources,
-            names = Array.Empty<string>(),
-            mappings = mappings.ToString()
-        }) + "\n";
+            writer.WriteStartObject();
+            writer.WriteNumber("version", 3);
+            writer.WriteString("file", Path.GetFileName(outputPath));
+            writer.WriteStartArray("sources");
+            foreach (var url in DocumentUrls(sources)) writer.WriteStringValue(url);
+            writer.WriteEndArray();
+            writer.WriteStartArray("names");
+            writer.WriteEndArray();
+            writer.WriteString("mappings", mappings.ToString());
+            writer.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
     }
 
-    private static string DocumentUrl(string path)
+    /// <summary>绝对文档名只保留足以区分同名源文件的相对后缀，不暴露构建目录。
+    /// PDB 中已经相对的路径仍按映射文件所在目录解析。</summary>
+    private static IEnumerable<string> DocumentUrls(List<string> sources)
     {
-        if (Uri.TryCreate(path, UriKind.Absolute, out var uri) && uri.IsFile) return uri.AbsoluteUri;
-        // Relative PDB paths are relative to the map, never to the compiler's current directory.
-        return string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
+        var paths = sources.Select(static name => name.Replace('\\', '/')).ToArray();
+        var parts = paths.Select(static path => path.Split('/')).ToArray();
+        var suffixes = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var segments in parts)
+            for (int i = segments.Length - 1; i >= 0; i--)
+            {
+                var suffix = string.Join('/', segments, i, segments.Length - i);
+                suffixes[suffix] = suffixes.GetValueOrDefault(suffix) + 1;
+            }
+
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var segments = parts[i];
+            var path = paths[i];
+            if (!path.StartsWith('/') && !Uri.TryCreate(path, UriKind.Absolute, out _))
+            {
+                yield return string.Join('/', segments.Select(Uri.EscapeDataString));
+                continue;
+            }
+            var start = segments.Length - 1;
+            while (start > 1 && suffixes[string.Join('/', segments, start, segments.Length - start)] > 1)
+                start--;
+            yield return "./" + string.Join('/', segments.Skip(start).Select(Uri.EscapeDataString));
+        }
     }
 
     private static void AppendVlq(StringBuilder output, int value)

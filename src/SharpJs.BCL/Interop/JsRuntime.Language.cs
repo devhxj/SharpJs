@@ -4,8 +4,8 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
-    [Snippet("!!__arg1.$equals(__arg2)")]
-    internal static extern bool InvokeEquals(object? receiver, object? other);
+    [Snippet("Reflect.apply(__arg1, __arg2, [__arg3])")]
+    internal static extern object? Apply1(object? method, object? receiver, object? argument);
 
     [Snippet("Number(__arg1) >>> 0")]
     internal static extern object UnsignedNumber(object? value);
@@ -43,9 +43,13 @@ internal static partial class JsRuntime
     [Snippet("Math.abs(__arg1)")]
     internal static extern object AbsoluteNumber(object? value);
 
+    // 调用方已经核实 64 位存储或完成 Single 舍入。只改变静态视图，不重新装箱或经 Number 转换。
+    [Snippet("__arg1")]
+    internal static extern long Int64Value(object? value);
+
+    [Snippet("__arg1")]
+    internal static extern object SingleValue(float value);
+
     [Snippet("Math.fround(__arg1)")]
     internal static extern object RoundSingle(object? value);
-
-    [Snippet("typeof __arg1.$layout === 'number' && Array.isArray(__arg1.$items)")]
-    internal static extern bool IsTuple(object? value);
 }

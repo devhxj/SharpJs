@@ -11,7 +11,7 @@ public readonly struct GPUColor : System.Runtime.CompilerServices.IUnion, IEnume
     [Snippet("__arg1")]
     public extern GPUColor(double[] value);
     /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern double[]? AsDoubleArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern double[]? AsDoubleArray { [Snippet("(Array.isArray(__arg1) || (typeof Float64Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Float64Array)) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -23,7 +23,7 @@ public readonly struct GPUColor : System.Runtime.CompilerServices.IUnion, IEnume
     [Snippet("__arg1")]
     public extern GPUColor(GPUColorDict value);
     /// <summary>按 JS 可观察的值域读取 GPUColorDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern GPUColorDict? AsGPUColorDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern GPUColorDict? AsGPUColorDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 GPUColorDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -74,7 +74,7 @@ public readonly struct GPUExtent3D : System.Runtime.CompilerServices.IUnion, IEn
     [Snippet("__arg1")]
     public extern GPUExtent3D(GPUExtent3DDict value);
     /// <summary>按 JS 可观察的值域读取 GPUExtent3DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern GPUExtent3DDict? AsGPUExtent3DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern GPUExtent3DDict? AsGPUExtent3DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 GPUExtent3DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -125,7 +125,7 @@ public readonly struct GPUOrigin2D : System.Runtime.CompilerServices.IUnion, IEn
     [Snippet("__arg1")]
     public extern GPUOrigin2D(GPUOrigin2DDict value);
     /// <summary>按 JS 可观察的值域读取 GPUOrigin2DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern GPUOrigin2DDict? AsGPUOrigin2DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern GPUOrigin2DDict? AsGPUOrigin2DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 GPUOrigin2DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -176,7 +176,7 @@ public readonly struct GPUOrigin3D : System.Runtime.CompilerServices.IUnion, IEn
     [Snippet("__arg1")]
     public extern GPUOrigin3D(GPUOrigin3DDict value);
     /// <summary>按 JS 可观察的值域读取 GPUOrigin3DDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern GPUOrigin3DDict? AsGPUOrigin3DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern GPUOrigin3DDict? AsGPUOrigin3DDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 GPUOrigin3DDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -262,7 +262,7 @@ public readonly struct GPUBindingResource : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern GPUBindingResource(GPUBufferBinding value);
     /// <summary>按 JS 可观察的值域读取 GPUBufferBinding。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern GPUBufferBinding? AsGPUBufferBinding { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern GPUBufferBinding? AsGPUBufferBinding { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 GPUBufferBinding 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>

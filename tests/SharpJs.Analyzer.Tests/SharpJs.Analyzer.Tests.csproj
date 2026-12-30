@@ -9,6 +9,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Infrastructure/TestRuntime.cs" Link="Infrastructure/TestRuntime.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
@@ -21,6 +22,8 @@
     <ProjectReference Include="../../src/SharpJs.Analyzer/SharpJs.Analyzer.csproj" />
     <Compile Include="../Infrastructure/LookalikeMetadata.cs" Link="Infrastructure/LookalikeMetadata.cs" />
     <Compile Include="../Infrastructure/ApplicationReferences.cs" Link="Infrastructure/ApplicationReferences.cs" />
+    <Compile Include="../Infrastructure/SynchronousWaitCases.cs" Link="Infrastructure/SynchronousWaitCases.cs" />
+    <Compile Include="../Infrastructure/ExternalModuleCases.cs" Link="Infrastructure/ExternalModuleCases.cs" />
     <ProjectReference Include="../../src/SharpJs.Web/SharpJs.Web.csproj" />
   </ItemGroup>
 </Project>

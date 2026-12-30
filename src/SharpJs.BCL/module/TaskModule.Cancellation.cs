@@ -41,12 +41,18 @@ internal static partial class TaskModule
     }
 
     [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    public static object? WhenAllSpan(object? span) => WhenAllCore(SpanTasks(span));
+    public static object? WhenAllSpan(object? span) => WhenAllCore(SpanTasks(span), null, null);
+
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.ReadOnlySpan<System.Threading.Tasks.Task<TResult>>)", Context = ImportContext.Sequence, DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    public static object? WhenAllSpanResults(object? span, string type, object factory, BoundaryProjection? projection = null) =>
+        WhenAllCore(SpanTasks(span), factory, projection);
 
     [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)", DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
-    public static object? WhenAllEnumerable(object? tasks) => WhenAllCore(MaterializeTasks(tasks));
+    public static object? WhenAllEnumerable(object? tasks) => WhenAllCore(MaterializeTasks(tasks), null, null);
+
+    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult[]> System.Threading.Tasks.Task::WhenAll(System.Collections.Generic.IEnumerable<System.Threading.Tasks.Task<TResult>>)", Context = ImportContext.Sequence, DifferentialCase = "language:async-iterators/TaskWhenAll.cs")]
+    public static object? WhenAllEnumerableResults(object? tasks, string type, object factory, BoundaryProjection? projection = null) =>
+        WhenAllCore(MaterializeTasks(tasks), factory, projection);
 
     private static object? SpanTasks(object? span)
     {

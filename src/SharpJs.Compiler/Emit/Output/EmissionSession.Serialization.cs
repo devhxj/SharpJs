@@ -25,11 +25,15 @@ public static partial class JsEmitter
                 files.Add(new EmittedFile(document.Path, js));
             }
             foreach (var plan in modulePlans.Where(p => p.IsEntry))
-                files.Add(new EmittedFile(DtsPathFor(plan.ModulePath), RenderDts(plan, frontend.NativeIterators)));
-            foreach (var (path, _) in ModuleOutputPath.FindConflicts(files, static f => f.RelativePath, includeDeclarations: false))
+            {
+                var types = new DeclarationTypes(set, formatter, frontend.Session);
+                files.Add(new EmittedFile(DtsPathFor(plan.ModulePath), RenderDts(plan, frontend.NativeIterators, types)));
+            }
+            var paths = files.Select(f => f.RelativePath).Concat(catalog.External.Files);
+            foreach (var (path, _) in ModuleOutputPath.FindConflicts(paths, static path => path, includeDeclarations: false))
             {
                 diagnostics.Add(new Diagnostic(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error,
-                    $"模块、声明、映射或所需目录的输出路径冲突：{path}。"));
+                    $"模块、外部文件、声明、映射或所需目录的输出路径冲突：{path}。"));
             }
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
             return [.. files.OrderBy(static f => f.RelativePath, StringComparer.Ordinal)];

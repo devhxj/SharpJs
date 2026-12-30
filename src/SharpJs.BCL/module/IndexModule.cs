@@ -3,7 +3,8 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>System.Index 绑定：用带 <c>$val</c>、<c>$fromEnd</c> 字段的对象表示从起点或终点计数的索引。</summary>
+/// <summary>Index 用一个有符号整数存储。从末尾计数时逐位取反，保留 0 与 ^0 的区别。</summary>
+/// <remarks>原始位模式同时是 Index 的散列值。比较器和键集合可直接复用标量路径，装箱仍保留类型身份。</remarks>
 [Jazor(Op.Allowed, "System.Index")]
 [SharpJs.Web.Chunk("bcl/IndexModule.js")]
 internal static class IndexModule
@@ -26,35 +27,45 @@ internal static class IndexModule
     public static object? Create(int value, bool fromEnd)
     {
         if (value < 0) throw new ArgumentOutOfRangeException("value");
-        var index = JsRuntime.NewObject();
-        JsRuntime.Set(index, "$type", "System.Index");
-        JsRuntime.SetInt32(index, "$val", value);
-        JsRuntime.SetBoolean(index, "$fromEnd", fromEnd);
-        return index;
+        return JsRuntime.ToI32Object(fromEnd ? ~value : value);
     }
 
     [Jazor(Op.Import, "instance int32 System.Index::get_Value()",
         DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static int Value(object? index)
     {
-        var x = RuntimeModule.Deref(index);
-        return JsRuntime.IsNullish(x) ? 0 : JsRuntime.GetInt32(x, "$val");
+        int raw = Encoded(index);
+        return raw < 0 ? ~raw : raw;
     }
 
     [Jazor(Op.Import, "instance bool System.Index::get_IsFromEnd()",
         DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static bool IsFromEnd(object? index)
-    {
-        var x = RuntimeModule.Deref(index);
-        return JsRuntime.IsNotNullish(x) && JsRuntime.GetBoolean(x, "$fromEnd");
-    }
+        => Encoded(index) < 0;
 
     [Jazor(Op.Import, "instance int32 System.Index::GetOffset(int32)",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static int GetOffset(object? index, int length)
     {
-        var x = RuntimeModule.Deref(index);
-        var value = Value(x);
-        return IsFromEnd(x) ? length - value : value;
+        int raw = Encoded(index);
+        return raw < 0 ? length - ~raw : raw;
+    }
+
+    private const string ValueCase = "language:bcl/IndexRangeValues.cs";
+
+    [Jazor(Op.Import, "instance int32 System.Index::GetHashCode()", DifferentialCase = ValueCase)]
+    public static int Encoded(object? index) => JsRuntime.IntegerValue(RuntimeModule.Deref(index));
+
+    [Jazor(Op.Import, "instance bool System.Index::Equals(System.Index)", DifferentialCase = ValueCase)]
+    public static bool Equal(object? left, object? right) => RuntimeModule.ScalarEquals(left, right);
+
+    [Jazor(Op.Import, "instance bool System.Index::Equals(object)", DifferentialCase = ValueCase)]
+    public static bool EqualObject(object? left, object? right) => RuntimeModule.ScalarEqualsObject(left, right, "System.Index");
+
+    [Jazor(Op.Import, "instance string System.Index::ToString()", DifferentialCase = ValueCase)]
+    public static string Format(object? index)
+    {
+        int raw = Encoded(index);
+        return raw < 0 ? JsRuntime.Concat2("^", JsRuntime.NumberString(~raw)) : JsRuntime.NumberString(raw);
     }
 }

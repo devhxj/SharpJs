@@ -6,7 +6,6 @@ internal static partial class JsRuntime
 {
     // 这些属性同时出现在绑定的内联表达式和运行时的属性访问中。保留 JS 标识符形式，
     // 以便绑定在编译期展开成原有的点访问，运行时也能用相同的键读取。
-    internal const string CollectionVersion = "$version";
     internal const string KeyNormalizer = "$norm";
 
     [Snippet("typeof __arg1?.next === \"function\"")]
@@ -19,6 +18,9 @@ internal static partial class JsRuntime
     // 不能用 castclass 还原成强类型数组，只能经由这些边界操作访问。
     [Snippet("(__arg1).size")]
     public static extern int SetSize(object? set);
+
+    [Snippet("Array.from(__arg1, __arg2)")]
+    internal static extern object ProjectArray(object values, object project);
 
     [Snippet("Array.from(__arg1)")]
     public static extern object SnapshotIterable(object? items);

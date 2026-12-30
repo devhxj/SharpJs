@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="SharpJs.Sdk" Version="1.1.0" />
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <SharpJsEmitOutDir>../../artifacts/greetings</SharpJsEmitOutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpJs.Web" Version="1.1.0" />
+    <Compile Include="../../tests/corpus/greetings/Greetings.cs" Link="Greetings.cs" />
+  </ItemGroup>
+</Project>

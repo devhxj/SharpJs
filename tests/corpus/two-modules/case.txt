@@ -99,3 +99,22 @@ call CachePeer(null, true)
 call CachePeer("owner", false)
 # @scenario two-modules.cache.skip | An already populated imported field is not assigned.
 call CachePeer("ignored", false)
+# @scenario two-modules.price.import | Calls both overloads across a module boundary and passes the narrow price to a callback.
+call Price(12)
+module: B
+# @scenario two-modules.price.narrow | The integer overload retains its own implementation after name allocation.
+call Quote(5)
+# @scenario two-modules.price.wide | The long overload receives a BigInt and doubles it.
+call Quote(5L)
+# @scenario two-modules.price.fraction | Double keeps its own implementation in the number group next to the bigint group.
+call Quote(5.25)
+# @scenario two-modules.find.integer | A direct number entry preserves the integer body.
+call Find(5)
+# @scenario two-modules.find.real | A second number implementation remains separately callable even for an integral double.
+call Find(5.0)
+# @scenario two-modules.label.char | A single code unit is projected at the direct character entry.
+call LabelFor('A')
+# @scenario two-modules.label.string | A one-character string still reaches the string implementation.
+call LabelFor("A")
+# @scenario two-modules.price.field | The opening balance remains a live binding even when its requested name is taken.
+field Opening

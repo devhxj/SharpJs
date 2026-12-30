@@ -102,7 +102,7 @@ public sealed class VariableAdoptionTests : TranslationTest
         var directory = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
         var path = Path.Combine(directory, "Variables.dll");
         EmitAssembly(path, true, Source);
-        using var set = AssemblySet.Open(path, [directory, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [directory, TestRuntime.Directory]);
         return SharpJsCompiler.Compile(set);
     }
 
@@ -265,7 +265,7 @@ public sealed class VariableAdoptionTests : TranslationTest
         var directory = Path.GetDirectoryName(fixture.WriteAssembly("Variables", _ => { }))!;
         var path = Path.Combine(directory, "Variables.dll");
         EmitAssembly(path, true, Source);
-        using var set = AssemblySet.Open(path, [directory, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [directory, TestRuntime.Directory]);
         var plain = SharpJsCompiler.Compile(set, sourceMap: false);
         Assert.True(plain.Success, string.Join("\n", plain.Diagnostics));
         var mapped = SharpJsCompiler.Compile(set, sourceMap: true);

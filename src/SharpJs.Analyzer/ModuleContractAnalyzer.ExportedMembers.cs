@@ -8,17 +8,15 @@ public sealed partial class ModuleContractAnalyzer
 {
     private static void AnalyzeExportedMembers(SymbolAnalysisContext context, INamedTypeSymbol type, string typeDisplayName)
     {
-        var seenExportNames = new HashSet<string>(StringComparer.Ordinal);
-
         foreach (var member in type.GetMembers())
         {
-            if (member is not (IMethodSymbol or IFieldSymbol) || !member.IsStatic || member.DeclaredAccessibility != Accessibility.Public)
+            if (member is not (IMethodSymbol or IFieldSymbol) || !member.IsStatic)
                 continue;
             if (member is IMethodSymbol { MethodKind: MethodKind.StaticConstructor or MethodKind.Constructor })
                 continue;
 
             var location = member.Locations.FirstOrDefault() ?? type.Locations.FirstOrDefault() ?? Location.None;
-            if (member is IMethodSymbol { Arity: > 0 } method)
+            if (member is IMethodSymbol { Arity: > 0, DeclaredAccessibility: Accessibility.Public } method)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     DiagnosticDescriptors.ExportedGenericMethod,
@@ -32,18 +30,10 @@ public sealed partial class ModuleContractAnalyzer
             if (alias is null && member is IMethodSymbol { AssociatedSymbol: IPropertySymbol property } accessor &&
                 Alias(property) is { } propertyName)
                 alias = (accessor.MethodKind == MethodKind.PropertyGet ? "get_" : "set_") + propertyName;
-            var jsName = JsIdentifier.ModuleMember(alias ?? member.Name);
-            if (!string.IsNullOrWhiteSpace(alias) && alias != jsName)
+            // 名称冲突由编译器在完整的模块作用域中分配。编辑期只校验显式拼写。
+            if (alias != null && !string.IsNullOrWhiteSpace(alias) && !JsIdentifier.IsIdentifierName(alias))
                 context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EmptyContractArgument,
                     location, ContractMetadata.WireLabel, ContractMetadata.WireParameter));
-            if (!seenExportNames.Add(jsName))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    DiagnosticDescriptors.ExportedMethodOverload,
-                    location,
-                    typeDisplayName,
-                    jsName));
-            }
         }
 
         static string? Alias(ISymbol symbol)

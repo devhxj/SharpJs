@@ -14,6 +14,9 @@ internal static partial class RuntimeModule
 
     // JS 对象可以合法地包含 $type 和 value，读取属性甚至会触发 getter。只拆本运行时创建的盒子。
     private static object? _boxes;
+    private static object? _references;
+
+    internal static bool IsReference(object? value) => _references != null && JsRuntime.HasKey(_references, value);
 
     /// <summary>只承认由 Box 登记的对象。动态运算、格式化和原生参数投影共享这一身份判断。</summary>
     internal static bool IsBox(object? value) => _boxes != null && JsRuntime.HasKey(_boxes, value);
@@ -29,12 +32,12 @@ internal static partial class RuntimeModule
         // and dispatch prototype. The fresh copy is the box. Mutations via
         // two interface references share this copy, never the source local.
         object? boxed;
-        if (value is not null && JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
+        if (value is not null && JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy))
             boxed = Clone(value);
         else
         {
             boxed = JsRuntime.NewObject();
-            JsRuntime.Set(boxed, "$type", typeName);
+            MetadataModule.Define(boxed).TypeName = typeName;
             JsRuntime.Set(boxed, "value", Clone(value));
         }
         // 元组等自带复制操作的值也会装箱。经 object 调用比较和散列时仍要识别这些值。
@@ -43,34 +46,57 @@ internal static partial class RuntimeModule
         return boxed;
     }
 
+    internal static bool IsReferenceArray(object? value) => MetadataModule.Read(value).ReferenceType is not null;
+
     /// <summary>原生实参使用 JS 基元。托管结构体和普通 JS 对象保留原来的身份。</summary>
     [Jazor(Op.Import, RuntimeOp.HostValue)]
     public static object? HostValue(object? value)
     {
+        if (_boxes == null) return value;
+        if (IsReferenceArray(value))
+            return ProjectArray(value!, new WeakMap<object, object>());
+        return HostScalar(value);
+    }
+
+    internal static object? HostScalar(object? value)
+    {
         if (!IsBox(value)) return value;
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return value;
+        if (JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy)) return value;
         var payload = JsRuntime.Get(value, "value");
-        var tag = JsRuntime.GetText(value, "$type");
+        var tag = MetadataModule.Read(value).TypeName;
         if (JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.LiftBool(JsRuntime.Truthy(payload));
         if (JsRuntime.Equal(tag, "System.Char")) return CharacterString(payload);
+        if (JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.UnsignedNumber(payload);
+        if (NumericModule.IsUnsignedWide(tag)) return NumericModule.UnsignedWide(payload);
         return payload;
     }
 
-    /// <summary>动态 params 数组可能仍被托管代码引用。只为本次 spread 投影，不能原地修改元素。</summary>
-    [Jazor(Op.Import, RuntimeOp.HostArguments)]
-    public static object? HostArguments(object? values)
+    /// <summary>只复制需要替换元素的数组。先记住正在构造的副本，环与重复引用都回到同一个结果。</summary>
+    private static object ProjectArray(object values, WeakMap<object, object> visited)
     {
-        if (_boxes is null || JsRuntime.IsNullish(values)) return values;
-        var projected = JsRuntime.NewArray();
-        var length = JsRuntime.Length(values);
-        for (var i = 0; i < length; i++)
-            JsRuntime.Push(projected, HostValue(JsRuntime.GetIndex(values, i)));
-        return projected;
+        if (JsRuntime.GetIdentity(visited, values) is { } known) return known;
+        var projected = JsRuntime.NewArray()!;
+        JsRuntime.SetIdentity(visited, values, projected);
+        bool changed = false;
+        for (int i = 0; i < JsRuntime.Length(values); i++)
+        {
+            var item = JsRuntime.GetIndex(values, i);
+            var native = IsReferenceArray(item) ? ProjectArray(item!, visited) : HostScalar(item);
+            if (!JsRuntime.StrictEquals(item, native)) changed = true;
+            JsRuntime.Push(projected, native);
+        }
+        if (changed) return projected;
+        JsRuntime.SetIdentity(visited, values, values);
+        return values;
     }
+
+    /// <summary>动态 params 数组仍由调用方持有，展开和整包传入使用相同的无损投影。</summary>
+    [Jazor(Op.Import, RuntimeOp.HostArguments)]
+    public static object? HostArguments(object? values) => HostValue(values);
 
     /// <summary>目标必须是当前运行时创建的箱。先检查身份，以免读取原生对象上同名的 getter。</summary>
     internal static bool IsBoxOf(object? value, string typeName) =>
-        IsBox(value) && JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName);
+        IsBox(value) && JsRuntime.Equal(MetadataModule.Read(value).TypeName, typeName);
 
     private static void CheckBox(object? value, string typeName)
     {
@@ -87,7 +113,7 @@ internal static partial class RuntimeModule
             JsRuntime.BindReceiver(JsRuntime.Function(&WriteBox), value));
     }
 
-    internal static object? ReadBox(object? box) => JsRuntime.IsNotNullish(JsRuntime.Get(box, "$clone"))
+    internal static object? ReadBox(object? box) => JsRuntime.IsNotNullish(MetadataModule.Read(box).Copy)
         ? box : JsRuntime.Get(box, "value");
 
     /// <summary>立即解引用的 unbox 仍在原位置检查箱，不创建读写闭包。按值拆箱在此结果上复制。</summary>
@@ -100,7 +126,7 @@ internal static partial class RuntimeModule
 
     private static void WriteBox(object? box, object? value)
     {
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(box, "$clone")))
+        if (JsRuntime.IsNotNullish(MetadataModule.Read(box).Copy))
             Clone(value, box);
         else
             JsRuntime.Set(box, "value", Clone(value, JsRuntime.Get(box, "value")));
@@ -112,57 +138,60 @@ internal static partial class RuntimeModule
         JsRuntime.Set(instance, field, Clone(value, JsRuntime.Get(instance, field)));
 
     [Jazor(Op.Import, RuntimeOp.UnboxAny)]
-    public static object? UnboxAny(object? value, string typeName, bool isValueType) =>
-        isValueType ? Clone(UnboxValue(value, typeName)) : CastClass(value, typeName);
+    public static object? UnboxAny(object? value, string typeName, bool isValueType, object? primitiveSources = null) =>
+        isValueType ? Clone(UnboxValue(value, typeName)) : CastClass(value, typeName, primitiveSources);
 
     [Jazor(Op.Import, RuntimeOp.IsInst)]
-    public static object? IsInstance(object? value, string typeName)
+    public static object? IsInstance(object? value, string typeName, object? primitiveSources = null)
     {
         if (JsRuntime.IsNullish(value)) return null;
         if (JsRuntime.Equal(typeName, "System.Object")) return value;
+        if (JsRuntime.Equal(typeName, "System.ValueType") && IsBox(value)) return value;
         if (JsRuntime.Equal(typeName, "System.Enum") && IsBox(value) &&
-            JsRuntime.IsNotNullish(JsRuntime.Get(value, "$enum"))) return value;
+            JsRuntime.IsNotNullish(MetadataModule.Read(value).EnumMap)) return value;
         if (JsRuntime.Equal(typeName, "System.Type") &&
-            JsRuntime.Equal(JsRuntime.GetText(value, "$type"), "System.RuntimeType")) return value;
-        if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string"))
-            return JsRuntime.Equal(typeName, "System.String") ? value : null;
-
-        var status = JsRuntime.Get(value, "$status");
-        if (JsRuntime.Equal(JsRuntime.TypeOf(status), "string") &&
+            JsRuntime.Equal(MetadataModule.Read(value).TypeName, "System.RuntimeType")) return value;
+        var layout = MetadataModule.Read(value);
+        // 字符串以 JS 原语传递，其他基元只承认由托管运行时创建的箱。接口集合由闭合元数据给出。
+        var text = JsRuntime.Equal(JsRuntime.TypeOf(value), "string");
+        if (JsRuntime.IsNotNullish(primitiveSources) && (text || IsBox(value)) &&
+            JsRuntime.ArrayIncludes(primitiveSources, text ? "System.String" : layout.TypeName)) return value;
+        if (text) return JsRuntime.Equal(typeName, "System.String") ? value : null;
+        if (layout.Task != null &&
             JsRuntime.Equal(typeName, "System.Threading.Tasks.Task"))
             return value;
-        if (JsRuntime.GetBoolean(value, "$isRefArray") && JsRuntime.IsNullish(JsRuntime.Get(value, "$dimensions")) &&
+        if (layout.ReferenceType != null && layout.Dimensions == null &&
             JsRuntime.Equal(typeName, "System.Object[]"))
             return value;
-        if (CollectionModule.IsArrayCarrier(value) && ArrayModule.MatchesArrayInterface(value, typeName)) return value;
-        var types = JsRuntime.Get(value, "$types");
+        if (CollectionModule.IsArrayCarrier(value) && ArrayModule.MatchesArrayInterface(typeName)) return value;
+        var types = layout.Types;
         if (types is not null && JsRuntime.ArrayIncludes(types, typeName)) return value;
-        return JsRuntime.Equal(JsRuntime.GetText(value, "$type"), typeName) ? value : null;
+        return JsRuntime.Equal(layout.TypeName, typeName) ? value : null;
     }
 
     [Jazor(Op.Import, RuntimeOp.CastClass)]
-    public static object? CastClass(object? value, string typeName)
+    public static object? CastClass(object? value, string typeName, object? primitiveSources = null)
     {
         if (JsRuntime.IsNullish(value)) return null;
-        if (IsInstance(value, typeName) is not null) return value;
+        if (IsInstance(value, typeName, primitiveSources) is not null) return value;
         throw new InvalidCastException();
     }
 
-    /// <summary>未指定目标时按值复制。指定存储时，托管结构体的 $clone 会原位更新已存在的值字段。</summary>
+    /// <summary>未指定目标时按值复制。指定存储时，托管结构体的复制函数会原位更新已存在的值字段。</summary>
     [Jazor(Op.Import, RuntimeOp.CopyValue)]
     public static object? Clone(object? value, object? destination = null)
     {
         if (value is not null && JsRuntime.IsArray(value))
         {
-            if (!JsRuntime.GetBoolean(value, "$inlineArray"))
+            if (!MetadataModule.Read(value).InlineArray)
                 return JsRuntime.ArraySlice(value, 0, JsRuntime.Length(value));
             // 元素地址和 Span 都持有原数组。整体写回时必须保留它和每个元素的存储，
             // 只有独立副本需要新建数组。引用元素直接赋值，不能把引用数组也当作值复制。
             var count = JsRuntime.Length(value);
             var copy = destination ?? JsRuntime.ArrayFilled(count, null);
-            var clone = JsRuntime.GetBoolean(value, "$elemIsStruct");
-            JsRuntime.SetBoolean(copy, "$inlineArray", true);
-            JsRuntime.SetBoolean(copy, "$elemIsStruct", clone);
+            var clone = MetadataModule.Read(value).CopyElements;
+            MetadataModule.Define(copy).InlineArray = true;
+            MetadataModule.Define(copy).CopyElements = clone;
             for (int i = 0; i < count; i++)
             {
                 var item = JsRuntime.GetIndex(value, i);
@@ -171,15 +200,15 @@ internal static partial class RuntimeModule
             return copy;
         }
         if (value is not null && JsRuntime.Equal(JsRuntime.TypeOf(value), "object") &&
-            JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")))
-            return JsRuntime.InvokeMethod1(value, "$clone", destination);
+            JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy))
+            return JsRuntime.Invoke2(MetadataModule.Read(value).Copy, value, destination);
         return value;
     }
 
     /// <summary>已擦除的按值回调和缓冲区对可变结构体取独立副本。引用元素（包括已有的箱）保留原身份。</summary>
     internal static object? ValueArgument(object? value) =>
         JsRuntime.IsNotNullish(value) && !IsBox(value) &&
-        (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone")) || JsRuntime.GetBoolean(value, "$inlineArray"))
+        (JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy) || MetadataModule.Read(value).InlineArray)
             ? Clone(value) : value;
 
     /// <summary>托管引用的 getter 借用所指值，setter 负责按具体存储的值语义写回。</summary>
@@ -188,7 +217,7 @@ internal static partial class RuntimeModule
     public static object? CreateReference(object? get, object? set)
     {
         var cell = JsRuntime.NewObject();
-        JsRuntime.SetBoolean(cell, "$isRef", true);
+        JsRuntime.SetAdd(_references ??= JsRuntime.NewWeakSet(), cell);
         JsRuntime.Set(cell, "get", get);
         JsRuntime.Set(cell, "set", set);
         return cell;
@@ -197,7 +226,7 @@ internal static partial class RuntimeModule
     /// <summary>接收存储值或托管引用。自举实现只在入口读取一次时，调用方可直接传入值。</summary>
     [Jazor(Op.Import, RuntimeOp.Dereference)]
     public static object? Deref(object? value)
-        => value is not null && JsRuntime.GetBoolean(value, "$isRef")
+        => IsReference(value)
             ? JsRuntime.InvokeMethod0(value, "get") : value;
 
     /// <summary>Returns a non-null object reference or throws the CLR null-reference exception.</summary>

@@ -7,25 +7,29 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/NumericModule.js")]
 internal static partial class NumericModule
 {
+    [Jazor(Op.Import, "instance string System.Int32::ToString(System.IFormatProvider)",
+        DifferentialCase = "language:bcl/DecimalRounding.cs")]
+    public static string IntegerText(object? receiver, object? provider)
+    {
+        CultureInfoModule.RequireInvariant(provider);
+        return JsRuntime.ObjectText(RuntimeModule.Deref(receiver));
+    }
+
+    // 实例相等和顺序遵循 CLR 浮点比较器，两个 NaN 相等且排在其他数之前。CIL 的 == 仍遵循 IEEE 754。
+    [Jazor(Op.Import, "instance int32 System.Single::CompareTo(float32)", DifferentialCase = "language:bcl/FloatingOrder.cs")]
+    [Jazor(Op.Import, "instance int32 System.Double::CompareTo(float64)", DifferentialCase = "language:bcl/FloatingOrder.cs")]
+    public static int CompareFloat(object? left, object? right) =>
+        NullableModule.NullableCompare(RuntimeModule.Deref(left), right);
+
+    [Jazor(Op.Import, "instance bool System.Single::Equals(float32)", DifferentialCase = "language:bcl/FloatingOrder.cs")]
+    [Jazor(Op.Import, "instance bool System.Double::Equals(float64)", DifferentialCase = "language:bcl/FloatingOrder.cs")]
+    public static bool EqualFloat(object? left, object? right) => CompareFloat(left, right) == 0;
+
     [Jazor(Op.Import, RuntimeOp.CheckFinite)]
     public static double CheckFinite(double number)
     {
         if (!JsRuntime.IsFinite(number)) throw new OverflowException();
         return number;
-    }
-
-    /// <summary>将有符号 64 位整数一次舍入到 Single，避免先转 Number 再 fround 的二次舍入。</summary>
-    [Jazor(Op.Import, RuntimeOp.ConvI8Float32)]
-    public static float Int64ToSingle(long value)
-    {
-        // 超过 binary64 的精确整数范围后，binary32 的相邻中点至少相隔 2^30。
-        // 先丢掉最低 11 位，使中间值可由 53 位有效数字精确表示。若有余数，置保留位
-        // 的最低位为 1，确保结果仍在原中点的同一侧。精确中点不变，交由 fround 取偶。
-        const long exact = 1L << 53;
-        const long unit = 1L << (64 - 53);
-        if ((value > exact || value < -exact) && (value & (unit - 1)) != 0)
-            value = (value & -unit) | unit;
-        return (float)(double)value;
     }
 
     [Jazor(Op.Import, RuntimeOp.DivI4)]
@@ -58,42 +62,40 @@ internal static partial class NumericModule
         return (uint)JsRuntime.U32RemRaw(a, b);
     }
 
+    // i8 也是 number。仅在无符号指令处恢复高位，不能用 JS 的 |0 来做整数除法。
+    internal static double Unsigned(double value) => value < 0 ? value + 18446744073709551616d : value;
+
+    internal static double Signed(double value) => value < 9223372036854775808d ? value :
+        value >= 18446744073709551616d ? -1 : value - 18446744073709551616d;
+
     [Jazor(Op.Import, RuntimeOp.DivI8)]
-    public static BigInt DivideInt64(BigInt a, BigInt b)
+    public static double DivideInt64(double a, double b)
     {
-        a = BigInt.AsIntN(64, a);
-        b = BigInt.AsIntN(64, b);
-        if (BigInt.Equal(b, BigInt.Zero)) throw new DivideByZeroException();
-        if (BigInt.Equal(a, BigInt.Int64Min) && BigInt.Equal(b, BigInt.MinusOne)) throw new OverflowException();
-        return BigInt.AsIntN(64, a / b);
+        if (b == 0) throw new DivideByZeroException();
+        if (a == long.MinValue && b == -1) throw new OverflowException();
+        return JsRuntime.Trunc(a / b);
     }
 
     [Jazor(Op.Import, RuntimeOp.RemI8)]
-    public static BigInt RemainderInt64(BigInt a, BigInt b)
+    public static double RemainderInt64(double a, double b)
     {
-        a = BigInt.AsIntN(64, a);
-        b = BigInt.AsIntN(64, b);
-        if (BigInt.Equal(b, BigInt.Zero)) throw new DivideByZeroException();
-        if (BigInt.Equal(a, BigInt.Int64Min) && BigInt.Equal(b, BigInt.MinusOne)) throw new OverflowException();
-        return BigInt.AsIntN(64, a % b);
+        if (b == 0) throw new DivideByZeroException();
+        if (a == long.MinValue && b == -1) throw new OverflowException();
+        return a % b;
     }
 
     [Jazor(Op.Import, RuntimeOp.DivU8)]
-    public static BigInt DivideUInt64(BigInt a, BigInt b)
+    public static double DivideUInt64(double a, double b)
     {
-        var x = BigInt.AsUintN(64, a);
-        var y = BigInt.AsUintN(64, b);
-        if (BigInt.Equal(y, BigInt.Zero)) throw new DivideByZeroException();
-        return BigInt.AsIntN(64, x / y);
+        if (b == 0) throw new DivideByZeroException();
+        return IntegerResult(UnsignedBits(a) / UnsignedBits(b));
     }
 
     [Jazor(Op.Import, RuntimeOp.RemU8)]
-    public static BigInt RemainderUInt64(BigInt a, BigInt b)
+    public static double RemainderUInt64(double a, double b)
     {
-        var x = BigInt.AsUintN(64, a);
-        var y = BigInt.AsUintN(64, b);
-        if (BigInt.Equal(y, BigInt.Zero)) throw new DivideByZeroException();
-        return BigInt.AsIntN(64, x % y);
+        if (b == 0) throw new DivideByZeroException();
+        return IntegerResult(UnsignedBits(a) % UnsignedBits(b));
     }
 
     [Jazor(Op.Import, RuntimeOp.AddOvfI4)]
@@ -104,13 +106,16 @@ internal static partial class NumericModule
         return JsRuntime.ToInt32(r);
     }
 
-    [Jazor(Op.Import, RuntimeOp.AddOvfU4)]
-    public static uint AddCheckedUInt32(uint a, uint b)
+    // 无符号运算先在 number 域检查溢出，再还原 CIL i4 位模式。调用方将结果
+    // 重新解释为 int 时没有 conv 指令，不能让正的 0x80000000 越过这个边界。
+    private static uint CheckedUInt32(double value)
     {
-        var r = (double)a + b;
-        if (r > uint.MaxValue) throw new OverflowException();
-        return JsRuntime.ToUInt32(r);
+        if (value < 0 || value > uint.MaxValue) throw new OverflowException();
+        return unchecked((uint)JsRuntime.ToInt32(value));
     }
+
+    [Jazor(Op.Import, RuntimeOp.AddOvfU4)]
+    public static uint AddCheckedUInt32(uint a, uint b) => CheckedUInt32((double)a + b);
 
     [Jazor(Op.Import, RuntimeOp.SubOvfI4)]
     public static int SubtractCheckedInt32(int a, int b)
@@ -121,12 +126,7 @@ internal static partial class NumericModule
     }
 
     [Jazor(Op.Import, RuntimeOp.SubOvfU4)]
-    public static uint SubtractCheckedUInt32(uint a, uint b)
-    {
-        var r = (double)a - b;
-        if (r < 0) throw new OverflowException();
-        return JsRuntime.ToUInt32(r);
-    }
+    public static uint SubtractCheckedUInt32(uint a, uint b) => CheckedUInt32((double)a - b);
 
     [Jazor(Op.Import, RuntimeOp.MulOvfI4)]
     public static int MultiplyCheckedInt32(int a, int b)
@@ -137,77 +137,56 @@ internal static partial class NumericModule
     }
 
     [Jazor(Op.Import, RuntimeOp.MulOvfU4)]
-    public static uint MultiplyCheckedUInt32(uint a, uint b)
+    public static uint MultiplyCheckedUInt32(uint a, uint b) => CheckedUInt32((double)a * b);
+
+    // 受检操作必须先判断越界。不能先把负槽变成 2^64 + x 的浮点数，这一步会吞掉低位。
+    // 正上界舍入为 2^63，在有符号输入域中将它解释为最接近的可用整数。
+    internal static BigInt SignedBits(double value) => value == long.MaxValue ? BigInt.Int64Max : BigInt.From(value);
+    internal static BigInt UnsignedBits(double value) => BigInt.AsUintN(64, SignedBits(value));
+    private static double IntegerResult(BigInt value) => BigInt.ToNumber(BigInt.AsIntN(64, value));
+
+    private static double CheckedInt64(BigInt value)
     {
-        var r = (double)a * b;
-        if (r > uint.MaxValue) throw new OverflowException();
-        return JsRuntime.ToUInt32(r);
+        if (value < BigInt.Int64Min || value > BigInt.Int64Max) throw new OverflowException();
+        return BigInt.ToNumber(value);
+    }
+
+    private static double CheckedUInt64(BigInt value)
+    {
+        if (value < BigInt.Zero || value > BigInt.UInt64Max) throw new OverflowException();
+        return IntegerResult(value);
     }
 
     [Jazor(Op.Import, RuntimeOp.AddOvfI8)]
-    public static BigInt AddCheckedInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsIntN(64, a) + BigInt.AsIntN(64, b);
-        if (r < BigInt.Int64Min || r > BigInt.Int64Max) throw new OverflowException();
-        return BigInt.AsIntN(64, r);
-    }
+    public static double AddCheckedInt64(double a, double b) => CheckedInt64(SignedBits(a) + SignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.AddOvfU8)]
-    public static BigInt AddCheckedUInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsUintN(64, a) + BigInt.AsUintN(64, b);
-        if (r > BigInt.UInt64Max) throw new OverflowException();
-        return BigInt.AsIntN(64, r);
-    }
+    public static double AddCheckedUInt64(double a, double b) => CheckedUInt64(UnsignedBits(a) + UnsignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.SubOvfI8)]
-    public static BigInt SubtractCheckedInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsIntN(64, a) - BigInt.AsIntN(64, b);
-        if (r < BigInt.Int64Min || r > BigInt.Int64Max) throw new OverflowException();
-        return BigInt.AsIntN(64, r);
-    }
+    public static double SubtractCheckedInt64(double a, double b) => CheckedInt64(SignedBits(a) - SignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.SubOvfU8)]
-    public static BigInt SubtractCheckedUInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsUintN(64, a) - BigInt.AsUintN(64, b);
-        if (r < BigInt.Zero) throw new OverflowException();
-        return BigInt.AsIntN(64, r);
-    }
+    public static double SubtractCheckedUInt64(double a, double b) => CheckedUInt64(UnsignedBits(a) - UnsignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.MulOvfI8)]
-    public static BigInt MultiplyCheckedInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsIntN(64, a) * BigInt.AsIntN(64, b);
-        if (r < BigInt.Int64Min || r > BigInt.Int64Max) throw new OverflowException();
-        return r;
-    }
+    public static double MultiplyCheckedInt64(double a, double b) => CheckedInt64(SignedBits(a) * SignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.MulOvfU8)]
-    public static BigInt MultiplyCheckedUInt64(BigInt a, BigInt b)
-    {
-        var r = BigInt.AsUintN(64, a) * BigInt.AsUintN(64, b);
-        if (r > BigInt.UInt64Max) throw new OverflowException();
-        return BigInt.AsIntN(64, r);
-    }
+    public static double MultiplyCheckedUInt64(double a, double b) => CheckedUInt64(UnsignedBits(a) * UnsignedBits(b));
 
     [Jazor(Op.Import, RuntimeOp.ConvFloatI8)]
-    public static BigInt FloatToInt64(double x)
+    public static double FloatToInt64(double x)
     {
-        if (SharpJs.Web.Number.IsNaN(x)) return BigInt.Zero;
-        if (x <= -9223372036854775808d) return BigInt.Int64Min;
-        if (x >= 9223372036854775808d) return BigInt.Int64Max;
-        return BigInt.From(JsRuntime.Trunc(x));
+        if (SharpJs.Web.Number.IsNaN(x)) return 0;
+        if (x <= long.MinValue) return long.MinValue;
+        if (x >= long.MaxValue) return long.MaxValue;
+        return JsRuntime.Trunc(x);
     }
 
     [Jazor(Op.Import, RuntimeOp.ConvFloatU8)]
-    public static BigInt FloatToUInt64(double x)
-    {
-        if (SharpJs.Web.Number.IsNaN(x) || x <= 0) return BigInt.Zero;
-        if (x >= 18446744073709551616d) return BigInt.AsIntN(64, BigInt.UInt64Max);
-        return BigInt.AsIntN(64, BigInt.From(JsRuntime.Trunc(x)));
-    }
+    public static double FloatToUInt64(double x) =>
+        SharpJs.Web.Number.IsNaN(x) || x <= 0 ? 0 : Signed(JsRuntime.Trunc(x));
 
     // CoreCLR saturates to the target width before placing the bits on the I4 stack.
     [Jazor(Op.Import, RuntimeOp.ConvFloatI4)]
@@ -219,38 +198,15 @@ internal static partial class NumericModule
     }
 
     [Jazor(Op.Import, RuntimeOp.ConvOvf)]
-    public static object? ConvertChecked(object? val, object? min, object? max, bool isBigInt)
+    public static double ConvertChecked(double value, double min, double max, bool wide, bool exclusiveLimit)
     {
-        if (isBigInt)
-        {
-            if (JsRuntime.Equal(JsRuntime.TypeOf(val), "number"))
-            {
-                if (!JsRuntime.IsFiniteObject(val)) throw new OverflowException();
-                var t = JsRuntime.Trunc(JsRuntime.ToNumber(val));
-                if (t == 0) return BigInt.Zero;
-                var bi = BigInt.From(t);
-                var minB = JsRuntime.ToBigInt(min);
-                var maxB = JsRuntime.ToBigInt(max);
-                if (bi < minB || bi > maxB) throw new OverflowException();
-                return BigInt.AsIntN(64, bi);
-            }
-            var valueB = JsRuntime.ToBigInt(val);
-            var minBig = JsRuntime.ToBigInt(min);
-            var maxBig = JsRuntime.ToBigInt(max);
-            if (valueB < minBig || valueB > maxBig) throw new OverflowException();
-            return BigInt.AsIntN(64, valueB);
-        }
-        if (JsRuntime.Equal(JsRuntime.TypeOf(val), "bigint"))
-        {
-            var valueB = JsRuntime.ToBigInt(val);
-            var minB = JsRuntime.ToBigInt(min);
-            var maxB = JsRuntime.ToBigInt(max);
-            if (valueB < minB || valueB > maxB) throw new OverflowException();
-            return JsRuntime.ToI32Object(BigInt.ToNumber(valueB));
-        }
-        if (!JsRuntime.IsFiniteObject(val)) throw new OverflowException();
-        var tValue = JsRuntime.Trunc(JsRuntime.ToNumber(val));
-        if (tValue < JsRuntime.ToNumber(min) || tValue > JsRuntime.ToNumber(max)) throw new OverflowException();
-        return JsRuntime.ToI32Object(tValue);
+        if (!JsRuntime.IsFinite(value)) throw new OverflowException();
+        var integer = JsRuntime.Trunc(value);
+        // 转为 number 后 Int64.MaxValue 和 2^63 完全相同。整数来源保留可表示的上界，
+        // 浮点来源的 2^63（无符号为 2^64）则已经越界。
+        if (integer < min || (exclusiveLimit ? integer >= max : integer > max)) throw new OverflowException();
+        if (!wide) return JsRuntime.ToInt32(integer);
+        // 整数源已经是有符号存储槽。仅从浮点数进入无符号 64 位存储才需要恢复高位。
+        return min == 0 && exclusiveLimit ? Signed(integer) : integer;
     }
 }

@@ -14,21 +14,11 @@ internal static partial class JsRuntime
     [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object, System.TimeSpan, bool)", Note = BlockingMonitor)]
     private static extern bool BlockingMonitorWait(object target);
 
-    [Snippet("ArrayBuffer.isView(__arg1)")]
+    [Snippet("ArrayBuffer.isView(__arg1) && !(__arg1 instanceof DataView)")]
     internal static extern bool IsTypedArray(object? value);
 
-    [Snippet("__arg1")]
-    internal static extern SharpJs.Web.Array<string> TypeNames(string[] values);
 
-    [Snippet("new Map()")]
-    internal static extern object NewMonitorTable();
-
-    [Snippet("__arg1.get(__arg2)")]
-    internal static extern object? LookupIdentity(object? table, string key);
-
-    [Snippet("__arg1.set(__arg2, __arg3)")]
-    internal static extern void RecordIdentity(object? table, string key, object value);
-
+    // 两类表都用传入的键本身。宿主 object 形参可能解箱，会合并两个独立的箱。
     [Snippet("__arg1.get(__arg2) | 0")]
     internal static extern int MonitorDepth(object? table, object? key);
 

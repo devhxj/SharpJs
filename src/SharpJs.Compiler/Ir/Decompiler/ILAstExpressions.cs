@@ -16,6 +16,10 @@ internal sealed partial class ILAstTranslation
         private int depth;
         internal ILInstruction Read(IL.ILInstruction node, List<StLoc> prefix)
         {
+            if (treeConstruction != null && !node.ILRangeIsEmpty &&
+                node is IL.CallInstruction or IL.LdObj or IL.BinaryNumericInstruction or IL.NewArr or
+                    IL.LdLoc { Variable.IsSingleDefinition: false })
+                return ReadTreeConstant(node, treeConstruction);
             owner.visited.Add(node.GetType().Name);
             depth++;
             try
@@ -70,7 +74,7 @@ internal sealed partial class ILAstTranslation
                 BoundLoadLocal or BoundLoadArg => new LdLoc(owner.Variable(address.Variable), origin) { IsAddress = true },
                 // 例如结构体属性自增，ILSpy 可将 dup 拆成 getter 和 setter 各自的 ldloca。
                 // 只复用本方法同一元数据局部已验证的取址规则，不能沿用其他生存期的值。
-                null when address.ILRangeIsEmpty && owner.recoveredInput == null &&
+                null when address.ILRangeIsEmpty && owner.recovery == null &&
                     address.Variable is { Kind: IL.VariableKind.Local, Index: int index } &&
                     index != owner.projection.RemovedLocal && owner.projection.Addressed.TryGetValue(index, out var location) &&
                     owner.Variable(address.Variable) == owner.target.Locals[index] =>
@@ -145,8 +149,7 @@ internal sealed partial class ILAstTranslation
 
         protected override ILInstruction VisitBinaryNumericInstruction(IL.BinaryNumericInstruction binary, List<StLoc> prefix)
         {
-            if (treeParameters != null) return Apply(binary, TreeArithmetic(binary), [binary.Left, binary.Right], prefix);
-            var op = owner.Site(binary).LastOrDefault();
+            var op = treeParameters != null ? TreeArithmetic(binary) : owner.Site(binary).LastOrDefault();
             if (binary.IsLifted && op is BoundBinary or BoundUnary)
                 return Lift(binary, op is BoundBinary ? [binary.Left, binary.Right] : [binary.Right],
                     prefix, args => Operation(op, owner.Origin(binary), args));
@@ -164,9 +167,15 @@ internal sealed partial class ILAstTranslation
             return Apply(binary, op, [binary.Left, binary.Right], prefix);
         }
 
-        private static Comparison ComparisonOf(IL.Comp c)
+        private Comparison ComparisonOf(IL.Comp c)
         {
-            var unsigned = c.Sign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned;
+            var type = Representation(c.InputType);
+            // ILSpy 只为整数关系保留符号。引用的 cgt.un 以及条件反转后的 <=
+            // 仍按空引用比较，即使右操作数来自调用而非字面量 ldnull。
+            // 工厂恢复的中间算术只保留栈宽度。比较必须沿用运算数的符号。
+            var unsigned = c.Sign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned ||
+                treeParameters != null && c.Left is IL.BinaryNumericInstruction && IsUnsignedTreeValue(c.Left) ||
+                type is StackType.Object or StackType.ManagedRef;
             var kind = c.Kind switch
             {
                 IL.ComparisonKind.Equality => IrCmpKind.Eq,
@@ -176,7 +185,7 @@ internal sealed partial class ILAstTranslation
                 IL.ComparisonKind.GreaterThan => unsigned ? IrCmpKind.GtUn : IrCmpKind.Gt,
                 _ => unsigned ? IrCmpKind.GeUn : IrCmpKind.Ge
             };
-            return new Comparison(Representation(c.InputType), kind);
+            return new Comparison(type, kind);
         }
 
         protected override ILInstruction VisitComp(IL.Comp compare, List<StLoc> prefix)
@@ -207,7 +216,7 @@ internal sealed partial class ILAstTranslation
                     c.Kind is IL.ComparisonKind.Equality or IL.ComparisonKind.Inequality or IL.ComparisonKind.GreaterThan)
                 {
                     var operand = Read(c.Left, prefix);
-                    // ILSpy 会把 box T 和空值测试合并成 comp.vt。闭合后 0、false、0n 均有值。
+                    // ILSpy 会把 box T 和空值测试合并成 comp.vt。闭合后 0、false 均有值。
                     if (KnownPresence(operand, prefix) is { } present)
                         return new Transfer(new Predicate(positive == (c.Kind != IL.ComparisonKind.Equality)),
                             [Constant(present ? 1 : 0, StackType.Int32, origin)], origin);
@@ -216,6 +225,13 @@ internal sealed partial class ILAstTranslation
                 }
                 var children = Arguments([c.Left, c.Right], prefix);
                 var branch = ComparisonOf(c);
+                // 原生地址的零值为 0。ldftn 的非空值携带已绑定的方法，不能当作普通数值转换。
+                // 有符号性不影响判零，cgt.un p, 0 与 p != 0 等价。保留地址计算的唯一一次求值。
+                if (branch is { OperandType: StackType.NativeInt, Kind: IrCmpKind.Eq or IrCmpKind.NeUn or IrCmpKind.GtUn or IrCmpKind.LeUn } &&
+                    children[1] is Instruction { Operation: BoundConv { Kind: IrConvKind.I or IrConvKind.U },
+                        Children: [Instruction { Operation: BoundLoadConst { Value: 0 } }] })
+                    return new Transfer(new Predicate(positive == (branch.Kind is IrCmpKind.NeUn or IrCmpKind.GtUn),
+                        StackType.NativeInt), [children[0]], origin);
                 var test = new Transfer(branch, children, origin);
                 if (positive) return test;
                 return new Transfer(new Predicate(false), [new ComparisonValue(test)], origin);
@@ -274,13 +290,18 @@ internal sealed partial class ILAstTranslation
             var arg = Read(inst.Argument, prefix);
             if (inst.ILRangeIsEmpty)
             {
+                if (IsNativeReference(inst)) return NativeReference(inst, arg);
                 // ILSpy 在合并边和操作数上补入的转换没有独立 CIL 位置。保留 Number 与
                 // BigInt 之间的转换，否则同一条表达式会因选择了不同分支而改变类型。
                 return ImplicitConversion(inst) is { } adaptation
                     ? Operation(adaptation, arg.Origin, arg) : arg;
             }
             if (owner.Site(inst).LastOrDefault() is BoundConv conversion)
+            {
+                if (conversion.Kind == IrConvKind.R4 && arg is Instruction { Operation: BoundConv { RoundToSingle: true } })
+                    return arg;
                 return Operation(conversion, owner.Origin(inst), arg);
+            }
             if (owner.Site(inst).LastOrDefault() is BoundRuntimeCall { Operation: RuntimeOp.MemoryPinnedReference } pin)
                 return Operation(pin, owner.Origin(inst), arg);
             throw new Rejected(inst, "unverified numeric conversion");
@@ -304,10 +325,7 @@ internal sealed partial class ILAstTranslation
         }
 
         protected override ILInstruction VisitBitNot(IL.BitNot inst, List<StLoc> prefix) => Unary(inst, prefix);
-        protected override ILInstruction VisitBox(IL.Box inst, List<StLoc> prefix) =>
-            treeParameters != null && inst.ILRangeIsEmpty
-                ? Operation(new BoundBox(inst.Type.FullName, true, false), owner.Origin(inst), Read(inst.Argument, prefix))
-                : Unary(inst, prefix);
+        protected override ILInstruction VisitBox(IL.Box inst, List<StLoc> prefix) => Unary(inst, prefix);
         protected override ILInstruction VisitUnboxAny(IL.UnboxAny inst, List<StLoc> prefix) => Unary(inst, prefix);
         protected override ILInstruction VisitUnbox(IL.Unbox inst, List<StLoc> prefix) => Unary(inst, prefix);
 

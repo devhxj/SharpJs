@@ -122,6 +122,25 @@ public sealed class ILAstNodeMatrixTests
     }
 
     [Fact]
+    public void UpstreamInternalStagesMustResolveBeforeExecution()
+    {
+        var stages = CSharpDecompiler.GetILTransforms();
+        var policy = Ir.ILAstPipeline.ResolvePrivateStages(stages);
+        var stage = Assert.Single(policy, row => row.Value == Ir.ILAstPipeline.StageUse.Normal).Key;
+        var missing = Assert.Throws<InvalidOperationException>(() =>
+            Ir.ILAstPipeline.ResolvePrivateStages(stages.Where(t => t.GetType() != stage)));
+        Assert.Contains(stage.FullName!, missing.Message);
+        var unexpected = Assert.Throws<InvalidOperationException>(() =>
+            Ir.ILAstPipeline.ResolvePrivateStages(stages.Append(new OtherTransform())));
+        Assert.Contains(typeof(OtherTransform).FullName!, unexpected.Message);
+    }
+
+    private sealed class OtherTransform : IILTransform
+    {
+        public void Run(ILFunction function, ILTransformContext context) => throw new NotSupportedException();
+    }
+
+    [Fact]
     public void ReflectedTransformPipelineMatchesDocumentedTransformStrategies()
     {
         var documented = DocumentedTransformRows();

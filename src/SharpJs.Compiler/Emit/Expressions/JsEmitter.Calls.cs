@@ -9,33 +9,59 @@ namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
-    private static Expression RenderCall(BoundCall call, ModuleScope imports, Expression[] args)
+    private static Expression RenderCall(IrCallTarget target, ModuleScope imports, Expression[] args)
     {
-        var web = call.Target.Web;
+        var web = target.Web;
+        WrapCallArguments(imports, args, web, target is IrModuleCallTarget { IsBoundary: true });
+        if (target is IrBoundCallTarget { Callbacks: { Length: > 0 } callbacks })
+            foreach (var (index, signature) in callbacks)
+                args[index] = ImportedCallback(imports, args[index], signature);
+        if (target is IrBoundCallTarget { ArrayFactory: { } layout })
+            args = [.. args, Literal(layout.ElemTypeTag + "[]"), imports.ArrayFactory(layout)];
+        if (target is IrBoundCallTarget { ValueProjection: { } projection })
+            args = [.. args, imports.ProjectionCallback(projection, inbound: false)];
+        Expression value = target switch
+        {
+            IrBoundCallTarget b => Helper(imports.BindingMember(b.Binding), args),
+            IrInlineCallTarget i => i.Template.Expand(args),
+            IrHostCallTarget host => HostCall(host.Member, args, imports),
+            IrModuleCallTarget m => Invoke(ModuleFunction(m, imports), args),
+            IrInternalStaticCallTarget s => Invoke(Member(new Identifier(imports.TypeName(s.TypeKey)), s.MethodJsName), args),
+            _ => throw new InvalidOperationException($"Unknown call target {target.GetType().Name}"),
+        };
+        if (target is IrModuleCallTarget { IsBoundary: true, ReturnMarshal.ArrayElement: not null })
+            return imports.RuntimeCall(RuntimeOp.ArraySource, value);
+        if (web?.Result.NeedsInbound == true) return UnwrapCallResult(imports, value, web);
+        return target is IrBoundCallTarget { TaskType: { } task } ?
+            imports.RuntimeCall(RuntimeOp.TagTask, value, Literal(task)) : value;
+    }
+
+    /// <summary>模块、宿主与委托调用共用签名中的边界事实。这里只转换表示发生变化的值。</summary>
+    private static void WrapCallArguments(ModuleScope imports, Expression[] args, WebSignature? web, bool managedEntry = false)
+    {
         if (web != null)
         {
             for (int i = 0; i < web.Parameters.Length && i + web.Offset < args.Length; i++)
             {
                 var spec = web.Parameters[i];
-                if (spec.ProjectsEnum)
-                    args[i + web.Offset] = ProjectEnum(args[i + web.Offset], spec, inbound: false);
+                // 已登记数组在接收方按原引用通过。与结构体混合传参时也不能先复制为 JS 快照。
+                if (managedEntry && spec.ArrayElement != null) continue;
+                if (spec.NeedsBoundaryWrapper || spec.Kind == ValueKind.Boolean)
+                    args[i + web.Offset] = imports.WrapOutbound(args[i + web.Offset], spec);
             }
         }
-        if (call.Target is IrBoundCallTarget { ArrayFactory: { } layout })
-            args = [.. args, Literal(layout.ElemTypeTag + "[]"), imports.ArrayFactory(layout)];
-        Expression value = call.Target switch
-        {
-            IrBoundCallTarget b => Helper(imports.BindingMember(b.Binding), args),
-            IrInlineCallTarget i => i.Template.Expand(args),
-            IrHostCallTarget host => HostCall(host.Member, args),
-            IrModuleCallTarget m => Invoke(ModuleFunction(m, imports), args),
-            IrInternalStaticCallTarget s => Invoke(Member(new Identifier(s.TypeJsName), s.MethodJsName), args),
-            _ => throw new InvalidOperationException($"Unknown call target {call.Target.GetType().Name}"),
-        };
-        if (web?.Result is { ProjectsEnum: true } result)
-            return ProjectEnum(value, result, inbound: true);
-        return call.Target is IrBoundCallTarget { TaskType: { } task } ?
-            imports.RuntimeCall(RuntimeOp.TagTask, value, Literal(task)) : value;
+    }
+
+    private static Expression UnwrapCallResult(ModuleScope imports, Expression value, WebSignature? web)
+    {
+        if (web?.Result is not { NeedsInbound: true } result) return value;
+        // WebIDL sequence 的宿主实现可以返回普通数组。只在消费宿主结果时按闭合签名建立数值存储，
+        // 已有视图仍交给 AdoptArray 校验类型并共享引用。导出参数继续要求声明中的 TypedArray。
+        if (result is { InboundArray.TypedArrayCtor: { } ctor, ArrayElement: null })
+            value = ConvertOnce(value, input => Conditional(
+                Invoke(Member(Global("Array"), "isArray"), input),
+                Invoke(Member(Global(ctor), "from"), input), input));
+        return imports.WrapInboundExpr(value, result) ?? value;
     }
 
     private static Identifier ModuleFunction(IrModuleCallTarget method, ModuleScope imports) =>
@@ -43,7 +69,7 @@ public static partial class JsEmitter
             nested.Names.TryGetValue(method.JsName, out var local)
                 ? local : imports.ModuleMember(method.FromModulePath, method.JsName));
 
-    private static Expression HostCall(HostMember target, Expression[] args)
+    private static Expression HostCall(HostMember target, Expression[] args, ModuleScope imports)
     {
         if (target.Entries is { } entries)
         {
@@ -75,10 +101,14 @@ public static partial class JsEmitter
             }
             return new ObjectExpression(NodeList.From(members));
         }
-        if (target.Operation == HostOperation.Copy)
-            return new ObjectExpression(NodeList.From<Node>(new SpreadElement(args[0])));
         if (target.Operation == HostOperation.Spread)
-            return Invoke(Member(new Identifier("Object"), "assign"), args);
+        {
+            // 与字面量展开一样，只复制可枚举自有键并创建数据属性。Object.assign 会触发
+            // 目标上的继承 setter。先展开一次也保证 getter 只求值一次且不会被带到目标上。
+            var copy = new ObjectExpression(NodeList.From<Node>(new SpreadElement(args[1])));
+            var descriptors = Invoke(Member(Global("Object"), "getOwnPropertyDescriptors"), copy);
+            return Invoke(Member(Global("Object"), "defineProperties"), args[0], descriptors);
+        }
         var firstOptional = args.Length - target.OptionalCount;
         var count = args.Length;
         while (count > firstOptional && args[count - 1] is NullLiteral) count--;
@@ -87,12 +117,17 @@ public static partial class JsEmitter
             if (args[i] is not (StringLiteral or BooleanLiteral or NumericLiteral or TemplateLiteral))
                 args[i] = Logical(Operator.NullishCoalescing, args[i], Unary(Operator.Void, Integer(0)));
         if (target.SpreadLast) args[^1] = new SpreadElement(args[^1]);
+        if (target.Import is { } source)
+        {
+            var binding = new Identifier(imports.ImportedName(source, target.Name));
+            return target.Operation == HostOperation.Read ? binding : Invoke(binding, args);
+        }
         var owner = target.Global is { } name ? HostPath(name) : args[0];
         if (target.Operation == HostOperation.Construct)
             return new NewExpression(owner, NodeList.From(args));
         if (target.Operation == HostOperation.WriteOptional)
         {
-            // with 已经完成浅复制。重置某个选项只删除副本的键，动态的接收者和值各求值一次。
+            // 重置可选属性应删除它的键。动态的接收者和值各求值一次。
             MemberExpression Slot(Expression receiver) => new(receiver, Literal(target.Name), computed: true, optional: false);
             if (args[^1] is NullLiteral) return Unary(Operator.Delete, Slot(owner));
             if (args[^1] is StringLiteral or NumericLiteral or BooleanLiteral) return Assign(Slot(owner), args[^1]);
@@ -104,8 +139,8 @@ public static partial class JsEmitter
         var member = target.IsComputed
             ? new MemberExpression(owner, args[1], computed: true, optional: false)
             : target.Name.StartsWith("@@", StringComparison.Ordinal)
-                ? new MemberExpression(owner, Member(new Identifier("Symbol"), target.Name[2..]), computed: true, optional: false)
-                : JsIdentifier.ModuleMember(target.Name) == target.Name ? Member(owner, target.Name)
+                ? new MemberExpression(owner, Member(Global("Symbol"), target.Name[2..]), computed: true, optional: false)
+                : JsIdentifier.IsIdentifierName(target.Name) ? Member(owner, target.Name)
                 : new MemberExpression(owner, Literal(target.Name), computed: true, optional: false);
         return target.Operation switch
         {
@@ -120,8 +155,8 @@ public static partial class JsEmitter
     private static Expression HostPath(string name, bool optional = false)
     {
         var parts = name.Split('.');
-        Expression owner = new Identifier(optional ? "globalThis" : parts[0]);
-        for (int i = optional ? 0 : 1; i < parts.Length; i++)
+        Expression owner = Global(optional ? HostDeclaration.GlobalObject : parts[0]);
+        for (int i = optional && parts[0] != HostDeclaration.GlobalObject ? 0 : 1; i < parts.Length; i++)
             owner = new MemberExpression(owner, new Identifier(parts[i]), computed: false, optional);
         return optional ? new ChainExpression(owner) : owner;
     }
@@ -129,7 +164,7 @@ public static partial class JsEmitter
     // 仅分配数组时，宿主可能没有暴露对应的全局接口。此时与记录一样按结构化对象处理。
     private static Expression HostElementConstructor(string? path)
     {
-        var structural = new Identifier("Object");
+        var structural = Global("Object");
         if (path == null) return structural;
         return Logical(Operator.NullishCoalescing, HostPath(path, optional: true), structural);
     }
@@ -140,28 +175,59 @@ public static partial class JsEmitter
     private sealed partial class StructuredExpressionLowerer
     {
         /// <summary>只建立捕获作用域，调用目标及其操作数都由验证后的 ILAst 给出。</summary>
-        private Expression InvocationAdapter(BoundLoadFunction method)
+        private Expression InvocationAdapter(BoundLoadFunction method, WebSignature? boundary = null) =>
+            InvocationAdapter(method.Invocation, method.Arity, boundary);
+
+        private Expression InvocationAdapter(BoundInvocation invocation, int arity, WebSignature? boundary = null)
         {
-            var invocation = method.Invocation;
             // 模块方法本身已是独立函数。仅当绑定层证明所有实参原样透传且返回值无须复制时，
             // 才能直接引用它。捕获与委托身份仍由构造点处理，不会向共享函数写入委托状态。
-            if (invocation is { Prefix.Length: 0, Result: Instruction { Operation: BoundCall
-                { Target: IrModuleCallTarget module, SpreadLast: true, CloneReturn: false, DispatchSlot: null } } })
+            if (invocation is { ForwardsInputs: true, Result: Instruction { Operation: BoundCall
+                { Target: IrModuleCallTarget module, CloneReturn: false } } } &&
+                (boundary == null && module.Web == null || boundary != null && module.IsBoundary &&
+                    arity == boundary.Parameters.Length))
                 return ModuleFunction(module, imports);
-            var names = invocation.Parameters.Select(p => (Node)new Identifier(p)).ToArray();
+            var child = Child(invocation.Parameters.Concat(invocation.Prefix.Select(p => p.Name).OfType<string>())
+                .Select(name => (name, name)));
+            var names = invocation.Parameters.Select(p => (Node)child.Binding(p)).ToArray();
             if (invocation.HasRestParameter) names[^1] = new RestElement(names[^1]);
-            var parameters = NodeList.From<Node>(names);
-            if (invocation.Prefix.Length == 0)
-                return new ArrowFunctionExpression(parameters, Lower(invocation.Result), true, false);
-            var statements = new List<Statement>();
+            var statements = CallbackInputs(names, arity, boundary);
             foreach (var (name, value) in invocation.Prefix)
             {
-                var expression = Lower(value);
+                var expression = child.Lower(value);
                 statements.Add(name == null ? new NonSpecialExpressionStatement(expression)
                     : new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
-                        new VariableDeclarator(new Identifier(name), expression))));
+                        new VariableDeclarator(child.Binding(name), expression))));
             }
-            statements.Add(new ReturnStatement(Lower(invocation.Result)));
+            return CallbackBody(names, statements, child.Lower(invocation.Result), boundary);
+        }
+
+        /// <summary>方法指针与恢复的 lambda 共用 Invoke 边界。已绑定首参由构造点提供，跳过其转换。</summary>
+        private List<Statement> CallbackInputs(Node[] names, int arity, WebSignature? boundary)
+        {
+            var statements = new List<Statement>();
+            if (boundary == null) return statements;
+            int captured = arity - boundary.Parameters.Length;
+            for (int i = 0; i < boundary.Parameters.Length; i++)
+            {
+                var spec = boundary.Parameters[i];
+                if (!spec.NeedsInbound) continue;
+                int index = captured + i;
+                Expression parameter = index >= names.Length - 1 && names[^1] is RestElement rest
+                    ? new MemberExpression((Identifier)rest.Argument, Integer(index - (names.Length - 1)), computed: true, optional: false)
+                    : (Identifier)names[index];
+                if (imports.WrapInboundExpr(parameter, spec) is { } converted)
+                    statements.Add(new NonSpecialExpressionStatement(Assign(parameter, converted)));
+            }
+            return statements;
+        }
+
+        private ArrowFunctionExpression CallbackBody(Node[] names, List<Statement> statements, Expression result, WebSignature? boundary)
+        {
+            var parameters = NodeList.From<Node>(names);
+            if (boundary != null) result = imports.WrapOutbound(result, boundary.Result);
+            if (statements.Count == 0) return new ArrowFunctionExpression(parameters, result, true, false);
+            statements.Add(new ReturnStatement(result));
             return new ArrowFunctionExpression(parameters, BodyOf(statements), false, false);
         }
 

@@ -16,7 +16,7 @@ internal sealed class RuntimeReferenceReads(BindingTable? bindings)
     /// <summary>自举模块中的私有辅助方法也可能位于转发链上。等所有方法登记完再解析目标，避免依赖声明顺序。</summary>
     internal void Observe(LoadedAssembly assembly, MethodDefinitionHandle handle, ILAstMethodResult tree)
     {
-        if (WhiteList.Find(assembly) != null && ImmediateRead(assembly, tree) is { } target)
+        if (bindings?.Sources.GetValueOrDefault(assembly)?.IsBuiltIn == true && ImmediateRead(assembly, tree) is { } target)
             forwarders[new(assembly, handle)] = target;
     }
 

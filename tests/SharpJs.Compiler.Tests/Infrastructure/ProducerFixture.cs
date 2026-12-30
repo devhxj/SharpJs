@@ -1,6 +1,5 @@
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
-using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Tests.Infrastructure;
 
@@ -35,11 +34,11 @@ internal static class ProducerFixture
         out OptimizationDeclarations rules)
     {
         var (source, optimizations) = ReadSource(set, producer);
-        var replacements = new Dictionary<Ir.RuntimeOp, SelfHostedBinding>();
-        var entries = BindingScanner.Attach(producer, source, replacements);
+        var linked = BindingScanner.Attach(producer, source, new TypeNameFormatter(set));
+        var entries = linked.Entries;
         // 仅在测试夹具中允许替换指定操作。声明方仍决定真实导出，替换时一起移除失效的优化。
-        var operations = new Dictionary<Ir.RuntimeOp, SelfHostedBinding>(table.Operations);
-        foreach (var (operation, implementation) in replacements) operations[operation] = implementation;
+        var operations = new Dictionary<RuntimeOp, SelfHostedBinding>(table.Operations);
+        foreach (var (operation, implementation) in linked.Operations) operations[operation] = implementation;
         rules = WhiteList.CreateOptimizations();
         rules.Candidates.RemoveAll(c => entries.Any(e => e.FullSignature == c.Signature &&
             StringComparer.OrdinalIgnoreCase.Equals(e.TargetAssembly, c.TargetAssembly)));
@@ -48,7 +47,7 @@ internal static class ProducerFixture
         return new(table.Entries.Concat(entries))
         {
             Operations = operations,
-            Sources = new Dictionary<LoadedAssembly, BindingDeclarations>(table.Sources) { [producer] = source }
+            Sources = new Dictionary<LoadedAssembly, LinkedProducer>(table.Sources) { [producer] = linked }
         };
     }
 
@@ -63,27 +62,26 @@ internal static class ProducerFixture
         Read(AssemblySet set, LoadedAssembly assembly)
     {
         var (declarations, rules) = ReadSource(set, assembly);
-        return (BindingScanner.Attach(assembly, declarations), [.. declarations.Types.Keys], rules);
+        return (BindingScanner.Attach(assembly, declarations, new TypeNameFormatter(set)).Entries, [.. declarations.Types.Keys], rules);
     }
 
-    internal static CompilationResult CompileWithProducer(AssemblySet set, string path, bool whitelistOptimizations = true,
+    internal static CompilationResult CompileWithProducer(AssemblySet set, string path,
         IReadOnlySet<string>? topLevelAwaitModules = null)
     {
         var diagnostics = new List<Diagnostic>();
         var table = BindingScanner.LoadBuiltIns(set, diagnostics);
-        WhitelistOptimization? optimization = null;
+        var index = OptimizationIndex.BuiltIns;
         try
         {
             var producer = set.LoadFile(path);
             table = table.AttachProducer(set, producer, out var rules);
-            if (whitelistOptimizations)
-                optimization = new(new OptimizationIndex(rules));
+            index = new(rules);
         }
         catch (InvalidDataException error)
         {
             diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, error.Message));
         }
-        using var compilation = new CompilationSession(set, optimizations: optimization, bindings: table, priorDiagnostics: diagnostics);
+        using var compilation = new CompilationSession(set, declarations: index, bindings: table, priorDiagnostics: diagnostics);
         return compilation.Emit(topLevelAwaitModules);
     }
 
@@ -93,7 +91,7 @@ internal static class ProducerFixture
         var diagnostics = new List<Diagnostic>();
         var table = BindingScanner.LoadBuiltIns(set, diagnostics);
         if (bindings != null) table = table.Merge(bindings.Entries);
-        using var compilation = new CompilationSession(set, sourceMap, new(), bindings: table, priorDiagnostics: diagnostics);
+        using var compilation = new CompilationSession(set, sourceMap, bindings: table, priorDiagnostics: diagnostics);
         return compilation.Emit(topLevelAwaitModules);
     }
 }

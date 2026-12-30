@@ -1,4 +1,6 @@
 using ICSharpCode.Decompiler.IL;
+using OperatorDeclaration = ICSharpCode.Decompiler.CSharp.Syntax.OperatorDeclaration;
+using OperatorType = ICSharpCode.Decompiler.CSharp.Syntax.OperatorType;
 using ICSharpCode.Decompiler.IL.Transforms;
 using ICSharpCode.Decompiler.TypeSystem;
 
@@ -11,6 +13,8 @@ internal sealed class RecoverySites
     internal sealed record Update(ILInstruction Load, ILInstruction Operator, Conv? Conversion, ILInstruction Store);
     internal readonly Dictionary<ILInstruction, Update> Updates = new(ReferenceEqualityComparer.Instance);
     internal readonly List<CallInstruction> Deconstructors = [];
+    /// <summary>仅记录 SwitchOnStringTransform 实际折叠的字符串调用，保留原节点供站点校验。</summary>
+    internal HashSet<CallInstruction>? SwitchCalls;
     internal bool Initializers;
     internal bool NeedsDefiniteAssignment;
 }
@@ -21,13 +25,16 @@ internal sealed class HighLevelStatements : IBlockTransform
 {
     // C# 解构和条件运算符的元数据名称。候选识别和折叠后的绑定使用同一组规则。
     private const string Deconstruct = "Deconstruct";
-    private const string FalseOperator = "op_False";
-    private const string TrueOperator = "op_True";
+    private static OperatorType? Operator(IMethod method) =>
+        method.IsOperator ? OperatorDeclaration.GetOperatorType(method.Name) : null;
 
-    internal static string? ShortCircuitPredicate(IMethod method) => method.Name switch
+    private static bool IsTruthOperator(IMethod method) =>
+        Operator(method) is OperatorType.False or OperatorType.True;
+
+    internal static string? ShortCircuitPredicate(IMethod method) => Operator(method) switch
     {
-        "op_BitwiseAnd" => FalseOperator,
-        "op_BitwiseOr" => TrueOperator,
+        OperatorType.BitwiseAnd => OperatorDeclaration.GetName(OperatorType.False),
+        OperatorType.BitwiseOr => OperatorDeclaration.GetName(OperatorType.True),
         _ => null
     };
 
@@ -51,7 +58,7 @@ internal sealed class HighLevelStatements : IBlockTransform
                 NeedsDefiniteAssignment = true;
             if (node is StObj || node is CallInstruction { Method.IsAccessor: true } accessor &&
                 accessor.Method.ReturnType.IsKnownType(KnownTypeCode.Void)) writes = true;
-            if (node is LdVirtFtn or CallInstruction { Method.Name: FalseOperator or TrueOperator }) needsRecovery = true;
+            if (node is LdVirtFtn || node is CallInstruction call && IsTruthOperator(call.Method)) needsRecovery = true;
         }
 
         internal readonly RecoverySites? CreateSites() =>
@@ -62,8 +69,21 @@ internal sealed class HighLevelStatements : IBlockTransform
     internal StatementTransform? Upstream { get; set; }
     internal RecoverySites? Current { get; set; }
     private readonly StatementTransform initializers = ILAstPipeline.Initializers();
-    private readonly StatementTransform expressions = new(new ExpressionTransforms(),
+    private readonly StatementTransform expressions = new(new VerifiedExpressions(),
         new PreserveStructCopies(), new UserDefinedLogicTransform());
+
+    /// <summary>字段令牌由已验证的 Span 工厂消费。ILSpy 会合成无 CIL 站点的数组、写入及转换，
+    /// 此处仅阻止这一步，保留同一语句中其他初始化器和表达式树的恢复。</summary>
+    private sealed class VerifiedExpressions : ExpressionTransforms
+    {
+        protected override void VisitCall(Call inst)
+        {
+            if (IsSpan(inst.Method.ReturnType) && inst.Arguments is [var data] &&
+                data.UnwrapConv(ConversionKind.StopGCTracking) is LdMemberToken { Member: IField })
+                Default(inst);
+            else base.VisitCall(inst);
+        }
+    }
 
     private sealed class PreserveStructCopies : IStatementTransform
     {
@@ -118,6 +138,8 @@ internal sealed class HighLevelStatements : IBlockTransform
                 var left = operation switch
                 {
                     BinaryNumericInstruction binary => binary.Left,
+                    DynamicBinaryOperatorInstruction binary => binary.Left,
+                    DynamicUnaryOperatorInstruction unary => unary.Operand,
                     Call { Method.IsOperator: true, Arguments.Count: > 0 } user => user.Arguments[0],
                     _ => null
                 };
@@ -130,9 +152,9 @@ internal sealed class HighLevelStatements : IBlockTransform
                     candidate = true;
                 }
             }
-            if (!candidate && statement.Descendants.Any(n => n is LdVirtFtn or LocAlloc or DynamicInstruction or
-                Call { Method.Name: FalseOperator or TrueOperator or nameof(System.Runtime.CompilerServices.RuntimeHelpers.CreateSpan) }
-                || n is NewObj allocation && IsSpan(allocation.Method.DeclaringType)))
+            if (!candidate && statement.Descendants.Any(n => n is LdVirtFtn or LocAlloc or DynamicInstruction ||
+                n is Call call && IsTruthOperator(call.Method) ||
+                n is NewObj allocation && IsSpan(allocation.Method.DeclaringType)))
                 candidate = true;
         }
         // The upstream deconstruction matcher is internal. Invoke the

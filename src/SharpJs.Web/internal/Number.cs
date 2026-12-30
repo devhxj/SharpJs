@@ -272,6 +272,7 @@ public readonly partial struct Number : IEquatable<Number>, IComparable, ICompar
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// C# 便利重载，用于只传递格式化选项而省略前置 locale 参数。
     /// </summary>
+    [Snippet("__arg1.toLocaleString(void 0, __arg2)")]
     [Wire("toLocaleString")]
     public extern string ToLocaleString(Intl.NumberFormatOptions options);
 

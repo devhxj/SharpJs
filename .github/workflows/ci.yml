@@ -37,16 +37,13 @@ jobs:
           SHARPJS_VISITS: ${{ github.workspace }}/artifacts/test-visits.json
         run: dotnet test --solution SharpJs.slnx -c Release --no-build
 
-      - name: Compare CoreCLR and LibNode across whitelist optimizations and source maps
+      - name: Compare CoreCLR and LibNode with and without source maps
         shell: bash
         run: |
           set -euo pipefail
           dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr
-          dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --no-whitelist-optimizations --out artifacts/baseline/coreclr
           dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --out artifacts/maps/coreclr
-          dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --source-map --no-whitelist-optimizations --out artifacts/baseline-maps/coreclr
           dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/plain/sharpjs artifacts/maps/sharpjs
-          dotnet run --file scripts/csharp/inspect-emission.cs -c Release -- artifacts/baseline/sharpjs artifacts/baseline-maps/sharpjs
           dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/first.jsonl
           dotnet run --file scripts/csharp/measure-estree.cs -c Release > artifacts/second.jsonl
           cmp artifacts/first.jsonl artifacts/second.jsonl

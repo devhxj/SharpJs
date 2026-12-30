@@ -2,7 +2,7 @@
 
 ## 迁移结论
 
-SharpJs 复用 Jazor 的 ECMAScript 宿主投影、文档和原生成员声明，借鉴其声明式绑定与构建期索引生成。SharpJs 能读取依赖的实现 IL。按 [GOAL](../GOAL.md) D6、D8，先建立通用翻译，仅在已关联语义的 ILAst 上应用可选白名单优化。必要适配与显式禁用独立处理。迁移步骤和反例见[核心指导](CIL-FIRST.md)。
+SharpJs 复用 Jazor 的 ECMAScript 宿主投影、文档和原生成员声明，借鉴其声明式绑定与构建期索引生成。SharpJs 能读取依赖的实现 IL。按 [GOAL](../GOAL.md) D6、D8，先建立通用翻译，仅在已关联语义的 ILAst 上执行白名单优化。必要适配与显式禁用独立处理。迁移步骤和反例见[核心指导](CIL-FIRST.md)。
 
 SharpJs 保持独立构建，不引用 Jazor 项目。上游源码以文件 SHA-256 固定，并通过同步脚本显式适配本地契约。
 
@@ -23,7 +23,13 @@ SharpJs 的输入是编译后的程序集。保留 CIL 能证明的声明和泛�
 | `Uint16Array.Of(7, 470)` | `TypedArray<ushort, Uint16Array>.Of` | 基类的 `where TArray : TypedArray<T, TArray>` 指明自身类型，从闭合实参取得 `Uint16Array.of` |
 | `map[key]` 等单键索引器 | 属性元数据关联的访问器 | 对接收者进行计算属性读写 |
 
-编译器核实 Web 映像身份，按需读取宿主类型、方法、属性、参数和模板。构建期只需向分析器和编译器共享用于避免名称冲突的全局根名。Web 类型与成员不生成白名单行。`[Realm]` 和 `[Pack]` 是公开特性，编译器只在已核实的 Web 映像中解释它们。业务 `extern` 可显式声明 `[Snippet]`。两类声明都在调用方解释模板。构造时 `__arg1` 是首个显式实参，实例访问时它是接收者。
+编译器核实 Web 映像身份，按需读取宿主类型、方法、属性、参数和模板。宿主全局引用与用户声明分开跟踪，局部声明遮蔽实际使用的全局名时才限定相应引用。Web 类型与成员不生成白名单行。`[Realm]` 和 `[Pack]` 是公开特性，编译器只在已核实的 Web 映像中解释它们。业务 `extern` 可显式声明 `[Snippet]`。两类声明都在调用方解释模板。构造时 `__arg1` 是首个显式实参，实例访问时它是接收者。
+
+### 重载使用的类型映射
+
+[JazorTypeAliases](../scripts/csharp/JazorTypeAliases.cs) 从 Jazor.CLR 的声明解析开放类型、泛型元数和组件程序集身份，随 `sync-bcl.cs` 生成[参数映射](../src/SharpJs.BCL/Contracts/JsTypeFamilies.g.cs)。类型映射只参与分组，成员的可编译性仍由各自的方法体或绑定决定。
+
+[JsCallSignature](../src/SharpJs.Compiler/Emit/JsCallSignature.cs) 结合 CIL 的闭合类型、枚举底层存储、委托和宿主路径比较有序参数。普通枚举按底层类型处理，`[String]` 枚举按字符串处理。数组共享一个参数组，具体声明和运行时仍区分 `Int32Array`、`Float64Array` 和引用数组。类似地，`decimal` 按 `Number` 分组，实际值继续保留十进制表示。未投影的托管类型按带程序集身份的签名区分。见[分组及反例](../tests/SharpJs.Compiler.Tests/Translation/JsTypeMappingTests.cs)。
 
 ## Jazor 白名单的关键设计
 
@@ -38,8 +44,8 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 | 责任 | Jazor | SharpJs 的对应设计 |
 | --- | --- | --- |
 | ECMAScript 投影 | `src/ECMAScript` 的类型、成员、文档与属性 | `SharpJs.Web` 接收同步并适配后的投影，WebIDL 继续使用 SharpJs inventory |
-| BCL 事实来源 | `Jazor.CLR/module/*.cs` 中的 `[Jazor]` 声明及自举方法体 | 框架实现 DLL 提供可编译的 CIL。必要适配、显式禁用与可选优化由 `SharpJs.BCL` 的各个自举模块声明 |
-| 模块骨架 | BCL 签名生成器产生 `module/*.cs` 和 `doc/*.md` | `sharpjs manifest` 从元数据生成签名、哈希和内部 C# 骨架 |
+| BCL 事实来源 | `Jazor.CLR/module/*.cs` 中的 `[Jazor]` 声明及自举方法体 | 框架实现 DLL 提供可编译的 CIL。必要适配、显式禁用与等价改写由 `SharpJs.BCL` 的各个自举模块声明 |
+| 模块骨架 | BCL 签名生成器产生 `module/*.cs` 和 `doc/*.md` | `SharpJs.Manifest` 从元数据生成签名、哈希和内部 C# 骨架 |
 | 生成消费表 | `Jazor.Compiler.Generator` 扫描源码并生成 `WhiteList.cs.Generate.cs` | `SharpJs.BCL.Generator` 从同源元数据分别生成基础声明、优化索引和 IDE 预检数据 |
 | 成员查询 | Roslyn 符号规范化后查询映射表 | 编译器通过 `WhiteListLookup` 查找声明与框架重写链。分析器使用独立预检数据，双方共用签名匹配逻辑 |
 | 复杂语义 | `Import` 模块与窄 `Compile` 入口 | 优先使用已有投影、`Alias`、`Inline` 和自举 C# `Import`。纯运行时操作使用 `Import`。`Compile` 要求完整成员签名和依赖调用点的编译逻辑 |
@@ -57,20 +63,33 @@ Jazor 把映射事实留在 `Jazor.CLR/module/*.cs` 的类型及成员声明上�
 | JS 对象由谁提供 | [WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs) 核实平台程序集名和模块版本标识。JS 提供根类型和声明了公开原生成员的嵌套类型的表示。委托由 CLR 提供的成员不算原生声明 | `Intl.FormatPart` 由 JS 返回。相邻的 `Intl.LocaleMatcher` 和 `Intl.NumberFormatOptions` 分别按枚举和记录处理 |
 | 是否继续追踪方法体 | 可达性与调用绑定共享已解析的成员及其虚槽。宿主上没有方法体的声明在调用点投影，有实现的辅助方法进入 ILSpy | `Global.TypeOf` 直接使用 JS 表达式。[同一容器的 GetAwaiter](../src/SharpJs.Web/PromiseExtensions.cs) 有 CIL。修改日期也不会改变托管重写 `Date.GetHashCode` 分配的引用散列码 |
 
-### 记录投影
+### 值对象投影
 
-[RecordProjection](../src/SharpJs.Compiler/Ir/Decompiler/RecordProjection.cs) 从克隆协议识别 `record class`，再用构造器的 ILAst 和可达调用确定表示。`record struct` 继续走值类型路径。
+[ShapeProjection](../src/SharpJs.Compiler/Ir/Decompiler/ShapeProjection.cs) 从普通类上的 `[Shape]` 或 `IShapeObject` 读取显式对象布局。接口可以由基类或其他接口继承，两种入口共享同一套构造、访问、诊断及类型声明。普通 `record` 的类型身份、相等性、`with`、静态初始化及值复制遵循托管管线。
 
-- 纯数据记录可用对象字面量表示。业务构造器的每个参数都要写入对应的自动属性，其他属性也要保留 CLR 初值。`with` 保留嵌套引用，接收者为 `null` 时先抛出 `NullReferenceException`。
-- 枚举在托管存储中按底层整数初始化。字面量里，`[String]` 枚举的默认值取零对应的名称，可空枚举的默认值为 `null`。如果没有声明零值，保留托管存储以便 C# 读回零。
-- `[Spread]` 按声明顺序把自有可枚举成员展开到外层。同名键以后写入的值为准。若托管代码还会读取展开前的对象，就需要保留原来的存储。同样，读取装箱身份、运行时类型测试、调用托管相等性或执行自定义构造逻辑时，记录及其基类须共用能表达这些行为的布局。
-- 平台选项用可选参数的 `null` 表示缺省。构造出的对象应省去键，避免展开时覆盖已有值。必填参数的 `null`、显式的 `false`、`0` 和空字符串都要保留。CIL 中已经补齐的非空默认实参与显式传入同一值无法区分。
+```csharp
+[Shape]
+public class Position(int x, int y)
+{
+    [Wire("x")] public int X { get; } = x;
+    [Wire("y")] public int Y { get; } = y;
+}
 
-WebIDL 分组工厂是返回所属记录的公开静态 `extern` 方法。各参数用 `Wire` 指向同一记录的属性，只生成这一组的键。重置可选属性时，`with` 从副本上删除该键，原对象保持不变。
+public class Options : IShapeObject
+{
+    [Wire("enabled")] public bool Enabled { get; set; }
+}
+```
 
-**表示的影响范围**由真实的接收者决定。例如 `object a = new A(1)` 后调用 `a.Equals(...)`，只需为可能接收这次调用的对象保留分派和类型身份。同模块导出且与 `A` 无关的 `record B` 仍可使用字面量，即使二者实现了同一接口。
+这两个类分别生成带 `x`、`y` 键的字面量和带默认 `enabled: false` 的对象。JS 调用方可以传入符合相同布局的对象。未标记的普通类和记录保持托管表示，单独的 `[Wire]` 或 `[Spread]` 不会激活投影。
 
-`GetType()`、虚调用和虚方法取址共用 ILSpy 的变量写入和类型信息。控制流合并时保留所有可能的来源。若变量可经地址改写，或接收者来自未知的 `object` 参数，仍需覆盖其声明允许的全部类型。调用点也使用这份信息。已确定的记录重写可以直接调用，装箱整数不必探测其他类型的虚槽。多个来源中既有载体也有用户重写时保留动态选择，所有路径遵守原有空引用语义。
+- 构造器的每个实参都按 CIL 中的顺序求值一次，再写入对应自动属性或传给同为值对象的基类。业务类未赋值的属性保留 CLR 默认值。投影不执行额外的构造逻辑或静态初始化，遇到这样的声明会报告 `SJS0014`。
+- 文本枚举在属性边界按其声明投影。默认值需要声明零值对应的文字，可空值为 `null`。不能构造有效默认表示时明确诊断。
+- `[Spread]` 将属性的自有可枚举键展开到外层，后写入的键覆盖先前值。展开后无法恢复原属性对象，托管代码读取展开属性时报告冲突。类型测试、`GetType`、托管相等性和格式化也不能静默改变值对象布局。
+- 平台选项以可选参数的 `null` 表示缺省，构造时省去相应键。必填可空参数及显式 `false`、`0`、空字符串保留原值。业务值对象中的 `null` 保持显式空引用。
+- WebIDL 分组工厂用参数上的 `[Wire]` 指向所属类的属性，只写入当前组的键。无参平台选项只包含实际初始化的键，后续将可选属性设为空值时移除该键。生成声明来自库存及同步脚本。
+
+`.d.ts` 使用同一布局中的键、可选性及写入顺序。可引用的值对象、委托签名、文本枚举联合和宿主类型须与真实 JS 值一致，不能根据 CLR 类型名称猜测宿主表示。
 
 ### 宿主数组和组件契约
 
@@ -92,26 +111,26 @@ Jazor `10dc49ac` 的 `src/ECMAScript/attribute/StringAttribute.cs` 公开一个�
 | `RequestDestination.Empty` | `""` | `string` |
 | `Intl.FractionalSecondDigits.One`（无标记） | `1` | `number` |
 
-[check-web.cs](../scripts/csharp/check-web.cs) 从锁定清单核对枚举文本和字典必填字段，再从发布的映像为每个公开枚举成员生成一个带类型的导出。脚本检查 `.d.mts`，在 Node 中分别启用和关闭优化，执行枚举导出和联合类型的隐式转换。联合值保留所选分支的 JS 表示。两个分支在 JS 中具有同一形状时，不能仅凭运行时值恢复原始 C# 分支。
+[check-web.cs](../scripts/csharp/check-web.cs) 从锁定清单核对枚举文本和字典必填字段，再从发布的映像为每个公开枚举成员生成一个带类型的导出。脚本检查 `.d.mts`，在 Node 中执行枚举导出和联合类型的隐式转换。联合值保留所选分支的 JS 表示。两个分支在 JS 中具有同一形状时，不能仅凭运行时值恢复原始 C# 分支。
 
 普通枚举的格式化单独验证。例如 `DayOfWeek.Tuesday` 导出 `2`，其 `ToString()` 应返回 `"Tuesday"`，经 `object` 或 `System.Enum` 参数调用时也应保留这个结果。详见 [GOAL §4.3](../GOAL.md#43-编组表边界默认值o3-已关闭)。
 
 ## 当前迁移范围
 
 - `scripts/csharp/sync-ecmascript.cs` 固定并适配 34 份 Jazor ECMAScript 源文件。脚本先校验每个输入文件的 SHA-256，再使用 Roslyn 语法树变换命名空间、属性和扩展成员；未知属性或未覆盖的源形状会失败。
-- `scripts/csharp/bcl-mappings.json` 选择当前同步的 BCL 类型、签名、差分案例、优化排除和拒绝原因。`scripts/csharp/sync-bcl.cs` 验证 Jazor 模块文件摘要和完整签名，再生成 `BclMappings.g.cs`。目前包含 `Math`、`double`、`float` 的部分 API。`Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应替换，`String.IsInterned` 明确禁用。
+- `scripts/csharp/bcl-mappings.json` 选择当前同步的 BCL 类型、签名、差分案例、优化排除和拒绝原因。`scripts/csharp/sync-bcl.cs` 验证 Jazor 模块文件摘要和完整签名，再生成 `BclMappings.g.cs`。目前包含 `Math`、`double`、`float` 的部分 API。`Math.Acosh` 和 `Math.Atanh` 使用原生函数，[差分用例](../tests/conformance/language/bcl/Hyperbolic.cs)覆盖已知末位差异，`String.IsInterned` 明确禁用。
 - `SharpJs.BCL.Generator` 从 `SharpJs.BCL` 生成模块索引、基础声明、ILAst 优化数据和 IDE 预检索引。同步清单的 `Optimizations` 选择已验证的上游表达式。例如 `double.IsNaN` 的模板只进入优化索引，基础翻译读取 CoreLib 的 IL。`Tests` 记录逐重载差分证据。
 - `SharpJs.Web` 单独生成平台映像标识和全局保留名。[WebProjection](../src/SharpJs.Compiler/Metadata/WebProjection.cs)按需读取实际宿主声明。普通单键索引器可以投影为计算属性。`Map` 索引器通过适配清单指定的 `Snippet` 调用 `get` 和 `set`。
 - 签名哈希可用作骨架方法名。实际导出名由声明方决定。需要编译器介入的少数调用见[成员清单](WHITELIST-DESIGN.md#需要编译器介入的成员)。
 
 ## 生成绑定骨架
 
-这是编译器维护流程。Jazor 在 `ECMAScript.Contract` 中将 `JazorAttribute` 和 `Op` 声明为内部类型。SharpJs 在 `SharpJs.BCL/Contracts` 中定义内部契约，向白名单生成器和编译器内部测试授予友元访问权。业务项目只引用 `SharpJs.Web`，直接调用 .NET API。运行 CLI 和分析器不会为业务编译添加内部引用。
+这是编译器维护流程。Jazor 在 `ECMAScript.Contract` 中将 `JazorAttribute` 和 `Op` 声明为内部类型。SharpJs 在 `SharpJs.BCL/Contracts` 中定义内部契约，向白名单生成器、编译器和内部测试授予友元访问权。业务项目只引用 `SharpJs.Web`，直接调用 .NET API。SDK 和分析器不会为业务编译添加内部引用。
 
-在 Release 构建后运行。泛型使用 CLR 元数据名，嵌套类型用 `/` 分隔。省略 `--dll` 时从当前运行时核心库开始查找；指定实现 DLL 时，用 `--ref` 补充依赖目录，`--framework` 加入共享框架。
+在 Release 构建后运行。泛型使用 CLR 元数据名，嵌套类型用 `/` 分隔。省略 `--dll` 时从当前运行时核心库开始查找。指定实现 DLL 时，用 `--ref` 补充依赖目录。这些路径仅供骨架生成器使用。
 
 ```sh
-dotnet run --project src/SharpJs.Cli -c Release --no-build -- manifest 'System.Collections.Generic.List`1' --include-inherited --out artifacts/manifest
+dotnet run --project scripts/SharpJs.Manifest -c Release --no-build -- 'System.Collections.Generic.List`1' --include-inherited --out artifacts/manifest
 ```
 
 1. 查看 `doc/ListT1Module.md` 中的接口表与分组签名。默认只列当前声明，包括私有显式接口实现。加上 `--include-inherited` 后，从已解析的基类收录公开及受保护成员；重写替换旧槽，`new` 隐藏保留两个声明。继承行的键仍指向基类，同一声明只需在所属模块实现一次。
@@ -150,7 +169,7 @@ dotnet scripts/csharp/sync-bcl.cs --check ../Jazor/src/Jazor.CLR/module
 
 同步命令将对应参数改成 `--write`。写入前应先审查 Jazor 的 API 变化与 CIL 语义，再更新脚本内的源 SHA 固定值或映射 JSON。不要通过更新摘要绕过语义审查，也不要把 Jazor 工作树的未提交内容默认为稳定上游。
 
-扩展 BCL 覆盖前，先检查可达 CIL、异常语义、泛型约束、派发和运行时表示。通用路径能处理的成员无需补表。确需宿主或运行时适配时，在所属模块声明。只有能证明等价且改善最终 JS 的替换才进入可选优化索引。同步 Jazor 映射时，按实际目标重载补充可执行差分和邻近反例。
+扩展 BCL 覆盖前，先检查可达 CIL、异常语义、泛型约束、派发和运行时表示。通用路径能处理的成员无需补表。确需宿主或运行时适配时，在所属模块声明。只有能证明等价且改善最终 JS 的替换才进入优化索引。同步 Jazor 映射时，按实际目标重载补充可执行差分和邻近反例。
 
 ## 已执行的验证
 

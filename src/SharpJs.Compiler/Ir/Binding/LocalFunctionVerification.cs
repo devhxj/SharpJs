@@ -20,338 +20,214 @@ internal sealed partial class LocalFunctions
         public bool OmitFrameParameter;
     }
 
-    private sealed class ChildPlan
+    /// <summary>同模块的直接调用与方法取址。局部函数和转发器共享同一批验证结果，包含模块初始化器。</summary>
+    private sealed class Uses
     {
-        public bool HasHiddenParameter { get; init; }
-        public HashSet<IrOp> Omitted { get; } = new(ReferenceEqualityComparer.Instance);
-        public Dictionary<IrOp, string> Captures { get; } = new(ReferenceEqualityComparer.Instance);
-        public Dictionary<IrOp, IrCall> Calls { get; } = new(ReferenceEqualityComparer.Instance);
+        internal bool AddressTaken;
+        internal readonly List<(IrMethod Caller, IrCall Call)> Calls = [];
     }
 
-    private sealed class GroupPlan
+    private static Dictionary<(LoadedAssembly, MethodDefinitionHandle), Uses> IndexUses(
+        List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer)
     {
-        public int? FrameLocal { get; init; }
-        public Dictionary<string, IrLoadArg> Fields { get; } = new(StringComparer.Ordinal);
-        public HashSet<IrOp> OwnerOmitted { get; } = new(ReferenceEqualityComparer.Instance);
-        public Dictionary<IrOp, IrCall> OwnerCalls { get; } = new(ReferenceEqualityComparer.Instance);
-        public Dictionary<IrMethod, ChildPlan> Children { get; } = new(ReferenceEqualityComparer.Instance);
+        var uses = new Dictionary<(LoadedAssembly, MethodDefinitionHandle), Uses>();
+        foreach (var (method, _) in methods) Read(method);
+        if (initializer != null) Read(initializer);
+        return uses;
+
+        Uses Get(IrModuleCallTarget target)
+        {
+            var key = (target.Assembly, target.Handle);
+            if (!uses.TryGetValue(key, out var entry)) uses.Add(key, entry = new());
+            return entry;
+        }
+
+        void Read(IrMethod method)
+        {
+            foreach (var block in method.Blocks)
+            foreach (var op in block.Ops)
+            {
+                if (op is IrLoadFunction { ModuleMethod: { } pointer }) Get(pointer).AddressTaken = true;
+                if (op is IrCall { Target: IrModuleCallTarget target } call) Get(target).Calls.Add((method, call));
+            }
+        }
     }
 
-    private Projection Project(IrMethod method)
-    {
-        if (!Projections.TryGetValue(method, out var projection))
-            Projections.Add(method, projection = new());
-        return projection;
-    }
-
-    internal static void Build(LocalFunctions result, List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
+    /// <summary>仅在函数组内所有引用都可见时移动声明。捕获证明失败时整组保持原来的 ref 签名。</summary>
+    internal void Build(List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
         IReadOnlySet<string>? required, IReadOnlyList<Candidate> candidates,
-        IReadOnlyDictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>? proofs)
+        IReadOnlyDictionary<IrMethod, LocalFunctionUseSiteProof> proofs)
     {
-        result.Children.Clear();
-        result.Names.Clear();
-        result.Projections.Clear();
-        result.Forwarders.Clear();
-
-        foreach (var group in candidates.GroupBy<Candidate, IrMethod>(static candidate => candidate.Owner, ReferenceEqualityComparer.Instance))
+        var uses = IndexUses(methods, initializer);
+        foreach (var group in candidates.GroupBy(c => c.Owner))
         {
             var owner = group.Key;
-            var groupCandidates = group.ToList();
-            var plan = ValidateGroup(owner, groupCandidates, methods, initializer, proofs);
-            // A shared mutable frame cannot be scalarized. The lexical scope
-            // is still recoverable when every use is a direct call within it.
-            // Retain the actual ref argument and all loads/stores in that case.
-            if (plan == null && !CanNestWithFrame(owner, groupCandidates, methods, initializer, proofs)) continue;
-
-            var children = groupCandidates.Select(static candidate => candidate.Method).ToList();
-            result.Children[owner] = children;
-            foreach (var candidate in groupCandidates)
-                result.Names[candidate.Method.JsName] = candidate.Name;
-
-            if (plan?.FrameLocal is not int frame) continue;
-            var outer = result.Project(owner);
-            outer.RemovedLocal = frame;
-            outer.Omitted.UnionWith(plan.OwnerOmitted);
-            foreach (var (call, rewrite) in plan.OwnerCalls) outer.Calls[call] = rewrite;
-
-            foreach (var child in children)
+            var members = group.ToDictionary(c => c.Method.MethodHandle, c => c.Method);
+            var names = group.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+            if (HasInline(owner) || group.Any(c => !CanNest(c.Method))) continue;
+            Children.Add(owner, [.. members.Values]);
+            visible.Add(owner, names);
+            foreach (var candidate in group)
             {
-                if (!plan.Children.TryGetValue(child, out var childPlan)) continue;
-                var inner = result.Project(child);
-                inner.OmitFrameParameter = childPlan.HasHiddenParameter;
-                inner.Omitted.UnionWith(childPlan.Omitted);
-                foreach (var (operation, name) in childPlan.Captures) inner.Captures[operation] = name;
-                foreach (var (call, rewrite) in childPlan.Calls) inner.Calls[call] = rewrite;
+                Names.Add(candidate.Method.JsName, candidate.Name);
+                visible.Add(candidate.Method, names);
+            }
+
+            if (members.Values.All(child => proofs[child].CapturesReadOnly))
+                ProjectFrame(owner, members);
+
+            bool CanNest(IrMethod child)
+            {
+                if (!proofs.TryGetValue(child, out var proof) || proof.DelegateUsed ||
+                    child.Parameters.Any(p => names.Contains(p.Name)) || HasInline(child)) return false;
+                // 初始化器和其他方法不能引用词法作用域内的声明，取址也需要保留模块级身份。
+                return uses.GetValueOrDefault((owner.Assembly!, child.MethodHandle)) is { AddressTaken: false } sites &&
+                    sites.Calls.All(site => site.Call.Target is IrModuleCallTarget { IsCrossModule: false } &&
+                        (site.Caller == owner || members.ContainsValue(site.Caller)));
             }
         }
+        AnalyzeForwarders(methods, required, uses, proofs);
 
-        result.AnalyzeForwarders(methods, initializer, required, proofs);
+        static bool HasInline(IrMethod method) =>
+            method.Blocks.Any(block => block.Ops.Any(op => op is IrCall { Target: IrInlineCallTarget }));
     }
 
-    private static bool CanNestWithFrame(IrMethod owner, List<Candidate> group,
-        List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
-        IReadOnlyDictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>? proofs)
+    private void ProjectFrame(IrMethod owner, Dictionary<MethodDefinitionHandle, IrMethod> membersByHandle)
     {
-        if (proofs == null || owner.Assembly is not { } assembly ||
-            group.Any(c => !proofs.TryGetValue(c.Method.MethodHandle, out var proof) ||
-                !proof.TreeVerified || proof.DelegateUsed || group.Any(other =>
-                    c.Method.Parameters.Any(p => p.Name == other.Name)))) return false;
-        var handles = group.Select(c => c.Method.MethodHandle).ToHashSet();
-        if (initializer != null && HasReference(initializer, assembly, handles)) return false;
-        foreach (var (method, _) in methods)
-        {
-            if (method != owner && !group.Any(c => c.Method == method))
-            {
-                if (HasReference(method, assembly, handles)) return false;
-                continue;
-            }
-            if (HasReference(method, assembly, handles, pointersOnly: true) || method.Blocks.Any(block => block.Ops.Any(op =>
-                op is IrCall { Target: IrInlineCallTarget } ||
-                op is IrCall { Target: IrModuleCallTarget { IsCrossModule: true } target } &&
-                target.Assembly == assembly && handles.Contains(target.Handle)))) return false;
-        }
-        return true;
-    }
-
-    private static GroupPlan? ValidateGroup(IrMethod owner, List<Candidate> candidates,
-        List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
-        IReadOnlyDictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>? proofs)
-    {
-        if (owner.Assembly is not { } assembly || owner == initializer || owner.GenericParameterCount != 0) return null;
-        if (owner.Blocks.Any(block => block.Ops.Any(op => op is IrCall { Target: IrInlineCallTarget }))) return null;
-
-        var members = candidates.Select(static candidate => candidate.Method).ToHashSet<IrMethod>(ReferenceEqualityComparer.Instance);
-        var membersByHandle = candidates.ToDictionary(static candidate => candidate.Method.MethodHandle,
-            static candidate => candidate.Method);
-
-        if (proofs is not null)
-        {
-            foreach (var candidate in candidates)
-            {
-                if (!proofs.TryGetValue(candidate.Method.MethodHandle, out var proof) ||
-                    !proof.TreeVerified || proof.DelegateUsed || !proof.CapturesReadOnly) return null;
-            }
-        }
-
-        foreach (var (caller, _) in methods)
-        {
-            if (caller == owner || members.Contains(caller)) continue;
-            if (HasReference(caller, assembly, membersByHandle.Keys)) return null;
-        }
-        if (initializer is not null && HasReference(initializer, assembly, membersByHandle.Keys)) return null;
-        if (HasReference(owner, assembly, membersByHandle.Keys, pointersOnly: true)) return null;
-
-        var hiddenParameters = new Dictionary<IrMethod, int>(ReferenceEqualityComparer.Instance);
-        int? frame = null;
+        var assembly = owner.Assembly!;
+        var members = membersByHandle.Values;
+        var hiddenParameters = new Dictionary<IrMethod, int>();
+        IrLocal? frame = null;
         foreach (var child in members)
         {
-            if (child.Parameters.Length == 0) continue;
-            var last = child.Parameters[^1];
-            if (!last.IsByRef || !CompilerGeneratedName.TryGetDisplayClassFrame(last.Type, out var frameType)) continue;
-            var match = -1;
-            for (int i = 0; i < owner.Locals.Length; i++)
-            {
-                var local = owner.Locals[i];
-                if (local.IsValueType && CompilerGeneratedName.IsSameDisplayClass(frameType, local.Type))
-                {
-                    match = i;
-                    break;
-                }
-            }
-            if (match < 0) return null;
-            if (frame is int existing && existing != match) return null;
-            frame = match;
-            hiddenParameters[child] = last.Index;
+            if (child.Parameters is not [.., { IsByRef: true } last] ||
+                !CompilerGeneratedName.TryGetDisplayClassFrame(last.Type, out var type)) continue;
+            frame ??= owner.Locals.FirstOrDefault(l => l.IsValueType && CompilerGeneratedName.IsSameDisplayClass(type, l.Type));
+            if (frame == null || !TypeShapeInfo.SameSignature(type, frame.Type)) return;
+            hiddenParameters.Add(child, last.Index);
         }
+        if (frame == null) return;
 
-        var plan = new GroupPlan { FrameLocal = frame };
-        if (frame is int frameIndex)
-        {
-            if (!TryReadFrame(owner, frameIndex, out var fields, out var initOps)) return null;
-            foreach (var (field, arg) in fields) plan.Fields[field] = arg;
-            plan.OwnerOmitted.UnionWith(initOps);
-            foreach (var child in members)
-            {
-                if (!hiddenParameters.ContainsKey(child)) continue;
-                if (child.Parameters.Any(p => fields.Values.Any(v => v.ArgName == p.Name))) return null;
-            }
-        }
+        var outer = new Projection { RemovedLocal = frame.Index };
+        var fields = ReadInitialCaptures(owner, frame.Index, outer);
+        if (fields.Count == 0 || hiddenParameters.Keys.Any(child =>
+                child.Parameters.Any(p => fields.Values.Any(v => v.ArgName == p.Name)))) return;
 
-        // First pass: locate and rewrite calls from the owner to group members.
+        // 每个被删除的帧地址都要紧邻已确认的直接调用。用一次额外读取也可能使别名逃逸。
         foreach (var block in owner.Blocks)
         {
             var ops = block.Ops;
             for (int i = 0; i < ops.Length; i++)
             {
                 var op = ops[i];
-                if (op is IrCall { Target: IrModuleCallTarget target } call &&
-                    target.Assembly == assembly && membersByHandle.TryGetValue(target.Handle, out var child))
+                if (outer.Omitted.Contains(op)) continue;
+                if (op is IrMakeRef { Target: IrLocalReferenceTarget local } reference && local.Index == frame.Index)
                 {
-                    if (target.IsCrossModule || call.CloneReturn) return null;
-                    if (hiddenParameters.ContainsKey(child))
-                    {
-                        if (frame is not int fi || i == 0 ||
-                            ops[i - 1] is not IrMakeRef { NeedsClone: true, Target: IrLocalReferenceTarget local } reference ||
-                            local.Index != fi || call.ArgSlots.Length != child.Parameters.Length ||
-                            call.ArgSlots[^1] != reference.Slot) return null;
-                        plan.OwnerOmitted.Add(reference);
-                        plan.OwnerCalls[call] = call with { ArgSlots = call.ArgSlots.RemoveAt(call.ArgSlots.Length - 1) };
-                    }
-                    else if (call.ArgSlots.Length != child.Parameters.Length) return null;
+                    if (!reference.NeedsClone || i + 1 >= ops.Length ||
+                        !ForwardFrame(ops[i + 1], reference.Slot, outer)) return;
+                    outer.Omitted.Add(reference);
+                    i++;
+                    continue;
                 }
+                if (op is IrLoadLocal load && load.Index == frame.Index ||
+                    op is IrStoreLocal store && store.Index == frame.Index ||
+                    op is IrStoreArg arg && fields.Values.Any(v => v.Index == arg.Index) ||
+                    op is IrMakeRef { Target: IrParameterReferenceTarget parameter } &&
+                        fields.Values.Any(v => v.Index == parameter.Index) ||
+                    op is IrStoreField write && fields.ContainsKey(write.FieldJsName) ||
+                    op is IrCall call && Member(call) is { } child && !PlainCall(call, child)) return;
             }
         }
 
-        // Second pass: reject any remaining escape, mutation or unapproved frame use.
-        if (frame is int selectedFrame)
-        {
-            foreach (var block in owner.Blocks)
-            foreach (var op in block.Ops)
-            {
-                if (op is IrLoadLocal load && load.Index == selectedFrame ||
-                    op is IrStoreLocal store && store.Index == selectedFrame) return null;
-                if (op is IrMakeRef { Target: IrLocalReferenceTarget local } && local.Index == selectedFrame &&
-                    !plan.OwnerOmitted.Contains(op)) return null;
-                if (op is IrStoreArg storeArg && plan.Fields.Values.Any(v => v.Index == storeArg.Index)) return null;
-                if (op is IrMakeRef { Target: IrParameterReferenceTarget parameter } &&
-                    plan.Fields.Values.Any(v => v.Index == parameter.Index)) return null;
-                if (op is IrStoreField storeField && plan.Fields.ContainsKey(storeField.FieldJsName) &&
-                    !plan.OwnerOmitted.Contains(op)) return null;
-            }
-        }
-
+        // 先验证整组，再一次发布。递归或兄弟调用中只要仍有一个使用原帧，就不能删掉任何形参。
+        var plans = new Dictionary<IrMethod, Projection> { [owner] = outer };
         foreach (var child in members)
         {
-            if (!TryReadChild(child, assembly, membersByHandle, hiddenParameters, plan.Fields, out var childPlan)) return null;
-            plan.Children[child] = childPlan;
+            bool hidden = hiddenParameters.TryGetValue(child, out var index);
+            var inner = new Projection { OmitFrameParameter = hidden };
+            foreach (var block in child.Blocks)
+            {
+                var ops = block.Ops;
+                for (int i = 0; i < ops.Length; i++)
+                {
+                    var op = ops[i];
+                    if (hidden && op is IrLoadArg source && source.Index == index)
+                    {
+                        if (++i >= ops.Length) return;
+                        var next = ops[i];
+                        if (next is IrLoadField { ReceiverIsByRef: true, NeedsClone: false } read &&
+                            fields.TryGetValue(read.FieldJsName, out var ownerArg) &&
+                            read.Type == ownerArg.Type && read.ObjectSlot == source.Slot && read.Slot == source.Slot)
+                        {
+                            inner.Captures[source] = ownerArg.ArgName;
+                            inner.Omitted.Add(read);
+                        }
+                        else if (ForwardFrame(next, source.Slot, inner)) inner.Omitted.Add(source);
+                        else return;
+                        continue;
+                    }
+
+                    if (op is IrCall call && Member(call) is { } target && PlainCall(call, target)) continue;
+                    if (op is not (IrLoadArg or IrLoadLocal or IrStoreLocal or IrLoadConst or IrCopy or IrBinary or IrConv or IrUnary or
+                        IrLoadField { ReceiverIsByRef: true, NeedsClone: false })) return;
+                }
+            }
+            if (hidden) plans.Add(child, inner);
         }
-        return plan;
+        foreach (var (method, projection) in plans) Projections.Add(method, projection);
+
+        IrMethod? Member(IrCall call) => call.Target is IrModuleCallTarget target && target.Assembly == assembly
+            ? membersByHandle.GetValueOrDefault(target.Handle) : null;
+
+        bool PlainCall(IrCall call, IrMethod child) =>
+            !hiddenParameters.ContainsKey(child) && !call.CloneReturn && call.ArgSlots.Length == child.Parameters.Length;
+
+        bool ForwardFrame(IrOp op, int slot, Projection plan)
+        {
+            if (op is not IrCall { CloneReturn: false } call || Member(call) is not { } target ||
+                !hiddenParameters.ContainsKey(target) || call.ArgSlots.Length != target.Parameters.Length ||
+                call.ArgSlots[^1] != slot) return false;
+            plan.Calls.Add(call, call with { ArgSlots = call.ArgSlots.RemoveAt(call.ArgSlots.Length - 1) });
+            return true;
+        }
     }
 
-    private static bool TryReadFrame(IrMethod owner, int frameIndex,
-        out Dictionary<string, IrLoadArg> fields, out HashSet<IrOp> initOps)
+    private static Dictionary<string, IrLoadArg> ReadInitialCaptures(IrMethod owner, int frameIndex, Projection plan)
     {
-        fields = new(StringComparer.Ordinal);
-        initOps = new(ReferenceEqualityComparer.Instance);
-        if (owner.Locals[frameIndex] is not { IsValueType: true } frame ||
-            !CompilerGeneratedName.IsDisplayClass(frame.Type)) return false;
-
-        foreach (var block in owner.Blocks)
+        // 只接受入口处从参数到闭包帧的连续初始化。在条件分支中才发生的赋值不能支配全部读取。
+        var fields = new Dictionary<string, IrLoadArg>(StringComparer.Ordinal);
+        var ops = owner.Blocks[0].Ops;
+        for (int i = 0; i + 2 < ops.Length; i += 3)
         {
-            var ops = block.Ops;
-            for (int i = 0; i + 2 < ops.Length; i++)
-            {
-                // Accept one contiguous run. A later write outside this run
-                // is checked by ValidateGroup and prevents scalar replacement.
-                int j = i;
-                while (j + 2 < ops.Length &&
-                    ops[j] is IrMakeRef { NeedsClone: true, Target: IrLocalReferenceTarget cell } cellRef &&
-                    cell.Index == frameIndex &&
-                    ops[j + 1] is IrLoadArg { NeedsClone: false } arg &&
-                    (uint)arg.Index < (uint)owner.Parameters.Length &&
-                    ops[j + 2] is IrStoreField { ReceiverIsByRef: true, NeedsClone: false } store &&
-                    CanCapture(owner.Parameters[arg.Index], store) &&
-                    store.ObjectSlot == cellRef.Slot && store.ValueSlot == arg.Slot &&
-                    fields.TryAdd(store.FieldJsName, arg))
-                {
-                    initOps.Add(cellRef);
-                    initOps.Add(arg);
-                    initOps.Add(store);
-                    j += 3;
-                }
-                if (fields.Count != 0) return true;
-            }
+            if (ops[i] is not IrMakeRef { NeedsClone: true, Target: IrLocalReferenceTarget cell } address ||
+                cell.Index != frameIndex ||
+                ops[i + 1] is not IrLoadArg { NeedsClone: false } arg ||
+                ops[i + 2] is not IrStoreField { ReceiverIsByRef: true, NeedsClone: false } store ||
+                !CanCapture(owner.Parameters[arg.Index], store) ||
+                store.ObjectSlot != address.Slot || store.ValueSlot != arg.Slot ||
+                !fields.TryAdd(store.FieldJsName, arg)) break;
+            plan.Omitted.Add(address);
+            plan.Omitted.Add(arg);
+            plan.Omitted.Add(store);
         }
-        return false;
+        return fields;
     }
 
     private static bool CanCapture(IrParameter parameter, IrStoreField store) =>
         !parameter.IsByRef && parameter.Marshal.Kind == store.FieldMarshal.Kind &&
-        parameter.Type.Display is "int32" or "int64" or "float64" or "float32" or "string" or "bool";
+        TypeShapeInfo.PrimitiveCode(parameter.Type) is PrimitiveTypeCode.Int32 or PrimitiveTypeCode.Int64 or
+            PrimitiveTypeCode.Double or PrimitiveTypeCode.Single or PrimitiveTypeCode.String or PrimitiveTypeCode.Boolean;
 
-    private static bool TryReadChild(IrMethod child, LoadedAssembly assembly,
-        Dictionary<MethodDefinitionHandle, IrMethod> membersByHandle,
-        Dictionary<IrMethod, int> hiddenParameters, Dictionary<string, IrLoadArg> fields, out ChildPlan plan)
-    {
-        var hasFrame = hiddenParameters.TryGetValue(child, out var hiddenIndex);
-        plan = new ChildPlan { HasHiddenParameter = hasFrame };
-        if (!hasFrame) hiddenIndex = -1;
-
-        foreach (var block in child.Blocks)
-        {
-            var ops = block.Ops;
-            for (int i = 0; i < ops.Length; i++)
-            {
-                var op = ops[i];
-                if (op is IrLoadArg source && source.Index == hiddenIndex)
-                {
-                    if (i + 1 >= ops.Length) return false;
-                    var next = ops[i + 1];
-                    if (next is IrLoadField { ReceiverIsByRef: true, NeedsClone: false } read &&
-                        fields.TryGetValue(read.FieldJsName, out var ownerArg) &&
-                        read.Type == ownerArg.Type &&
-                        read.ObjectSlot == source.Slot && read.Slot == source.Slot)
-                    {
-                        plan.Captures[source] = ownerArg.ArgName;
-                        plan.Omitted.Add(read);
-                        i++;
-                        continue;
-                    }
-                    if (next is IrCall { Target: IrModuleCallTarget dest } nested &&
-                        dest.Assembly == assembly && !dest.IsCrossModule && !nested.CloneReturn &&
-                        membersByHandle.TryGetValue(dest.Handle, out var sibling) &&
-                        hiddenParameters.ContainsKey(sibling) &&
-                        nested.ArgSlots.Length == sibling.Parameters.Length && nested.ArgSlots[^1] == source.Slot)
-                    {
-                        plan.Calls[nested] = nested with { ArgSlots = nested.ArgSlots.RemoveAt(nested.ArgSlots.Length - 1) };
-                        plan.Omitted.Add(source);
-                        i++;
-                        continue;
-                    }
-                    return false;
-                }
-
-                if (op is IrCall { Target: IrModuleCallTarget callee } call &&
-                    callee.Assembly == assembly && !callee.IsCrossModule && !call.CloneReturn &&
-                    membersByHandle.TryGetValue(callee.Handle, out var target))
-                {
-                    if (hiddenParameters.ContainsKey(target) || call.ArgSlots.Length != target.Parameters.Length) return false;
-                    continue;
-                }
-                if (op is IrLoadFunction) return false;
-                if (op is not (IrLoadArg or IrLoadLocal or IrStoreLocal or IrLoadConst or IrCopy or IrBinary or IrConv or IrUnary or
-                    IrLoadField { ReceiverIsByRef: true, NeedsClone: false })) return false;
-            }
-        }
-        return true;
-    }
-
-    // 作用域内允许直接调用，但任何地方取址都要求保留原来的方法入口。
-    private static bool HasReference(IrMethod caller, LoadedAssembly assembly,
-        ICollection<MethodDefinitionHandle> handles, bool pointersOnly = false)
-    {
-        foreach (var block in caller.Blocks)
-        foreach (var op in block.Ops)
-        {
-            if (op is IrLoadFunction { ModuleMethod: { } pointer } &&
-                pointer.Assembly == assembly && handles.Contains(pointer.Handle)) return true;
-            if (!pointersOnly && op is IrCall { Target: IrModuleCallTarget call } &&
-                call.Assembly == assembly && handles.Contains(call.Handle)) return true;
-        }
-        return false;
-    }
-
-    // A private i4 identity wrapper contributes no conversion, EH, binding
-    // or dispatch. References to its method identity veto replacement.
-    private void AnalyzeForwarders(List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
-        IReadOnlySet<string>? required,
-        IReadOnlyDictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>? proofs)
+    /// <summary>私有恒等转发器只有在所有调用都可替换、方法身份没有被取址观察时才能省略。</summary>
+    private void AnalyzeForwarders(List<(IrMethod Ir, bool IsExport)> methods, IReadOnlySet<string>? required,
+        Dictionary<(LoadedAssembly, MethodDefinitionHandle), Uses> uses,
+        IReadOnlyDictionary<IrMethod, LocalFunctionUseSiteProof> proofs)
     {
         foreach (var (proxy, export) in methods)
         {
-            if (export || !Eligible(proxy) || proxy.Assembly == null || required?.Contains(proxy.JsName) == true ||
-                Names.ContainsKey(proxy.JsName) || Children.ContainsKey(proxy)) continue;
-            if (proofs?.TryGetValue(proxy.MethodHandle, out var proof) == true && proof.DelegateUsed) continue;
+            if (export || !Eligible(proxy) || required?.Contains(proxy.JsName) == true ||
+                Names.ContainsKey(proxy.JsName) || Children.ContainsKey(proxy) || proofs.GetValueOrDefault(proxy).DelegateUsed)
+                continue;
             if (proxy.Blocks[0].Ops is not [IrLoadArg { Index: 0, Slot: 0, NeedsClone: false },
                 IrCall { ArgSlots: [0], ResultSlot: 0, CloneReturn: false, Target: IrModuleCallTarget { IsCrossModule: false } target }] ||
                 target.Assembly != proxy.Assembly || target.Handle == proxy.MethodHandle) continue;
@@ -359,31 +235,19 @@ internal sealed partial class LocalFunctions
                 m.Ir.MethodHandle == target.Handle).Ir;
             if (destination == null || !Eligible(destination) || destination.Blocks[0].Ops.Any(op => op is IrCall) ||
                 Names.ContainsKey(destination.JsName)) continue;
-            var sites = new List<(IrMethod Caller, IrCall Call)>();
-            if (methods.Any(m => !Inspect(m.Ir)) || initializer != null && !Inspect(initializer) || sites.Count == 0) continue;
-            foreach (var (caller, call) in sites) Project(caller).Calls.Add(call, call with { Target = target });
-            Forwarders.Add(proxy);
-
-            bool Inspect(IrMethod caller)
+            if (uses.GetValueOrDefault((target.Assembly, proxy.MethodHandle)) is not { AddressTaken: false, Calls.Count: > 0 } sites ||
+                sites.Calls.Any(site => site.Call.Target is IrModuleCallTarget { IsCrossModule: true } || site.Call.CloneReturn))
+                continue;
+            foreach (var (caller, call) in sites.Calls)
             {
-                foreach (var block in caller.Blocks)
-                foreach (var op in block.Ops)
-                {
-                    if (op is IrLoadFunction { ModuleMethod: { } pointer } &&
-                        pointer.Assembly == proxy.Assembly && pointer.Handle == proxy.MethodHandle) return false;
-                    if (op is IrCall { Target: IrModuleCallTarget m } call && m.Assembly == proxy.Assembly &&
-                        m.Handle == proxy.MethodHandle)
-                    {
-                        if (m.IsCrossModule || call.CloneReturn || caller == destination) return false;
-                        sites.Add((caller, call));
-                    }
-                }
-                return true;
+                if (!Projections.TryGetValue(caller, out var plan)) Projections.Add(caller, plan = new());
+                plan.Calls.Add(call, call with { Target = target });
             }
+            Forwarders.Add(proxy);
         }
 
-        static bool Eligible(IrMethod m) => m is { IsSingleBlock: true, IsInstance: false, GenericParameterCount: 0,
-            ReturnType.Display: "int32", Parameters: [{ Type.Display: "int32" }] } &&
+        static bool Eligible(IrMethod m) => m is { IsSingleBlock: true, IsInstance: false, GenericParameterCount: 0 } &&
+            m.HasPrimitiveSignature(PrimitiveTypeCode.Int32, PrimitiveTypeCode.Int32) &&
             m.Blocks[0].Terminator is IrReturn { ValueSlot: 0 } && m.Assembly != null &&
             (m.Assembly.Metadata.GetMethodDefinition(m.MethodHandle).Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Private;
     }

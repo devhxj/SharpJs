@@ -6,7 +6,7 @@
 
 无初始化副作用的自举模块以最终导入为根保留函数及常量。只有内部引用的实现留在模块内，互相递归的私有函数不能使已经失去入口的实现存活。运行时依赖由保留的代码决定。含初始化器的模块仍需保留求值顺序。
 
-[JS 原生映射](JAZOR-ECMASCRIPT-REUSE.md#js-原生映射)负责解释 Web 声明。白名单由 `SharpJs.BCL` 的内部声明生成。宿主构造、属性读写、方法调用和参数展开均独立于白名单命中及其优化开关。
+[JS 原生映射](JAZOR-ECMASCRIPT-REUSE.md#js-原生映射)负责解释 Web 声明。白名单由 `SharpJs.BCL` 的内部声明生成。宿主构造、属性读写、方法调用和参数展开均独立于 BCL 白名单命中情况。
 
 [Jazor 的做法](JAZOR-ECMASCRIPT-REUSE.md)将目标成员、实现及导入位置放在生产者一侧。SharpJs 的 [StringModule](../src/SharpJs.BCL/module/StringModule.cs) 给出完整实例。实现使用 C# 编写，宿主原语由 Web 投影表达。
 
@@ -15,42 +15,37 @@
 | 阶段 | 输入与职责 |
 | --- | --- |
 | 生产模块 | 静态类用 `Chunk` 声明路径，成员可用 `modulePath` 指定。两种路径都要求实现能以空泛型上下文编译。方法用 `Jazor(Op.Import, …)` 声明目标签名，方法名或显式 `value` 给出导出名。多行可共用同一方法。 |
-| 构建与加载 | [BindingDeclarationReader](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs) 核实内部契约的定义，分别生成基础声明和可选优化。对 `Import` 保存实现方法令牌、路径和导出名。按程序集和 MVID 核对内置映像与生成表，身份不一致时报错。 |
+| 构建与加载 | [BindingDeclarationReader](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs) 核实内部契约的定义，分别生成基础声明和优化索引。对 `Import` 保存实现的声明类型、方法名、开放签名、路径和导出名。加载时核实生产者来源和[版本契约](../src/SharpJs.Compiler/Metadata/AssemblyContract.cs)，缺少实现或声明不匹配时报告 SJS0009。 |
 | 基础语义 | 按实际定义、闭合签名和派发目标解析。可编译的托管方法、框架方法和被请求的自举方法通过同一验证与结构恢复。宿主表示和 VM 操作由各自声明提供。用户实现的接口槽和原生载体可同时存在。 |
-| 可选优化 | 仅在通用变换后的 ILAst 上查询独立索引。按真实调用目标检查排除项和带证据的显式候选，未命中或关闭优化时保留基础实现。可达性和验证使用基础声明，分析器使用单独生成的预检数据。 |
+| 白名单优化 | 仅在通用变换后的 ILAst 上查询独立索引。按真实调用目标检查排除项和带证据的显式候选，未命中或证明不成立时保留基础实现。可达性和验证使用基础声明，分析器使用单独生成的预检数据。 |
 | 输出 | 用所选实现的模块身份、导出名和实际引用生成本地调用或具名导入。共享状态只初始化一次。共享导出的 JSDoc 按降级后的实际声明列出重载和差分用例。根据最终 ESTree 检查导入、再导出和循环。 |
 
 ## 契约与验证
 
 选择声明时先检查已有投影，再依次考虑 `Alias` 改名、`Inline` 单表达式、`Import` 自举实现。只有前几种形式无法表达调用点语义时才用 `Compile`。SharpJs 的 `Allowed` 只描述类型投影。声明顺序与编译器查找、分派的顺序相互独立。
 
-`[Jazor(Op.Import, RuntimeOp.DivI4)]` 为 CIL 整数除法指定自举实现。纯操作不参与成员查找。`[Jazor(Op.Import, RuntimeOp.TaskWhenAll, member)]` 还关联完整的 BCL 签名。普通方法只写 `[Jazor(Op.Import, member)]`。模块、导出和方法体来自声明方。生成器允许多个重载共用同一实现，拒绝同一操作绑定到不同方法。关闭可选优化时仍须保留除零、溢出等行为。
+`[Jazor(Op.Import, RuntimeOp.DivI4)]` 为 CIL 整数除法指定自举实现。纯操作不参与成员查找。`[Jazor(Op.Import, RuntimeOp.TaskWhenAll, member)]` 还关联完整的 BCL 签名。普通方法只写 `[Jazor(Op.Import, member)]`。模块、导出和方法体来自声明方。生成器允许多个重载共用同一实现，拒绝同一操作绑定到不同方法。整数除法始终保留除零、溢出等行为。
 
 - [生成器](../src/SharpJs.BCL.Generator/BindingDeclarationReader.cs)同时记录模块及其显式名称、成员签名和指令操作。`[Chunk]` 决定路径，成员也可单独提供路径。`[Wire]` 与显式导出必须一致。同一类型共用一份静态状态。同一方法的调用、取址与指令操作共用一份导出。
-- [连接声明](../src/SharpJs.Compiler/Bindings/BindingScanner.cs)时按生成表核对映像和 MVID。仅有直接 CIL 调用的辅助模块同样进入索引，应用编译只解析本次加载的令牌。降低时发现的新操作使用同一可达性队列。最终由 [ESTree 引用及初始化](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs)决定哪些导出与导入必须保留。
-- [JazorContract](../src/SharpJs.BCL/Contracts/JazorContract.cs) 仅供编译器内部模块使用。[内部测试](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)通过友元访问真实契约。[业务编译](../tests/Infrastructure/ApplicationReferences.cs)的 SharpJs 引用只有 `SharpJs.Web`。自行定义同名特性不能登记或禁用规则。
+- [连接声明](../src/SharpJs.Compiler/Bindings/BindingScanner.cs)时按生成表核对声明，重新解析本次加载映像的令牌。仅有直接 CIL 调用的辅助模块同样进入索引。降低时发现的新操作使用同一可达性队列。最终由 [ESTree 引用及初始化](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs)决定哪些导出与导入必须保留。
+- [JazorContract](../src/SharpJs.BCL/Contracts/JazorContract.cs) 仅供编译器内部模块使用。声明、白名单生成器、编译器和[内部测试](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)引用同一份内部类型。契约只在 `SharpJs.BCL` 编译一次，工具通过友元访问。[业务编译](../tests/Infrastructure/ApplicationReferences.cs)的 SharpJs 引用只有 `SharpJs.Web`。自行定义同名特性不能登记或禁用规则。
 - 自举方法允许用 `object` 等类型表示目标形参。生成器检查实例接收者、显式参数、附加参数和返回值。构造器的实现直接返回新值。[字段指令](../src/SharpJs.Compiler/Bindings/FieldBindings.Syntax.cs)分别说明接收者、写入值和取址约定。残缺的目标签名在生成时失败。
-- `PassSequenceType` 用于创建有唯一闭合 `IEnumerable<T>` 元素的序列。目标构造器取闭合声明类型，工厂取闭合返回类型。验证器追加结果的类型列表和元素装箱信息。引用元素不装箱，值元素使用闭合标记，枚举沿用普通装箱的格式化表。类型列表首项为实际类型，其他项由可达类型测试和数组写入需要的可赋值类型决定。实际存储和版本初始化由创建载体的 C# 实现负责。
-- 对返回一维向量 `T[]` 的 `PassSequenceType` 声明，序列的表示已由 `newarr` 定义。末尾的 `string` 是闭合数组标记，供空结果按类型复用。末尾的 `object` 是按长度分配数组的函数。编译器与直接分配共用元素布局、默认值和依赖收集。绑定负责取长度与按值填充，禁止从第一个元素推测类型。空序列、可空元素和协变窗口也遵守同一返回签名。
-- `PassArrayElementType` 为可写数组窗口传入首个数组形参的闭合引用元素类型。值数组无需协变检查，传 null。与可写 `ldelema` 共用同一检查。只读窗口可以接受派生类数组。
-- `PassResultDefault` 用于需要返回类型默认值的普通 `Import` 方法。实现以 `object` 接收闭合返回类型的默认值，以 `int` 接收该类型是否需要值复制的标志。以 `List<T>.Find` 为例，谓词对结构体的修改不应写入原列表，对引用对象的修改则可见。
-- 需要默认比较器的自举实现用 `PassEqualityType` 指定签名中的类型变量。仅计算散列时使用 `PassHashType`，同时需要相等与散列时使用 `PassKeyType`。生成器解析模板中对应的参数或嵌套类型实参位置。可达性据此保留回调，验证器从同一位置取得闭合类型，向实现末尾追加一个类型标记。以 `GroupBy` 为例，只有键选择器返回的 `TKey` 参与分组。普通投影和计数不会要求元素提供相等或散列回调。
-- `PassResultType` 用 `typeof` 声明工厂为返回值创建的实际框架类型。用返回签名的实参闭合定义，再核对它到声明返回类型的赋值关系。工厂接收可赋值类型集合，单参数泛型还接收载荷标记。集合的 `Comparer` 属性返回接口，未提供显式实例时与 `EqualityComparer<T>.Default` 共用同一个闭合实例。可空类型与其底层类型只在比较非空值时共用载荷规则。实例方法沿用一般的虚槽与接口分派。
-- 保存比较器的自举实现以 `PassComparerSlots` 指定 `IEqualityComparer<T>` 的类型变量。生成器校验唯一的接口形参。可达性和调用验证从同一闭合接口解析 `Equals` 与 `GetHashCode`，实现末尾分别接收这两个槽名。与 `PassEqualityType` 组合时只传相等槽，未生成用户桥的位置传 null。创建序列或当场比较时，可叠加序列信息及同一类型变量的相等或键标记，顺序为序列、比较标记、槽名。虚槽接收者、按值复制和逆变规则与直接接口调用一致。仅保存比较器不会触发键自身的相等或散列回调。
-- LINQ 以重载区分省略参数和显式 `null`。`Contains` 的比较器重载用 `PassEqualityType` 与 `PassComparerSlots`，只调相等槽。无比较器参数时可转给源集合，保留该集合的查找规则。`Distinct`、`GroupBy`、`ToDictionary`、`ToHashSet` 的键索引用 `PassKeyType`，有比较器参数的重载再声明槽。延迟查询把推进操作作为方法引用保留，避免一个查询把其他算子的整棵依赖带入最终模块。
-- 同时比较比较器本身的实现，例如从已有集合构造 `HashSet<T>`，在 `PassKeyType` 和 `PassComparerSlots` 上叠加 `PassComparerDefault`。末尾再接收默认比较器工厂的闭合类型列表。可达性为比较器实例登记对象相等槽。只有源集合未显式保存比较器且确实要调用对象重写时，才向重写传入默认单例。普通键查找只需要元素的比较槽。
-- `PassOutDefault` 指定需要默认值的输出类型变量。生成器核实唯一的按引用形参和实现方对应的 `out`，记录显式形参下标。调用点用同一套默认值计划构造该类型的值。在 `TryGetValue(K, V&)` 中，原实参之后依次传入 `default(V)` 和键类型标记。命中时交付实际值，未命中时写入默认值，均不读取输出槽的旧值。
-- 这些附加实参只用于内部 `Import` 方法。序列与返回值约定独立使用，输出默认值可与比较类型组合。生成器校验数量、类型和位置。允许转发到引用数组的查找另标 `ReferenceArrayEquality`，保留数组经 `Array.IndexOf` 调用的 `Equals(object)` 重写。该标志不增加实参。
+- [ImportContext](../src/SharpJs.BCL/Contracts/ImportContext.cs) 指定调用点需要的上下文。`Context = ImportContext.Sequence` 让集合工厂接收闭合类型列表和元素装箱信息。向量接收类型标签和按长度分配的工厂，与 `newarr` 共用布局。异步向量在完成时另做元素投影。
+- `ImportContext.ArrayElement` 从首个向量参数求出可写窗口要求的引用元素类型，与可写 `ldelema` 共用协变检查。`ImportContext.ResultDefault` 为 `List<T>.Find` 等方法提供闭合返回类型的默认值与复制标志。
+- `FactoryType` 指定工厂创建的框架类型。将定义代入返回类型的实参后验证可赋值性，向实现传递闭合类型列表和所需的载荷标记。`OutDefault` 指定需要默认值的输出类型变量，生成器校验唯一的按引用形参和实现方的 `out`，例如 `TryGetValue` 未命中时写回 `default(V)`。
+- `ComparisonType` 定位签名中的类型变量，`Compare` 指明 `ComparisonUse.Equality`、`Hash` 或 `Key`。能转发到引用数组时使用 `ArrayEquality` 或 `ArrayKey`，保留数组按对象比较时需要的重写。
+- `Comparer = ComparerUse.Slots` 由闭合的 `IEqualityComparer<T>` 形参决定比较器虚槽。`WithDefault` 还传入默认比较器工厂所需的类型。例如集合构造时可比较比较器实例，LINQ 的指定比较器重载则按实际操作请求槽。省略比较器与显式传入 `null` 的语义由各自重载决定。
+- 生成器按这些声明解析一次参数位置和载荷，校验实现末尾的实参数量、顺序和类型。可达性与验证器共用生成计划。新增重载先检查是否可复用已有声明。
 - `DefaultValueFor` 工厂不能再请求附加实参。普通导入的无参工厂按具体类型提供默认值。开放泛型值类型在按声明顺序逐项接收类型参数的构造器上标记工厂，编译器递归提供每项的闭合默认值。以 `KeyValuePair<K, V>` 为例，字段、局部、数组及未命中的输出值都调用同一个声明，传入 `default(K)` 和 `default(V)`。引用参数保持 null，不能执行引用类型的构造器。运行时操作按自身声明提供默认值，例如空 Span 不需要创建元素。
 - `ldftn` 和 `ldvirtftn` 保存闭合方法身份及验证后的调用。静态接口保留约束分派选中的实现，适配保留被适配的原方法。托管方法、内部适配和宿主投影均使用直接调用的选择规则。捕获目标和实际调用分属两个求值时机。即使没有直接调用，委托体所引用的自举实现、默认值工厂、运行时操作与用户虚槽也要进入依赖分析。用 `Enumerable.ToList<int>`、绑定源序列的扩展方法和 `list.Find` 分别核对静态、绑定首参和实例调用，另行验证空目标、重复调用和共享导出的相等性。
 - `TargetAssembly` 限定成员规则，`CompilerGenerated` 限定编译器合成的目标。不能把这些条件写到无法按范围检索的类型投影或运行时默认值表上。
 - `RawStack` 为需要延迟到接收者解析之后的 `Compile` 调用保留栈表示，例如受约束的 `Object.ToString`。普通自举方法可以接收托管地址。例如 `Monitor.Enter(object, ref bool)` 通过导入实现写回地址。协议分析按实际选中的声明识别锁操作，同名替代方法不能继承该协议。
-- `Inline` 的位置参数提供基础表达式。写成 `[Jazor(Op.Inline, member, Optimize = expression, DifferentialCase = test)]` 时只登记可选改写，保留托管调用。`Import` 也可以为自举方法附加 `Optimize`。`Discard` 仅排除优化。`Reject` 独立生效并要求非空 `Note`。生产程序集身份独立于有效行数。空模块或只包含排除项的模块不会成为业务入口。默认值工厂按类型与目标程序集登记，显式拒绝优先于同一成员的工厂实现。
-- 实例调用的 `__arg1` 是接收者。省去它需要单独证明，例如闭合的默认比较器只用于紧随其后的相等或散列，且工厂和调用均来自已核实的内置声明。不得把改写套在可能为 null 的参数、用户实现、方法指针或变体接口上。模板中的显式实参须按原序各读取一次，浮点的 NaN 和可空值等不同表示单独验证。
+- `Inline` 的位置参数提供基础表达式。写成 `[Jazor(Op.Inline, member, Optimize = ScalarRewrite.IsNaN, DifferentialCase = test)]` 时只登记改写候选，保留托管调用。`Import` 也可以为自举方法附加 `Optimize`。`Discard` 仅排除优化。`Reject` 独立生效并要求非空 `Note`。生产程序集身份独立于有效行数。空模块或只包含排除项的模块不会成为业务入口。默认值工厂按类型与目标程序集登记，显式拒绝优先于同一成员的工厂实现。
+- 实例调用的 `__arg1` 是接收者。省去它需要单独证明，例如闭合的默认比较器只用于紧随其后的相等或散列，且工厂和调用均来自已核实的内置声明。不得把改写套在可能为 null 的参数、用户实现、方法指针或变体接口上。[ScalarRewrite](../src/SharpJs.BCL/Contracts/ScalarRewrite.cs) 给出要证明的运算。验证器从实际 CIL 核实运算语义，优化器在已绑定 ILAst 上检查载荷和求值次数。浮点 NaN 和可空值等不同表示单独验证。
 - [浮点位模式](CIL-FIRST.md#浮点位模式的适配边界)展示多条精确声明如何共用自举实现。上层分类、极值和缩放方法保留实际框架 IL。[模块测试](../tests/SharpJs.Compiler.Tests/DeclaredModuleTests.cs)另行验证两个自举类直接调用时的导出名、导入别名和静态状态。
 - [整数异常与框架资源](CIL-FIRST.md#整数异常与框架资源)说明如何限定资源访问器的程序集身份，保留原有的溢出和上下界检查。多个重载共用一个实现时，导出注释只记录实际用到的声明。
 - [生成绑定骨架](JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)提供重载清单和稳定的 C# 标识符。新适配需要差分证据及邻近反例。不能通过添加编译器签名分支来选模块或实现。
-- 验证应覆盖更换生产者路径、显式导出名、同名导入、跨模块状态、未请求方法、委托与默认值工厂。关闭优化和开启优化分别对照 CoreCLR，按实际传递依赖统计体积，单独测试 Source Map。
+- 验证应覆盖更换生产者路径、显式导出名、同名导入、跨模块状态、未请求方法、委托与默认值工厂。按重载对照 CoreCLR，按实际传递依赖统计体积，单独测试 Source Map。
 
 ## 需要编译器介入的成员
 
@@ -83,7 +78,7 @@
 
 ## 10. 执行记录
 
-以下为五阶段的本地验收。§10.1–§10.4 在 Windows x64 上执行，§10.5–§10.7 在 Linux x64 上执行，均使用 .NET SDK `11.0.100` 和进程内 LibNode。以下双模式指当时的普通输出与 Source Map。加入独立优化开关后的四组复验见[交接记录](../HANDOFF.md#本轮验证)。
+以下为五阶段的本地验收。§10.1–§10.4 在 Windows x64 上执行，§10.5–§10.7 在 Linux x64 上执行，均使用 .NET SDK `11.0.100` 和进程内 LibNode。以下双模式指当时的普通输出与 Source Map。最新复验见[交接记录](../HANDOFF.md#本轮验证)。
 
 ### 10.1 Phase 1 · 统一内部声明（`15a49e3`）
 
@@ -182,9 +177,9 @@
 
 ### 10.7 Phase 5 · 绑定清单与骨架（基于 `482aea3`）
 
-- [成员清单](../src/SharpJs.Compiler/Bindings/BindingManifestGenerator.Members.cs) 按 `InterfaceImpl` 列出接口，用 `MethodImpl` 区分显式接口实现与协变重写。按属性元数据配对访问器，按完整签名去重。普通绑定、框架重写、原始栈操作与显式拒绝复用 `WhiteListLookup`，宿主和内联声明按元数据识别。
-- [CLI](../src/SharpJs.Cli/ManifestCommand.cs) 默认只列当前声明。`--include-inherited` 沿 `MethodDispatch.Owner.Hierarchy` 逐层替换基类实参，排除构造器和已重写的槽，保留独立隐藏的声明。[生成与回编译测试](../tests/SharpJs.Compiler.Tests/BindingManifestTests.cs) 另查闭合接口、字段、数组、宿主泛型、参数修饰以及拒绝优先级。
-- [C# 投影](../src/SharpJs.Compiler/Bindings/BindingManifestGenerator.ScaffoldTypes.cs) 与规范键分开。保留原语、数组秩、Span、已登记 Web 宿主、引用方向和常见泛型约束；未知具名类型通常降为 `object`，未知 `params` 集合用 `object[]` 占位。用法见[生成绑定骨架](JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)。
+- [成员清单](../scripts/SharpJs.Manifest/Bindings/BindingManifestGenerator.Members.cs) 按 `InterfaceImpl` 列出接口，用 `MethodImpl` 区分显式接口实现与协变重写。按属性元数据配对访问器，按完整签名去重。普通绑定、框架重写、原始栈操作与显式拒绝复用 `WhiteListLookup`，宿主和内联声明按元数据识别。
+- [SharpJs.Manifest](../scripts/SharpJs.Manifest/ManifestCommand.cs) 默认只列当前声明。`--include-inherited` 沿 `MethodDispatch.Owner.Hierarchy` 逐层替换基类实参，排除构造器和已重写的槽，保留独立隐藏的声明。[生成与回编译测试](../tests/SharpJs.Compiler.Tests/BindingManifestTests.cs) 另查闭合接口、字段、数组、宿主泛型、参数修饰以及拒绝优先级。
+- [C# 投影](../scripts/SharpJs.Manifest/Bindings/BindingManifestGenerator.ScaffoldTypes.cs) 与规范键分开。保留原语、数组秩、Span、已登记 Web 宿主、引用方向和常见泛型约束；未知具名类型通常降为 `object`，未知 `params` 集合用 `object[]` 占位。用法见[生成绑定骨架](JAZOR-ECMASCRIPT-REUSE.md#生成绑定骨架)。
 
 **验证（2026-12-27，Linux x64，.NET SDK `11.0.100`，LibNode `26.3.28`）**
 

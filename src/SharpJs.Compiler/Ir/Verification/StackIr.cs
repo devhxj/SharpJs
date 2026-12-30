@@ -75,7 +75,7 @@ public enum IrCmpKind
 public sealed record IrParameter(int Index, string Name, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32);
 
 /// <summary>按 CIL 局部索引记录存储类型，作用域中的用户变量由 ILAst 恢复。</summary>
-public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitJsType);
+public sealed record IrLocal(int Index, TypeInfo Type, StackType StackType, MarshalSpec Marshal, bool IsValueType, bool IsByRef, bool IsFloat32, string? StructInitTypeKey);
 
 /// <summary>已解析的调用目标。绑定、模块调用和实例分派在这里固定，发射时无需再次搜索重载。</summary>
 public abstract record IrCallTarget
@@ -84,6 +84,7 @@ public abstract record IrCallTarget
     internal WebSignature? Web { get; init; }
 }
 
+/// <summary>已按调用方向解析的闭合边界签名，供依赖收集和 JS 转换共同使用。</summary>
 internal sealed record WebSignature(ImmutableArray<MarshalSpec> Parameters, MarshalSpec Result, int Offset,
     ImmutableArray<HostArgument> Arguments = default);
 
@@ -98,13 +99,21 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     internal PrimitiveTypeCode DefaultComparison { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
     internal IrArrayLayout? ArrayFactory { get; init; }
+    /// <summary>完成异步操作时交给 JS 的值。托管等待器保留同一任务中的原始载荷。</summary>
+    internal MarshalSpec? ValueProjection { get; init; }
+    /// <summary>实现以托管存储调用的回调。位置按实际适配参数排列，实例接收者占首位。</summary>
+    internal ImmutableArray<(int Index, WebSignature Signature)> Callbacks { get; init; } = [];
     /// <summary>接收者可以是恢复后的生成器序列。具体集合自己的 GetEnumerator 不需要生成器协议。</summary>
     internal bool OpensIterator { get; init; }
 }
 
-public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget;
+public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string JsName, string? FromModulePath, bool IsCrossModule, MarshalSpec ReturnMarshal, ImmutableArray<MarshalSpec> ParameterMarshals) : IrCallTarget
+{
+    /// <summary>该函数入口已经执行 JS 边界转换。生成委托时可直接使用签名一致的入口。</summary>
+    internal bool IsBoundary { get; init; }
+}
 
-public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeJsName, string MethodJsName) : IrCallTarget
+public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeKey, string MethodJsName) : IrCallTarget
 {
     /// <summary>由验证器解析的闭合签名，供结构化变换查找候选。发射器只读取 JS 名。</summary>
     internal string? Signature { get; init; }
@@ -121,7 +130,7 @@ internal sealed record IrHostCallTarget(HostMember Member, bool RequiresNullChec
 public sealed record IrInstanceCallTarget(
     LoadedAssembly Assembly,
     MethodDefinitionHandle Handle,
-    string DeclaringTypeJsName,
+    string DeclaringTypeKey,
     string MethodJsName,
     bool IsVirtual,
     bool ReceiverIsValueType,
@@ -168,7 +177,7 @@ internal sealed record IrParameterReferenceTarget(int Index) : IrReferenceTarget
 
 public sealed record IrNamedReferenceTarget(string Name) : IrReferenceTarget;
 
-public sealed record IrMemberReferenceTarget(string ReceiverName, string MemberName) : IrReferenceTarget
+public sealed record IrMemberReferenceTarget(string ReceiverTypeKey, string MemberName) : IrReferenceTarget
 {
     internal bool InitializeOnAddress { get; init; }
 }
@@ -180,7 +189,7 @@ public abstract record IrStorageAddress : IrOp
     internal StackType? ValueStorage { get; init; }
 }
 
-public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName = null) : IrStorageAddress
+public sealed record IrMakeRef(int Slot, IrReferenceTarget Target, MarshalSpec Marshal, string? TypeKey = null) : IrStorageAddress
 {
     public bool NeedsClone { get; init; }
 }
@@ -193,17 +202,21 @@ public sealed record IrLoadIndirect(int Slot, StackType Type, int RefSlot, bool 
 
 public sealed record IrStoreIndirect(int RefSlot, int ValueSlot, bool NeedsClone, MarshalSpec Marshal) : IrOp;
 
-public sealed record IrLoadStaticField(int Slot, StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone, MarshalSpec? Projection = null) : IrOp;
+public sealed record IrLoadStaticField(int Slot, StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeKey, bool NeedsClone, MarshalSpec? Projection = null) : IrOp;
 
-public sealed record IrStoreStaticField(string JsName, string FieldName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, int SourceSlot, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : IrOp;
+public sealed record IrStoreStaticField(string JsName, string? SetterName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeKey, int SourceSlot, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : IrOp;
 
 public sealed record IrLoadField(int Slot, StackType Type, int ObjectSlot, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone) : IrOp;
 
 public sealed record IrStoreField(int ObjectSlot, string FieldJsName, int ValueSlot, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone, MarshalSpec FieldMarshal) : IrOp;
 
-public sealed record IrNewObj(int Slot, string TypeJsName, string FactoryName, ImmutableArray<int> ArgSlots, bool IsValueType) : IrOp;
+public sealed record IrNewObj(int Slot, string TypeKey, string FactoryName, ImmutableArray<int> ArgSlots, bool IsValueType) : IrOp
+{
+    /// <summary>仅供局部变量可读性使用。类型身份和类绑定不能从候选名称反推。</summary>
+    internal string? VariableName { get; init; }
+}
 
-public sealed record IrInitObj(int TargetSlot, string TypeJsName, bool IsRefCell) : IrOp;
+public sealed record IrInitObj(int TargetSlot, string TypeKey, bool IsRefCell) : IrOp;
 
 public sealed record IrBox(int Slot, int SourceSlot, string TypeTag, bool IsValueType) : IrOp
 {
@@ -226,7 +239,11 @@ public sealed record IrBinary(int Slot, StackType Type, IrBinaryOp Op, int LeftS
 
 public sealed record IrUnary(int Slot, StackType Type, IrUnaryOp Op, int SourceSlot, bool IsFloat32 = false) : IrOp;
 
-public sealed record IrConv(int Slot, StackType TargetType, IrConvKind Kind, int SourceSlot, StackType SourceType) : IrOp;
+public sealed record IrConv(int Slot, StackType TargetType, IrConvKind Kind, int SourceSlot, StackType SourceType) : IrOp
+{
+    /// <summary>conv.r.un 的浮点结果紧接着存为 Single 时，必须保留原整数直到最终舍入。</summary>
+    internal bool RoundToSingle { get; init; } = Kind == IrConvKind.R4;
+}
 
 public sealed record IrCopy(int Slot, StackType Type, int SourceSlot) : IrOp;
 
@@ -246,7 +263,8 @@ public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget
     internal ImmutableArray<int> SlotArgSlots { get; init; }
 }
 
-public sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
+/// <summary>已验证的自举操作。操作身份只在编译器与 BCL 之间传递。</summary>
+internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
     /// <summary>复合存储的取址操作与普通取址共享闭合表示，其他调用留空。</summary>
     internal StackType? ValueStorage { get; init; }
@@ -280,23 +298,34 @@ public sealed record IrLoadFunction(int Slot, bool IsInstance, string MethodKey,
 /// <remarks>最后一步产生调用结果或执行无返回值的操作。中间操作按原顺序执行，不能泄漏到外层栈。</remarks>
 public sealed record IrInvocation(ImmutableArray<StackType> Parameters, ImmutableArray<IrOp> Operations);
 
-/// <summary>用捕获目标和方法指针构造委托。InvokeArity 是委托 Invoke 的显式参数数目，不含 this。</summary>
-public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string TypeTag, int InvokeArity) : IrOp;
+/// <summary>适配器按需调用的独立函数体。它不产生托管方法指针、委托身份或捕获对象。</summary>
+internal sealed record IrLoadCallback(int Slot, IrInvocation Invocation) : IrOp;
 
-public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp;
+/// <summary>用捕获目标和方法指针构造委托。InvokeArity 是委托 Invoke 的显式参数数目，不含 this。</summary>
+public sealed record IrNewDelegate(int Slot, int TargetSlot, int FnSlot, string TypeTag, int InvokeArity) : IrOp
+{
+    internal WebSignature? Boundary { get; init; }
+}
+
+public sealed record IrInvokeDelegate(int? ResultSlot, StackType? ResultType, int DelegateSlot, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
+{
+    internal WebSignature? Boundary { get; init; }
+}
 
 /// <summary>原生引用使用声明的 JS 构造器校验。结构化记录没有构造器，擦除的联合值没有引用协变。</summary>
 internal sealed record NativeArrayElement(string? Constructor, bool IsValueType);
 
 /// <summary>直接分配与自举数组工厂共享的元素表示。ElementDefault 非空时逐项构造该闭合类型的默认值。</summary>
-public sealed record IrArrayLayout(TypeInfo Element, string? TypedArrayCtor, TypeInfo? ElementDefault)
+public sealed record IrArrayLayout(TypeInfo Element, TypeInfo? ElementDefault)
 {
+    internal PrimitiveStorage Storage { get; init; }
+    internal string? TypedArrayCtor => Storage.TypedArray;
     internal string ElemTypeTag => TypeFacts.RuntimeTypeTag(Element);
     internal NativeArrayElement? NativeElement { get; init; }
-    internal ImmutableArray<string> CovariantTags { get; init; }
+    /// <summary>只在交错数组的入站边界登记子向量，普通 newarr 不遍历元素。</summary>
+    internal MarshalSpec? Nested { get; init; }
     /// <summary>普通数组用元素类型直接装箱。可空值和枚举需要额外的载荷标签或声明表。</summary>
     internal object? ElementBox { get; init; }
-    internal bool NeedsTags => !CovariantTags.IsDefaultOrEmpty || ElementBox != null;
     internal static RuntimeOp Allocation(int rank) => rank == 1 ? RuntimeOp.NewArr : RuntimeOp.RectangularArray;
 }
 
@@ -311,6 +340,7 @@ public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bo
 
 public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrStorageAddress
 {
+    internal string LoadCoercion { get; init; } = "";
     internal string? ExpectedElementType { get; init; }
 }
 
@@ -367,6 +397,7 @@ public sealed record IrBlock(int Id, int StartOffset, ImmutableArray<IrOp> Ops, 
 public sealed partial class IrMethod
 {
     internal AssemblySet? Context { get; init; }
+    internal Modules.ModuleRecord? OwnerModule { get; init; }
     internal SourceSymbols.MethodPoints? Symbols { get; init; }
     internal LoadedAssembly? Assembly { get; init; }
     internal MethodDefinitionHandle MethodHandle { get; init; }
@@ -384,7 +415,18 @@ public sealed partial class IrMethod
     public required ImmutableArray<IrLocal> Locals { get; init; }
     public required int MaxStackSlots { get; init; }
     public required ImmutableArray<IrBlock> Blocks { get; init; }
+    /// <summary>恢复出的 lambda 在委托调用时才执行。保留其操作绑定，不写入构造工厂的控制流。</summary>
+    internal ImmutableArray<IrOp>[]? TreeOperations { get; init; }
     public ImmutableArray<IrExceptionRegion> ExceptionRegions { get; init; } = [];
+
+    /// <summary>验证器已解码的基元签名。比较闭合存储类型，不能让同名的用户类型触发标量变换。</summary>
+    internal bool HasPrimitiveSignature(PrimitiveTypeCode result, params ReadOnlySpan<PrimitiveTypeCode> parameters)
+    {
+        if (Parameters.Length != parameters.Length || !TypeShapeInfo.IsPrimitive(ReturnType, result)) return false;
+        for (int i = 0; i < parameters.Length; i++)
+            if (!TypeShapeInfo.IsPrimitive(Parameters[i].Type, parameters[i])) return false;
+        return true;
+    }
 
     /// <summary>按 CFG 边中的块身份查找后继。重排块不能改变分支的目标。</summary>
     internal IrBlock? FindBlock(int id)

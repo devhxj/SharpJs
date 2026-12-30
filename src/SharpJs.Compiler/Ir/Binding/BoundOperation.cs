@@ -33,16 +33,16 @@ internal abstract record BoundOperation
     {
         BoundMakeRef { Target: IrNamedReferenceTarget field } named when named.NeedsClone == (type == StackType.ValueType) =>
             new BoundLoadStaticField(type, field.Name, null, false, false, null, false,
-                named.Marshal.TextEnum == null ? null : named.Marshal),
+                named.Marshal.StoresBoundaryValue ? named.Marshal : null),
         // 内部字段的访问器在取址点触发必要的类型初始化。
         BoundMakeRef { Target: IrMemberReferenceTarget field } member when member.NeedsClone == (type == StackType.ValueType) =>
-            new BoundLoadStaticField(type, field.MemberName, null, false, true, field.ReceiverName, false),
+            new BoundLoadStaticField(type, field.MemberName, null, false, true, field.ReceiverTypeKey, false),
         BoundMakeModuleFieldRef field =>
             new BoundLoadStaticField(type, field.JsName, field.FromModulePath, true, false, null, false, field.Projection),
         BoundMakeFieldRef field when field.FieldIsStruct == (type == StackType.ValueType) =>
             new BoundLoadField(type, field.FieldJsName, field.ReceiverIsByRef, field.ReceiverIsValueType, false),
         BoundArrayElemRef { ExpectedElementType: null } element when element.CloneStruct == (type == StackType.ValueType) =>
-            new BoundLoadElem(type, false, ""),
+            new BoundLoadElem(type, false, element.LoadCoercion),
         BoundUnboxAny { Type: StackType.ManagedRef } box => box with { Type = type, BorrowValue = true },
         _ => null
     };
@@ -75,12 +75,10 @@ internal abstract record BoundOperation
         BoundUnboxAny u => u.Type,
         BoundLoadFunction or BoundArrayLength => StackType.NativeInt,
         BoundUnary u => u.Type,
-        BoundBinary b => b.Op is IrBinaryOp.Ceq or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn
-            ? StackType.Int32 : b.Type,
+        BoundBinary b => b.ComparisonKind.HasValue ? StackType.Int32 : b.Type,
         BoundConv c => c.TargetType,
-        BoundCall c => c.ResultType,
-        BoundRuntimeCall c => c.ResultType,
-        BoundArguments => StackType.Object,
+        BoundDispatchCall c => c.ResultType,
+        BoundArguments or BoundLoadCallback => StackType.Object,
         BoundInvokeDelegate d => d.ResultType,
         BoundNewObj { IsValueType: true } or BoundInitObj { IsRefCell: false } => StackType.ValueType,
         BoundMakeRef or BoundMakeModuleFieldRef or BoundMakeFieldRef or BoundArrayElemRef => StackType.ManagedRef,
@@ -89,20 +87,22 @@ internal abstract record BoundOperation
         _ => null
     };
 
+    /// <summary>消费的栈操作数个数。对验证器产生的操作，必须与 IrOperationInfo.Inputs 的长度相同。</summary>
     internal int OperandCount => this switch
     {
-        BoundCall c => c.Arity + c.SlotArity,
-        BoundRuntimeCall c => c.Arity + c.SlotArity,
+        BoundDispatchCall c => c.Arity + c.SlotArity,
         BoundArguments c => c.Arity,
         BoundNewObj c => c.Arity,
         BoundNewArray a => a.Rank,
+        BoundNewException e => (e.HasMessage ? 1 : 0) + (e.HasInner ? 1 : 0) + (e.HasParameter ? 1 : 0),
         BoundInvokeDelegate c => 1 + c.Arity,
         BoundSuspend { Yield: true } => 1,
         BoundStoreElem => 3,
         BoundLoadElem or BoundArrayElemRef or BoundStoreField or BoundStoreIndirect or BoundBinary or BoundNewDelegate => 2,
         BoundStoreStaticField or BoundLoadField or BoundMakeFieldRef or BoundLoadIndirect or BoundInitObj { IsRefCell: true } or
             BoundUnary or BoundConv or BoundBox or BoundUnboxAny or BoundIsInst or BoundCastClass or BoundThrow or
-            BoundLoadFunction { IsVirtual: true } or BoundArrayLength or BoundCopy => 1,
+            BoundLoadFunction { IsVirtual: true } or BoundArrayLength or BoundCopy or
+            BoundStoreArg or BoundStoreLocal or BoundEndFilter => 1,
         _ => 0
     };
 
@@ -113,26 +113,26 @@ internal abstract record BoundOperation
         IrStoreArg op => new BoundStoreArg(op.Index, op.ArgName, op.Type, op.NeedsClone),
         IrLoadLocal op => new BoundLoadLocal(op.Type, op.Index, op.NeedsClone),
         IrStoreLocal op => new BoundStoreLocal(op.Index, op.Type, op.NeedsClone),
-        IrMakeRef op => new BoundMakeRef(op.Target, op.Marshal, op.TypeJsName, op.NeedsClone) { ValueStorage = op.ValueStorage },
+        IrMakeRef op => new BoundMakeRef(op.Target, op.Marshal, op.TypeKey, op.NeedsClone) { ValueStorage = op.ValueStorage },
         IrMakeModuleFieldRef op => new BoundMakeModuleFieldRef(op.FromModulePath, op.JsName, op.SetterName, op.Projection)
             { ValueStorage = op.ValueStorage },
         IrMakeFieldRef op => new BoundMakeFieldRef(op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.FieldIsStruct, op.Marshal)
             { ValueStorage = op.ValueStorage },
         IrLoadIndirect op => new BoundLoadIndirect(op.Type, op.NeedsClone),
         IrStoreIndirect op => new BoundStoreIndirect(op.NeedsClone, op.Marshal),
-        IrLoadStaticField op => new BoundLoadStaticField(op.Type, op.JsName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeJsName, op.NeedsClone, op.Projection),
-        IrStoreStaticField op => new BoundStoreStaticField(op.JsName, op.FieldName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeJsName, op.Type, op.FieldMarshal, op.NeedsClone),
+        IrLoadStaticField op => new BoundLoadStaticField(op.Type, op.JsName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeKey, op.NeedsClone, op.Projection),
+        IrStoreStaticField op => new BoundStoreStaticField(op.JsName, op.SetterName, op.FromModulePath, op.IsCrossModule, op.IsInternalTypeField, op.InternalTypeKey, op.Type, op.FieldMarshal, op.NeedsClone),
         IrLoadField op => new BoundLoadField(op.Type, op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.NeedsClone),
         IrStoreField op => new BoundStoreField(op.FieldJsName, op.ReceiverIsByRef, op.ReceiverIsValueType, op.NeedsClone, op.FieldMarshal),
-        IrNewObj op => new BoundNewObj(op.TypeJsName, op.FactoryName, op.ArgSlots.Length, op.IsValueType),
-        IrInitObj op => new BoundInitObj(op.TypeJsName, op.IsRefCell),
-        IrBox op => new BoundBox(op.TypeTag, op.IsValueType, op.ReferenceIdentity, op.Nullable),
+        IrNewObj op => new BoundNewObj(op.TypeKey, op.FactoryName, op.ArgSlots.Length, op.IsValueType, op.VariableName),
+        IrInitObj op => new BoundInitObj(op.TypeKey, op.IsRefCell),
+        IrBox op => new BoundBox(op.TypeTag, op.IsValueType) { ReferenceIdentity = op.ReferenceIdentity, Nullable = op.Nullable },
         IrUnboxAny op => new BoundUnboxAny(op.Type, op.TypeTag, op.IsValueType, op.Nullable),
         IrIsInst op => new BoundIsInst(op.TypeTag),
         IrCastClass op => new BoundCastClass(op.TypeTag),
         IrBinary op => new BoundBinary(op.Type, op.Op, op.IsFloat32),
         IrUnary op => new BoundUnary(op.Type, op.Op, op.IsFloat32),
-        IrConv op => new BoundConv(op.TargetType, op.Kind, op.SourceType),
+        IrConv op => new BoundConv(op.TargetType, op.Kind, op.SourceType) { RoundToSingle = op.RoundToSingle },
         IrCopy op => new BoundCopy(op.Type),
         IrCall op => new BoundCall(op.ResultType, op.Target, op.ArgSlots.Length, op.CloneReturn)
             { DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length },
@@ -142,15 +142,17 @@ internal abstract record BoundOperation
             CallbackSlot = op.CallbackSlot,
             DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
         },
+        IrLoadCallback op => new BoundLoadCallback(BoundInvocation.Bind(op.Invocation, false)),
         IrLoadFunction op => new BoundLoadFunction(op.MethodKey, op.IsVirtual, op.Invocation.Parameters.Length,
             BoundInvocation.Bind(op.Invocation, op.IsInstance)),
-        IrNewDelegate op => new BoundNewDelegate(op.TypeTag, op.InvokeArity),
-        IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn),
+        IrNewDelegate op => new BoundNewDelegate(op.TypeTag, op.InvokeArity) { Boundary = op.Boundary },
+        IrInvokeDelegate op => new BoundInvokeDelegate(op.ResultType, op.ArgSlots.Length, op.CloneReturn) { Boundary = op.Boundary },
         IrNewArray op => new BoundNewArray(op.Dimensions.Length, op.Layout),
         IrArrayLength => new BoundArrayLength(),
         IrLoadElem op => new BoundLoadElem(op.Type, op.CloneStruct, op.CoerceKind),
         IrStoreElem op => new BoundStoreElem(op.CloneStruct, op.Marshal),
-        IrArrayElemRef op => new BoundArrayElemRef(op.CloneStruct, op.ExpectedElementType) { ValueStorage = op.ValueStorage },
+        IrArrayElemRef op => new BoundArrayElemRef(op.CloneStruct, op.ExpectedElementType)
+            { ValueStorage = op.ValueStorage, LoadCoercion = op.LoadCoercion },
         IrLoadException => new BoundLoadException(),
         IrNewException op => new BoundNewException(op.Types, op.DefaultMessage, op.MessageSlot.HasValue, op.InnerSlot.HasValue, op.ParameterSlot.HasValue),
         IrThrow => new BoundThrow(),
@@ -171,19 +173,22 @@ internal abstract record BoundStorageAddress : BoundOperation
 {
     internal StackType? ValueStorage { get; init; }
 }
-internal sealed record BoundMakeRef(IrReferenceTarget Target, MarshalSpec Marshal, string? TypeJsName, bool NeedsClone) : BoundStorageAddress;
+internal sealed record BoundMakeRef(IrReferenceTarget Target, MarshalSpec Marshal, string? TypeKey, bool NeedsClone) : BoundStorageAddress;
 internal sealed record BoundMakeModuleFieldRef(string FromModulePath, string JsName, string? SetterName, MarshalSpec? Projection = null) : BoundStorageAddress;
 internal sealed record BoundMakeFieldRef(string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool FieldIsStruct, MarshalSpec Marshal) : BoundStorageAddress;
 internal sealed record BoundLoadIndirect(StackType Type, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreIndirect(bool NeedsClone, MarshalSpec Marshal) : BoundOperation;
-internal sealed record BoundLoadStaticField(StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, bool NeedsClone, MarshalSpec? Projection = null) : BoundOperation;
-internal sealed record BoundStoreStaticField(string JsName, string FieldName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeJsName, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : BoundOperation;
+internal sealed record BoundLoadStaticField(StackType Type, string JsName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeKey, bool NeedsClone, MarshalSpec? Projection = null) : BoundOperation;
+internal sealed record BoundStoreStaticField(string JsName, string? SetterName, string? FromModulePath, bool IsCrossModule, bool IsInternalTypeField, string? InternalTypeKey, StackType Type, MarshalSpec FieldMarshal, bool NeedsClone) : BoundOperation;
 internal sealed record BoundLoadField(StackType Type, string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreField(string FieldJsName, bool ReceiverIsByRef, bool ReceiverIsValueType, bool NeedsClone, MarshalSpec FieldMarshal) : BoundOperation;
-internal sealed record BoundNewObj(string TypeJsName, string FactoryName, int Arity, bool IsValueType) : BoundOperation;
-internal sealed record BoundInitObj(string TypeJsName, bool IsRefCell) : BoundOperation;
-internal sealed record BoundBox(string TypeTag, bool IsValueType, bool ReferenceIdentity, bool Nullable = false) : BoundOperation
+internal sealed record BoundNewObj(string TypeKey, string FactoryName, int Arity, bool IsValueType, string? VariableName = null) : BoundOperation;
+internal sealed record BoundInitObj(string TypeKey, bool IsRefCell) : BoundOperation;
+internal sealed record BoundBox(string TypeTag, bool IsValueType) : BoundOperation
 {
+    internal bool ReferenceIdentity { get; init; }
+    internal bool Nullable { get; init; }
+
     // 引用类型保留原值，Nullable<T> 无值时返回 null。两者都不能推导出非空。
     internal bool AlwaysAllocates => IsValueType && !Nullable;
 }
@@ -199,6 +204,17 @@ internal sealed record BoundIsInst(string TypeTag) : BoundOperation;
 internal sealed record BoundCastClass(string TypeTag) : BoundOperation;
 internal sealed record BoundBinary(StackType Type, IrBinaryOp Op, bool IsFloat32) : BoundOperation
 {
+    /// <summary>比较以操作数类型执行，结果始终是 i4。结果规范化与条件发射共用同一分类。</summary>
+    internal IrCmpKind? ComparisonKind => Op switch
+    {
+        IrBinaryOp.Ceq => IrCmpKind.Eq,
+        IrBinaryOp.Cgt => IrCmpKind.Gt,
+        IrBinaryOp.CgtUn => IrCmpKind.GtUn,
+        IrBinaryOp.Clt => IrCmpKind.Lt,
+        IrBinaryOp.CltUn => IrCmpKind.LtUn,
+        _ => null
+    };
+
     internal RuntimeOp? RequiredHelper => (Type, Op) switch
     {
         (StackType.Int32, IrBinaryOp.Div) => RuntimeOp.DivI4,
@@ -227,9 +243,9 @@ internal sealed record BoundBinary(StackType Type, IrBinaryOp Op, bool IsFloat32
 internal sealed record BoundUnary(StackType Type, IrUnaryOp Op, bool IsFloat32) : BoundOperation;
 internal sealed record BoundConv(StackType TargetType, IrConvKind Kind, StackType SourceType) : BoundOperation
 {
+    internal bool RoundToSingle { get; init; } = Kind == IrConvKind.R4;
     internal RuntimeOp? RequiredHelper => Kind switch
     {
-        IrConvKind.R4 when SourceType is StackType.Int64 or StackType.NativeInt => RuntimeOp.ConvI8Float32,
         IrConvKind.I8 or IrConvKind.I when SourceType == StackType.Float64 => RuntimeOp.ConvFloatI8,
         IrConvKind.U8 or IrConvKind.U when SourceType == StackType.Float64 => RuntimeOp.ConvFloatU8,
         IrConvKind.I1 or IrConvKind.U1 or IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 when SourceType == StackType.Float64 => RuntimeOp.ConvFloatI4,
@@ -238,20 +254,25 @@ internal sealed record BoundConv(StackType TargetType, IrConvKind Kind, StackTyp
     };
 }
 internal sealed record BoundCopy(StackType Type) : BoundOperation;
-internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn) : BoundOperation
+
+/// <summary>原始虚槽与载体实现共享接收者和返回值复制规则，载体的实参可经过编组。</summary>
+internal abstract record BoundDispatchCall(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation
+{
+    /// <summary>非空时先探测接收者的实现槽，缺少该槽时才调用载体。</summary>
+    internal string? DispatchSlot { get; init; }
+    /// <summary>原始槽操作数占据前 SlotArity 个子项，零表示两条路径共用全部子项。</summary>
+    internal int SlotArity { get; init; }
+}
+
+internal sealed record BoundCall(StackType? ResultType, IrCallTarget Target, int Arity, bool CloneReturn)
+    : BoundDispatchCall(ResultType, Arity, CloneReturn)
 {
     /// <summary>方法指针原样转发托管调用时，最后一个操作数是待展开的实参数组。</summary>
     internal bool SpreadLast { get; init; }
-
-    /// <summary>
-    /// 非空时先调用接收者上同名的用户实现槽，子项的前 <see cref="SlotArity"/> 个是槽调用的原始操作数；
-    /// 其余子项是 <see cref="Target"/> 的操作数。槽不存在才执行载体调用。
-    /// </summary>
-    internal string? DispatchSlot { get; init; }
-    internal int SlotArity { get; init; }
 }
 internal sealed record BoundArguments(int Arity) : BoundOperation;
-internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operation, int Arity, bool CloneReturn) : BoundOperation
+internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operation, int Arity, bool CloneReturn)
+    : BoundDispatchCall(ResultType, Arity, CloneReturn)
 {
     /// <inheritdoc cref="IrRuntimeCall.ValueStorage"/>
     internal StackType? ValueStorage { get; init; }
@@ -268,18 +289,27 @@ internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operati
     internal string? CallbackSlot { get; init; }
     internal string? TaskType { get; init; }
     internal string? ElementTag { get; init; }
-    /// <inheritdoc cref="BoundCall.DispatchSlot"/>
-    internal string? DispatchSlot { get; init; }
-    internal int SlotArity { get; init; }
 }
+internal sealed record BoundLoadCallback(BoundInvocation Invocation) : BoundOperation;
 internal sealed record BoundLoadFunction(string MethodKey, bool IsVirtual, int Arity, BoundInvocation Invocation) : BoundOperation;
-internal sealed record BoundNewDelegate(string TypeTag, int InvokeArity) : BoundOperation;
-internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation;
-internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout) : BoundOperation;
+internal sealed record BoundNewDelegate(string TypeTag, int InvokeArity) : BoundOperation
+{
+    internal WebSignature? Boundary { get; init; }
+}
+internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, bool CloneReturn) : BoundOperation
+{
+    internal WebSignature? Boundary { get; init; }
+}
+/// <summary>局部向量的证明结果。Checked 只保留尚未证明安全的长度或下标检查。</summary>
+internal enum ArrayAccess { Managed, Checked, Direct }
+internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout, ArrayAccess Access = ArrayAccess.Managed) : BoundOperation;
 internal sealed record BoundArrayLength() : BoundOperation;
-internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind) : BoundOperation;
-internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal) : BoundOperation;
-internal sealed record BoundArrayElemRef(bool CloneStruct, string? ExpectedElementType) : BoundStorageAddress;
+internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind, ArrayAccess Access = ArrayAccess.Managed) : BoundOperation;
+internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal, bool Direct = false) : BoundOperation;
+internal sealed record BoundArrayElemRef(bool CloneStruct, string? ExpectedElementType) : BoundStorageAddress
+{
+    internal string LoadCoercion { get; init; } = "";
+}
 internal sealed record BoundLoadException() : BoundOperation;
 internal sealed record BoundNewException(ImmutableArray<string> Types, string DefaultMessage, bool HasMessage, bool HasInner, bool HasParameter) : BoundOperation;
 internal sealed record BoundThrow() : BoundOperation;

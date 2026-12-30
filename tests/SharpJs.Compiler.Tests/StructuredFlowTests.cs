@@ -139,7 +139,7 @@ public sealed class StructuredFlowTests
         var js = result.Files.Single(f => f.RelativePath == "flow.mjs").Content;
         Assert.Contains(expectedSyntax, js, StringComparison.Ordinal);
         if (shape != "irreducible") Assert.DoesNotContain("$pc", js, StringComparison.Ordinal);
-        Assert.DoesNotContain("let s0", js, StringComparison.Ordinal);
+        Assert.Equal(0, translation.UnresolvedStackSlots);
         if (shape is "localAddress" or "constantPath")
         {
             Assert.Equal(1, translation.Revisited);
@@ -175,7 +175,7 @@ public sealed class StructuredFlowTests
               try { return Run(x); }
               catch (error) {
                 if (x !== 0 || "{{shape}}" !== "localDeadFault") throw error;
-                return error.$type;
+                return error.name;
               }
             }).join(","));
             """, cancellation);
@@ -202,9 +202,11 @@ public sealed class StructuredFlowTests
         });
         var diagnostics = new List<Diagnostics.Diagnostic>();
         using var pipeline = new StructuredMethodPipeline(set);
-        var method = IrBuilder.BuildInScope(set, null, set.Main, new Dictionary<(int, int), Modules.ModuleRecord>(),
-            set.Main.Metadata.MethodDefinitions.Single(), new TypeNameFormatter(set), Bindings.BindingTable.Default,
-            diagnostics, new IrBuilder.LoweringScope(), pipeline);
+        var formatter = new TypeNameFormatter(set);
+        var scope = new IrBuilder.LoweringScope(new ExternalMembers(formatter, diagnostics),
+            new Dictionary<(int, int), Modules.ModuleRecord>(), Bindings.BindingTable.Default, diagnostics);
+        var method = IrBuilder.BuildInScope(set, null, set.Main, set.Main.Metadata.MethodDefinitions.Single(),
+            formatter, scope, pipeline);
         Assert.Empty(diagnostics);
         Assert.NotNull(method);
         var original = method.Format();

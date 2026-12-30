@@ -3,7 +3,7 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>System.Range 绑定：用带 <c>$start</c>、<c>$end</c> 字段的对象表示由两个 System.Index 界定的区间。</summary>
+/// <summary>Range 用一个 BigInt 的高低两个 32 位字保存起止 Index，避免跨过 Number 的精确整数范围。</summary>
 /// <remarks>
 /// C# 的 <c>default(Range)</c> 与 <c>new Range()</c> 都编译为 <c>initobj System.Range</c>：值类型的隐式无参构造没有
 /// MethodDef。这里用它的规范签名声明一条普通成员映射，并登记为该类型的默认值工厂，验证层据此把
@@ -42,26 +42,42 @@ internal static class RangeModule
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? Create(object? start, object? end)
     {
-        var range = JsRuntime.NewObject();
-        JsRuntime.Set(range, "$type", "System.Range");
-        JsRuntime.Set(range, "$start", start);
-        JsRuntime.Set(range, "$end", end);
-        return range;
+        var first = BigInt.From(IndexModule.Encoded(start));
+        var last = BigInt.From(IndexModule.Encoded(end));
+        return (first << BigInt.From(32)) | BigInt.AsUintN(32, last);
     }
 
     [Jazor(Op.Import, "instance System.Index System.Range::get_Start()",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? Start(object? range)
     {
-        var r = RuntimeModule.Deref(range);
-        return JsRuntime.IsNullish(r) ? IndexModule.Start() : JsRuntime.Get(r, "$start");
+        var bits = JsRuntime.ToBigInt(RuntimeModule.Deref(range));
+        return JsRuntime.ToI32Object(JsRuntime.IntegerValue(bits >> BigInt.From(32)));
     }
 
     [Jazor(Op.Import, "instance System.Index System.Range::get_End()",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? End(object? range)
     {
-        var r = RuntimeModule.Deref(range);
-        return JsRuntime.IsNullish(r) ? IndexModule.Start() : JsRuntime.Get(r, "$end");
+        var bits = JsRuntime.ToBigInt(RuntimeModule.Deref(range));
+        return JsRuntime.ToI32Object(JsRuntime.IntegerValue(BigInt.AsIntN(32, bits)));
+    }
+
+    private const string ValueCase = "language:bcl/IndexRangeValues.cs";
+
+    [Jazor(Op.Import, "instance int32 System.Range::GetHashCode()", DifferentialCase = ValueCase)]
+    public static int GetHash(object? range) => HashCodeModule.WideHash(range);
+
+    [Jazor(Op.Import, "instance bool System.Range::Equals(System.Range)", DifferentialCase = ValueCase)]
+    public static bool Equal(object? left, object? right) => RuntimeModule.ScalarEquals(left, right);
+
+    [Jazor(Op.Import, "instance bool System.Range::Equals(object)", DifferentialCase = ValueCase)]
+    public static bool EqualObject(object? left, object? right) => RuntimeModule.ScalarEqualsObject(left, right, "System.Range");
+
+    [Jazor(Op.Import, "instance string System.Range::ToString()", DifferentialCase = ValueCase)]
+    public static string Format(object? range)
+    {
+        var value = RuntimeModule.Deref(range);
+        return JsRuntime.Concat2(IndexModule.Format(Start(value)), JsRuntime.Concat2("..", IndexModule.Format(End(value))));
     }
 }

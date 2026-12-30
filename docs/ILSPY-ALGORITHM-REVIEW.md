@@ -32,7 +32,7 @@
 
 ### 1.2 工程和会话
 
-[Compiler](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 使用固定版本的直接包引用。[CLI](../src/SharpJs.Cli/SharpJs.Cli.csproj) 通过项目引用获得依赖。增量缓存键包含编译器和引擎文件摘要、执行配置以及输入依赖。生产读取与测试的完整变换模式共用下列实现。
+[Compiler](../src/SharpJs.Compiler/SharpJs.Compiler.csproj) 使用固定版本的直接包引用。[CLI](../tests/SharpJs.Cli/SharpJs.Cli.csproj) 通过项目引用获得依赖。增量缓存键包含编译器和引擎文件摘要、执行配置以及输入依赖。生产读取与测试的完整变换模式共用下列实现。
 
 | 实现 | 职责与边界 |
 |---|---|

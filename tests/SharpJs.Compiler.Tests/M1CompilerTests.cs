@@ -17,12 +17,12 @@ public sealed class M1CompilerTests
     [InlineData("default", "$default")]
     [InlineData("class", "$class")]
     [InlineData("arguments", "$arguments")]
-    [InlineData("__set_Counter", "$__set_Counter")]
-    [InlineData("$pc", "$$pc")]
-    [InlineData("$type", "$$type")]
+    [InlineData("__set_Counter", "__set_Counter")]
+    [InlineData("$pc", "$pc")]
+    [InlineData("$type", "$type")]
     [InlineData("Foo<T>", "Foo_3CT_3E")]
     [InlineData("A/B", "A_2FB")]
-    public void JsNaming_EscapesReservedWordsPrefixesAndSpecialChars(string raw, string expected)
+    public void JsNaming_EscapesReservedWordsAndSpecialChars(string raw, string expected)
     {
         Assert.Equal(expected, JsNaming.EscapeIdentifier(raw));
     }
@@ -45,11 +45,11 @@ public sealed class M1CompilerTests
         Assert.True(charSpec.NeedsBoundaryWrapper);
 
         var nintSpec = MarshallingTable.For(new TypeInfo("native int", TypeSource.Other));
-        Assert.Equal("bigint", nintSpec.DtsType);
+        Assert.Equal("number", nintSpec.DtsType);
         Assert.Equal(ValueKind.NativeInt, nintSpec.Kind);
 
         var nuintSpec = MarshallingTable.For(new TypeInfo("native uint", TypeSource.Other));
-        Assert.Equal("bigint", nuintSpec.DtsType);
+        Assert.Equal("number", nuintSpec.DtsType);
         Assert.Equal(ValueKind.NativeUInt, nuintSpec.Kind);
 
         var intArray = MarshallingTable.For(new TypeInfo("int32[]", TypeSource.Other, GenericArgs: [new TypeInfo("int32", TypeSource.Other)]));
@@ -84,7 +84,7 @@ public sealed class M1CompilerTests
             ], modulePath: "features/greetings.js");
         });
 
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -104,7 +104,7 @@ public sealed class M1CompilerTests
     }
 
     [Fact]
-    public void Compile_FieldAndMethodWithSameEncodedName_DoesNotEmitInvalidModule()
+    public void Compile_UnicodeFieldAndAsciiMethod_PreserveBothSpellings()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("ConflictingMembers", b =>
@@ -115,12 +115,15 @@ public sealed class M1CompilerTests
                 modulePath: "conflict.js", staticFields: [("λ", b.Metadata.GetOrAddBlob(blob))]);
         });
         var result = SharpJsCompiler.Compile(set);
-        Assert.Empty(result.Files);
-        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.ExportedMethodOverload && d.Message.Contains("_3BB", StringComparison.Ordinal));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "conflict.js").Content;
+        Assert.Contains("export function _3BB()", js);
+        Assert.Contains("export let λ = 0;", js);
+        new Parser().ParseModule(js);
     }
 
     [Fact]
-    public void Compile_ExportedMethodOverload_ReportsSJS0008()
+    public void Compile_ExportedMethodOverload_AllocatesDistinctBindings()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("OverloadMod", b =>
@@ -132,8 +135,21 @@ public sealed class M1CompilerTests
 
         var result = SharpJsCompiler.Compile(set);
 
-        Assert.False(result.Success);
-        Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.ExportedMethodOverload && d.Severity == DiagnosticSeverity.Error);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "dup.js").Content;
+        Assert.Contains("export function Foo(hash, ...args)", js);
+        var module = new Parser().ParseModule(js);
+        var names = module.Body.OfType<Acornima.Ast.ExportNamedDeclaration>()
+            .Select(e => Assert.IsType<Acornima.Ast.FunctionDeclaration>(e.Declaration).Id!.Name)
+            .Where(n => n.StartsWith("Foo$", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(2, names.Length);
+        var dts = Assert.Single(result.Files, f => f.RelativePath == "dup.d.ts").Content;
+        foreach (var name in names)
+        {
+            Assert.Matches(@"^Foo\$[0-9a-f]{16}$", name);
+            Assert.Contains($"export function Foo(hash: \"{name[4..]}\"", dts);
+            Assert.Contains($"export function {name}(", dts);
+        }
     }
 
     [Fact]
@@ -214,7 +230,7 @@ public sealed class M1CompilerTests
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.Diagnostics, static d => d.Id == DiagnosticIds.ExportedGenericMethod && d.Severity == DiagnosticSeverity.Warning);
         Assert.Contains(result.Files, static f => f.RelativePath == "echo.js" && f.Content.Contains("export function Echo(arg0)", StringComparison.Ordinal));
-        Assert.Contains(result.Files, static f => f.RelativePath == "echo.d.ts" && f.Content.Contains("export function Echo<T0>(arg0: T0): T0;", StringComparison.Ordinal));
+        Assert.Contains(result.Files, static f => f.RelativePath == "echo.d.ts" && f.Content.Contains("export function Echo<T>(arg0: T): T;", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -277,10 +293,8 @@ public sealed class M1CompilerTests
         Assert.Equal(first.Files.Select(static f => (f.RelativePath, f.Content)), second.Files.Select(static f => (f.RelativePath, f.Content)));
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Compile_UsesRecoveredBranchesAndRetainsStackWarnings(bool optimize)
+    [Fact]
+    public async Task Compile_UsesRecoveredBranchesAndRetainsStackWarnings()
     {
         using var fixture = new MetadataFixture();
         using var set = fixture.OpenSingle("MergeMod", b =>
@@ -308,7 +322,7 @@ public sealed class M1CompilerTests
             ], modulePath: "branches.mjs", staticFields: [("Count", b.Metadata.GetOrAddBlob(field))]);
         });
 
-        var result = SharpJsCompiler.Compile(set, whitelistOptimizations: optimize);
+        var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.Files, f => f.RelativePath == "branches.d.mts" && f.Content.Contains("Mismatch("));
         var methods = result.MethodTranslations.Where(m => m.Assembly == "MergeMod").ToDictionary(m => m.Token);
@@ -409,7 +423,7 @@ public sealed class M1CompilerTests
         await Execute(result, set, """
             import { NarrowFirst, WideFirst } from "./widths.mjs";
             for (const sum of [NarrowFirst, WideFirst]) {
-                if (sum(true) !== 4294967297n || sum(false) !== 1n) throw new Error("numeric merge");
+                if (sum(true) !== 4294967297 || sum(false) !== 1) throw new Error("numeric merge");
             }
             """);
 
@@ -583,7 +597,7 @@ public sealed class M1CompilerTests
             import { UnsupportedOp } from "./boom.js";
             let error;
             try { UnsupportedOp(); } catch (e) { error = e; }
-            if (error?.$type !== "System.NullReferenceException") throw new Error("missing null check");
+            if (error?.name !== "System.NullReferenceException") throw new Error("missing null check");
             """);
     }
 

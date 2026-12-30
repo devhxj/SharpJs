@@ -79,12 +79,6 @@ public abstract partial class BigInt
 
 public partial class Error
 {
-    [Snippet("((__arg1).$type = __arg2)")]
-    public static extern void SetType(Error error, string typeName);
-
-    [Snippet("((__arg1).$types = __arg2)")]
-    public static extern void SetTypes(Error error, Array<string> types);
-
     [Snippet("((__arg1).cause = __arg2)")]
     public static extern void SetCause(Error error, object? inner);
 }

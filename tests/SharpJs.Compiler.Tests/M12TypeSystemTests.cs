@@ -25,6 +25,8 @@ public sealed class M12TypeSystemTests : TranslationTest
         const string path = "type-scenarios.js";
         var file = Assert.Single(Compiled.Value.Files, f => f.RelativePath == path);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), file.Content);
+        var companion = Assert.Single(Compiled.Value.Files, f => f.RelativePath == "Item.js");
+        AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", "Item.js")), companion.Content);
         // ILSpy 恢复出的常量由 Decimal 声明模块创建。入口不再导入 CIL 中原始的构造器。
         var module = Parse(Compiled.Value, path);
         var declaration = Assert.Single(module.Body.OfType<Acornima.Ast.ImportDeclaration>(),
@@ -100,7 +102,7 @@ public sealed class M12TypeSystemTests : TranslationTest
             Assert.Throws<OverflowException>(() => finite(n));
 
         var directory = Path.GetDirectoryName(path)!;
-        using var set = AssemblySet.Open(path, [directory, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [directory, TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         foreach (var name in new[] { "LdMemberToken", "Ckfinite", "DebugBreak" })
@@ -111,7 +113,7 @@ public sealed class M12TypeSystemTests : TranslationTest
         var token = TestContext.Current.CancellationToken;
         await File.WriteAllTextAsync(file, """
             import { Same, Different, NotSame, SameField, OtherField, DistinctFields, Finite } from "./checks.mjs";
-            const probe = x => { try { return Finite(x); } catch (e) { return e.$type; } };
+            const probe = x => { try { return Finite(x); } catch (e) { return e.name; } };
             process.stdout.write(JSON.stringify([Same(), Different(), NotSame(), SameField(), OtherField(),
                 DistinctFields(), ...[1.25, NaN, Infinity, -Infinity].map(probe)]));
             """, token);

@@ -27,8 +27,9 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
             m.DisplayName.Contains("Entry/N::", StringComparison.Ordinal) &&
             m.DisplayName.Contains("F", StringComparison.Ordinal));
         var types = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
-        Assert.Contains("static F__int32", types, StringComparison.Ordinal);
-        Assert.DoesNotContain("Entry_2FI", types, StringComparison.Ordinal);
+        Assert.Contains("static F(x)", types, StringComparison.Ordinal);
+        Assert.DoesNotContain("class I ", types, StringComparison.Ordinal);
+        Assert.Contains("N.F(", types, StringComparison.Ordinal);
         await Check(result, "4");
     }
 
@@ -104,7 +105,8 @@ public sealed class StaticInterfaceDispatchTests : TranslationTest
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var types = Assert.Single(result.Files, static f => f.RelativePath == "probe.js").Content;
-        Assert.Contains("static F__int32", types, StringComparison.Ordinal);
+        Assert.Contains("static F(x)", types, StringComparison.Ordinal);
+        Assert.Contains("I.F(", types, StringComparison.Ordinal);
         await Check(result, "20");
     }
 

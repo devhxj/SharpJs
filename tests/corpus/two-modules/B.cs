@@ -68,4 +68,14 @@ public static class B
     [Wire("identity")]
     public static T Identity<T>(T value) => value;
     public static string? Cached;
+
+    public static int Quote(int amount) => amount + 3;
+    public static double Quote(double amount) => amount + 0.5;
+    public static long Quote(long amount) => amount * 2;
+    public static int Find(int key) => key + 1;
+    public static double Find(double key) => key / 2;
+    public static string LabelFor(string key) => key + "!";
+    public static char LabelFor(char key) => (char)(key + 1);
+    [Wire("Quote")] public static int Opening = 7;
+    public static int Apply(System.Func<int, int, int> operation, int left, int right) => operation(left, right);
 }

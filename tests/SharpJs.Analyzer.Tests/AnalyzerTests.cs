@@ -129,7 +129,7 @@ public sealed partial class AnalyzerTests
     }
 
     [Fact]
-    public async Task ModuleContract_ExportedGenericAndOverload_ReportsSJS0007AndSJS0008()
+    public async Task ModuleContract_ExportedGenericAndOverload_ReportsOnlyGenericErasure()
     {
         const string source = """
             using SharpJs.Web;
@@ -144,12 +144,12 @@ public sealed partial class AnalyzerTests
             """;
 
         var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
-        Assert.Contains(diagnostics, static d => d.Id == "SJS0007" && d.Severity == DiagnosticSeverity.Warning);
-        Assert.Contains(diagnostics, static d => d.Id == "SJS0008" && d.Severity == DiagnosticSeverity.Error);
+        Assert.Equal("SJS0007", Assert.Single(diagnostics).Id);
+        Assert.Equal(DiagnosticSeverity.Warning, diagnostics[0].Severity);
     }
 
     [Fact]
-    public async Task ModuleContract_EncodedFieldAndMethodCollision_ReportsSJS0008()
+    public async Task ModuleContract_EncodedFieldAndMethodCollision_IsAllocatedByCompiler()
     {
         const string source = """
             using SharpJs.Web;
@@ -160,9 +160,7 @@ public sealed partial class AnalyzerTests
                 public static int _3BB() => 2;
             }
             """;
-        var diagnostic = Assert.Single(await RunAsync(source, new ModuleContractAnalyzer()));
-        Assert.Equal("SJS0008", diagnostic.Id);
-        Assert.Contains("_3BB", diagnostic.GetMessage(), StringComparison.Ordinal);
+        Assert.Empty(await RunAsync(source, new ModuleContractAnalyzer()));
     }
 
     [Fact]
@@ -175,15 +173,14 @@ public sealed partial class AnalyzerTests
             public static class Escaped
             {
                 public static int @default() => 1;
-                public static int Value { get; }
+                [Wire("default")] public static int Value { get; }
+                [Wire("Map")] public static int Cache;
+                [Wire("Map")] public static int Read() => Cache;
                 public static int get_Value(int x) => x;
             }
             """;
         var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
-        var diag = Assert.Single(diagnostics);
-        Assert.Equal("SJS0008", diag.Id);
-        Assert.Equal(DiagnosticSeverity.Error, diag.Severity);
-        Assert.Contains("get_Value", diag.GetMessage(), StringComparison.Ordinal);
+        Assert.Empty(diagnostics);
     }
 
     [Fact]
@@ -195,14 +192,14 @@ public sealed partial class AnalyzerTests
             public static class Numbers
             {
                 public static double Allowed(double x) => System.Math.Acos(x);
-                public static double PrecisionDiscard(double x) => System.Math.Acosh(x);
-                public static double PrecisionDiscard2(double x) => System.Math.Atanh(x);
+                public static double InverseCosh(double x) => System.Math.Acosh(x);
+                public static double InverseTanh(double x) => System.Math.Atanh(x);
                 public static string Check(string text) => string.IsInterned(text);
             }
             public static class Other
             {
-                public static double PrecisionDiscard() => System.Math.Acosh(2.0);
-                public static double PrecisionDiscard2() => System.Math.Atanh(0.5);
+                public static double InverseCosh() => System.Math.Acosh(2.0);
+                public static double InverseTanh() => System.Math.Atanh(0.5);
                 public static string Reject() => string.IsInterned("sample");
                 public static void Output() => System.Console.WriteLine("text");
             }
@@ -308,10 +305,9 @@ public sealed partial class AnalyzerTests
             }
             """;
         var diagnostics = await AnalyzeAsync(assemblyName, source, BaseReferences, new ModuleContractAnalyzer(), new ContractAttributeAnalyzer());
-        Assert.Contains("readText", Assert.Single(diagnostics, d => d.Id == "SJS0008").GetMessage());
         Assert.Single(diagnostics, d => d.Id == "SJS0014");
         Assert.Single(diagnostics, d => d.Id == "SJS0015");
-        Assert.Equal(3, diagnostics.Length);
+        Assert.Equal(2, diagnostics.Length);
     }
 
     [Fact]
@@ -319,7 +315,9 @@ public sealed partial class AnalyzerTests
     {
         var web = typeof(ChunkAttribute).Assembly;
         var exported = web.GetExportedTypes();
-        Assert.Equal([typeof(ChunkAttribute), typeof(PackAttribute), typeof(RealmAttribute), typeof(SnippetAttribute),
+        Assert.Contains(typeof(IShapeObject), exported);
+        Assert.Empty(typeof(IShapeObject).GetMembers());
+        Assert.Equal([typeof(ChunkAttribute), typeof(PackAttribute), typeof(RealmAttribute), typeof(ShapeAttribute), typeof(SnippetAttribute),
                 typeof(SpreadAttribute), typeof(StringAttribute), typeof(WireAttribute)],
             exported.Where(t => typeof(Attribute).IsAssignableFrom(t)).OrderBy(t => t.Name, StringComparer.Ordinal));
         Assert.DoesNotContain(exported, t => t.Name is "BindingOp" or "Op" or "RuntimeOp" or "JazorAttribute" or

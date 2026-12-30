@@ -35,7 +35,7 @@ public sealed class M12ModuleLinkTests
         Assert.Empty(Link("import {value as name} from './a.js'; import other from 'external';", barrel));
 
     private static ModuleDocument Document(string path, string source) =>
-        new(path, new Parser().ParseModule(source), false, null, null);
+        new(path, new Parser().ParseModule(source), false, null);
 
     [Fact]
     public void ExportSpecifierCannotReplaceAPrunedImplementation()
@@ -96,6 +96,25 @@ public sealed class M12ModuleLinkTests
         Assert.Equal(["./init.js", "./effect.js"], documents.SelectMany(d => d.Program.Body.OfType<ImportDeclaration>())
             .Where(i => i.Specifiers.Count == 0).Select(i => i.Source.Value));
         Assert.IsType<NonSpecialExpressionStatement>(Assert.Single(documents[^1].Program.Body));
+    }
+
+    [Theory]
+    [InlineData("static read() { return 1; }", false)]
+    [InlineData("static value = 1;", false)]
+    [InlineData("static value = log();", true)]
+    [InlineData("static { log(); }", true)]
+    [InlineData("[log()]() {}", true)]
+    public void ClassEvaluationControlsTransitiveSideEffectImports(string member, bool keep)
+    {
+        List<ModuleDocument> documents = [
+            Document("main.js", "import { unused } from './bridge.js'; export function Run() { return 1; }"),
+            Document("bridge.js", "import { Api } from './api.js'; export function unused() { return Api; }"),
+            Document("api.js", $"export class Api {{ {member} }}")
+        ];
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "main.js" });
+        var imports = documents[0].Program.Body.OfType<ImportDeclaration>();
+        if (keep) Assert.Empty(Assert.Single(imports).Specifiers);
+        else Assert.Empty(imports);
     }
 
     private static List<Diagnostic> Link(string entry, string barrel)

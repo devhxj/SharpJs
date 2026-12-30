@@ -487,7 +487,8 @@ public static partial class Global
         /// This exists because C# cannot naturally skip the leading locale argument in method calls.
         /// C# 便利重载，用于仅传 Collator 选项并省略前置 locales 参数。
         /// </summary>
-        [Wire("this.localeCompare")]
+        [Snippet("__arg1.localeCompare(__arg2, void 0, __arg3)")]
+    [Wire("this.localeCompare")]
         public extern Number LocaleCompare(string compareString, Intl.CollatorOptions options);
 
         /// <summary>

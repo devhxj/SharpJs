@@ -4,12 +4,24 @@ using Acornima.Ast;
 
 namespace SharpJs.Compiler.Bindings;
 
+/// <summary>只标记由宿主路径、编译器操作或模板自由变量产生的全局引用。业务绑定即使同名也没有标记。</summary>
+internal static class JsGlobal
+{
+    private static readonly object Marker = new();
+    internal static Identifier Mark(Identifier name)
+    {
+        name.UserData = Marker;
+        return name;
+    }
+
+    internal static bool IsReference(Identifier name) => name.UserData == Marker;
+}
+
 /// <summary>Shared by the metadata compiler and the source analyzer. No Roslyn or assembly state.</summary>
 internal sealed class InlineTemplate(Expression root)
 {
     private const string ArgumentPrefix = "__arg";
     private const string FirstArgument = ArgumentPrefix + "1";
-    private const string SecondArgument = ArgumentPrefix + "2";
     private readonly Dictionary<Identifier, int> _references = new();
     private bool _capture;
     private bool _conditional;
@@ -25,7 +37,23 @@ internal sealed class InlineTemplate(Expression root)
         template = null!;
         try
         {
-            var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
+            var scopes = new Dictionary<Node, HashSet<string>>();
+            var parser = new Parser(new ParserOptions
+            {
+                EcmaVersion = EcmaVersion.ES2022,
+                // 按解析器已处理提升和解构的声明表读取作用域。模板闭包里的 Math 参数不能当作全局 Math。
+                OnNode = (Node node, in OnNodeContext context) =>
+                {
+                    if (!context.HasScope) return;
+                    var names = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var id in context.Scope.VarVariables) names.Add(id.Name);
+                    foreach (var id in context.Scope.LexicalVariables) names.Add(id.Name);
+                    foreach (var id in context.Scope.Functions) names.Add(id.Name);
+                    if (node is IFunction { Id: { } function }) names.Add(function.Name);
+                    if (node is IClass { Id: { } type }) names.Add(type.Name);
+                    if (names.Count != 0) scopes[node] = names;
+                }
+            });
             var expression = parser.ParseExpression(source, null, true);
             if (alias)
             {
@@ -38,7 +66,7 @@ internal sealed class InlineTemplate(Expression root)
                 expression = new CallExpression(expression, NodeList.From(args), optional: false);
             }
             template = new InlineTemplate(expression);
-            error = template.Analyze(expression, argumentCount) ?? string.Empty;
+            error = template.Analyze(expression, argumentCount, scopes) ?? string.Empty;
             return error.Length == 0;
         }
         catch (ParseErrorException exception)
@@ -48,19 +76,30 @@ internal sealed class InlineTemplate(Expression root)
         }
     }
 
-    private string? Analyze(Node node, int count)
+    private sealed class Locals(HashSet<string> names, Locals? parent)
     {
-        var pending = new Stack<(Node, bool)>();
-        pending.Push((node, false));
+        public bool Contains(string name) => names.Contains(name) || parent?.Contains(name) == true;
+    }
+
+    private string? Analyze(Node node, int count, Dictionary<Node, HashSet<string>> scopes)
+    {
+        var pending = new Stack<(Node, bool, Locals?)>();
+        pending.Push((node, false, null));
         while (pending.Count > 0)
         {
-            var (current, nested) = pending.Pop();
+            var (current, nested, outer) = pending.Pop();
+            var locals = scopes.TryGetValue(current, out var names) ? new Locals(names, outer) : outer;
             if (!nested && current is AwaitExpression)
                 return "内联表达式不能在同步方法中使用 await";
-            if (current is Identifier id && id.Name.StartsWith(ArgumentPrefix, StringComparison.Ordinal))
+            if (current is Identifier id)
             {
-                var digits = id.Name.Substring(ArgumentPrefix.Length);
-                if (digits.Length == 0 || digits.Any(static c => c < '0' || c > '9')) continue;
+                var digits = id.Name.StartsWith(ArgumentPrefix, StringComparison.Ordinal)
+                    ? id.Name.Substring(ArgumentPrefix.Length) : "";
+                if (digits.Length == 0 || digits.Any(static c => c < '0' || c > '9'))
+                {
+                    if (locals?.Contains(id.Name) != true) JsGlobal.Mark(id);
+                    continue;
+                }
                 if (digits[0] == '0' || !int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > count)
                     return $"占位符 {id.Name} 无效，实参数量为 {count}，编号从 1 开始";
                 _references[id] = n - 1;
@@ -84,7 +123,8 @@ internal sealed class InlineTemplate(Expression root)
                     current is Property { Computed: false, Shorthand: false } property && child == property.Key ||
                     current is ClassProperty { Computed: false } field && child == field.Key)
                     continue;
-                pending.Push((child, nested || current is ArrowFunctionExpression or FunctionExpression));
+                var outside = current is SwitchStatement statement && child == statement.Discriminant;
+                pending.Push((child, nested || current is ArrowFunctionExpression or FunctionExpression, outside ? outer : locals));
             }
         }
         // 第一个实参按原序且无条件读一次时，成员查找不会提前到它之前。
@@ -114,66 +154,42 @@ internal sealed class InlineTemplate(Expression root)
         }
     }
 
-    // Match the parsed operand tree, including null handling and order.
-    internal bool MatchesIntegerSelection(bool greater) => root is ConditionalExpression
+    /// <summary>只用于源码中固定的编译器协议，错误表示内部契约本身无效。</summary>
+    internal static InlineTemplate Required(string expression, int arity) =>
+        TryParse(expression, arity, out var template, out var error) ? template : throw new InvalidDataException(error);
+
+    /// <summary>在已知无绑定的表达式子集上比较语法。括号和排版可变，运算符、访问模式和实参顺序必须一致。</summary>
+    /// <remarks>只接受已逐项比较语义字段的节点。遇到新的操作保留原调用，不能仅凭相同子节点推断等价。</remarks>
+    internal bool SameOperation(InlineTemplate other) => Same(root, other.Root);
+
+    private Expression Root => root;
+
+    private static bool Same(Node left, Node right)
     {
-        Test: BinaryExpression { Left: Identifier { Name: FirstArgument }, Right: Identifier { Name: SecondArgument } } test,
-        Consequent: Identifier { Name: FirstArgument },
-        Alternate: Identifier { Name: SecondArgument }
-    } && test.Operator == (greater ? Operator.GreaterThanOrEqual : Operator.LessThanOrEqual);
+        if (left.Type != right.Type) return false;
+        return (left, right) switch
+        {
+            (Identifier a, Identifier b) => a.Name == b.Name,
+            (NumericLiteral a, NumericLiteral b) => a.Value == b.Value,
+            (StringLiteral a, StringLiteral b) => a.Value == b.Value,
+            (NullLiteral, NullLiteral) => true,
+            (BinaryExpression a, BinaryExpression b) =>
+                a.Operator == b.Operator && Same(a.Left, b.Left) && Same(a.Right, b.Right),
+            (MemberExpression a, MemberExpression b) =>
+                a.Computed == b.Computed && a.Optional == b.Optional && Same(a.Object, b.Object) && Same(a.Property, b.Property),
+            (CallExpression a, CallExpression b) =>
+                a.Optional == b.Optional && Same(a.Callee, b.Callee) && SameArguments(a, b),
+            _ => false
+        };
 
-    internal bool IsNumberNaN => root is CallExpression { Optional: false,
-        Callee: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: "Number" },
-            Property: Identifier { Name: "isNaN" } }, Arguments.Count: 1 } call &&
-        call.Arguments[0] is Identifier { Name: FirstArgument };
-
-    internal bool MatchesInfinity(bool negative) => root is BinaryExpression
-        { Operator: Operator.StrictEquality, Left: Identifier { Name: FirstArgument } } comparison &&
-        (negative ? comparison.Right is UnaryExpression { Operator: Operator.UnaryNegation, Argument: Identifier { Name: "Infinity" } }
-                  : comparison.Right is Identifier { Name: "Infinity" });
-
-    /// <summary>核实实例模板按原序读取每个显式形参一次。接收者和附加常量的消去由调用方证明。</summary>
-    internal InlineTemplate? ScalarComparison(bool hash)
-    {
-        if (root is not BinaryExpression { Left: Identifier { Name: SecondArgument } } binary ||
-            (hash ? binary is not { Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 } }
-                  : binary is not { Operator: Operator.StrictEquality, Right: Identifier { Name: "__arg3" } }))
-            return null;
-        // 重建占位符编号，保持通用模板的求值与捕获约定。不要把已删去的工厂藏到未使用的实参中。
-        var expression = new NonLogicalBinaryExpression(binary.Operator, Placeholder(1), hash ? binary.Right : Placeholder(2));
-        var projected = new InlineTemplate(expression);
-        return projected.Analyze(expression, hash ? 1 : 2) == null ? projected : null;
+        static bool SameArguments(CallExpression a, CallExpression b)
+        {
+            if (a.Arguments.Count != b.Arguments.Count) return false;
+            for (var i = 0; i < a.Arguments.Count; i++)
+                if (!Same(a.Arguments[i], b.Arguments[i])) return false;
+            return true;
+        }
     }
-
-    internal bool IsStringLength => root is BinaryExpression
-    {
-        Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
-        Left: MemberExpression { Computed: false, Optional: false, Object: Identifier { Name: FirstArgument },
-            Property: Identifier { Name: "length" } }
-    };
-
-    internal bool IsCharCodeAt => root is BinaryExpression
-    {
-        Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 },
-        Left: CallExpression { Optional: false, Callee: MemberExpression { Computed: false, Optional: false,
-            Object: Identifier { Name: FirstArgument }, Property: Identifier { Name: "charCodeAt" } },
-            Arguments.Count: 1 } call
-    } && call.Arguments[0] is BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: SecondArgument },
-        Right: NumericLiteral { Value: 0 } };
-
-    internal bool IsOrdinalStringEquality => root is BinaryExpression
-    {
-        Operator: Operator.StrictEquality,
-        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: FirstArgument }, Right: NullLiteral },
-        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: SecondArgument }, Right: NullLiteral }
-    };
-
-    internal bool IsStringConcat => root is BinaryExpression
-    {
-        Operator: Operator.Addition,
-        Left: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: FirstArgument }, Right: StringLiteral { Value: "" } },
-        Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier { Name: SecondArgument }, Right: StringLiteral { Value: "" } }
-    };
 
     // Closure/writable templates already use an eager arrow invocation.
     // For a direct binary operation JS evaluates both operands left-to-right

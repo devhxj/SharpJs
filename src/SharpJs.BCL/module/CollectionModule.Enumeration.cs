@@ -5,10 +5,13 @@ namespace SharpJs.BCL;
 
 internal static partial class CollectionModule
 {
+    /// <summary>单选择器 SelectMany 允许子游标释放失败后再次释放外层游标。</summary>
+    internal static bool CanResumeDispose(object? source) => JsRuntime.Equal(CarrierKind(source), EnumerableModule.NestedQuery);
+
     internal static bool IsFunction(object? value) => JsRuntime.StrictEquals(JsRuntime.TypeOf(value), "function");
 
     /// <summary>擦除泛型后的读取采用 ldelem 的栈表示，保留原始无符号数组和底层存储。</summary>
-    /// <remarks>Uint32Array 和 BigUint64Array 的 JS 迭代值为正，CIL 的 i4、i8 却会将同一位模式读成负值。
+    /// <remarks>Uint32Array 的 JS 迭代值为正，CIL 的 i4 却会将同一位模式读成负值。
     /// 即使高位为 1，来自迭代器、索引读取和常量的键也应落在同一桶。较窄的无符号类型仍须零扩展。</remarks>
     internal static object? ManagedElements(object? source)
     {
@@ -16,8 +19,6 @@ internal static partial class CollectionModule
         var constructor = JsRuntime.Get(source, "constructor");
         if (JsRuntime.StrictEquals(constructor, JsRuntime.Uint32View()))
             return JsRuntime.View(JsRuntime.Int32View(), source, 0, JsRuntime.Length(source));
-        if (JsRuntime.StrictEquals(constructor, JsRuntime.BigUint64View()))
-            return JsRuntime.View(JsRuntime.BigInt64View(), source, 0, JsRuntime.Length(source));
         return source;
     }
 
@@ -29,15 +30,19 @@ internal static partial class CollectionModule
         // Symbol.iterator 可以是有副作用的 getter。只取一次方法，调用时保留原接收者。
         var factory = JsRuntime.IteratorFactory(source);
         if (!IsFunction(factory) && JsRuntime.HasNext(source)) return source;
-        return JsRuntime.Apply0(factory, source);
+        var cursor = JsRuntime.Apply0(factory, source);
+        return IteratorState(source) is { } state && JsRuntime.Get(state, "$adapt") is { } adapt
+            ? JsRuntime.Invoke1(adapt, cursor) : cursor;
     }
 
     /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
     /// <remarks>只读视图共享底层集合的版本，但仍按视图的闭合元素类型装箱。数组没有版本。</remarks>
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Stack`1/Enumerator<T> System.Collections.Generic.Stack<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Queue`1/Enumerator<T> System.Collections.Generic.Queue<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.List`1/Enumerator<T> System.Collections.Generic.List<T>::GetEnumerator()", DifferentialCase = "language:collections/ListForeach.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()", DifferentialCase = "language:collections/DictionaryForeach.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.HashSet`1/Enumerator<T> System.Collections.Generic.HashSet<T>::GetEnumerator()", DifferentialCase = "language:collections/CustomComparers.cs")]
-    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.ObjectModel.ReadOnlyCollection<T>/Enumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()", DifferentialCase = "Interfaces.ReadOnlyCollectionMembers")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()", DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
     // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()", DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
@@ -53,18 +58,18 @@ internal static partial class CollectionModule
         var types = new Array<string>();
         types.Push("System.Collections.IEnumerator");
         if (!IsArrayCarrier(source)) types.Push("System.IDisposable");
-        JsRuntime.Set(enumerator, "$types", types);
+        MetadataModule.Define(enumerator).Types = types;
         var storage = UnwrapView(source);
         JsRuntime.Set(enumerator, "$source", storage);
-        // 宿主迭代器只承诺标准协议。类型和版本只从自举登记的载体取得，数组则只取自有数据属性。
+        // 宿主迭代器只承诺标准协议。闭合元素类型和版本从私有登记表读取。
         if (CarrierKind(source) != null)
         {
-            JsRuntime.Set(enumerator, "$elementBox", JsRuntime.Get(source, "$elementBox"));
+            MetadataModule.Define(enumerator).ElementBox = MetadataModule.Read(source).ElementBox;
             if (CarrierKind(storage) != null)
-                JsRuntime.Set(enumerator, JsRuntime.CollectionVersion, JsRuntime.Get(storage, JsRuntime.CollectionVersion));
+                CaptureVersion(enumerator, storage);
         }
         else if (IsSequenceCarrier(source))
-            JsRuntime.Set(enumerator, "$elementBox", JsRuntime.OwnData(source, "$elementBox"));
+            MetadataModule.Define(enumerator).ElementBox = MetadataModule.Read(source).ElementBox;
         JsRuntime.Set(enumerator, "$current", JsRuntime.Undefined());
         JsRuntime.SetBoolean(enumerator, "$valid", false);
         return enumerator;
@@ -74,14 +79,42 @@ internal static partial class CollectionModule
     /// <remarks>JS 的 done 结果没有末元素。Roslyn 生成的 Current 在首次推进前为 default，
     /// 正常结束和释放后仍为上一次 yield 的值。普通集合的非泛型 Current 则需要有效性检查。</remarks>
     [Jazor(Op.Import, RuntimeOp.IteratorCursor)]
-    public static object IteratorCursor(object value, bool reusable, string? interfaces, object? box, object? initial)
+    public static unsafe object IteratorCursor(object value, bool reusable, string? interfaces, object? box,
+        object? initial, object? restore = null)
     {
         var layout = JsRuntime.NewObject();
-        JsRuntime.Set(layout, "$elementBox", box);
+        if (JsRuntime.IsNotNullish(restore))
+            JsRuntime.Set(layout, "$adapt", JsRuntime.BindReceiver(JsRuntime.Function(&ManagedCursor), restore));
+        MetadataModule.Define(layout).ElementBox = box;
         JsRuntime.Set(layout, "$initial", initial);
-        if (interfaces != null) JsRuntime.Set(layout, "$types", JsRuntime.SplitTags(interfaces));
-        return RegisterCursor(value, layout, reusable);
+        if (interfaces != null) MetadataModule.Define(layout).Types = JsRuntime.SplitTags(interfaces);
+        var result = RegisterCursor(value, layout, reusable);
+        if (!reusable && JsRuntime.IsNotNullish(restore))
+            JsRuntime.Set(IteratorState(value), "$cursor", ManagedCursor(restore, value));
+        return result;
     }
+
+    /// <summary>只对编译器生成的游标解码。JS 与托管观察者始终推进同一个 generator。</summary>
+    /// <remarks>转发 return 以运行 finally。不能使用 Array.from 或预读下一项，序列可能无限或有副作用。</remarks>
+    private static unsafe object ManagedCursor(object? restore, object? cursor)
+    {
+        var view = JsRuntime.NewObject();
+        JsRuntime.Set(view, "$restore", restore);
+        JsRuntime.Set(view, "$cursor", cursor);
+        JsRuntime.Set(view, "next", JsRuntime.BindReceiver(JsRuntime.Function(&NextManaged), view));
+        JsRuntime.Set(view, "return", JsRuntime.BindReceiver(JsRuntime.Function(&ReturnManaged), cursor));
+        return view;
+    }
+
+    private static object NextManaged(object? view)
+    {
+        var step = JsRuntime.Next(JsRuntime.Get(view, "$cursor"));
+        if (!JsRuntime.GetBoolean(step, "done"))
+            JsRuntime.Set(step, "value", JsRuntime.Invoke1(JsRuntime.Get(view, "$restore"), JsRuntime.Get(step, "value")));
+        return step;
+    }
+
+    private static object? ReturnManaged(object? cursor) => JsRuntime.InvokeMethod0(cursor, "return");
 
     private static WeakMap<object, object>? _iterators;
 
@@ -92,14 +125,16 @@ internal static partial class CollectionModule
     {
         var state = JsRuntime.NewObject();
         JsRuntime.Set(state, "$source", layout);
-        JsRuntime.Set(state, "$elementBox", JsRuntime.Get(layout, "$elementBox"));
+        MetadataModule.Define(state).ElementBox = MetadataModule.Read(layout).ElementBox;
+        var adapt = JsRuntime.Get(layout, "$adapt");
+        JsRuntime.Set(state, "$adapt", adapt);
         JsRuntime.Set(state, "$cursor", available ? null : value);
         JsRuntime.SetBoolean(state, "$available", available);
         // 只有托管生成器需要复用序列身份。普通集合调用 GetEnumerator 不应引入生成器的注册和工厂。
         JsRuntime.Set(state, "$open", JsRuntime.Function(&OpenIteratorCursor));
         JsRuntime.Set(state, "$current", JsRuntime.Get(layout, "$initial"));
         JsRuntime.SetBoolean(state, "$valid", true);
-        if (JsRuntime.Get(layout, "$types") is { } types) JsRuntime.Set(value, "$types", types);
+        if (MetadataModule.Read(layout).Types is { } types) MetadataModule.Define(value).Types = types;
         JsRuntime.SetIdentity(_iterators ??= new WeakMap<object, object>(), value, state);
         return value;
     }
@@ -117,7 +152,8 @@ internal static partial class CollectionModule
 
     private static object CursorState(object? enumerator)
     {
-        var value = RuntimeModule.Deref(enumerator);
+        // 经 IEnumerator 接口传递的值类型游标保存在箱内，推进同一个箱必须修改同一份状态。
+        var value = RuntimeModule.Payload(RuntimeModule.Deref(enumerator));
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
         return IteratorState(value) ?? value!;
     }
@@ -125,7 +161,7 @@ internal static partial class CollectionModule
     private static object? CheckedSource(object cursor)
     {
         var source = JsRuntime.Get(cursor, "$source");
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(cursor, JsRuntime.CollectionVersion))) CheckVersion(cursor, source);
+        CheckVersion(cursor, source);
         return source;
     }
 
@@ -137,7 +173,7 @@ internal static partial class CollectionModule
     {
         var e = CursorState(enumerator);
         var source = CheckedSource(e);
-        if (!IsSequenceCarrier(source) && !IsDictionaryCarrier(source) && !IsSetCarrier(source))
+        if (!IsSequenceCarrier(source) && !IsDictionaryCarrier(source) && !IsSetCarrier(source) && State(source)?.Buffer == null)
             throw new NotSupportedException();
         JsRuntime.Set(e, "$cursor", GetIterator(source));
         JsRuntime.Set(e, "$current", JsRuntime.Undefined());
@@ -188,7 +224,7 @@ internal static partial class CollectionModule
     // 非泛型枚举和 Array.Copy 到引用数组必须使用相同的闭合元素布局。
     internal static object? BoxElement(object? source, object? value)
     {
-        var box = JsRuntime.Get(source, "$elementBox");
+        var box = MetadataModule.Read(source).ElementBox;
         if (JsRuntime.IsNullish(box) || JsRuntime.IsNullish(value)) return value;
         return RuntimeModule.IsString(box) ? RuntimeModule.Box(JsRuntime.ObjectText(box), value, true) : EnumModule.BoxEnum(value, box!);
     }
@@ -207,7 +243,7 @@ internal static partial class CollectionModule
         {
             // SelectMany 子游标抛错时，外层资源仍归此游标所有。只检查自举创建的组合查询，
             // 避免在宿主迭代器上执行同名 getter。
-            if (JsRuntime.Equal(CarrierKind(JsRuntime.Get(e, "$source")), EnumerableModule.NestedQuery) &&
+            if (CanResumeDispose(JsRuntime.Get(e, "$source")) &&
                 JsRuntime.IsNotNullish(JsRuntime.Get(cursor, "inner"))) JsRuntime.Set(e, "$cursor", cursor);
         }
     }

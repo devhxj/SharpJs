@@ -45,7 +45,9 @@ public sealed class ScenarioTests
         var file = Cases[project];
         Assert.Equal(id, file.Steps[index].ScenarioId);
         var lines = await Results[project].Value;
-        Assert.Equal(lines.CoreClr[index], lines.SharpJs[index]);
+        var step = file.Steps[index];
+        Assert.True(step.Matches(index, lines.CoreClr[index], lines.SharpJs[index]),
+            $"{id} CoreCLR {lines.CoreClr[index]} JS {lines.SharpJs[index]} {step.Number}");
     }
 
     private static Observations Execute(CaseFile file)

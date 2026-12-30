@@ -2,9 +2,9 @@
 
 本文落实 [GOAL.md](../GOAL.md) 的 D6、D8 和 §5.4、§8–§10，供编译器、绑定、运行时与分析器共同使用。
 
-**先有完整的 ILAst 翻译，再在同一棵树上做可选的白名单优化，最后统一生成 ESTree。** 有可编译的托管体也可以主动选择更清晰或更高效的等价改写。固定实现程序集、必要适配与显式限制后，移除全部优化行，能编译的程序仍须能编译，原有语义错误仍须被诊断。
+**编译器先完成通用 ILAst 翻译，再在同一棵树上执行白名单优化，最后统一生成 ESTree。** 白名单优化是固定阶段。每次编译都核对实际调用，只有语义证明成立的候选才会替换原节点。
 
-内部模块的[声明与生成](WHITELIST-DESIGN.md)同时服务于基础语义和可选优化，二者分开消费。优化开关只影响后者。已验证的替换包括 `Math.Min/Max` 的有符号 32 位及 64 位重载，还有浮点 NaN、正负无穷判断。当前待验证的问题见[路线图](../ROADMAP.md#当前推进)。
+白名单内容在编译器外部的 [SharpJs.BCL 模块](../src/SharpJs.BCL/module/)中维护。[生成器](WHITELIST-DESIGN.md)将基础实现、显式限制和优化索引分开输出。维护者可以逐步补充新重载，优化已有托管体的调用，改善 JS 性能和可读性。目标未登记、被排除或不能证明等价时，原调用继续走统一发射路径。当前待验证的问题见[路线图](../ROADMAP.md#当前推进)。
 
 ## 一条翻译管线
 
@@ -15,7 +15,7 @@ ILSpy ILFunction 与按 IL 位置关联的 BoundMethod
   ↓ ILAstTranslation
 SharpJs ILAst（StructuredMethodIr，保留类型、求值顺序和来源）
   ↓ 通用结构化变换
-  ↓ 可选的白名单优化（匹配调用节点 → 安全时改写该节点）
+  ↓ 白名单优化（匹配调用节点 → 安全时改写该节点）
   ↓ 按改写后的树收集发射依赖
 Acornima ESTree → EstreeOptimizer → ES2022 模块
 ```
@@ -30,7 +30,7 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 | ILAst 优化 | 通用变换后，在结构化节点上按需应用白名单规则，保留原调用的类型、语义和来源 | [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) |
 | 发射 | 统一消费最终 IR，构造 Acornima ESTree，清理冗余 JS 并输出模块 | [Emit](../src/SharpJs.Compiler/Emit/)、[EstreeOptimizer](../src/SharpJs.Compiler/Emit/Output/EstreeOptimizer.cs) |
 
-构建时可以生成索引。编译时，**只有拿到已关联语义的 ILAst 节点才能查询和应用可选优化**。禁止在可达性、验证或分析器中根据优化表提前改写调用、截断方法体或决定支持范围。禁止开辟绕过 ILAst 的白名单直出 JS 路径。发射器只消费最终节点，无需再次查表。
+构建时生成优化索引。编译时，**只有拿到已关联语义的 ILAst 节点才能查询和应用白名单优化**。禁止在可达性、验证或分析器中根据优化表提前改写调用、截断方法体或决定支持范围。禁止开辟绕过 ILAst 的白名单直出 JS 路径。发射器只消费最终节点，无需再次查表。
 
 ## IL 读取与验证
 
@@ -48,7 +48,7 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 翻译接管已登记的方法树和绑定，消费后不能隐式重读。脱离编译会话的格式化预览单独创建树。引用程序集可以共享 ILSpy 类型系统，但字段令牌只在定义它的映像中有效。跨映像的字段地址和令牌保留原始访问，避免 ILSpy 用主映像展开引用程序集的 RVA 数据。读取长度统一取自托管布局，既支持原语也支持显式布局。主映像仍可恢复 UTF-8 字面量。
 
-`System.Reflection.Metadata` 提供 PE、元数据、签名及异常表。折叠后的节点可能对应多条指令，依赖、禁项和诊断仍要能定位到原始站点。[IlMethodBody](../src/SharpJs.Compiler/Il/IlMethodBody.cs) 在 ILSpy 给出的块范围内用 `ILParser` 读取操作码、变量索引和跳转目标，保留常量原始位和元数据句柄。[CLI 的 `il` 命令](../src/SharpJs.Cli/InspectionCommands.cs)和独立对照读取完整方法体。
+`System.Reflection.Metadata` 提供 PE、元数据、签名及异常表。折叠后的节点可能对应多条指令，依赖、禁项和诊断仍要能定位到原始站点。[IlMethodBody](../src/SharpJs.Compiler/Il/IlMethodBody.cs) 在 ILSpy 给出的块范围内用 `ILParser` 读取操作码、变量索引和跳转目标，保留常量原始位和元数据句柄。[测试工具的 `il` 命令](../tests/SharpJs.Cli/InspectionCommands.cs)和独立对照读取完整方法体。
 
 自定义特性由 SRM 的 `CustomAttribute.DecodeValue` 解析。[AttributeTypes](../src/SharpJs.Compiler/Metadata/AttributeDecoder.cs) 保留类型所属映像，按枚举定义读取实际宽度。自举声明与[状态机声明](../src/SharpJs.Compiler/Metadata/StateMachineDeclaration.cs)共用这一解析方式。采用 ILSpy 恢复的状态机前，还要核对 `MoveNext` 所属映像和嵌套类型。
 
@@ -78,35 +78,35 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 [绑定层](../src/SharpJs.Compiler/Ir/Binding/BoundInvocation.cs)沿用直接调用的操作数投影，把复制、拆箱和默认值构造保留在委托体内。外层优化不能把这些操作提前到创建委托时执行。调用体决定导入、运行时辅助函数和实际模块方法身份。模块内联与状态机恢复通过程序集和方法定义识别取址，同名导入不影响其他方法。发射器不得按方法指针另选 JS 目标。
 
-检查最后一次引用时，`obj.select` 的属性名不能保留局部导入 `select`，而 `obj[select]` 和 `{ select }` 都会读取它。对每个来源核对全部导入和本地别名，再沿静态链接从入口确定存活模块。只有入口附带声明文件。CLI 发布与增量跳过共用[产物清单](../GOAL.md#9-sdk-集成与诊断)。验收时在同一目录交替发射不同入口和映射配置，核对磁盘上的编译产物与新的编译结果一致，并验证用户文件和编译失败前的产物均保留。
+检查最后一次引用时，`obj.select` 的属性名不能保留局部导入 `select`，而 `obj[select]` 和 `{ select }` 都会读取它。对每个来源核对全部导入和本地别名，再沿静态链接从入口确定存活模块。只有入口附带声明文件。SDK 发布与增量跳过共用[产物清单](../GOAL.md#9-sdk-集成与诊断)。验收时在同一目录交替发射不同入口和映射配置，核对磁盘上的编译产物与新的编译结果一致，并验证用户文件和编译失败前的产物均保留。
 
-例如，`Math.Max(NextA(), NextB())` 先形成带有两个实参的调用节点。若通用内联已经产生理想的比较表达式，无需再匹配。若调用仍在，替换为条件表达式前必须保证 `NextA()` 和 `NextB()` 按顺序各求值一次，必要时保留临时变量。直接复制实参到条件和结果分支会重复调用其中一个方法。关闭白名单优化时，原节点照常进入同一个 ESTree 发射器。
+例如，`Math.Max(NextA(), NextB())` 先形成带有两个实参的调用节点。若通用内联已经产生理想的比较表达式，无需再匹配。若调用仍在，替换为条件表达式前必须保证 `NextA()` 和 `NextB()` 按顺序各求值一次，必要时保留临时变量。直接复制实参到条件和结果分支会重复调用其中一个方法。实参无法安全复用时保留原调用。
 
 ## 优化和诊断的边界
 
-同一份内部声明在构建期按职责分流。基础表保存实现和显式禁项，供可达性、验证和分派共用。生成器单独写出 `Optimize` 候选和 `Discard` 排除项。分析器不接收这些数据。编译时关闭优化便不加载优化索引。维护工具可以读取排除说明，并同时展示仍然有效的基础实现。
+同一份内部声明在构建期按职责分流。基础表保存实现和显式禁项，供可达性、验证和分派共用。生成器单独写出 `Optimize` 候选和 `Discard` 排除项。分析器不接收这些数据。编译时由结构化方法管线统一执行优化。维护工具可以读取排除说明，并同时展示仍然有效的基础实现。
 
 只有白名单专用优化需要声明 `Optimize` 并提供逐重载的差分证据。通用 ILAst 变换不需要这类声明。仅有 `Inline` 表达式、`Alias` 名称或自举导出名都不会产生候选。匹配时按转发后的程序集和闭合签名检查排除项，精确排除和开放模板排除均优先于候选。自举调用还要核实实现映像、方法令牌及声明签名，避免覆盖实现或共用方法时串用候选。
 
 | 情况 | 目标行为 | 阻断诊断 |
 | --- | --- | --- |
-| 未查到优化、关闭优化或候选不适用 | 继续通用 CIL 翻译或使用必要适配 | 无 |
+| 未查到声明或候选不适用 | 继续通用 CIL 翻译或使用必要适配 | 无 |
 | `Op.Discard` | 放弃该替换，保留基础实现。精确排除的替换不能经更宽的模板重新选中 | 无 |
-| 可选优化命中 | 验证适用范围，选取有证据的等价实现 | 无 |
+| 白名单优化命中 | 验证适用范围，选取有证据的等价实现 | 无 |
 | `Op.Reject` | 以明确的目标身份、适用范围和非空 `Note` 声明显式禁用，生成独立诊断规则 | 确认命中时报告 `SJS0009` 和原因 |
 | 可达操作没有安全实现 | 定位实际失效的成员和 IL 位置，例如缺少适配的 `InternalCall` 或 P/Invoke | 编译器按根因诊断，保留 `SJS0004`、`SJS0009`、`SJS0010` 各自职责 |
 
-`Reject` 只用于能单独说明理由的禁项。不得根据未命中、未完成的骨架、暂未验证的替换或方法名自动生成。已确认的禁项不得由可选优化、开放泛型模板、基类查找或通用翻译绕过。分析器仅预检能从源码与契约确定的限制。需要实现 IL、接收者集合或可达性证明的判断留给编译器。
+`Reject` 只用于能单独说明理由的禁项。不得根据未命中、未完成的骨架、暂未验证的替换或方法名自动生成。已确认的禁项不得由白名单优化、开放泛型模板、基类查找或通用翻译绕过。分析器仅预检能从源码与契约确定的限制。需要实现 IL、接收者集合或可达性证明的判断留给编译器。
 
-[现有映射](../src/SharpJs.BCL/module/BclMappings.g.cs)中 `Math.Acosh` 和 `Math.Atanh` 的精度差异只排除相应 JS 替换。若底层实现还依赖无法适配的原语，另按实际原语诊断。`String.IsInterned` 依赖 CLR 驻留池，已声明 `Reject`。
+[现有映射](../src/SharpJs.BCL/module/BclMappings.g.cs)将 `Math.Acosh` 和 `Math.Atanh` 直接映射到原生函数。对 `Acosh(2)` 和 `Atanh(0.5)` 单独检查最后一位舍入差异，另验收负零、无穷和定义域。其余差分仍按各自契约比较。`String.IsInterned` 依赖 CLR 驻留池，已声明 `Reject`。
 
-[内部声明](../src/SharpJs.BCL/Contracts/JazorContract.cs)中的 `Discard` 仅排除可选优化。`Reject` 必须提供非空 `Note`，否则白名单生成失败并报告 `SJS0017`。清单工具对未映射成员生成 `Discard` 骨架。分析器只使用生成索引。业务项目仅引用 `SharpJs.Web`，内部声明和自举模块留在工具侧。测试分别核对[实际编译引用](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)和[内部生成流程](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)。
+[内部声明](../src/SharpJs.BCL/Contracts/JazorContract.cs)中的 `Discard` 仅排除对应重载的改写。`Reject` 必须提供非空 `Note`，否则白名单生成失败并报告 `SJS0017`。清单工具对未映射成员生成 `Discard` 骨架。分析器只使用生成索引。业务项目仅引用 `SharpJs.Web`，内部声明和自举模块留在工具侧。测试分别核对[实际编译引用](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)和[内部生成流程](../tests/SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs)。
 
 ## 框架 IL 的当前边界
 
 [引用解析](../src/SharpJs.Compiler/Metadata/AssemblySet.cs)在加载文件和复用已加载的同名程序集时都核对引用中显式给出的公钥标记。[框架身份](../src/SharpJs.Compiler/Metadata/FrameworkAssembly.Identity.cs)优先使用转发后的真实定义，和分析器共用构建时生成的框架程序集名与公钥标记。只读取声明签名时按引用范围判断，未携带公钥标记的引用仅沿用已知框架名称。框架绑定和编译器合成的语言辅助方法分别判断。内联数组协议在[运行时声明](../src/SharpJs.BCL/module/SpanModule.cs)标记 `CompilerGenerated = true`，匹配时验证合成类型的特性。内部绑定可用 `TargetAssembly` 约束转发后的声明程序集。业务项目中的同名特性不参与规则生成。
 
-[构建目标](../src/SharpJs.Compiler/build/SharpJs.targets)负责传入共享框架目录。直接调用 CLI 时使用 `--framework` 或 `--ref` 提供匹配的实现程序集。库调用方通过 `AssemblySet.Open` 传入依赖目录。[ILSpy](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 和元数据解析使用同一组输入和搜索顺序。ILSpy 构建类型系统时借用的映像不会自动成为编译入口。
+[构建目标](../src/SharpJs.Sdk/build/SharpJs.targets)按项目的框架引用选择实现目录。需要补充实现时，项目使用 `SharpJsReference` 项，测试 CLI 使用 `--ref`。库调用方通过 `AssemblySet.Open` 传入依赖目录。[ILSpy](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyImageResolver.cs) 和元数据解析使用同一组输入和搜索顺序。ILSpy 构建类型系统时借用的映像不会自动成为编译入口。
 
 [FrameworkBodies](../src/SharpJs.Compiler/Reachability/FrameworkBodies.cs) 按映像、方法句柄和闭合实参记录判定。下表解释现有检查为何会挡住某个调用，可针对具体反例改进。
 
@@ -140,19 +140,21 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 [UnsafeModule](../src/SharpJs.BCL/module/UnsafeModule.cs) 限定 `float32` 与 `int32/uint32`、`float64` 与 `int64/uint64` 的双向转换。相同宽度和方向的两个闭合签名共用一个自举方法。模块私有的 `DataView` 使用同一字节序写入和读取，保留符号位、次正规数和无穷。[常量发射](../src/SharpJs.Compiler/Emit/Output/JsEmitter.Estree.cs)保留负零和负 NaN 的负号。JS 的 `Number` 允许引擎归一化 NaN，跨引擎不保证 NaN 的位模式。其他宽度、结构体和引用类型不能从这些声明取得适配。
 
-从上层方法到 `BitConverter` 都须可在普通验证闭包中定位。[同步清单](../scripts/csharp/bcl-mappings.json)选中的浮点判断模板只进入优化索引。[开关对照](../tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)检查两条路径的基础 ILAst 和实际导入。[差分语料](../tests/corpus/bcl-bindings/BclBindings.cs)另外覆盖纯托管的 `IsNormal`、`IsSubnormal` 和 `IsNegative`，它们无需各自登记适配。
+从上层方法到 `BitConverter` 都须可在普通验证闭包中定位。[同步清单](../scripts/csharp/bcl-mappings.json)选中的浮点判断模板只进入优化索引。[管线测试](../tests/SharpJs.Compiler.Tests/ManagedFrameworkPipelineTests.cs)检查基础 ILAst、实际命中和最终导入。[差分语料](../tests/corpus/bcl-bindings/BclBindings.cs)另外覆盖纯托管的 `IsNormal`、`IsSubnormal` 和 `IsNegative`，它们无需各自登记适配。
 
 ## 已接入的 ILAst 优化
 
-[MathModule](../src/SharpJs.BCL/module/MathModule.cs) 为四个有符号整数选择重载声明 `Inline` 优化。基础调用始终指向 CoreLib 方法。编译时分三步核对。
+[MathModule](../src/SharpJs.BCL/module/MathModule.cs) 为 `sbyte`、`byte`、`short`、`ushort`、`int`、`long`、`nint` 的 `Math.Min` 和 `Math.Max` 共 14 个重载声明 `Inline` 优化。基础调用始终指向 CoreLib 方法。编译时分三步核对。
 
 1. [VerifiedBindingFacts](../src/SharpJs.Compiler/Ir/Binding/VerifiedBindingFacts.cs) 从已验证的实现读取比较方向和两条实际返回边。[BindingFacts](../src/SharpJs.Compiler/Ir/ILAst/Analysis/BindingFacts.cs) 按本次编译的程序集、方法句柄和绑定行保存事实，覆盖声明不会继承旧证明。
-2. [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) 只访问最终选用的词法树。对无虚槽、无需复制的调用，核对模板语法树与实现，当前仅内联已在模块入口规范化且未写入、未取址的形参和有符号常量。解析失败、条件不符、方向写反或缺少差分证据时保留原调用。
+2. [WhitelistOptimization](../src/SharpJs.Compiler/Ir/ILAst/Transforms/WhitelistOptimization.cs) 只访问最终选用的词法树。对无虚槽、无需复制的调用，核对声明的 `ScalarRewrite` 与实际方法体，整数选择只复用已规范化且未写入、未取址的整数形参和整数常量。方向或条件不符时保留原调用。缺少差分证据的声明在构建期被拒绝。
 3. [ModulePruning](../src/SharpJs.Compiler/Emit/Imports/ModulePruning.cs) 扫描最终 ESTree 中的模块导入别名和自举函数间的引用，清理已替换且无人使用的叶函数。未被读取且无可观察初始化的自举模块可以省去。有副作用的初始化沿实际导入链保留。实参有副作用或委托仍指向原函数时保留所需导出。
+
+[整数选择差分](../tests/conformance/language/audit/numeric/IntegerSelection.cs)覆盖内部辅助函数、窄整数、超出安全整数范围的本机整数和有副作用的实参。典型的 `Math.Max(short, short)` 可以直接得到 `return a >= b ? a : b;`。同样的表达式也适用于零扩展后的 `ushort`。对于 `uint`、`ulong` 和 `nuint`，CIL 以无符号顺序解释包含高位的值，普通有符号比较不满足证明条件，保留 CoreLib 实现。
 
 整数选择及浮点 NaN、正负无穷判断须由实际方法体证明后才能替换。带静态初始化的自举声明保留调用及依赖，避免改变异常时机。
 
-在 CLI 使用 `emit --no-whitelist-optimizations` 获取基线，`--verbose` 查看实际命中的重载。API 使用 `whitelistOptimizations: false`，MSBuild 使用 `SharpJsWhitelistOptimizations=false`。增量构建区分两种配置。既有宿主、运行时和基础绑定继续生效。
+使用 `emit --verbose` 查看实际命中的重载。扩充白名单时，在所属模块用完整签名指定已支持的 `ScalarRewrite`，并用 `DifferentialCase` 关联可执行证据。生成器在下次构建时更新索引。比如登记一个新的整数极大值重载后，优化器仍会逐个调用点检查实参能否安全复用。只在引入全新运算语义时扩展通用证明与改写规则。
 
 ## 如何判断 JS 质量
 
@@ -166,28 +168,28 @@ ILSpy 负责从 IL 恢复程序结构。SharpJs 借鉴其表达式、语句和�
 
 | 检查 | 输入与邻近反例 | 应观察到的结果 |
 | --- | --- | --- |
-| 阶段顺序 | 对同一处可优化调用开启和关闭白名单优化，再加入一个保留原方法的委托引用 | 两组都先得到相同的基础 ILAst，只有开启组在其上改写。委托仍可调用原方法，未采用的候选不引入依赖 |
+| 阶段顺序 | 在同一模块直接调用并用委托引用同一方法 | 改写前保留带类型的调用节点，直接调用命中声明，委托仍可调用原方法。未采用的候选不引入依赖 |
 | 方法组与间接调用 | `Enumerable.ToList<int>` 的静态、绑定首参和 `calli` 用法，`List<T>.Find` 的嵌套默认值，`ICollection<int>.Add` 的原生与用户实现 | 保留闭合类型与原方法身份。接收者只求值一次，工厂每次调用才执行。显式接口实现优先，空接收者在相应的 CIL 指令处抛错 |
 | 取址与捕获 | [手写 IL](../tests/SharpJs.Compiler.Tests/M12ControlTests.cs) 在两条分支上取址，汇合后复用局部变量。[混合多播](../tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.cs) 覆盖空首参与非空首参 | 同一指针支持两种委托和 `calli`。多播移除任一项后，剩余项的引用身份、捕获目标和实参顺序与 CoreCLR 一致 |
-| 独立调用体 | 别名、内联、宿主、原始栈操作、闭合任务和托管值类型方法组，以及无法独立恢复的协议 | 直接调用和取址选择同一实现。只在委托中使用的依赖仍可执行，非法目标在发射前失败。固定框架实现，分别核对优化开关 |
+| 独立调用体 | 别名、内联、宿主、原始栈操作、闭合任务和托管值类型方法组，以及无法独立恢复的协议 | 直接调用和取址选择同一实现。只在委托中使用的依赖仍可执行，非法目标在发射前失败。核对原方法的可达性和最终引用 |
 | 静态接口取址 | [约束方法组](../tests/corpus/async-delegates-generics/AsyncDelegatesGenerics.cs)、同名公开方法与显式实现、共享默认方法 | 只通过委托使用的显式实现仍可达。相同实现的直接取址与约束取址相等，不同实现不相等，共用默认实现的两个约束类型相等 |
 | 自举签名 | 允许形参类型擦除，对比缺少接收者的实例适配、无结果的构造器工厂、字段读写和取址 | 生成器核对实际参数位置和返回值，拒绝残缺声明。字段操作数与验证器使用同一约定 |
 | 跨程序集同名 | 业务 DLL 自定义 `System.Math.Abs(int)` 返回 `value + 100`，与真正的框架方法都传入 `-7` | 业务返回 `93`，框架返回 `7`。框架 `Abs(int.MinValue)` 仍抛 `OverflowException` |
-| 整数异常资源 | 最小负数、相等和颠倒的上下界、超过安全整数范围的 64 位值、带副作用的三个实参 | 对照 CoreCLR 的返回值、异常类型、完整消息及求值顺序。切换优化不改变基础闭包。未请求的消息不进入产物 |
-| 无优化行 | 对照 `Math.Max(short, short)` 和同等托管比较，输入 `-17`、`-5` | 两者都返回 `-5`，确认框架方法体进入通用管线。分析器和编译器均不因缺行报错 |
+| 整数异常资源 | 最小负数、相等和颠倒的上下界、超过安全整数范围的 64 位值、带副作用的三个实参 | 对照 CoreCLR 的返回值、异常类型、完整消息及求值顺序。分析与编译入口的基础闭包一致。未请求的消息不进入产物 |
+| 无优化行 | 对照 `Math.Max(uint, uint)` 和同等托管比较，输入 `0x80000000u`、`5u` | 两者都返回 `0x80000000u`，确认框架方法体进入通用管线。分析器和编译器均不因缺行报错 |
 | 框架值类型布局 | `new TimeSpan(ticks).Ticks`、`TimeSpan.Zero.Ticks` 和 `TimeSpan.MaxValue.Ticks`，邻近的引用类型字段仍要求适配或明确布局 | `.ctor(long)`、`.cctor`、`get_Ticks` 共享普通验证、ILAst 和 ESTree 发射，`long` 仍按 `BigInt` 编组 |
-| 浮点位模式 | 两种精度的正负零、次正规数、有限极值、无穷和 NaN，另试不等宽转换 | 核对有符号及无符号读写和浮点分类。近邻签名不命中。关闭优化仍能编译相同的框架方法 |
+| 浮点位模式 | 两种精度的正负零、次正规数、有限极值、无穷和 NaN，另试不等宽转换 | 核对有符号及无符号读写和浮点分类。核实近邻签名不命中且框架方法进入通用管线 |
 | 浮点缩放 | `Math.ScaleB` 依次传入 `(1.5, 2)`、`(0, 1024)`、`(0.5, 1024)`、`(2, -1075)` | 依次为 `6`、`0`、2 的 1023 次幂和最小正次正规数。先算 2 的幂再乘会过早溢出或下溢 |
 | 同点多态 | 同一 `ICollection<int>.Add` 调用点分别传入用户显式实现和原生载体 | 前者执行用户代码一次，后者走适用的载体实现，二者的副作用均可观察 |
 | 原始操作数 | 装箱字符与字符地址、枚举和元组的 `ToString`，以及由普通自举方法覆盖的 `Monitor` | 使用调用声明的操作数约定，保留接收者协议，覆盖后无多余同步事件 |
 | 创建序列 | 空数组、直接构造的列表与 `ToList` 的结果，分别用引用和值类型元素 | 区分列表与数组，只有引用元素允许协变。非泛型枚举按元素类型装箱，排序使已创建的列表枚举器失效 |
 | 返回默认值 | 空列表、匹配与未匹配的谓词、可变结构体与引用对象 | 闭合返回类型决定默认值与复制行为。命中即停止，谓词修改列表元素时重新读取命中位置 |
 | 优化与拒绝 | 同一可译方法分别缺行、标记 `Discard`、标记 `Reject`，另查相邻重载和不可达调用 | 前两项正常编译，只有命中显式禁项的可达调用由编译器报 `SJS0009` 并拒绝输出。相邻重载不受影响 |
-| 索引隔离 | 删除候选、单独保留适配，另试同签名不同程序集、同一方法多条声明及开放排除 | 基础表不携带候选或排除项。移除候选的输出与关闭优化一致。单条排除只影响自身范围内的改写 |
-| 必要适配 | 对照具备适配的宿主调用与缺少适配的外部无体调用 | 关闭优化后前者仍可用，后者在两种配置下均报告具体边界 |
+| 索引隔离 | 给一组重载增加单条声明，另试同签名不同程序集、同一方法多条声明和开放排除 | 原有规则仍生效，只有新增的目标重载获得改写。单条排除只影响自身范围内的改写 |
+| 必要适配 | 对照具备适配的宿主调用与缺少适配的外部无体调用 | 前者按平台契约工作，后者报告具体边界 |
 | 生成代价 | 对照 `Math.Max(int, int)` 的通用实现、候选导入与等价条件表达式，另用有副作用的实参 | 核对单次求值、完整模块和依赖增量。无可说明的收益时保留通用实现 |
 
-**验收方法**　固定工具链、同一实现 DLL、输入、必要适配和禁用契约，分别关闭和开启优化。检查可编译范围和阻断诊断一致。[开关对照测试](../tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs) 核对 ILSpy 节点、阶段顺序、实际选择、产物体积和依赖。[差分运行器](../tests/differential/README.md) 将每种配置各自与 CoreCLR 比较，检查重编译确定性、模块图和公开声明。Source Map 是独立的验收维度。
+**验收方法**　固定工具链、实现 DLL、输入、必要适配和禁用契约，将新增声明前后的产物进行比较。[白名单测试](../tests/SharpJs.Compiler.Tests/WhitelistOptimizationTests.cs)核对原始调用、阶段顺序、实际命中、产物体积与依赖。[差分运行器](../tests/differential/README.md)将普通输出和 Source Map 输出分别与 CoreCLR 对照，检查重编译确定性、模块图和公开声明。
 
 ## 评审时先问
 

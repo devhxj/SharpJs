@@ -5,7 +5,8 @@ namespace SharpJs.Web;
 /// JavaScript <c>Error</c> constructor options object binding.
 /// JavaScript <c>Error</c> 构造器可接受的 options 对象绑定。
 /// </summary>
-public sealed record ErrorOptions
+[Shape]
+public sealed class ErrorOptions
 {
     /// <summary>
     /// Gets or sets the optional value exposed on the created JavaScript error as <c>cause</c>.
@@ -89,7 +90,7 @@ public partial class Error : System.Exception
     /// This keeps the C# host surface aligned with JavaScript's optional-message constructor shape.
     /// 创建带 options 而不带显式消息的 JavaScript 错误，使 C# 宿主表面与 JavaScript 的可选消息构造形式保持一致。
     /// </summary>
-    public extern Error(ErrorOptions? options);
+    [Snippet("new Error(void 0, __arg1)")] public extern Error(ErrorOptions? options);
 
     /// <summary>Creates a JavaScript error with a message. 创建带消息的 JavaScript 错误。</summary>
     public extern Error(string message);
@@ -126,7 +127,7 @@ public class EvalError : Error
     /// <summary>
     /// Creates a JavaScript <c>EvalError</c> with options but without an explicit message.
     /// </summary>
-    public extern EvalError(ErrorOptions? options);
+    [Snippet("new EvalError(void 0, __arg1)")] public extern EvalError(ErrorOptions? options);
 
     /// <summary>Creates an <c>EvalError</c> with a message. 创建带消息的 <c>EvalError</c>。</summary>
     public extern EvalError(string message);
@@ -159,7 +160,7 @@ public class RangeError : Error
     /// <summary>
     /// Creates a JavaScript <c>RangeError</c> with options but without an explicit message.
     /// </summary>
-    public extern RangeError(ErrorOptions? options);
+    [Snippet("new RangeError(void 0, __arg1)")] public extern RangeError(ErrorOptions? options);
 
     /// <summary>Creates a <c>RangeError</c> with a message. 创建带消息的 <c>RangeError</c>。</summary>
     public extern RangeError(string message);
@@ -192,7 +193,7 @@ public class ReferenceError : Error
     /// <summary>
     /// Creates a JavaScript <c>ReferenceError</c> with options but without an explicit message.
     /// </summary>
-    public extern ReferenceError(ErrorOptions? options);
+    [Snippet("new ReferenceError(void 0, __arg1)")] public extern ReferenceError(ErrorOptions? options);
 
     /// <summary>Creates a <c>ReferenceError</c> with a message. 创建带消息的 <c>ReferenceError</c>。</summary>
     public extern ReferenceError(string message);
@@ -225,7 +226,7 @@ public class SyntaxError : Error
     /// <summary>
     /// Creates a JavaScript <c>SyntaxError</c> with options but without an explicit message.
     /// </summary>
-    public extern SyntaxError(ErrorOptions? options);
+    [Snippet("new SyntaxError(void 0, __arg1)")] public extern SyntaxError(ErrorOptions? options);
 
     /// <summary>Creates a <c>SyntaxError</c> with a message. 创建带消息的 <c>SyntaxError</c>。</summary>
     public extern SyntaxError(string message);
@@ -258,7 +259,7 @@ public class TypeError : Error
     /// <summary>
     /// Creates a JavaScript <c>TypeError</c> with options but without an explicit message.
     /// </summary>
-    public extern TypeError(ErrorOptions? options);
+    [Snippet("new TypeError(void 0, __arg1)")] public extern TypeError(ErrorOptions? options);
 
     /// <summary>Creates a <c>TypeError</c> with a message. 创建带消息的 <c>TypeError</c>。</summary>
     public extern TypeError(string message);
@@ -291,7 +292,7 @@ public class URIError : Error
     /// <summary>
     /// Creates a JavaScript <c>URIError</c> with options but without an explicit message.
     /// </summary>
-    public extern URIError(ErrorOptions? options);
+    [Snippet("new URIError(void 0, __arg1)")] public extern URIError(ErrorOptions? options);
 
     /// <summary>Creates a <c>URIError</c> with a message. 创建带消息的 <c>URIError</c>。</summary>
     public extern URIError(string message);
@@ -336,7 +337,7 @@ public class AggregateError : Error
     /// This overload exists because JavaScript treats the message as optional.
     /// 从 JavaScript 错误值 iterable 创建带 options 而不带显式消息的 <c>AggregateError</c>；JavaScript 将消息视为可选项。
     /// </summary>
-    public extern AggregateError(IEnumerable<object?> errors, ErrorOptions? options);
+    [Snippet("new AggregateError(__arg1, void 0, __arg2)")] public extern AggregateError(IEnumerable<object?> errors, ErrorOptions? options);
 
     /// <summary>
     /// Creates an <c>AggregateError</c> from a JavaScript iterable of error values with a message and options.

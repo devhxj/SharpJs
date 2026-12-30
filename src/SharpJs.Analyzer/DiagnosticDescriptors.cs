@@ -18,8 +18,8 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor ModuleWithoutPath = new(
         DiagnosticIds.ModuleWithoutPath,
-        "Invalid Chunk output path",
-        "模块类 '{0}' 的 [Chunk] 输出路径无效（{1}）",
+        "Invalid Chunk module path",
+        "模块类 '{0}' 的 [Chunk] 模块路径无效（{1}）",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -49,14 +49,6 @@ internal static class DiagnosticDescriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
-    public static readonly DiagnosticDescriptor ExportedMethodOverload = new(
-        DiagnosticIds.ExportedMethodOverload,
-        "Exported method overload not supported",
-        "Module '{0}' exports duplicate member name '{1}' (JavaScript modules cannot export overloads)",
-        Category,
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
-
     public static readonly DiagnosticDescriptor BlockedApiInModule = new(
         DiagnosticIds.UnmappedApi,
         "Unsupported SharpJs API",
@@ -67,8 +59,8 @@ internal static class DiagnosticDescriptors
 
     public static readonly DiagnosticDescriptor EmptyContractArgument = new(
         DiagnosticIds.InvalidContractArgument,
-        "Invalid contract attribute argument",
-        "Attribute '[{0}]' argument '{1}' is missing or invalid",
+        "Invalid SharpJs contract",
+        "Invalid {0} contract ({1})",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);

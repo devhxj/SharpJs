@@ -22,7 +22,7 @@ internal static partial class EnumerableModule
         ReadSingle(source, predicate, false, null);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::SingleOrDefault(System.Collections.Generic.IEnumerable<T>)",
-        PassResultDefault = true, DifferentialCase = SingleCase)]
+        Context = ImportContext.ResultDefault, DifferentialCase = SingleCase)]
     public static object? SingleOrDefault(object? source, object? missing, int copy) =>
         ReadSingle(source, JsRuntime.Undefined(), true, missing);
 
@@ -32,7 +32,7 @@ internal static partial class EnumerableModule
         ReadSingle(source, JsRuntime.Undefined(), true, fallback);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::SingleOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
-        PassResultDefault = true, DifferentialCase = SingleCase)]
+        Context = ImportContext.ResultDefault, DifferentialCase = SingleCase)]
     public static object? SingleOrDefaultPredicate(object? source, object? predicate, object? missing, int copy) =>
         ReadSingle(source, predicate, true, missing);
 
@@ -112,6 +112,11 @@ internal static partial class EnumerableModule
         finally { JsRuntime.CloseIterator(cursor); }
     }
 
+    [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>, T)",
+        DifferentialCase = IndexedCase)]
+    public static object? FirstOrFallback(object? source, object? fallback) =>
+        ElementAtPosition(source, 0, true, fallback);
+
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>, T)",
         DifferentialCase = "language:audit/linq/FirstDefault.cs")]
     public static object? FirstOrDefault(object? source, object? predicate, object? fallback)
@@ -170,21 +175,8 @@ internal static partial class EnumerableModule
             return ElementAtPosition(source, CollectionModule.CarrierCount(items) - offset, allowMissing, missing);
         if (offset > 0)
         {
-            var cursor = CollectionModule.GetIterator(source);
-            try
-            {
-                var tail = JsRuntime.NewArray();
-                int at = 0;
-                while (true)
-                {
-                    var step = JsRuntime.Next(cursor);
-                    if (JsRuntime.GetBoolean(step, "done")) break;
-                    JsRuntime.SetIndex(tail, at, RuntimeModule.ValueArgument(JsRuntime.Get(step, "value")));
-                    if (++at == offset) at = 0;
-                }
-                if (JsRuntime.Length(tail) == offset) return JsRuntime.GetIndex(tail, at);
-            }
-            finally { JsRuntime.CloseIterator(cursor); }
+            var tail = ReadTail(source, offset, out _, out int at);
+            if (JsRuntime.Length(tail) == offset) return JsRuntime.GetIndex(tail, at);
         }
         if (allowMissing) return missing;
         throw new ArgumentOutOfRangeException("index");
@@ -214,13 +206,24 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TResult>>)",
         DifferentialCase = "language:audit/linq/SelectMany.cs")]
-    public static unsafe object? SelectMany(object? source, object? selector)
+    public static object SelectMany(object? source, object? selector)
+        => CreateMany(source, selector, JsRuntime.Undefined());
+
+    [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TCollection>>, System.Func<T, TCollection, TResult>)",
+        DifferentialCase = PairCase)]
+    public static object SelectManyProjected(object? source, object? collectionSelector, object? resultSelector)
+        => CreateMany(source, collectionSelector, resultSelector);
+
+    private static unsafe object CreateMany(object? source, object? selector, object? resultSelector)
     {
         RequireSequence(source);
-        if (JsRuntime.IsNullish(selector)) throw new ArgumentNullException("selector");
+        if (JsRuntime.IsNullish(selector))
+            throw new ArgumentNullException(JsRuntime.StrictEquals(resultSelector, JsRuntime.Undefined()) ? "selector" : "collectionSelector");
+        if (JsRuntime.StrictEquals(resultSelector, null)) throw new ArgumentNullException("resultSelector");
         var query = CreateQuery(source, JsRuntime.Function(&NextMany));
-        CollectionModule.RegisterCarrier(query, NestedQuery);
+        if (JsRuntime.IsNullish(resultSelector)) CollectionModule.RegisterCarrier(query, NestedQuery);
         JsRuntime.Set(query, "$selector", selector);
+        JsRuntime.Set(query, "$result", resultSelector);
         return query;
     }
 
@@ -234,13 +237,22 @@ internal static partial class EnumerableModule
             if (JsRuntime.IsNotNullish(child))
             {
                 var item = JsRuntime.Next(child);
-                if (!JsRuntime.GetBoolean(item, "done")) return item;
+                if (!JsRuntime.GetBoolean(item, "done"))
+                {
+                    var result = JsRuntime.Get(query, "$result");
+                    if (JsRuntime.IsNullish(result)) return item;
+                    return CursorResult(false, JsRuntime.Invoke2(result, RuntimeModule.ValueArgument(JsRuntime.Get(cursor, "$outer")),
+                        RuntimeModule.ValueArgument(JsRuntime.Get(item, "value"))));
+                }
                 JsRuntime.Set(cursor, "$child", null);
                 JsRuntime.CloseIterator(child);
             }
             var step = JsRuntime.Next(outer);
             if (JsRuntime.GetBoolean(step, "done")) return null;
-            var selected = JsRuntime.Invoke1(JsRuntime.Get(query, "$selector"), RuntimeModule.ValueArgument(JsRuntime.Get(step, "value")));
+            var value = JsRuntime.Get(step, "value");
+            if (JsRuntime.IsNotNullish(JsRuntime.Get(query, "$result")))
+                JsRuntime.Set(cursor, "$outer", RuntimeModule.ValueArgument(value));
+            var selected = JsRuntime.Invoke1(JsRuntime.Get(query, "$selector"), RuntimeModule.ValueArgument(value));
             JsRuntime.Set(cursor, "$child", CollectionModule.GetIterator(selected));
         }
     }

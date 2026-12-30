@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../SharpJs.Package.props" />
+  <PropertyGroup>
+    <Description>SharpJs MSBuild SDK for compiling application assemblies to ES2022 modules and TypeScript declarations.</Description>
+    <PackageType>MSBuildSdk</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_PackSharpJsTools</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../SharpJs.Compiler/Ir/ILAst/LICENSE" Pack="true" PackagePath="licenses/ILSpy/" />
+    <None Include="../../docs/Acornima-LICENSE.txt;../../docs/Acornima-NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MSBuild 提供任务接口。复制另一份会破坏宿主与任务之间的类型身份。 -->
+    <Reference Include="Microsoft.Build.Framework" HintPath="$(MSBuildBinPath)/Microsoft.Build.Framework.dll" Private="false" />
+    <Reference Include="Microsoft.Build.Utilities.Core" HintPath="$(MSBuildBinPath)/Microsoft.Build.Utilities.Core.dll" Private="false" />
+    <ProjectReference Include="../SharpJs.Compiler/SharpJs.Compiler.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../SharpJs.Analyzer/SharpJs.Analyzer.csproj" ReferenceOutputAssembly="false"
+                      PrivateAssets="all" OutputItemType="_SharpJsAnalyzer" />
+    <None Update="build/SharpJs.targets" TargetPath="SharpJs.targets"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Sdk/Sdk.props;Sdk/Sdk.targets" Pack="true" PackagePath="Sdk/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- 分析器需要 netstandard2.0 版本的解析器，不能从编译任务目录加载它。 -->
+  <Target Name="_IncludeSharpJsAnalyzer" AfterTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <_SharpJsAnalyzerFile Include="@(_SharpJsAnalyzer);@(_SharpJsAnalyzer->'%(RootDir)%(Directory)Acornima.dll')" />
+      <ContentWithTargetPath Include="@(_SharpJsAnalyzerFile)">
+        <TargetPath>analyzers/%(_SharpJsAnalyzerFile.Filename)%(_SharpJsAnalyzerFile.Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <!-- NuGet SDK 和可直接导入的构建输出共用同一个工具布局。不给业务项目添加 lib/ 引用。 -->
+  <Target Name="_PackSharpJsTools">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetDir)*.dll;$(TargetDir)$(AssemblyName).deps.json;$(TargetDir)SharpJs.targets"
+                              PackagePath="tools/" />
+      <TfmSpecificPackageFile Include="$(TargetDir)analyzers/*.dll" PackagePath="tools/analyzers/" />
+    </ItemGroup>
+  </Target>
+</Project>

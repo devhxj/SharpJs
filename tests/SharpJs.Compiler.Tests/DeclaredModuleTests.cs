@@ -121,7 +121,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             static class Factories
             {
                 [Jazor(Op.Import, "instance void System.Collections.Generic.Stack<T>::.ctor()",
-                    modulePath: "facts.js", PassSequenceType = true)]
+                    modulePath: "facts.js", Context = ImportContext.Sequence)]
                 public static object Describe(string types, object box) => new object[] { types, box };
 
                 [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::.ctor()", modulePath: "facts.js")]
@@ -141,8 +141,8 @@ public sealed class DeclaredModuleTests : TranslationTest
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Words, Numbers, Plain } from "./app.js";
-            assert.deepEqual(Array.from(Words()), ["System.Collections.Generic.Stack<string>", null]);
-            assert.deepEqual(Array.from(Numbers()), ["System.Collections.Generic.Stack<int32>", "System.Int32"]);
+            assert.deepEqual(Array.from(Words()), ["System.Collections.Generic.Stack<System.String>", null]);
+            assert.deepEqual(Array.from(Numbers()), ["System.Collections.Generic.Stack<System.Int32>", "System.Int32"]);
             assert.equal(Plain(), "unchanged");
             """);
     }
@@ -156,7 +156,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             static class Factory
             {
                 [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>)",
-                    PassResultDefault = true)]
+                    Context = ImportContext.ResultDefault)]
                 public static object Empty(object items, object fallback, int copy) => fallback;
             }
             """, """
@@ -175,7 +175,7 @@ public sealed class DeclaredModuleTests : TranslationTest
         await Execute(result, """
             import assert from "node:assert/strict";
             import { Integer, Reference, Index } from "./app.js";
-            assert.equal(Integer(), 0n);
+            assert.equal(Integer(), 0);
             assert.equal(Reference(), null);
             assert.equal(Index(), 0);
             """);
@@ -490,7 +490,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             {
                 private const int Unused = 42;
                 [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", "select",
-                    Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+                    Optimize = ScalarRewrite.SelectGreater, DifferentialCase = "MathOps.MinMax")]
                 public static int Choose(int a, int b) => a >= b ? a : b;
             }
             """, """
@@ -550,7 +550,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             internal static class Comparison
             {
                 [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", "pick",
-                    Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+                    Optimize = ScalarRewrite.SelectGreater, DifferentialCase = "MathOps.MinMax")]
                 [Jazor(Op.Import, "int32 System.Int32::Max(int32, int32)", "pick")]
                 public static int Choose(int a, int b) => a >= b ? a : b;
             }
@@ -740,7 +740,7 @@ public sealed class DeclaredModuleTests : TranslationTest
             {
                 static Comparison() => throw new System.InvalidOperationException("producer initialized");
                 [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", "select",
-                    Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+                    Optimize = ScalarRewrite.SelectGreater, DifferentialCase = "MathOps.MinMax")]
                 [Jazor(Op.Import, "int32 System.Math::Min(int32, int32)", "select")]
                 public static int Choose(int a, int b) => a >= b ? a : b;
             }
@@ -886,9 +886,11 @@ public sealed class DeclaredModuleTests : TranslationTest
             """);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var shared = Assert.Single(result.GeneratedModules.Paths);
-        Assert.Contains("class $Example_Cache_601__int32", result.Files.Single(f => f.RelativePath == shared).Content);
+        Assert.Equal("Cache.js", shared);
+        Assert.Contains("export class Cache", result.Files.Single(f => f.RelativePath == shared).Content);
         var entry = result.Files.Single(f => f.RelativePath == "users/a.js").Content;
-        Assert.Contains("class $Example_Cache_601__string", entry);
+        Assert.Contains("class Cache", entry);
+        Assert.Equal("Cache$1", ImportedName(Parse(result, "users/a.js"), "../Cache.js", "Cache"));
         Assert.DoesNotContain("export class", entry);
         Assert.Equal([new ModuleDependency("b.js", shared), new ModuleDependency("users/a.js", shared)],
             result.ModuleDependencies.ToArray());

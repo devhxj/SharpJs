@@ -131,7 +131,7 @@ internal static class Program
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
             var stopwatch = Stopwatch.StartNew();
-            using var set = AssemblySet.Open(assemblyPath, [Path.GetDirectoryName(assemblyPath)!, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(assemblyPath, SharpJs.Tests.TestRuntime.SearchDirectories(assemblyPath));
             result = SharpJsCompiler.Compile(set);
             stopwatch.Stop();
             long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -151,7 +151,7 @@ internal static class Program
 
     private static void AssertDeterministic(CompilationResult first, string assemblyPath, int rounds)
     {
-        using var set = AssemblySet.Open(assemblyPath, [Path.GetDirectoryName(assemblyPath)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(assemblyPath, SharpJs.Tests.TestRuntime.SearchDirectories(assemblyPath));
         var second = SharpJsCompiler.Compile(set);
         if (!second.Success) throw new InvalidOperationException("second SharpJs compilation failed.");
         if (first.Files.Length != second.Files.Length)

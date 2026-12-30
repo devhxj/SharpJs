@@ -8,7 +8,7 @@ internal static class IrOperationInfo
     {
         IrLoadArg or IrLoadLocal or IrLoadConst or IrLoadException or IrLoadStaticField or IrMakeRef or
             IrMakeModuleFieldRef or IrRethrow or IrEndFinally or IrInitObj { IsRefCell: false } or
-            IrLoadFunction { VirtualReceiverSlot: null } => [],
+            IrLoadCallback or IrLoadFunction { VirtualReceiverSlot: null } => [],
         IrCopy c => [c.SourceSlot],
         IrStoreLocal l => [l.SourceSlot],
         IrStoreArg a => [a.SourceSlot],
@@ -67,6 +67,7 @@ internal static class IrOperationInfo
         IrLoadIndirect i => i.Slot,
         IrLoadElem i => i.Slot,
         IrUnboxAny i => i.Slot,
+        IrLoadCallback i => i.Slot,
         IrLoadFunction i => i.Slot,
         IrLoadException i => i.Slot,
         IrUnary i => i.Slot,

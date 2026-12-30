@@ -10,34 +10,55 @@ public static partial class JsEmitter
 {
     private sealed partial class ModuleScope
     {
-        /// <summary>在渲染前收集显式调用和隐式操作的依赖，仅为立即执行的初始化器记录跨模块读边。</summary>
-        public void CollectImports(IrMethod ir, HashSet<string>? cctorFieldReads = null)
+        /// <summary>在渲染前收集显式调用和隐式操作的依赖。初始化时实际执行的读边由模块图分析。</summary>
+        public void CollectImports(IrMethod ir, bool isExport = false)
         {
-            foreach (var parameter in ir.Parameters) Reserve(parameter.Name);
+            using var scope = EnterMethod(ir);
+            if (isExport)
+            {
+                CollectProjection(ir.ReturnMarshal);
+                if (ir.ReturnMarshal.IteratorElement is { } element) CollectProjection(element);
+                foreach (var parameter in ir.Parameters) CollectProjection(parameter.Marshal);
+            }
 
             if (ir.StateMachine?.Kind == StateMachineKind.AsyncIterator)
                 UseHelper(RuntimeOp.AsyncIterable);
             if (ir.Iterator != null && ir.IsInstance && ir.Parameters[0].IsValueType)
                 UseHelper(RuntimeOp.CopyValue);
             var (sites, helpers, locals) = Frontend.Dependencies(ir);
+            CollectBody(ir, sites, helpers, locals, Frontend.IteratorBody(ir));
+        }
+
+        /// <summary>恢复的 async 正文可能会因协议不等价而拒绝。先登记候选依赖，实际引用由最终 ESTree 裁剪。</summary>
+        public void CollectStateMachine(IrMethod ir, StateMachineBindings body)
+        {
+            using var scope = EnterMethod(ir);
+            CollectBody(ir, body.Operations, body.Body.Dependencies.Helpers(new(set, ir.Instantiation)), body.Locals, body);
+        }
+
+        private void CollectBody(IrMethod ir, IEnumerable<BoundOperation[]> sites, IReadOnlyList<RuntimeOp> helpers,
+            IEnumerable<IrLocal> locals, StateMachineBindings? iteration)
+        {
             foreach (var local in locals)
-                if (local.StructInitJsType is { } initType)
-                    ReferencedTypes.Add(initType);
+                if (local.StructInitTypeKey is { } initType)
+                    UseType(initType);
                 else
                     CollectDefault(local.Type);
 
-            if (!ir.ExceptionRegions.IsDefaultOrEmpty)
+            var regions = iteration?.Clauses ?? ir.ExceptionRegions;
+            if (!regions.IsDefaultOrEmpty)
             {
-                if (ir.ExceptionRegions.Any(static r => r.Kind == ExceptionRegionKind.Catch && r.CatchTypeTag is not null))
+                if (regions.Any(static r => r.Kind == ExceptionRegionKind.Catch && r.CatchTypeTag is not null))
                     UseHelper(RuntimeOp.IsInst);
                 // The import list and the emitted body must agree on CLR search and cleanup policy.
-                var plan = PlanExceptionScopes(ir, hasFilters);
+                var plan = iteration == null ? PlanExceptionScopes(ir, hasFilters) : iteration.PlanExceptionScopes(hasFilters);
                 ExceptionPlans.Add(ir, plan);
                 if (plan.Register)
                 {
                     UseHelper(RuntimeOp.HandlerEnter);
                     UseHelper(RuntimeOp.HandlerLeave);
                     UseHelper(RuntimeOp.HandlerMatch);
+                    if (iteration != null) UseHelper(RuntimeOp.HandlerResume);
                 }
                 if (plan is { SearchBeforeCleanup: true })
                 {
@@ -48,15 +69,17 @@ public static partial class JsEmitter
             foreach (var helper in helpers) UseHelper(helper);
             foreach (var site in sites)
                 foreach (var op in site)
-                    CollectOperation(op, cctorFieldReads);
+                    CollectOperation(op);
         }
 
         /// <summary>看完跨模块调用和委托后决定是否需要托管游标。收集依赖和生成包装使用同一决策。</summary>
         public void CollectIterator(IrMethod ir, bool isExport)
         {
             if (ir.Iterator is not { } iterator || isExport && !Frontend.HasManagedCaller(ir)) return;
+            using var scope = EnterMethod(ir);
             // 纯查询直接消费 Symbol.iterator。只有显式接口枚举、类型测试或直接游标会观察托管状态。
-            if (SuspensionShape.Classify(ir.ReturnType).Reusable && iterator.Interfaces == null && !requirements.OpensIterators)
+            if (SuspensionShape.Classify(ir.ReturnType).Reusable && iterator.Interfaces == null && !requirements.OpensIterators &&
+                !(isExport && ir.ReturnMarshal.IteratorElement?.NeedsBoundaryWrapper == true))
                 return;
             requirements.ManagedIterators.Add(ir);
             UseHelper(RuntimeOp.IteratorCursor);
@@ -64,20 +87,73 @@ public static partial class JsEmitter
             if (iterator.ElementBox != null) CollectDefault(iterator.Element!);
         }
 
-        private void CollectArray(IrArrayLayout layout, int rank)
+        internal void CollectArray(IrArrayLayout layout, int rank)
         {
             UseHelper(IrArrayLayout.Allocation(rank));
-            if (layout.NeedsTags) UseHelper(RuntimeOp.TagArray);
+            if (layout.ElementBox != null || !ArrayTags(layout, rank).IsEmpty) UseHelper(RuntimeOp.TagArray);
             if (layout.ElementBox is IrBuilder.EnumDescriptor) UseHelper(RuntimeOp.EnumToString);
             if (layout.ElementDefault is { } element) CollectDefault(element);
         }
 
-        private void CollectOperation(BoundOperation op, HashSet<string>? cctorFieldReads, bool addressTaken = false)
+        /// <summary>按最终 IR 的值转换登记所需类型。嵌套布局由外层类型的方法引用，不进入调用模块的导入表。</summary>
+        public void CollectProjection(MarshalSpec spec)
         {
+            if (spec.ArrayElement != null) UseHelper(RuntimeOp.ExportArray);
+            if (spec.InboundArray is { } array)
+            {
+                requirements.InboundVectors.Add(formatter.GetSZArrayType(array.Element));
+                UseHelper(RuntimeOp.AdoptArray);
+                CollectArray(array, 1);
+            }
+            if ((spec.InboundArray?.Nested ?? spec.ArrayElement) is { } item) CollectProjection(item);
+            if (spec.StructLayout is not { } layout) return;
+            UseType(layout.ClassKey);
+            Register(layout);
+
+            void Register(StructProjection.Layout current)
+            {
+                if (!requirements.Structures.TryAdd(current.ClassKey, current)) return;
+                foreach (var field in current.Members)
+                {
+                    var component = field.Marshal;
+                    while (component.ArrayElement is { } element) component = element;
+                    if (component.StructLayout is { } child) Register(child);
+                }
+            }
+        }
+
+        public void CollectProjection(WebSignature signature)
+        {
+            CollectProjection(signature.Result);
+            foreach (var parameter in signature.Parameters) CollectProjection(parameter);
+        }
+
+        public void CollectModuleCall(IrModuleCallTarget target, bool addressTaken)
+        {
+            Frontend.ObserveCall(target, addressTaken);
+            if (target.Web != null) CollectProjection(target.Web);
+            if (target is { IsBoundary: true, ReturnMarshal.ArrayElement: not null })
+                UseHelper(RuntimeOp.ArraySource);
+        }
+
+        private void CollectOperation(BoundOperation op, bool addressTaken = false)
+        {
+            var projection = op switch
+            {
+                BoundCall call when call.Target is not IrModuleCallTarget => call.Target.Web,
+                BoundNewDelegate creation => creation.Boundary,
+                BoundInvokeDelegate invocation => invocation.Boundary,
+                _ => null
+            };
+            if (projection != null) CollectProjection(projection);
+            if (op is BoundCall { Target: IrHostCallTarget { Member: { Import: { } source, Name: var imported } } })
+                _imports.AddExternal(source, imported);
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
-                Frontend.ObserveCall(referenced, addressTaken);
+                CollectModuleCall(referenced, addressTaken);
             // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
-            if (op is BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null })
+            // Shape 的 callvirt 判空与宿主实参投影相互独立，内部存储访问同样需要判空。
+            if (op is BoundDispatchCall { DispatchSlot: not null } or
+                BoundCall { Target: IrHostCallTarget { RequiresNullCheck: true } })
                 UseHelper(RuntimeOp.NullCheck);
             // 复制与操作自身的依赖可以同时存在。跨模块写入的值由目标 setter 复制一次。
             switch (op)
@@ -106,7 +182,7 @@ public static partial class JsEmitter
                     break;
                 case BoundMakeRef r:
                     UseHelper(RuntimeOp.ManagedReference);
-                    if (r.TypeJsName is { } rtj) ReferencedTypes.Add(rtj);
+                    if (r.TypeKey is { } rtj) UseType(rtj);
                     break;
                 case BoundMakeModuleFieldRef r:
                     UseHelper(RuntimeOp.ManagedReference);
@@ -123,18 +199,17 @@ public static partial class JsEmitter
                     }
                     if (!mf.ReceiverIsByRef && !mf.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
-                case BoundLoadStaticField { IsInternalTypeField: true, InternalTypeJsName: { } lti }:
-                    ReferencedTypes.Add(lti);
+                case BoundLoadStaticField { IsInternalTypeField: true, InternalTypeKey: { } lti }:
+                    UseType(lti);
                     break;
-                case BoundStoreStaticField { IsInternalTypeField: true, InternalTypeJsName: { } sti }:
-                    ReferencedTypes.Add(sti);
+                case BoundStoreStaticField { IsInternalTypeField: true, InternalTypeKey: { } sti }:
+                    UseType(sti);
                     break;
                 case BoundLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
                     _imports.AddPeer(target, name);
-                    cctorFieldReads?.Add(target);
                     break;
-                case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, FieldName: var name }:
-                    _imports.AddPeer(target, JsNaming.SetterName(name));
+                case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, SetterName: { } setterName }:
+                    _imports.AddPeer(target, setterName);
                     break;
                 case BoundStoreField store:
                     if (store.NeedsClone) UseHelper(RuntimeOp.StoreStructField);
@@ -144,10 +219,10 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewObj n:
-                    ReferencedTypes.Add(n.TypeJsName);
+                    UseType(n.TypeKey);
                     break;
                 case BoundInitObj i:
-                    ReferencedTypes.Add(i.TypeJsName);
+                    UseType(i.TypeKey);
                     break;
                 case BoundBox { Nullable: true }:
                     UseHelper(RuntimeOp.NullableBox);
@@ -175,8 +250,7 @@ public static partial class JsEmitter
                 case BoundConv c:
                     if (c.RequiredHelper is { } ch) UseHelper(ch);
                     break;
-                case BoundCall { Target: { Web: { Arguments.IsDefault: false } host } target }:
-                    if (target is IrHostCallTarget { RequiresNullCheck: true }) UseHelper(RuntimeOp.NullCheck);
+                case BoundCall { Target.Web: { Arguments.IsDefault: false } host }:
                     // 数组展开后只对单个动态值投影。最终 ESTree 未引用的名字由 ModulePruning 删除。
                     foreach (var argument in host.Arguments)
                     {
@@ -186,22 +260,20 @@ public static partial class JsEmitter
                     break;
                 case BoundCall { Target: IrBoundCallTarget target }:
                     UseSelfHosted(target.Binding.SelfHosted!);
+                    foreach (var (_, signature) in target.Callbacks) CollectProjection(signature);
                     if (target.OpensIterator) requirements.OpensIterators = true;
                     if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
-                    if (target.ArrayFactory is { } factory)
-                    {
-                        Reserve("$length");
-                        CollectArray(factory, 1);
-                    }
+                    if (target.ArrayFactory is { } factory) CollectArray(factory, 1);
+                    if (target.ValueProjection is { } resultProjection) CollectProjection(resultProjection);
                     break;
                 case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
                     _imports.AddPeer(target, name);
                     break;
-                case BoundCall { Target: IrInternalStaticCallTarget { TypeJsName: var tj } }:
-                    ReferencedTypes.Add(tj);
+                case BoundCall { Target: IrInternalStaticCallTarget { TypeKey: var tj } }:
+                    UseType(tj);
                     break;
                 case BoundCall { Target: IrInstanceCallTarget inst }:
-                    if (inst.HasManagedOwner && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) ReferencedTypes.Add(inst.DeclaringTypeJsName);
+                    if (inst.HasManagedOwner && (!inst.UseMemberAccess || inst.ConstrainedNeedsBox)) UseType(inst.DeclaringTypeKey);
                     if (inst.ConstrainedNeedsBox) UseHelper(RuntimeOp.Box);
                     else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
@@ -211,17 +283,13 @@ public static partial class JsEmitter
                     if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (rc.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
-                case BoundLoadFunction { Invocation: var body } lf:
-                    // 委托的词法作用域可能遮蔽同名导入。调用体没有立即执行的静态初始化读边。
-                    foreach (var name in body.Parameters) Reserve(name);
-                    foreach (var (name, value) in body.Prefix)
-                    {
-                        if (name != null) Reserve(name);
-                        CollectOperation(value.Operation, null);
-                    }
+                case BoundLoadFunction or BoundLoadCallback:
+                    // 独立调用体在调用时才执行。这里只收集依赖，参数和中间值由箭头函数的子作用域分配。
+                    var body = op is BoundLoadFunction method ? method.Invocation : ((BoundLoadCallback)op).Invocation;
+                    foreach (var (_, value) in body.Prefix) CollectOperation(value.Operation);
                     if (body.Result is Instruction result)
-                        CollectOperation(result.Operation, null, addressTaken: true);
-                    if (lf.IsVirtual) UseHelper(RuntimeOp.NullCheck);
+                        CollectOperation(result.Operation, addressTaken: true);
+                    if (op is BoundLoadFunction { IsVirtual: true }) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewDelegate:
                     UseHelper(RuntimeOp.DelegateCreate);
@@ -231,10 +299,16 @@ public static partial class JsEmitter
                     if (id.CloneReturn) UseHelper(RuntimeOp.CopyValue);
                     break;
                 case BoundNewArray na:
+                    // 绑定站点先于局部向量分析。先为两种访问预留名称，之后按实际引用裁剪。
                     CollectArray(na.Layout, na.Rank);
+                    if (na is { Rank: 1, Layout.TypedArrayCtor: not null })
+                    {
+                        UseHelper(RuntimeOp.CheckArrayLength);
+                        UseHelper(RuntimeOp.ArrayBoundsFailure);
+                    }
                     break;
                 case BoundArrayLength:
-                    UseHelper(RuntimeOp.LdLen);
+                    UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundLoadElem:
                     UseHelper(RuntimeOp.LdElem);

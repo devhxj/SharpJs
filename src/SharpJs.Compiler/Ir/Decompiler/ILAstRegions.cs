@@ -1,4 +1,5 @@
 using ICSharpCode.Decompiler.IL.ControlFlow;
+using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
 using IL = ICSharpCode.Decompiler.IL;
 using static SharpJs.Compiler.Ir.MethodStructurer;
@@ -133,7 +134,8 @@ internal sealed partial class ILAstTranslation
         {
             if (container.Kind is not (IL.ContainerKind.Switch or IL.ContainerKind.Normal) ||
                 container.Blocks.Count < 3 || container.EntryPoint.IncomingEdgeCount != 1 ||
-                owner.source.Function?.Method is not { IsStatic: false, Parameters.Count: 0, ReturnType.FullName: "System.Void" })
+                owner.source.Function?.Method is not { IsStatic: false, Parameters.Count: 0 } method ||
+                !method.ReturnType.IsKnownType(KnownTypeCode.Void))
                 return null;
             foreach (var resume in container.Blocks)
             {

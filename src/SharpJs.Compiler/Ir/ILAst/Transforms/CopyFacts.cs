@@ -44,6 +44,8 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
         int index = instruction switch
         {
             CopyValue => 0,
+            // 导出结构体时转换会立即拍下独立的公开值和私有状态。返回前再复制一次没有可观察作用。
+            Transfer { End: MethodReturn { HasValue: true } } when function.Method.ReturnMarshal.StructLayout != null => 0,
             Instruction { Operation: BoundLoadField { ReceiverIsValueType: true, ReceiverIsByRef: false }
                 or BoundBox { IsValueType: true } or BoundRuntimeCall { Operation: RuntimeOp.CopyValue }
                 or BoundStoreStaticField { NeedsClone: true } } => 0,
@@ -74,6 +76,8 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     {
         Operation: BoundNewObj { IsValueType: true } or BoundInitObj { IsRefCell: false }
             or BoundRuntimeCall { Operation: RuntimeOp.TupleCreate or RuntimeOp.InlineArrayCreate }
+            or BoundCall { Target.Web.Result.StructLayout: not null }
+            or BoundInvokeDelegate { Boundary.Result.StructLayout: not null }
             or BoundUnboxAny { IsValueType: true, Type: StackType.ValueType, BorrowValue: false }
     };
 

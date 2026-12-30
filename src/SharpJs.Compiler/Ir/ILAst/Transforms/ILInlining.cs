@@ -112,7 +112,8 @@ internal static class ILInlining
             variable.SnapshotReason = "depth limit";
             return false;
         }
-        if (next is AssignmentResult or LogicalTest or ConditionalValue or ShortCircuitValue or NullCoalescingValue or
+        // 委托正文可能被多次调用，也可能根本不执行。不能把树构造时的取值移到正文中。
+        if (next is ExpressionFactoryValue or AssignmentResult or LogicalTest or ConditionalValue or ShortCircuitValue or NullCoalescingValue or
             OptionalAccess or NullCoalescingStore or NullableRegion) return false;
         for (int i = 0; i < next.Children.Length; i++)
         {
@@ -150,23 +151,18 @@ internal static class ILInlining
     internal static bool IsStable(ILInstruction value) => IsStableOperand(value) ||
         value is InterpolatedStringValue text && text.Children.All(IsStable);
 
-    private static bool RequiresSnapshot(ILInstruction parent, int index) => parent switch
-    {
-        Transfer { End: Comparison { OperandType: StackType.Object, Kind: IrCmpKind.GtUn or IrCmpKind.LeUn } } => index > 0,
-        Instruction operation => RequiresSnapshot(operation.Operation, index, operation.Children[0]),
-        _ => false
-    };
+    private static bool RequiresSnapshot(ILInstruction parent, int index) =>
+        parent is Instruction operation && RequiresSnapshot(operation.Operation, index, operation.Children[0]);
 
     /// <summary>判定目标操作是否可能延迟、重排或重复读取指定操作数。</summary>
     /// <remarks>翻译器创建快照和内联器移除快照必须遵循相同的接收者及模板求值规则。</remarks>
     internal static bool RequiresSnapshot(BoundOperation operation, int index, ILInstruction? receiver = null) => operation switch
     {
         // 两个分支重复读取同一个接收者和原始实参，它们必须可以先于分支求值一次。
-        BoundCall { DispatchSlot: not null } or BoundRuntimeCall { DispatchSlot: not null } => true,
+        BoundDispatchCall { DispatchSlot: not null } => true,
         // Templates can reorder, repeat, short-circuit or drop any operand.
         BoundCall { Target: IrInlineCallTarget target } call => target.Template.NeedsSnapshot(call.Arity, index),
         BoundNewException => true,
-        BoundBinary { Type: StackType.Object, Op: IrBinaryOp.CgtUn } => index > 0,
         // ref 形参已经是稳定的引用单元。读取它的 setter 不会解引用目标，写入时才复制右值。
         BoundStoreIndirect { NeedsClone: true } when receiver is LdLoc
             { Variable: { Kind: VariableKind.Parameter, StackType: StackType.ManagedRef, AddressCount: 0 } } => false,

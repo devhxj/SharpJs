@@ -63,7 +63,7 @@ public sealed class M12ControlTests : TranslationTest
         var virtualPointer = type.GetMethod("VirtualPointer")!.CreateDelegate<Func<int, int>>();
         Assert.Equal(15, virtualPointer(5));
 
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.MethodTranslations, m => m.VisitedNodes.Contains("LdVirtFtn") && m.Structured);
@@ -120,7 +120,7 @@ public sealed class M12ControlTests : TranslationTest
         var invoke = type.GetMethod("Invoke")!.CreateDelegate<Func<int, int>>();
         Assert.Equal(15, invoke(5));
 
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains(result.MethodTranslations, m => m.VisitedNodes.Contains("CallIndirect") && m.Structured);
@@ -138,50 +138,128 @@ public sealed class M12ControlTests : TranslationTest
     }
 
     [Fact]
-    public async Task SharedPointerBindsOnlyAtTheDelegateConstructor()
+    public async Task StoredPointerToActionConvertsItsArgumentBeforeTheSideEffect()
     {
         using var fixture = new MetadataFixture();
-        var path = fixture.WriteAssembly("SharedPointer", WriteSharedPointer);
+        var path = fixture.WriteAssembly("ActionPointer", b =>
+        {
+            var action = b.AddTypeRef(b.CoreLib, "System", "Action`1");
+            var closed = b.AddTypeSpec(t => t.GenericInstantiation(action, 1, false).AddArgument().Char());
+            var ctor = b.AddMemberRef(closed, ".ctor", b.VoidMethodSig(true, 0, p => p.Object(), p => p.IntPtr()));
+            var invoke = b.AddMemberRef(closed, "Invoke", b.VoidMethodSig(true, 0, p => p.GenericTypeParameter(0)));
+            var field = new BlobBuilder();
+            new BlobEncoder(field).FieldSignature().Int32();
+            var result = MetadataTokens.FieldDefinitionHandle(1);
+            var signature = b.VoidMethodSig(false, 0, p => p.Char());
+            AssemblyBuilder.MethodSpec Store(string name, int delta) => new(name, signature, Body: il =>
+            {
+                il.LoadArgument(0);
+                il.LoadConstantI4(delta);
+                il.OpCode(ILOpCode.Add);
+                il.OpCode(ILOpCode.Stsfld);
+                il.Token(result);
+                il.OpCode(ILOpCode.Ret);
+            });
+            b.AddStaticClass("", "Actions", [
+                Store("First", 1), Store("Second", 2),
+                new("Run", b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Int32()), Body: il =>
+                {
+                    var second = il.DefineLabel();
+                    var join = il.DefineLabel();
+                    il.LoadArgument(0);
+                    il.Branch(ILOpCode.Brtrue, second);
+                    il.OpCode(ILOpCode.Ldftn);
+                    il.Token(MetadataTokens.MethodDefinitionHandle(1));
+                    il.StoreLocal(0);
+                    il.Branch(ILOpCode.Br, join);
+                    il.MarkLabel(second);
+                    il.OpCode(ILOpCode.Ldftn);
+                    il.Token(MetadataTokens.MethodDefinitionHandle(2));
+                    il.StoreLocal(0);
+                    il.MarkLabel(join);
+                    il.OpCode(ILOpCode.Ldnull);
+                    il.LoadLocal(0);
+                    il.OpCode(ILOpCode.Newobj);
+                    il.Token(ctor);
+                    il.LoadConstantI4('A');
+                    il.OpCode(ILOpCode.Callvirt);
+                    il.Token(invoke);
+                    il.OpCode(ILOpCode.Ldsfld);
+                    il.Token(result);
+                    il.OpCode(ILOpCode.Ret);
+                }, LocalSignature: b.AddStandaloneSignature([0x07, 0x01, 0x18]))
+            ], modulePath: "actions.js", staticFields: [("Value", b.Metadata.GetOrAddBlob(field))]);
+        });
+        var method = Assembly.Load(File.ReadAllBytes(path)).GetType("Actions", true)!.GetMethod("Run")!;
+        var run = method.CreateDelegate<Func<int, int>>();
+        int[] expected = [run(0), run(1)];
+        Assert.Equal([66, 67], expected);
+        using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+        var compiled = SharpJsCompiler.Compile(set);
+        Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics));
+        Assert.Contains("charCodeAt", Assert.Single(compiled.Files, f => f.RelativePath == "actions.js").Content);
+        var output = Path.Combine(Path.GetDirectoryName(path)!, "actions");
+        compiled.WriteTo(output);
+        var runner = Path.Combine(output, "run.mjs");
+        await File.WriteAllTextAsync(runner, """
+            import { Run } from "./actions.js";
+            process.stdout.write(JSON.stringify([Run(0), Run(1)]));
+            """, TestContext.Current.CancellationToken);
+        var actual = await NodeHostClient.RunFileAsync(runner, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(actual.ExitCode == 0, actual.Stderr);
+        Assert.Equal(expected, JsonSerializer.Deserialize<int[]>(actual.Stdout));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SharedPointerBindsOnlyAtTheDelegateConstructor(bool projected)
+    {
+        using var fixture = new MetadataFixture();
+        var path = fixture.WriteAssembly("SharedPointer", b => WriteSharedPointer(b, projected));
         var method = Assembly.Load(File.ReadAllBytes(path)).GetType("Pointers", true)!.GetMethod("Run")!;
         var run = method.CreateDelegate<Func<int, string?, int>>();
         int[] expected = [run(0, null), run(0, "x"), run(1, null), run(1, "x")];
         Assert.Equal([224, 124, 668, 568], expected);
 
-        foreach (var enabled in new[] { false, true })
-        {
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-            var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            var output = Path.Combine(Path.GetDirectoryName(path)!, enabled ? "optimized" : "baseline");
-            result.WriteTo(output);
-            var runner = Path.Combine(output, "run.mjs");
-            await File.WriteAllTextAsync(runner, """
-                import { Run } from "./pointers.js";
-                process.stdout.write(JSON.stringify([Run(0, null), Run(0, "x"), Run(1, null), Run(1, "x")]));
-                """, TestContext.Current.CancellationToken);
-            var actual = await NodeHostClient.RunFileAsync(runner, cancellationToken: TestContext.Current.CancellationToken);
-            Assert.True(actual.ExitCode == 0, actual.Stderr);
-            Assert.Equal(expected, JsonSerializer.Deserialize<int[]>(actual.Stdout));
-        }
+        using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+        var result = SharpJsCompiler.Compile(set);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Assert.Single(result.Files, f => f.RelativePath == "pointers.js").Content;
+        Assert.Equal(projected, module.Contains("charCodeAt", StringComparison.Ordinal));
+        Assert.Equal(projected, module.Contains("fromCharCode", StringComparison.Ordinal));
+        var output = Path.Combine(Path.GetDirectoryName(path)!, "modules");
+        result.WriteTo(output);
+        var runner = Path.Combine(output, "run.mjs");
+        await File.WriteAllTextAsync(runner, """
+            import { Run } from "./pointers.js";
+            process.stdout.write(JSON.stringify([Run(0, null), Run(0, "x"), Run(1, null), Run(1, "x")]));
+            """, TestContext.Current.CancellationToken);
+        var actual = await NodeHostClient.RunFileAsync(runner, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(actual.ExitCode == 0, actual.Stderr);
+        Assert.Equal(expected, JsonSerializer.Deserialize<int[]>(actual.Stdout));
     }
 
     /// <summary>控制流汇合后，同一局部变量依次用于绑定首参、普通静态委托和 calli。</summary>
-    private static void WriteSharedPointer(AssemblyBuilder b)
+    private static void WriteSharedPointer(AssemblyBuilder b, bool projected)
     {
+        // char 需要在回调入口还原为码元，uint 返回值在 JS 层按无符号数表示。
+        void Input(SignatureTypeEncoder type) { if (projected) type.Char(); else type.Int32(); }
+        void Output(SignatureTypeEncoder type) { if (projected) type.UInt32(); else type.Int32(); }
         var unary = b.AddTypeRef(b.CoreLib, "System", "Func`2");
         var binary = b.AddTypeRef(b.CoreLib, "System", "Func`3");
         var closed = b.AddTypeSpec(t =>
         {
             var args = t.GenericInstantiation(unary, 2, false);
-            args.AddArgument().Int32();
-            args.AddArgument().Int32();
+            Input(args.AddArgument());
+            Output(args.AddArgument());
         });
         var open = b.AddTypeSpec(t =>
         {
             var args = t.GenericInstantiation(binary, 3, false);
             args.AddArgument().Object();
-            args.AddArgument().Int32();
-            args.AddArgument().Int32();
+            Input(args.AddArgument());
+            Output(args.AddArgument());
         });
         var ctor = b.VoidMethodSig(true, 0, p => p.Object(), p => p.IntPtr());
         var closedCtor = b.AddMemberRef(closed, ".ctor", ctor);
@@ -190,7 +268,7 @@ public sealed class M12ControlTests : TranslationTest
             r => r.Type().GenericTypeParameter(1), p => p.GenericTypeParameter(0)));
         var binaryInvoke = b.AddMemberRef(open, "Invoke", b.MethodSig(true, 0,
             r => r.Type().GenericTypeParameter(2), p => p.GenericTypeParameter(0), p => p.GenericTypeParameter(1)));
-        var score = b.MethodSig(false, 0, r => r.Type().Int32(), p => p.Object(), p => p.Int32());
+        var score = b.MethodSig(false, 0, r => Output(r.Type()), p => p.Object(), Input);
         var calli = b.Metadata.AddStandaloneSignature(score);
         var locals = b.AddStandaloneSignature([0x07, 0x01, 0x18]); // native int
         AssemblyBuilder.MethodSpec Score(string name, int bonus) => new(name, score, Body: il =>

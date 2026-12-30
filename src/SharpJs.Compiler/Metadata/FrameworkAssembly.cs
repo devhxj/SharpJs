@@ -10,7 +10,30 @@ internal static partial class FrameworkAssembly
     internal static bool IsCore(string? name) =>
         name is "System.Private.CoreLib" or "System.Runtime" or "mscorlib" or "netstandard";
 
-    internal static bool IsFramework(string? name) => IsCore(name) || name is
-        "System.Linq" or "System.Linq.Expressions" or "System.Text.Json" or "Microsoft.CSharp" or
-        "System.Collections" or "System.Runtime.Extensions" or "System.Threading" or "System.Core";
+    internal static bool IsFramework(string? name) => name != null && Identities.ContainsKey(name);
+
+    /// <summary>签名分类只能读取声明映像。命名原语必须来自核心库或其门面，同名业务定义没有原语表示。</summary>
+    internal static bool IsCoreScope(TypeInfo type) => IsFrameworkScope(type, coreOnly: true);
+
+    internal static bool IsCoreDefinition(LoadedAssembly assembly) => IsCore(assembly.Name) && IsFramework(assembly);
+
+    /// <summary>按声明范围核实定义或引用。有程序集集合时优先使用转发后的定义。</summary>
+    internal static bool IsFrameworkScope(TypeInfo type, bool coreOnly = false)
+    {
+        if (type.Owner is not { } owner) return false;
+        if (type.Source == TypeSource.Definition)
+            return coreOnly ? IsCoreDefinition(owner) : IsFramework(owner);
+        if (type.ReferenceAssembly is not { } reference) return false;
+        var name = owner.Metadata.GetString(reference.Name);
+        if (coreOnly && !IsCore(name)) return false;
+        // 未签名引用没有足够的身份信息，不能仅凭简单名继承框架语义。
+        if (reference.PublicKeyOrToken.IsNil) return false;
+        return Identities.TryGetValue(name, out var expected) &&
+            reference.GetAssemblyName().GetPublicKeyToken().AsSpan().SequenceEqual(expected);
+    }
+
+    /// <summary>按实际映像缓存公钥标记，编译器和分析器使用相同的框架身份清单。</summary>
+    internal static bool IsFramework(LoadedAssembly assembly) =>
+        assembly.Metadata.IsAssembly && Identities.TryGetValue(assembly.Name, out var expected) &&
+        assembly.PublicKeyToken.SequenceEqual(expected);
 }

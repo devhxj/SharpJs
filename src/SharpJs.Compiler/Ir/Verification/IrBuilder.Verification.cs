@@ -7,6 +7,7 @@ using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
+using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
 
@@ -17,31 +18,31 @@ public static partial class IrBuilder
         AssemblySet set,
         ModuleRecord? ownerModule,
         LoadedAssembly ownerAssembly,
-        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
         MethodDefinitionHandle handle,
         TypeNameFormatter formatter,
-        BindingTable bindings,
-        List<Diagnostic> diagnostics,
         LoweringScope scope,
         StructuredMethodPipeline frontend,
         Instantiation? instantiation = null)
     {
         var inst = instantiation ?? Instantiation.Empty;
-        if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, handle, formatter, bindings, diagnostics, scope,
+        if (BindMethod(set, ownerModule, ownerAssembly, handle, formatter, scope,
             frontend, inst) is not { } entry) return null;
-        IteratorBindings? projection = null;
-        if (entry.Method.StateMachine is { Kind: StateMachineKind.Iterator, Instance: { } state } machine &&
-            frontend.Session.Iterator(ownerAssembly, handle, machine) is { } iterator)
+        StateMachineBindings? projection = null;
+        if (entry.Method.StateMachine is { Kind: StateMachineKind.Iterator or StateMachineKind.AsyncIterator, Instance: { } state } machine &&
+            frontend.Session.RecoverStateMachine(ownerAssembly, handle, machine) is { } iterator)
         {
             // MoveNext 与清理方法按普通方法绑定，保留签名替换、实参转换和显式禁项。
             // 只投影恢复正文所用的站点。被还原的变量按其原始存储签名重新编号。
-            projection = BindIteratorStorage(set, ownerAssembly, formatter, state, scope, frontend, entry.Method,
+            projection = BindStateMachineBody(set, ownerAssembly, formatter, state, scope, frontend, entry.Method,
                 machine, iterator);
+            if (projection == null) return null;
             foreach (var region in iterator.Regions)
             {
-                if (region.Sites.Count == 0) continue;
-                if (BindMethod(set, ownerModule, ownerAssembly, moduleByType, region.Method, formatter, bindings,
-                    diagnostics, scope, frontend, state) is not { } part) return null;
+                if (region.Sites.Count == 0 && !iterator.Body.Function!.Descendants.OfType<IL.TryCatchHandler>()
+                        .Any(handler => RecoveredStateMachine.CleanupOf(handler) == region.Cleanup)) continue;
+                if (BindMethod(set, ownerModule, ownerAssembly, region.Method, formatter, scope, frontend, state,
+                    machine.Kind == StateMachineKind.AsyncIterator ? region : null)
+                    is not { } part) return null;
                 projection.Include(region, part.Method);
             }
         }
@@ -51,10 +52,12 @@ public static partial class IrBuilder
 
     private static (IrMethod Method, ILAstMethodResult Tree)? BindMethod(
         AssemblySet set, ModuleRecord? ownerModule, LoadedAssembly ownerAssembly,
-        IReadOnlyDictionary<(int Assembly, int Type), ModuleRecord> moduleByType,
-        MethodDefinitionHandle handle, TypeNameFormatter formatter, BindingTable bindings,
-        List<Diagnostic> diagnostics, LoweringScope scope, StructuredMethodPipeline frontend, Instantiation inst)
+        MethodDefinitionHandle handle, TypeNameFormatter formatter,
+        LoweringScope scope, StructuredMethodPipeline frontend, Instantiation inst,
+        RecoveredStateMachine.Region? recovered = null)
     {
+        var bindings = scope.Bindings;
+        var diagnostics = scope.Diagnostics;
         var metadata = ownerAssembly.Metadata;
         var method = metadata.GetMethodDefinition(handle);
         var methodName = metadata.GetString(method.Name);
@@ -70,7 +73,25 @@ public static partial class IrBuilder
 
         var signature = method.DecodeSignature(formatter, inst);
         var isInstance = signature.Header.IsInstance;
-        var paramList = ReadParameters(set, ownerAssembly, ownerModule, method, signature, inst, formatter, scope);
+        var structs = ownerModule != null && ModuleRecord.IsExport(method) && !erasedExport && !bindings.IsProducer(ownerAssembly)
+            ? frontend.Session.Structs : null;
+        var paramList = ReadParameters(set, ownerAssembly, ownerModule, method, signature, inst, formatter, scope, structs);
+        // 自举模块直接接收闭合的托管数组，擦除后的适配器签名不能改写原始元素类型。
+        if (structs != null)
+        {
+            var boundaries = new BoundaryContext(set, frontend.Session, ownerAssembly, formatter, bindings, scope);
+            foreach (var parameter in paramList)
+            {
+                if (!TypeShapeInfo.IsSZArray(parameter.Type, out var element)) continue;
+                if (InboundArray(boundaries, element, parameter.Marshal, out var error) is not { } spec)
+                {
+                    diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                        $"{display} 参数 {parameter.Name} {error}"));
+                    return null;
+                }
+                paramList = paramList.SetItem(parameter.Index, parameter with { Marshal = spec });
+            }
+        }
         var members = frontend.Session.Members(ownerAssembly, method.GetDeclaringType(), inst, formatter);
         ImmutableArray<IrLocal> localList;
         try
@@ -108,9 +129,12 @@ public static partial class IrBuilder
             if (region.Kind == ExceptionRegionKind.Catch && !region.CatchType.IsNil)
             {
                 var catchInfo = TokenResolver.TypeOf(ownerAssembly, region.CatchType, formatter, inst);
-                // CIL 用核心库 Object 表示无类型限制的 catch。宿主能抛出 null 和 undefined，
-                // 对它们执行 isinst 会漏掉清理。两种异常搜索路径都以空标签表示无条件匹配。
-                if (!FrameworkTypeInfo.IsObject(set, ownerAssembly, catchInfo))
+                // CIL 的 catch-all 使用 Object，C# 的异步构建器用 Exception 接管所有未处理异常。
+                // JS 还可抛出未登记的 Error、null 或 undefined。根异常处理器必须接管原值，
+                // 否则 MoveNext 会把拒绝传播给无人观察的 then，使外层 Task 永远停留在 pending。
+                // 此规则只适用于异常捕获，不赋予这些值托管类型身份。具体派生异常仍须校验标签。
+                if (!FrameworkTypeInfo.IsObject(set, ownerAssembly, catchInfo) &&
+                    !FrameworkTypeInfo.IsCoreIdentity(set, ownerAssembly, catchInfo, typeof(Exception).FullName!))
                     catchTypeTag = TypeFacts.RuntimeTypeTag(catchInfo);
             }
             irRegions.Add(new IrExceptionRegion(irRegions.Count, region.Kind, region.TryOffset, region.TryLength, region.HandlerOffset, region.HandlerLength, handlerBlockId, filterBlockId, filterOffset, catchTypeTag));
@@ -123,11 +147,17 @@ public static partial class IrBuilder
         var irBlocks = ImmutableArray.CreateBuilder<IrBlock>(sites.Blocks.Count);
         var maxStackSlots = body.ExceptionRegions.Length > 0 ? 1 : 0;
         var jsName = ownerModule is not null && !isConstructor && !isStaticCtor
-            ? TypePlan.ModuleMethodName(ownerModule, handle, methodName, inst.MethodArgs, formatter)
-            : MethodDispatch.SlotName(set, ownerAssembly, handle, methodName, signature, inst, formatter);
+            && method.GetDeclaringType() == ownerModule.TypeHandle
+            ? ownerModule.Symbols.Method(handle, inst.MethodArgs)
+            : frontend.Session.MemberNames.Slot(ownerAssembly, handle, inst);
 
         var machine = StateMachineDeclaration.Read(ownerAssembly, handle, formatter);
         var inputs = sites.Inputs.Count == 0 ? null : new BlockInputs(sites.Inputs);
+        LowerContext Context() => new(set, ownerModule, members, scope,
+            display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
+            maxStackSlots) { Session = frontend.Session, IsConstructor = isConstructor,
+                StateMachine = machine, ReturnsValue = signature.ReturnType != TypeInfo.Void };
+
         foreach (var (start, end) in sites.Blocks)
         {
             var instructions = body.BlockInstructions(irBlocks.Count);
@@ -137,19 +167,17 @@ public static partial class IrBuilder
                     $"{display} 无法关联 ILSpy 的指令范围 IL_{start:X4}..IL_{end:X4}。"));
                 return null;
             }
-            var ctx = new LowerContext(
-                set, ownerModule, members, moduleByType, bindings, scope,
-                display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
-                maxStackSlots, diagnostics) { Session = frontend.Session, IsConstructor = isConstructor,
-                    StateMachine = machine, ReturnsValue = signature.ReturnType != TypeInfo.Void };
+            var ctx = Context();
             var block = LowerBlock(ref ctx, irBlocks.Count, instructions, erasedExport,
-                exceptionEntryBlocks.Contains(irBlocks.Count), points, input, inputs);
+                exceptionEntryBlocks.Contains(irBlocks.Count), points, input, inputs, recovered);
             if (block is null) return null;
             irBlocks.Add(block);
             machine = ctx.StateMachine;
             maxStackSlots = ctx.MaxStackSlots;
         }
 
+        var treeOperations = BindTreeSites(tree.Dependencies, set, ownerModule, members, scope, frontend.Session, display, points);
+        if (treeOperations == null) return null;
         var result = new IrMethod
         {
             Assembly = ownerAssembly,
@@ -161,15 +189,17 @@ public static partial class IrBuilder
             Instantiation = inst,
             DisplayName = display,
             JsName = jsName,
+            OwnerModule = ownerModule,
             IsInstance = isInstance,
             IsConstructor = isConstructor,
             GenericParameterCount = genericCount,
             ReturnType = signature.ReturnType,
-            ReturnMarshal = ownerModule == null ? MarshallingTable.For(signature.ReturnType) : MarshallingTable.Boundary(signature.ReturnType, formatter),
+            ReturnMarshal = ownerModule == null ? MarshallingTable.For(signature.ReturnType) : MarshallingTable.Boundary(signature.ReturnType, formatter, structs),
             Parameters = paramList,
             Locals = localList,
             MaxStackSlots = maxStackSlots,
             Blocks = irBlocks.MoveToImmutable(),
+            TreeOperations = treeOperations,
             ExceptionRegions = irRegions.DrainToImmutable(),
         };
         return (result, tree);
@@ -226,7 +256,7 @@ public static partial class IrBuilder
 
     private static IrBlock? LowerBlock(ref LowerContext ctx, int blockId, ReadOnlySpan<IlInstruction> instructions,
         bool erasedExport, bool exceptionEntry, SourceSymbols.MethodPoints? points, ILAstSession.MethodInput input,
-        BlockInputs? inputs)
+        BlockInputs? inputs, RecoveredStateMachine.Region? recovered)
     {
         var display = ctx.Display;
         var diagnostics = ctx.Diagnostics;
@@ -258,10 +288,33 @@ public static partial class IrBuilder
             ctx.Origin = origin;
             var previous = ops.Count;
             var diagnosticCount = diagnostics.Count;
-            if (!TryLowerInstruction(ref ctx, insn, input, out var branchTerminator))
+            IrTerminator? branchTerminator;
+            try
             {
-                if (diagnostics.Count == diagnosticCount)
-                    ctx.Error(DiagnosticIds.UnsupportedIL, $"{display} 的 IL_{insn.Offset:X4} ({insn.Mnemonic}) 未能转换。");
+                // 异步迭代器的合成调度器与用户正文共享 MoveNext。ILSpy 恢复并核对的站点必须走完整
+                // 验证。已被恢复掉的调度调用只影响原始 CIL 栈，不应绑定或导入其实现。
+                if (recovered != null && insn.OpCode is ILOpCode.Call or ILOpCode.Callvirt &&
+                    !recovered.Offsets.Contains(insn.Offset))
+                {
+                    var call = ctx.Members.Method(insn.Entity).Signature;
+                    ctx.PopArguments(ArgumentCount(call));
+                    if (call.ReturnType != TypeInfo.Void)
+                    {
+                        var copy = TypeFacts.NeedsValueCopy(ctx.Set, call.ReturnType, ctx.Formatter);
+                        ctx.Push(StorageStack(ctx.Formatter, call.ReturnType, copy), isStruct: copy, exactType: call.ReturnType);
+                    }
+                    branchTerminator = null;
+                }
+                else if (!TryLowerInstruction(ref ctx, insn, input, out branchTerminator))
+                {
+                    if (diagnostics.Count == diagnosticCount)
+                        ctx.Error(DiagnosticIds.UnsupportedIL, $"{display} 的 IL_{insn.Offset:X4} ({insn.Mnemonic}) 未能转换。");
+                    return null;
+                }
+            }
+            catch (BadImageFormatException errorAtSite)
+            {
+                ctx.Error(DiagnosticIds.InvalidIL, $"{display} 在 IL_{insn.Offset:X4} ({insn.Mnemonic}) {errorAtSite.Message}");
                 return null;
             }
             inputs?.Record(insn.NextOffset, ctx.Stack);

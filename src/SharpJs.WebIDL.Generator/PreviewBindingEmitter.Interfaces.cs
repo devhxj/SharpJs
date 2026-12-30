@@ -151,7 +151,9 @@ internal sealed partial class PreviewBindingEmitter
         var abstractKeyword = inheritances.Length == 0 && bodyMembers.Count == 0 && isInheritedByOtherType ? " abstract" : string.Empty;
         var builder = new StringBuilder();
         AppendDocumentation(builder, SelectDocumentation(declarations));
-        builder.AppendLine("[Realm]");
+        // 引用 WebIDL 原名，避免把 C# 命名空间或转义后的类型名误作宿主路径。
+        // 从 globalThis 寻址，只有该根需要预留为全局名。
+        builder.AppendLine($"[Realm, Wire({JsonSerializer.Serialize("globalThis." + emissionContext.HostPath)})]");
         builder.AppendLine($"public{abstractKeyword}{partialKeyword} class {className}{primaryConstructor}{inheritanceClause}");
         builder.AppendLine("{");
         if (bodyMembers.Count > 0)

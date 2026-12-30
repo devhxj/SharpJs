@@ -9,13 +9,9 @@ internal static class FrameworkWhiteList
 {
     private const string BlockingReason = "blocking-over-async is not supported in JS runtimes";
     private static readonly ScopedSignatureIndex<WhiteList.DiagnosticRule> Rejections = new(WhiteList.RejectedMembers);
-    private static readonly ScopedSignatureIndex<WhiteList.DiagnosticRule> Awaiters = new(WhiteList.AwaiterResults);
-    private static readonly HashSet<string> Targets = new(WhiteList.RejectedMembers.Concat(WhiteList.AwaiterResults)
+    private static readonly ScopedSignatureIndex<WhiteList.DiagnosticRule> ModuleRestrictions = new(WhiteList.ModuleRestrictions);
+    private static readonly HashSet<string> Targets = new(WhiteList.RejectedMembers.Concat(WhiteList.ModuleRestrictions)
         .Select(r => r.TargetAssembly).OfType<string>(), StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> RejectNames = new(WhiteList.RejectedMembers
-        .Select(r => SignatureIndex<WhiteList.DiagnosticRule>.Declaration(r.Signature)?.MethodName)
-        .OfType<string>(), StringComparer.Ordinal);
-
     /// <summary>框架身份取决于程序集简单名及公钥标记。类型转发可能使 IDE 看到引用程序集或实现程序集。</summary>
     internal static bool IsFramework(Compilation compilation, INamedTypeSymbol owner)
     {
@@ -26,10 +22,10 @@ internal static class FrameworkWhiteList
             identity.PublicKeyToken.SequenceEqual(token);
     }
 
-    /// <summary>显式禁项在模块内外都生效；阻塞等待仅在 Chunk 内预检。</summary>
-    internal static string? Check(Compilation compilation, IMethodSymbol method, bool inModule)
+    /// <summary>显式禁项在模块内外都生效。阻塞调用仅在可由模块到达时报告。</summary>
+    internal static string? Check(Compilation compilation, IMethodSymbol method, out bool requiresModule)
     {
-        if (!inModule && !IsPotentialReject(method)) return null;
+        requiresModule = false;
         var scope = Scope(compilation, method.ContainingType);
         if (!Applies(scope)) return null;
         for (var current = method; current != null; current = current.OverriddenMethod)
@@ -40,9 +36,13 @@ internal static class FrameworkWhiteList
             var key = CilSignature.Method(current);
             if (Rejections.Find(owner, key) is { } rejection) return rejection.Note;
             // await 由状态机调用 GetResult，显式调用不能借状态机的运行时绑定绕过阻塞检查。
-            if (inModule && Awaiters.Find(owner, key) != null) return BlockingReason;
+            if (ModuleRestrictions.Find(owner, key) is { } restriction)
+            {
+                requiresModule = true;
+                return restriction.Note ?? BlockingReason;
+            }
         }
-        return inModule && scope.IsFramework && IsSynchronousWait(method) ? BlockingReason : null;
+        return null;
     }
 
     private static SignatureScope Scope(Compilation compilation, INamedTypeSymbol owner) =>
@@ -50,21 +50,6 @@ internal static class FrameworkWhiteList
 
     private static bool Applies(SignatureScope scope) =>
         scope.IsFramework || scope.TargetAssembly is { } name && Targets.Contains(name);
-
-    private static bool IsPotentialReject(IMethodSymbol method)
-    {
-        for (var current = method; current != null; current = current.OverriddenMethod)
-            if (RejectNames.Contains(current.MetadataName)) return true;
-        return false;
-    }
-
-    private static bool IsSynchronousWait(IMethodSymbol method) => method.MetadataName switch
-    {
-        "Wait" or "WaitAll" or "WaitAny" => ContractMetadata.Is(method.ContainingType, "System.Threading.Tasks.Task"),
-        "get_Result" => ContractMetadata.Is(method.ContainingType, "System.Threading.Tasks.Task`1") ||
-            ContractMetadata.Is(method.ContainingType, "System.Threading.Tasks.ValueTask`1"),
-        _ => false
-    };
 
     internal static string? Check(Compilation compilation, IFieldSymbol field, bool write, bool address)
     {

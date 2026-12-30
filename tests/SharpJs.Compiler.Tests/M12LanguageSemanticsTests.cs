@@ -92,7 +92,7 @@ public sealed class M12LanguageSemanticsTests : TranslationTest
                 foreach (int x in new[] { -1, 0, 1, 3 })
                     expected.Add($"{method.Name}:{x}", (int)method.Invoke(null, [x])!);
 
-            using var set = AssemblySet.Open(path, [folder.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [folder.FullName, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             result.WriteTo(folder.FullName);

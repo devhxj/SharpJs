@@ -11,7 +11,7 @@ public readonly struct AddRoutesRules : System.Runtime.CompilerServices.IUnion, 
     [Snippet("__arg1")]
     public extern AddRoutesRules(RouterRule value);
     /// <summary>按 JS 可观察的值域读取 RouterRule。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 RouterRule 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -339,7 +339,7 @@ public readonly struct CSSFontFeatureValuesMapSetValues : System.Runtime.Compile
     [Snippet("__arg1")]
     public extern CSSFontFeatureValuesMapSetValues(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -390,7 +390,7 @@ public readonly struct CanvasRenderingContext2DRoundRectRadiiValue : System.Runt
     [Snippet("__arg1")]
     public extern CanvasRenderingContext2DRoundRectRadiiValue(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -465,7 +465,7 @@ public readonly struct ConstrainDOMString : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern ConstrainDOMString(ConstrainDOMStringParameters value);
     /// <summary>按 JS 可观察的值域读取 ConstrainDOMStringParameters。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainDOMStringParameters? AsConstrainDOMStringParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainDOMStringParameters? AsConstrainDOMStringParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainDOMStringParameters 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -618,7 +618,7 @@ public readonly struct ConstrainPoint2D : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ConstrainPoint2D(ConstrainPoint2DParameters value);
     /// <summary>按 JS 可观察的值域读取 ConstrainPoint2DParameters。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainPoint2DParameters? AsConstrainPoint2DParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainPoint2DParameters? AsConstrainPoint2DParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainPoint2DParameters 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -720,7 +720,7 @@ public readonly struct DOMMatrixInitValue : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern DOMMatrixInitValue(double[] value);
     /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern double[]? AsDoubleArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern double[]? AsDoubleArray { [Snippet("(Array.isArray(__arg1) || (typeof Float64Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Float64Array)) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -771,7 +771,7 @@ public readonly struct DOMMatrixReadOnlyInit : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern DOMMatrixReadOnlyInit(double[] value);
     /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern double[]? AsDoubleArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern double[]? AsDoubleArray { [Snippet("(Array.isArray(__arg1) || (typeof Float64Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Float64Array)) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1128,7 +1128,7 @@ public readonly struct HeadersInit : System.Runtime.CompilerServices.IUnion, IEn
     [Snippet("__arg1")]
     public extern HeadersInit(Dictionary<string, string> value);
     /// <summary>按 JS 可观察的值域读取 Dictionary&lt;string, string&gt;。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 Dictionary&lt;string, string&gt; 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1320,7 +1320,7 @@ public readonly struct InstallEventAddRoutesRules : System.Runtime.CompilerServi
     [Snippet("__arg1")]
     public extern InstallEventAddRoutesRules(RouterRule value);
     /// <summary>按 JS 可观察的值域读取 RouterRule。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 RouterRule 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1434,7 +1434,7 @@ public readonly struct IntersectionObserverInitThreshold : System.Runtime.Compil
     [Snippet("__arg1")]
     public extern IntersectionObserverInitThreshold(double[] value);
     /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern double[]? AsDoubleArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern double[]? AsDoubleArray { [Snippet("(Array.isArray(__arg1) || (typeof Float64Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Float64Array)) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1638,7 +1638,7 @@ public readonly struct MLGraphBuilderSplitSplits : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern MLGraphBuilderSplitSplits(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1689,7 +1689,7 @@ public readonly struct OffscreenCanvasRenderingContext2DRoundRectRadiiValue : Sy
     [Snippet("__arg1")]
     public extern OffscreenCanvasRenderingContext2DRoundRectRadiiValue(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1752,7 +1752,7 @@ public readonly struct Path2DRoundRectRadiiValue : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern Path2DRoundRectRadiiValue(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1866,7 +1866,7 @@ public readonly struct RoundRectRadiiValue : System.Runtime.CompilerServices.IUn
     [Snippet("__arg1")]
     public extern RoundRectRadiiValue(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1929,7 +1929,7 @@ public readonly struct SetValues : System.Runtime.CompilerServices.IUnion, IEnum
     [Snippet("__arg1")]
     public extern SetValues(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -1980,7 +1980,7 @@ public readonly struct StructuralCacheValue20 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue20(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2031,7 +2031,7 @@ public readonly struct StructuralCacheValue29 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue29(double[] value);
     /// <summary>按 JS 可观察的值域读取 double[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern double[]? AsDoubleArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern double[]? AsDoubleArray { [Snippet("(Array.isArray(__arg1) || (typeof Float64Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Float64Array)) ? __arg1 : null")] get; }
     /// <summary>将 double[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2121,7 +2121,7 @@ public readonly struct StructuralCacheValue50 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue50(RouterRule value);
     /// <summary>按 JS 可观察的值域读取 RouterRule。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern RouterRule? AsRouterRule { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 RouterRule 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2184,7 +2184,7 @@ public readonly struct StructuralCacheValue55 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue55(Dictionary<string, string> value);
     /// <summary>按 JS 可观察的值域读取 Dictionary&lt;string, string&gt;。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 Dictionary&lt;string, string&gt; 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2247,7 +2247,7 @@ public readonly struct StructuralCacheValue5 : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern StructuralCacheValue5(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2463,7 +2463,7 @@ public readonly struct StructuralCacheValue64 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue64(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2575,7 +2575,7 @@ public readonly struct URLSearchParamsInit : System.Runtime.CompilerServices.IUn
     [Snippet("__arg1")]
     public extern URLSearchParamsInit(Dictionary<string, string> value);
     /// <summary>按 JS 可观察的值域读取 Dictionary&lt;string, string&gt;。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern Dictionary<string, string>? AsDictionaryStringString { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 Dictionary&lt;string, string&gt; 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -2689,7 +2689,7 @@ public readonly struct VibratePattern : System.Runtime.CompilerServices.IUnion, 
     [Snippet("__arg1")]
     public extern VibratePattern(uint[] value);
     /// <summary>按 JS 可观察的值域读取 uint[]。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern uint[]? AsUintArray { [Snippet("Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern uint[]? AsUintArray { [Snippet("(Array.isArray(__arg1) || (typeof Uint32Array === \u0027function\u0027 \u0026\u0026 __arg1 instanceof Uint32Array)) ? __arg1 : null")] get; }
     /// <summary>将 uint[] 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -3831,7 +3831,7 @@ public readonly struct AddEventListenerOptionsValue : System.Runtime.CompilerSer
     [Snippet("__arg1")]
     public extern AddEventListenerOptionsValue(AddEventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 AddEventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AddEventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -3864,7 +3864,7 @@ public readonly struct AfterHTMLUnsafeOptions : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern AfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -3942,7 +3942,7 @@ public readonly struct AnimateOptions : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern AnimateOptions(KeyframeAnimationOptions value);
     /// <summary>按 JS 可观察的值域读取 KeyframeAnimationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 KeyframeAnimationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -3963,7 +3963,7 @@ public readonly struct AnimationTriggerOptionsActivationRangeEnd : System.Runtim
     [Snippet("__arg1")]
     public extern AnimationTriggerOptionsActivationRangeEnd(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4020,7 +4020,7 @@ public readonly struct AnimationTriggerOptionsActivationRangeStart : System.Runt
     [Snippet("__arg1")]
     public extern AnimationTriggerOptionsActivationRangeStart(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4077,7 +4077,7 @@ public readonly struct AnimationTriggerOptionsActiveRangeEnd : System.Runtime.Co
     [Snippet("__arg1")]
     public extern AnimationTriggerOptionsActiveRangeEnd(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4134,7 +4134,7 @@ public readonly struct AnimationTriggerOptionsActiveRangeStart : System.Runtime.
     [Snippet("__arg1")]
     public extern AnimationTriggerOptionsActiveRangeStart(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4191,7 +4191,7 @@ public readonly struct AppendHTMLUnsafeOptions : System.Runtime.CompilerServices
     [Snippet("__arg1")]
     public extern AppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4533,7 +4533,7 @@ public readonly struct AudioContextOptionsSinkId : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern AudioContextOptionsSinkId(AudioSinkOptions value);
     /// <summary>按 JS 可观察的值域读取 AudioSinkOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AudioSinkOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4566,7 +4566,7 @@ public readonly struct AudioContextSetSinkId : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern AudioContextSetSinkId(AudioSinkOptions value);
     /// <summary>按 JS 可观察的值域读取 AudioSinkOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AudioSinkOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -4620,7 +4620,7 @@ public readonly struct BeforeHTMLUnsafeOptions : System.Runtime.CompilerServices
     [Snippet("__arg1")]
     public extern BeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5221,7 +5221,7 @@ public readonly struct CanvasRenderingContext2DRoundRectRadii : System.Runtime.C
     [Snippet("__arg1")]
     public extern CanvasRenderingContext2DRoundRectRadii(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5320,7 +5320,7 @@ public readonly struct CharacterDataAfterHTMLUnsafeOptions : System.Runtime.Comp
     [Snippet("__arg1")]
     public extern CharacterDataAfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5419,7 +5419,7 @@ public readonly struct CharacterDataBeforeHTMLUnsafeOptions : System.Runtime.Com
     [Snippet("__arg1")]
     public extern CharacterDataBeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5518,7 +5518,7 @@ public readonly struct CharacterDataReplaceWithHTMLUnsafeOptions : System.Runtim
     [Snippet("__arg1")]
     public extern CharacterDataReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5584,7 +5584,7 @@ public readonly struct CharacterDataStreamAfterHTMLUnsafeOptions : System.Runtim
     [Snippet("__arg1")]
     public extern CharacterDataStreamAfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5617,7 +5617,7 @@ public readonly struct CharacterDataStreamBeforeHTMLUnsafeOptions : System.Runti
     [Snippet("__arg1")]
     public extern CharacterDataStreamBeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5650,7 +5650,7 @@ public readonly struct CharacterDataStreamReplaceWithHTMLUnsafeOptions : System.
     [Snippet("__arg1")]
     public extern CharacterDataStreamReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5716,7 +5716,7 @@ public readonly struct CollectedClientPaymentDataPayment : System.Runtime.Compil
     [Snippet("__arg1")]
     public extern CollectedClientPaymentDataPayment(CollectedClientAdditionalPaymentData value);
     /// <summary>按 JS 可观察的值域读取 CollectedClientAdditionalPaymentData。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern CollectedClientAdditionalPaymentData? AsCollectedClientAdditionalPaymentData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern CollectedClientAdditionalPaymentData? AsCollectedClientAdditionalPaymentData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 CollectedClientAdditionalPaymentData 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5728,7 +5728,7 @@ public readonly struct CollectedClientPaymentDataPayment : System.Runtime.Compil
     [Snippet("__arg1")]
     public extern CollectedClientPaymentDataPayment(CollectedClientAdditionalPaymentRegistrationData value);
     /// <summary>按 JS 可观察的值域读取 CollectedClientAdditionalPaymentRegistrationData。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern CollectedClientAdditionalPaymentRegistrationData? AsCollectedClientAdditionalPaymentRegistrationData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern CollectedClientAdditionalPaymentRegistrationData? AsCollectedClientAdditionalPaymentRegistrationData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 CollectedClientAdditionalPaymentRegistrationData 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5761,7 +5761,7 @@ public readonly struct ConstrainBoolean : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ConstrainBoolean(ConstrainBooleanParameters value);
     /// <summary>按 JS 可观察的值域读取 ConstrainBooleanParameters。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainBooleanParameters? AsConstrainBooleanParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainBooleanParameters? AsConstrainBooleanParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainBooleanParameters 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5806,7 +5806,7 @@ public readonly struct ConstrainBooleanOrDOMString : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern ConstrainBooleanOrDOMString(ConstrainBooleanOrDOMStringParameters value);
     /// <summary>按 JS 可观察的值域读取 ConstrainBooleanOrDOMStringParameters。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainBooleanOrDOMStringParameters? AsConstrainBooleanOrDOMStringParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainBooleanOrDOMStringParameters? AsConstrainBooleanOrDOMStringParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainBooleanOrDOMStringParameters 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5905,7 +5905,7 @@ public readonly struct ConstrainDouble : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ConstrainDouble(ConstrainDoubleRange value);
     /// <summary>按 JS 可观察的值域读取 ConstrainDoubleRange。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainDoubleRange? AsConstrainDoubleRange { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainDoubleRange? AsConstrainDoubleRange { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainDoubleRange 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -5938,7 +5938,7 @@ public readonly struct ConstrainULong : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ConstrainULong(ConstrainULongRange value);
     /// <summary>按 JS 可观察的值域读取 ConstrainULongRange。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainULongRange? AsConstrainULongRange { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ConstrainULongRange? AsConstrainULongRange { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainULongRange 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6004,7 +6004,7 @@ public readonly struct CreateElementNSOptions : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern CreateElementNSOptions(ElementCreationOptions value);
     /// <summary>按 JS 可观察的值域读取 ElementCreationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ElementCreationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6037,7 +6037,7 @@ public readonly struct CreateElementOptions : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern CreateElementOptions(ElementCreationOptions value);
     /// <summary>按 JS 可观察的值域读取 ElementCreationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ElementCreationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6091,7 +6091,7 @@ public readonly struct CryptoKeyID : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern CryptoKeyID(SmallCryptoKeyID value);
     /// <summary>按 JS 可观察的值域读取 SmallCryptoKeyID。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SmallCryptoKeyID? AsSmallCryptoKeyID { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SmallCryptoKeyID? AsSmallCryptoKeyID { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SmallCryptoKeyID 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6235,7 +6235,7 @@ public readonly struct DisplayMediaStreamOptionsAudio : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern DisplayMediaStreamOptionsAudio(MediaTrackConstraints value);
     /// <summary>按 JS 可观察的值域读取 MediaTrackConstraints。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 MediaTrackConstraints 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6268,7 +6268,7 @@ public readonly struct DisplayMediaStreamOptionsVideo : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern DisplayMediaStreamOptionsVideo(MediaTrackConstraints value);
     /// <summary>按 JS 可观察的值域读取 MediaTrackConstraints。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 MediaTrackConstraints 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6334,7 +6334,7 @@ public readonly struct DocumentCreateElementNSOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern DocumentCreateElementNSOptions(ElementCreationOptions value);
     /// <summary>按 JS 可观察的值域读取 ElementCreationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ElementCreationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6367,7 +6367,7 @@ public readonly struct DocumentCreateElementOptions : System.Runtime.CompilerSer
     [Snippet("__arg1")]
     public extern DocumentCreateElementOptions(ElementCreationOptions value);
     /// <summary>按 JS 可观察的值域读取 ElementCreationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ElementCreationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6499,7 +6499,7 @@ public readonly struct DocumentImportNodeOptions : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern DocumentImportNodeOptions(ImportNodeOptions value);
     /// <summary>按 JS 可观察的值域读取 ImportNodeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ImportNodeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6553,7 +6553,7 @@ public readonly struct DocumentParseHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern DocumentParseHTMLUnsafeOptions(ParseHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 ParseHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ParseHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6664,7 +6664,7 @@ public readonly struct DocumentStartViewTransitionCallbackOptions : System.Runti
     [Snippet("__arg1")]
     public extern DocumentStartViewTransitionCallbackOptions(StartViewTransitionOptions value);
     /// <summary>按 JS 可观察的值域读取 StartViewTransitionOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 StartViewTransitionOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -6961,7 +6961,7 @@ public readonly struct ElementAfterHTMLUnsafeOptions : System.Runtime.CompilerSe
     [Snippet("__arg1")]
     public extern ElementAfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7039,7 +7039,7 @@ public readonly struct ElementAnimateOptions : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern ElementAnimateOptions(KeyframeAnimationOptions value);
     /// <summary>按 JS 可观察的值域读取 KeyframeAnimationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 KeyframeAnimationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7093,7 +7093,7 @@ public readonly struct ElementAppendHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern ElementAppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7192,7 +7192,7 @@ public readonly struct ElementBeforeHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern ElementBeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7480,7 +7480,7 @@ public readonly struct ElementPrependHTMLUnsafeOptions : System.Runtime.Compiler
     [Snippet("__arg1")]
     public extern ElementPrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7612,7 +7612,7 @@ public readonly struct ElementReplaceWithHTMLUnsafeOptions : System.Runtime.Comp
     [Snippet("__arg1")]
     public extern ElementReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7690,7 +7690,7 @@ public readonly struct ElementScrollIntoViewArg : System.Runtime.CompilerService
     [Snippet("__arg1")]
     public extern ElementScrollIntoViewArg(ScrollIntoViewOptions value);
     /// <summary>按 JS 可观察的值域读取 ScrollIntoViewOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ScrollIntoViewOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7840,7 +7840,7 @@ public readonly struct ElementSetHTMLUnsafeOptions : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern ElementSetHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7885,7 +7885,7 @@ public readonly struct ElementStartViewTransitionCallbackOptions : System.Runtim
     [Snippet("__arg1")]
     public extern ElementStartViewTransitionCallbackOptions(StartViewTransitionOptions value);
     /// <summary>按 JS 可观察的值域读取 StartViewTransitionOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 StartViewTransitionOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7906,7 +7906,7 @@ public readonly struct ElementStreamAfterHTMLUnsafeOptions : System.Runtime.Comp
     [Snippet("__arg1")]
     public extern ElementStreamAfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7939,7 +7939,7 @@ public readonly struct ElementStreamAppendHTMLUnsafeOptions : System.Runtime.Com
     [Snippet("__arg1")]
     public extern ElementStreamAppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -7972,7 +7972,7 @@ public readonly struct ElementStreamBeforeHTMLUnsafeOptions : System.Runtime.Com
     [Snippet("__arg1")]
     public extern ElementStreamBeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8005,7 +8005,7 @@ public readonly struct ElementStreamHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern ElementStreamHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8038,7 +8038,7 @@ public readonly struct ElementStreamPrependHTMLUnsafeOptions : System.Runtime.Co
     [Snippet("__arg1")]
     public extern ElementStreamPrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8071,7 +8071,7 @@ public readonly struct ElementStreamReplaceWithHTMLUnsafeOptions : System.Runtim
     [Snippet("__arg1")]
     public extern ElementStreamReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8104,7 +8104,7 @@ public readonly struct EventListenerValue : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern EventListenerValue(EventListenerLiteral value);
     /// <summary>按 JS 可观察的值域读取 EventListenerLiteral。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EventListenerLiteral? AsEventListenerLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EventListenerLiteral? AsEventListenerLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EventListenerLiteral 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8116,7 +8116,7 @@ public readonly struct EventListenerValue : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern EventListenerValue(HandleEventCallback value);
     /// <summary>按 JS 可观察的值域读取 HandleEventCallback。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern HandleEventCallback? AsHandleEventCallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern HandleEventCallback? AsHandleEventCallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 HandleEventCallback 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8137,7 +8137,7 @@ public readonly struct EventTargetAddEventListenerOptions : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern EventTargetAddEventListenerOptions(AddEventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 AddEventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AddEventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8170,7 +8170,7 @@ public readonly struct EventTargetRemoveEventListenerOptions : System.Runtime.Co
     [Snippet("__arg1")]
     public extern EventTargetRemoveEventListenerOptions(EventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 EventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8527,7 +8527,7 @@ public readonly struct GroupEffectTiming : System.Runtime.CompilerServices.IUnio
     [Snippet("__arg1")]
     public extern GroupEffectTiming(EffectTiming value);
     /// <summary>按 JS 可观察的值域读取 EffectTiming。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EffectTiming 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -8659,7 +8659,7 @@ public readonly struct HTMLElementTogglePopoverOptions : System.Runtime.Compiler
     [Snippet("__arg1")]
     public extern HTMLElementTogglePopoverOptions(TogglePopoverOptions value);
     /// <summary>按 JS 可观察的值域读取 TogglePopoverOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TogglePopoverOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9317,7 +9317,7 @@ public readonly struct ImportNodeOptionsValue : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern ImportNodeOptionsValue(ImportNodeOptions value);
     /// <summary>按 JS 可观察的值域读取 ImportNodeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ImportNodeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9470,7 +9470,7 @@ public readonly struct KeyframeAnimationOptionsRangeEnd : System.Runtime.Compile
     [Snippet("__arg1")]
     public extern KeyframeAnimationOptionsRangeEnd(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9527,7 +9527,7 @@ public readonly struct KeyframeAnimationOptionsRangeStart : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern KeyframeAnimationOptionsRangeStart(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9596,7 +9596,7 @@ public readonly struct KeyframeEffectOptionsValue : System.Runtime.CompilerServi
     [Snippet("__arg1")]
     public extern KeyframeEffectOptionsValue(KeyframeEffectOptions value);
     /// <summary>按 JS 可观察的值域读取 KeyframeEffectOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern KeyframeEffectOptions? AsKeyframeEffectOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern KeyframeEffectOptions? AsKeyframeEffectOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 KeyframeEffectOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9773,7 +9773,7 @@ public readonly struct MediaStreamConstraintsAudio : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern MediaStreamConstraintsAudio(MediaTrackConstraints value);
     /// <summary>按 JS 可观察的值域读取 MediaTrackConstraints。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 MediaTrackConstraints 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9806,7 +9806,7 @@ public readonly struct MediaStreamConstraintsVideo : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern MediaStreamConstraintsVideo(MediaTrackConstraints value);
     /// <summary>按 JS 可观察的值域读取 MediaTrackConstraints。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern MediaTrackConstraints? AsMediaTrackConstraints { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 MediaTrackConstraints 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9938,7 +9938,7 @@ public readonly struct MediaTrackConstraintSetPan : System.Runtime.CompilerServi
     [Snippet("__arg1")]
     public extern MediaTrackConstraintSetPan(ConstrainDouble value);
     /// <summary>按 JS 可观察的值域读取 ConstrainDouble。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1)) ? __arg1 : null")] get; }
+    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer))) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainDouble 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -9981,7 +9981,7 @@ public readonly struct MediaTrackConstraintSetTilt : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern MediaTrackConstraintSetTilt(ConstrainDouble value);
     /// <summary>按 JS 可观察的值域读取 ConstrainDouble。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1)) ? __arg1 : null")] get; }
+    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer))) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainDouble 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10024,7 +10024,7 @@ public readonly struct MediaTrackConstraintSetZoom : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern MediaTrackConstraintSetZoom(ConstrainDouble value);
     /// <summary>按 JS 可观察的值域读取 ConstrainDouble。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1)) ? __arg1 : null")] get; }
+    public extern ConstrainDouble? AsConstrainDouble { [Snippet("(typeof __arg1 === \u0027number\u0027 || __arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer))) ? __arg1 : null")] get; }
     /// <summary>将 ConstrainDouble 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10088,7 +10088,7 @@ public readonly struct MessageEventSource : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern MessageEventSource(WindowProxy value);
     /// <summary>按 JS 可观察的值域读取 WindowProxy。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern WindowProxy? AsWindowProxy { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern WindowProxy? AsWindowProxy { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 WindowProxy 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10133,7 +10133,7 @@ public readonly struct NodeFilterValue : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern NodeFilterValue(NodeFilterLiteral value);
     /// <summary>按 JS 可观察的值域读取 NodeFilterLiteral。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern NodeFilterLiteral? AsNodeFilterLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern NodeFilterLiteral? AsNodeFilterLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 NodeFilterLiteral 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10145,7 +10145,7 @@ public readonly struct NodeFilterValue : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern NodeFilterValue(AcceptNodeCallback value);
     /// <summary>按 JS 可观察的值域读取 AcceptNodeCallback。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AcceptNodeCallback? AsAcceptNodeCallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AcceptNodeCallback? AsAcceptNodeCallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AcceptNodeCallback 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10178,7 +10178,7 @@ public readonly struct ObservableInspectorUnion : System.Runtime.CompilerService
     [Snippet("__arg1")]
     public extern ObservableInspectorUnion(ObservableInspector value);
     /// <summary>按 JS 可观察的值域读取 ObservableInspector。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ObservableInspector? AsObservableInspector { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ObservableInspector? AsObservableInspector { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ObservableInspector 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10211,7 +10211,7 @@ public readonly struct ObserverUnion : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ObserverUnion(SubscriptionObserver value);
     /// <summary>按 JS 可观察的值域读取 SubscriptionObserver。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SubscriptionObserver? AsSubscriptionObserver { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SubscriptionObserver? AsSubscriptionObserver { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SubscriptionObserver 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10322,7 +10322,7 @@ public readonly struct OffscreenCanvasRenderingContext2DRoundRectRadii : System.
     [Snippet("__arg1")]
     public extern OffscreenCanvasRenderingContext2DRoundRectRadii(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10568,7 +10568,7 @@ public readonly struct ParseHTMLUnsafeOptionsSanitizer : System.Runtime.Compiler
     [Snippet("__arg1")]
     public extern ParseHTMLUnsafeOptionsSanitizer(SanitizerConfig value);
     /// <summary>按 JS 可观察的值域读取 SanitizerConfig。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerConfig 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10601,7 +10601,7 @@ public readonly struct ParseHTMLUnsafeOptionsValue : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern ParseHTMLUnsafeOptionsValue(ParseHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 ParseHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ParseHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10634,7 +10634,7 @@ public readonly struct PasswordCredentialInit : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern PasswordCredentialInit(PasswordCredentialData value);
     /// <summary>按 JS 可观察的值域读取 PasswordCredentialData。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern PasswordCredentialData? AsPasswordCredentialData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern PasswordCredentialData? AsPasswordCredentialData { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 PasswordCredentialData 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10712,7 +10712,7 @@ public readonly struct Path2DRoundRectRadii : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern Path2DRoundRectRadii(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10811,7 +10811,7 @@ public readonly struct PerformanceMeasureStartOrMeasureOptions : System.Runtime.
     [Snippet("__arg1")]
     public extern PerformanceMeasureStartOrMeasureOptions(PerformanceMeasureOptions value);
     /// <summary>按 JS 可观察的值域读取 PerformanceMeasureOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern PerformanceMeasureOptions? AsPerformanceMeasureOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern PerformanceMeasureOptions? AsPerformanceMeasureOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 PerformanceMeasureOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -10832,7 +10832,7 @@ public readonly struct PrependHTMLUnsafeOptions : System.Runtime.CompilerService
     [Snippet("__arg1")]
     public extern PrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11096,7 +11096,7 @@ public readonly struct RemoveEventListenerOptions : System.Runtime.CompilerServi
     [Snippet("__arg1")]
     public extern RemoveEventListenerOptions(EventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 EventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11231,7 +11231,7 @@ public readonly struct ReplaceWithHTMLUnsafeOptions : System.Runtime.CompilerSer
     [Snippet("__arg1")]
     public extern ReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11297,7 +11297,7 @@ public readonly struct ReportEventType : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern ReportEventType(FenceEvent value);
     /// <summary>按 JS 可观察的值域读取 FenceEvent。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern FenceEvent? AsFenceEvent { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern FenceEvent? AsFenceEvent { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 FenceEvent 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11420,7 +11420,7 @@ public readonly struct RoundRectRadii : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern RoundRectRadii(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11441,7 +11441,7 @@ public readonly struct RouterSource : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern RouterSource(RouterSourceDict value);
     /// <summary>按 JS 可观察的值域读取 RouterSourceDict。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern RouterSourceDict? AsRouterSourceDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern RouterSourceDict? AsRouterSourceDict { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 RouterSourceDict 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11585,7 +11585,7 @@ public readonly struct SanitizerAttribute : System.Runtime.CompilerServices.IUni
     [Snippet("__arg1")]
     public extern SanitizerAttribute(SanitizerAttributeNamespace value);
     /// <summary>按 JS 可观察的值域读取 SanitizerAttributeNamespace。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerAttributeNamespace? AsSanitizerAttributeNamespace { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerAttributeNamespace? AsSanitizerAttributeNamespace { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerAttributeNamespace 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11606,7 +11606,7 @@ public readonly struct SanitizerConfiguration : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern SanitizerConfiguration(SanitizerConfig value);
     /// <summary>按 JS 可观察的值域读取 SanitizerConfig。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerConfig 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11651,7 +11651,7 @@ public readonly struct SanitizerElement : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern SanitizerElement(SanitizerElementNamespace value);
     /// <summary>按 JS 可观察的值域读取 SanitizerElementNamespace。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerElementNamespace? AsSanitizerElementNamespace { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerElementNamespace? AsSanitizerElementNamespace { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerElementNamespace 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11684,7 +11684,7 @@ public readonly struct SanitizerElementWithAttributes : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern SanitizerElementWithAttributes(SanitizerElementNamespaceWithAttributes value);
     /// <summary>按 JS 可观察的值域读取 SanitizerElementNamespaceWithAttributes。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerElementNamespaceWithAttributes? AsSanitizerElementNamespaceWithAttributes { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerElementNamespaceWithAttributes? AsSanitizerElementNamespaceWithAttributes { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerElementNamespaceWithAttributes 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11717,7 +11717,7 @@ public readonly struct SanitizerPI : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern SanitizerPI(SanitizerProcessingInstruction value);
     /// <summary>按 JS 可观察的值域读取 SanitizerProcessingInstruction。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerProcessingInstruction? AsSanitizerProcessingInstruction { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerProcessingInstruction? AsSanitizerProcessingInstruction { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerProcessingInstruction 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11750,7 +11750,7 @@ public readonly struct ScrollIntoViewArg : System.Runtime.CompilerServices.IUnio
     [Snippet("__arg1")]
     public extern ScrollIntoViewArg(ScrollIntoViewOptions value);
     /// <summary>按 JS 可观察的值域读取 ScrollIntoViewOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ScrollIntoViewOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -11906,7 +11906,7 @@ public readonly struct SequenceEffectTiming : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern SequenceEffectTiming(EffectTiming value);
     /// <summary>按 JS 可观察的值域读取 EffectTiming。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EffectTiming 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12113,7 +12113,7 @@ public readonly struct SetHTMLOptionsSanitizer : System.Runtime.CompilerServices
     [Snippet("__arg1")]
     public extern SetHTMLOptionsSanitizer(SanitizerConfig value);
     /// <summary>按 JS 可观察的值域读取 SanitizerConfig。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerConfig 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12158,7 +12158,7 @@ public readonly struct SetHTMLUnsafeOptionsSanitizer : System.Runtime.CompilerSe
     [Snippet("__arg1")]
     public extern SetHTMLUnsafeOptionsSanitizer(SanitizerConfig value);
     /// <summary>按 JS 可观察的值域读取 SanitizerConfig。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerConfig 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12191,7 +12191,7 @@ public readonly struct SetHTMLUnsafeOptionsValue : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern SetHTMLUnsafeOptionsValue(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12236,7 +12236,7 @@ public readonly struct SetSinkId : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern SetSinkId(AudioSinkOptions value);
     /// <summary>按 JS 可观察的值域读取 AudioSinkOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AudioSinkOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12323,7 +12323,7 @@ public readonly struct ShadowRootAppendHTMLUnsafeOptions : System.Runtime.Compil
     [Snippet("__arg1")]
     public extern ShadowRootAppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12422,7 +12422,7 @@ public readonly struct ShadowRootPrependHTMLUnsafeOptions : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern ShadowRootPrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12488,7 +12488,7 @@ public readonly struct ShadowRootSetHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern ShadowRootSetHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12521,7 +12521,7 @@ public readonly struct ShadowRootStreamAppendHTMLUnsafeOptions : System.Runtime.
     [Snippet("__arg1")]
     public extern ShadowRootStreamAppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12554,7 +12554,7 @@ public readonly struct ShadowRootStreamHTMLUnsafeOptions : System.Runtime.Compil
     [Snippet("__arg1")]
     public extern ShadowRootStreamHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12587,7 +12587,7 @@ public readonly struct ShadowRootStreamPrependHTMLUnsafeOptions : System.Runtime
     [Snippet("__arg1")]
     public extern ShadowRootStreamPrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12632,7 +12632,7 @@ public readonly struct SharedWorkerOptionsValue : System.Runtime.CompilerService
     [Snippet("__arg1")]
     public extern SharedWorkerOptionsValue(SharedWorkerOptions value);
     /// <summary>按 JS 可观察的值域读取 SharedWorkerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SharedWorkerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12731,7 +12731,7 @@ public readonly struct StartViewTransitionCallbackOptions : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern StartViewTransitionCallbackOptions(StartViewTransitionOptions value);
     /// <summary>按 JS 可观察的值域读取 StartViewTransitionOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 StartViewTransitionOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12797,7 +12797,7 @@ public readonly struct StorageAccessHandleSharedWorkerOptions : System.Runtime.C
     [Snippet("__arg1")]
     public extern StorageAccessHandleSharedWorkerOptions(SharedWorkerOptions value);
     /// <summary>按 JS 可观察的值域读取 SharedWorkerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SharedWorkerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12818,7 +12818,7 @@ public readonly struct StreamAfterHTMLUnsafeOptions : System.Runtime.CompilerSer
     [Snippet("__arg1")]
     public extern StreamAfterHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12851,7 +12851,7 @@ public readonly struct StreamAppendHTMLUnsafeOptions : System.Runtime.CompilerSe
     [Snippet("__arg1")]
     public extern StreamAppendHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12884,7 +12884,7 @@ public readonly struct StreamBeforeHTMLUnsafeOptions : System.Runtime.CompilerSe
     [Snippet("__arg1")]
     public extern StreamBeforeHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12917,7 +12917,7 @@ public readonly struct StreamHTMLUnsafeOptions : System.Runtime.CompilerServices
     [Snippet("__arg1")]
     public extern StreamHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12950,7 +12950,7 @@ public readonly struct StreamPrependHTMLUnsafeOptions : System.Runtime.CompilerS
     [Snippet("__arg1")]
     public extern StreamPrependHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -12983,7 +12983,7 @@ public readonly struct StreamReplaceWithHTMLUnsafeOptions : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern StreamReplaceWithHTMLUnsafeOptions(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13193,7 +13193,7 @@ public readonly struct StructuralCacheValue13 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue13(TogglePopoverOptions value);
     /// <summary>按 JS 可观察的值域读取 TogglePopoverOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TogglePopoverOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13238,7 +13238,7 @@ public readonly struct StructuralCacheValue14 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue14(PerformanceMeasureOptions value);
     /// <summary>按 JS 可观察的值域读取 PerformanceMeasureOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern PerformanceMeasureOptions? AsPerformanceMeasureOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern PerformanceMeasureOptions? AsPerformanceMeasureOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 PerformanceMeasureOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13271,7 +13271,7 @@ public readonly struct StructuralCacheValue15 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue15(StartViewTransitionOptions value);
     /// <summary>按 JS 可观察的值域读取 StartViewTransitionOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern StartViewTransitionOptions? AsStartViewTransitionOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 StartViewTransitionOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13304,7 +13304,7 @@ public readonly struct StructuralCacheValue16 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue16(ScrollIntoViewOptions value);
     /// <summary>按 JS 可观察的值域读取 ScrollIntoViewOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ScrollIntoViewOptions? AsScrollIntoViewOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ScrollIntoViewOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13406,7 +13406,7 @@ public readonly struct StructuralCacheValue2 : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern StructuralCacheValue2(SetHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 SetHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SetHTMLUnsafeOptions? AsSetHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SetHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13484,7 +13484,7 @@ public readonly struct StructuralCacheValue22 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue22(ElementCreationOptions value);
     /// <summary>按 JS 可观察的值域读取 ElementCreationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ElementCreationOptions? AsElementCreationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ElementCreationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13517,7 +13517,7 @@ public readonly struct StructuralCacheValue23 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue23(ImportNodeOptions value);
     /// <summary>按 JS 可观察的值域读取 ImportNodeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ImportNodeOptions? AsImportNodeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ImportNodeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13538,7 +13538,7 @@ public readonly struct StructuralCacheValue24 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue24(ParseHTMLUnsafeOptions value);
     /// <summary>按 JS 可观察的值域读取 ParseHTMLUnsafeOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern ParseHTMLUnsafeOptions? AsParseHTMLUnsafeOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 ParseHTMLUnsafeOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13571,7 +13571,7 @@ public readonly struct StructuralCacheValue25 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue25(AddEventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 AddEventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AddEventListenerOptions? AsAddEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AddEventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -13604,7 +13604,7 @@ public readonly struct StructuralCacheValue26 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue26(EventListenerOptions value);
     /// <summary>按 JS 可观察的值域读取 EventListenerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EventListenerOptions? AsEventListenerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EventListenerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14102,7 +14102,7 @@ public readonly struct StructuralCacheValue4 : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern StructuralCacheValue4(DOMPointInit value);
     /// <summary>按 JS 可观察的值域读取 DOMPointInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern DOMPointInit? AsDOMPointInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 DOMPointInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14234,7 +14234,7 @@ public readonly struct StructuralCacheValue43 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue43(SanitizerConfig value);
     /// <summary>按 JS 可观察的值域读取 SanitizerConfig。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SanitizerConfig? AsSanitizerConfig { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SanitizerConfig 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14312,7 +14312,7 @@ public readonly struct StructuralCacheValue45 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue45(SharedWorkerOptions value);
     /// <summary>按 JS 可观察的值域读取 SharedWorkerOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern SharedWorkerOptions? AsSharedWorkerOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 SharedWorkerOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14612,7 +14612,7 @@ public readonly struct StructuralCacheValue56 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue56(KeyframeEffectOptions value);
     /// <summary>按 JS 可观察的值域读取 KeyframeEffectOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern KeyframeEffectOptions? AsKeyframeEffectOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern KeyframeEffectOptions? AsKeyframeEffectOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 KeyframeEffectOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14645,7 +14645,7 @@ public readonly struct StructuralCacheValue57 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue57(EffectTiming value);
     /// <summary>按 JS 可观察的值域读取 EffectTiming。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern EffectTiming? AsEffectTiming { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 EffectTiming 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14711,7 +14711,7 @@ public readonly struct StructuralCacheValue59 : System.Runtime.CompilerServices.
     [Snippet("__arg1")]
     public extern StructuralCacheValue59(AudioSinkOptions value);
     /// <summary>按 JS 可观察的值域读取 AudioSinkOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern AudioSinkOptions? AsAudioSinkOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 AudioSinkOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14744,7 +14744,7 @@ public readonly struct StructuralCacheValue6 : System.Runtime.CompilerServices.I
     [Snippet("__arg1")]
     public extern StructuralCacheValue6(KeyframeAnimationOptions value);
     /// <summary>按 JS 可观察的值域读取 KeyframeAnimationOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern KeyframeAnimationOptions? AsKeyframeAnimationOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 KeyframeAnimationOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14909,7 +14909,7 @@ public readonly struct StructuralCacheValueValue : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern StructuralCacheValueValue(CryptoKeyPair value);
     /// <summary>按 JS 可观察的值域读取 CryptoKeyPair。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern CryptoKeyPair? AsCryptoKeyPair { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern CryptoKeyPair? AsCryptoKeyPair { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 CryptoKeyPair 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14942,7 +14942,7 @@ public readonly struct StructuralCacheValueValue2 : System.Runtime.CompilerServi
     [Snippet("__arg1")]
     public extern StructuralCacheValueValue2(JsonWebKey value);
     /// <summary>按 JS 可观察的值域读取 JsonWebKey。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 JsonWebKey 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -14975,7 +14975,7 @@ public readonly struct SubtleCryptoExportKeyResultValue : System.Runtime.Compile
     [Snippet("__arg1")]
     public extern SubtleCryptoExportKeyResultValue(JsonWebKey value);
     /// <summary>按 JS 可观察的值域读取 JsonWebKey。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 JsonWebKey 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15008,7 +15008,7 @@ public readonly struct SubtleCryptoGenerateKeyResultValue : System.Runtime.Compi
     [Snippet("__arg1")]
     public extern SubtleCryptoGenerateKeyResultValue(CryptoKeyPair value);
     /// <summary>按 JS 可观察的值域读取 CryptoKeyPair。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern CryptoKeyPair? AsCryptoKeyPair { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern CryptoKeyPair? AsCryptoKeyPair { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 CryptoKeyPair 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15167,7 +15167,7 @@ public readonly struct TimelineTriggerRangeOptionsActivationRangeEnd : System.Ru
     [Snippet("__arg1")]
     public extern TimelineTriggerRangeOptionsActivationRangeEnd(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15200,7 +15200,7 @@ public readonly struct TimelineTriggerRangeOptionsActivationRangeStart : System.
     [Snippet("__arg1")]
     public extern TimelineTriggerRangeOptionsActivationRangeStart(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15233,7 +15233,7 @@ public readonly struct TimelineTriggerRangeOptionsActiveRangeEnd : System.Runtim
     [Snippet("__arg1")]
     public extern TimelineTriggerRangeOptionsActiveRangeEnd(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15266,7 +15266,7 @@ public readonly struct TimelineTriggerRangeOptionsActiveRangeStart : System.Runt
     [Snippet("__arg1")]
     public extern TimelineTriggerRangeOptionsActiveRangeStart(TimelineRangeOffset value);
     /// <summary>按 JS 可观察的值域读取 TimelineRangeOffset。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TimelineRangeOffset? AsTimelineRangeOffset { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TimelineRangeOffset 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15299,7 +15299,7 @@ public readonly struct TimerHandler : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern TimerHandler(Delegate value);
     /// <summary>按 JS 可观察的值域读取 Delegate。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern Delegate? AsDelegate { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern Delegate? AsDelegate { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 Delegate 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15332,7 +15332,7 @@ public readonly struct TogglePopoverOptionsValue : System.Runtime.CompilerServic
     [Snippet("__arg1")]
     public extern TogglePopoverOptionsValue(TogglePopoverOptions value);
     /// <summary>按 JS 可观察的值域读取 TogglePopoverOptions。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern TogglePopoverOptions? AsTogglePopoverOptions { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 TogglePopoverOptions 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15545,7 +15545,7 @@ public readonly struct URLPatternCompatible : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern URLPatternCompatible(URLPatternInit value);
     /// <summary>按 JS 可观察的值域读取 URLPatternInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern URLPatternInit? AsURLPatternInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern URLPatternInit? AsURLPatternInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 URLPatternInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15590,7 +15590,7 @@ public readonly struct URLPatternInput : System.Runtime.CompilerServices.IUnion
     [Snippet("__arg1")]
     public extern URLPatternInput(URLPatternInit value);
     /// <summary>按 JS 可观察的值域读取 URLPatternInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern URLPatternInit? AsURLPatternInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern URLPatternInit? AsURLPatternInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 URLPatternInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -15788,7 +15788,7 @@ public readonly struct WorkerOrWorkerAndParameters : System.Runtime.CompilerServ
     [Snippet("__arg1")]
     public extern WorkerOrWorkerAndParameters(WorkerAndParameters value);
     /// <summary>按 JS 可观察的值域读取 WorkerAndParameters。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern WorkerAndParameters? AsWorkerAndParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern WorkerAndParameters? AsWorkerAndParameters { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 WorkerAndParameters 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -16031,7 +16031,7 @@ public readonly struct XPathNSResolverValue : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern XPathNSResolverValue(XPathNSResolverLiteral value);
     /// <summary>按 JS 可观察的值域读取 XPathNSResolverLiteral。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern XPathNSResolverLiteral? AsXPathNSResolverLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern XPathNSResolverLiteral? AsXPathNSResolverLiteral { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 XPathNSResolverLiteral 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -16043,7 +16043,7 @@ public readonly struct XPathNSResolverValue : System.Runtime.CompilerServices.IU
     [Snippet("__arg1")]
     public extern XPathNSResolverValue(LookupNamespaceURICallback value);
     /// <summary>按 JS 可观察的值域读取 LookupNamespaceURICallback。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern LookupNamespaceURICallback? AsLookupNamespaceURICallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern LookupNamespaceURICallback? AsLookupNamespaceURICallback { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 LookupNamespaceURICallback 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -16490,7 +16490,7 @@ public readonly struct FileSystemWriteChunkType
     public static extern implicit operator FileSystemWriteChunkType(string value);
 
     /// <summary>按 JS 可观察的值域读取 WriteParams。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern WriteParams? AsWriteParams { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern WriteParams? AsWriteParams { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 WriteParams 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -17020,7 +17020,7 @@ public readonly struct NDEFMessageSource
     public static extern implicit operator NDEFMessageSource(BigUint64Array value);
 
     /// <summary>按 JS 可观察的值域读取 NDEFMessageInit。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern NDEFMessageInit? AsNDEFMessageInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern NDEFMessageInit? AsNDEFMessageInit { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 NDEFMessageInit 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -17540,7 +17540,7 @@ public readonly struct StructuralCacheValue60
     public static extern implicit operator StructuralCacheValue60(BigUint64Array value);
 
     /// <summary>按 JS 可观察的值域读取 JsonWebKey。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 JsonWebKey 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>
@@ -17732,7 +17732,7 @@ public readonly struct SubtleCryptoImportKeyKeyData
     public static extern implicit operator SubtleCryptoImportKeyKeyData(BigUint64Array value);
 
     /// <summary>按 JS 可观察的值域读取 JsonWebKey。不匹配时返回 null，结构相同的分支可能同时匹配。</summary>
-    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) ? __arg1 : null")] get; }
+    public extern JsonWebKey? AsJsonWebKey { [Snippet("__arg1 != null \u0026\u0026 typeof __arg1 === \u0027object\u0027 \u0026\u0026 !Array.isArray(__arg1) \u0026\u0026 !(ArrayBuffer.isView(__arg1) || (typeof ArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof ArrayBuffer) || (typeof SharedArrayBuffer === \u0027function\u0027 \u0026\u0026 __arg1 instanceof SharedArrayBuffer)) ? __arg1 : null")] get; }
     /// <summary>将 JsonWebKey 保存为联合值的对应分支，保留输入值。</summary>
     /// <param name="value">要保存到该分支的值。</param>
     /// <returns>保存该分支值的联合值。</returns>

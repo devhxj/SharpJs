@@ -3,13 +3,34 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
+/// <summary>方法目标和调用列表独立于 JS 函数的业务属性。</summary>
+internal sealed class DelegateBinding : IShapeObject
+{
+    public object? Target { get; set; }
+    public string Key { get; set; } = null!;
+    public Array<string>? Conversions { get; set; }
+    public Array<object?> Invocations { get; set; } = null!;
+}
+
 /// <summary>维护委托目标、调用列表及多播调用的顺序和身份。</summary>
 [SharpJs.Web.Chunk("bcl/DelegateModule.js")]
 internal static class DelegateModule
 {
     // JS 函数也可以带同名属性。只有在此登记的托管委托可以按调用列表比较。
     // 弱键允许单播列表引用自身，委托离开作用域后仍可回收。
-    private static WeakMap<object, Array<object?>>? _invocations;
+    private static WeakMap<object, DelegateBinding>? _bindings;
+
+    private static DelegateBinding? Binding(object? function) =>
+        _bindings == null ? null : JsRuntime.GetIdentity(_bindings, function);
+
+    /// <summary>每次返回新的托管向量。替换向量中的项不能改写多播委托持有的调用列表。</summary>
+    [Jazor(Op.Import, "instance System.Delegate[] System.Delegate::GetInvocationList()", Context = ImportContext.Sequence,
+        DifferentialCase = "language:delegates/InvocationList.cs")]
+    public static object InvocationList(object? function, string type, object factory)
+    {
+        var entries = Binding(RuntimeModule.EnsureNotNull(function))!.Invocations;
+        return ArrayModule.CopyVector(entries, 0, JsRuntime.Length(entries), type, factory, true);
+    }
 
     /// <summary>按方法指针和委托 Invoke 的原始签名捕获目标。实例方法的首参是接收者。</summary>
     /// <remarks>
@@ -23,28 +44,29 @@ internal static class DelegateModule
         int captured = methodArity - invokeArity;
         if (captured is not (0 or 1)) throw new ArgumentException();
         var invoker = captured == 0 ? JsRuntime.BindFunction(fn) : JsRuntime.BindReceiver(fn, target);
-        JsRuntime.Set(invoker, "target", target);
-        JsRuntime.Set(invoker, "key", key);
-        JsRuntime.Set(invoker, "$conversions", conversions);
         var list = new Array<object?>();
         list.Push(invoker);
-        return DecorateDelegate(invoker, list, typeTag);
+        return DecorateDelegate(invoker, new DelegateBinding
+        {
+            Target = target, Key = key, Conversions = conversions, Invocations = list
+        }, typeTag);
     }
 
-    private static object DecorateDelegate(object invoker, Array<object?> list, string typeTag)
+    private static object DecorateDelegate(object invoker, DelegateBinding binding, string typeTag)
     {
         var types = new Array<string>();
         types.Push(typeTag);
         types.Push("System.MulticastDelegate");
         types.Push("System.Delegate");
         types.Push("System.Object");
-        var conversions = JsRuntime.Get(list[0], "$conversions");
+        var conversions = binding.Conversions;
         if (JsRuntime.IsNotNullish(conversions))
             for (int i = 0; i < JsRuntime.Length(conversions); i++)
                 types.Push(JsRuntime.GetStringAt(conversions, i)!);
-        JsRuntime.SetIdentity(_invocations ??= new WeakMap<object, Array<object?>>(), invoker, list);
-        JsRuntime.Set(invoker, "$type", typeTag);
-        JsRuntime.Set(invoker, "$types", types);
+        JsRuntime.SetIdentity(_bindings ??= new WeakMap<object, DelegateBinding>(), invoker, binding);
+        var layout = MetadataModule.Define(invoker);
+        layout.TypeName = typeTag;
+        layout.Types = types;
         return invoker;
     }
 
@@ -54,7 +76,23 @@ internal static class DelegateModule
         var result = JsRuntime.Undefined();
         // 每项在构造时已独立绑定，混合多播时不能再统一插入一个目标参数。
         for (var i = 0; i < list.Length; i++)
-            result = JsRuntime.ApplyMember(list[i], null, args);
+        {
+            // Invoke 的按值实参已在调用点复制一次。前面的处理器各取独立副本，
+            // 最后一项可接管原副本。托管地址和已装箱的 object 始终保持别名关系。
+            object? current = args;
+            if (i + 1 < list.Length)
+            {
+                for (var j = 0; j < args.Length; j++)
+                {
+                    var value = JsRuntime.GetIndex(args, j);
+                    var copy = RuntimeModule.ValueArgument(value);
+                    if (JsRuntime.StrictEquals(copy, value)) continue;
+                    if (JsRuntime.StrictEquals(current, args)) current = JsRuntime.ArraySlice(args, 0, args.Length);
+                    JsRuntime.SetIndex(current, j, copy);
+                }
+            }
+            result = JsRuntime.ApplyMember(list[i], null, current);
+        }
         return result;
     }
 
@@ -64,23 +102,27 @@ internal static class DelegateModule
         // Delegate.Remove 只剩一项时返回原委托。重新 bind 即使调用等价，也会改变引用相等性。
         if (list.Length == 1) return list[0];
         var invoker = JsRuntime.BindReceiver(JsRuntime.Function<Array<object?>>(&InvokeMulticast), list);
-        return DecorateDelegate(invoker, list, typeTag);
+        return DecorateDelegate(invoker, new DelegateBinding
+        {
+            Invocations = list, Conversions = Binding(list[0])!.Conversions
+        }, typeTag);
     }
 
-    private static bool SameInvocation(object? a, object? b) =>
-        JsRuntime.StrictEquals(JsRuntime.Get(a, "target"), JsRuntime.Get(b, "target")) &&
-        JsRuntime.StrictEquals(JsRuntime.Get(a, "key"), JsRuntime.Get(b, "key"));
+    private static bool SameInvocation(object? a, object? b)
+    {
+        var left = Binding(a)!;
+        var right = Binding(b)!;
+        return JsRuntime.StrictEquals(left.Target, right.Target) && JsRuntime.Equal(left.Key, right.Key);
+    }
 
     [Jazor(Op.Import, "bool System.Delegate::op_Equality(System.Delegate, System.Delegate)", DifferentialCase = "language:audit/dispatch/DelegateEqual.cs")]
     public static bool DelegateEqual(object? left, object? right)
     {
         if (JsRuntime.StrictEquals(left, right)) return true;
-        var lists = _invocations;
-        if (lists == null) return false;
-        var a = JsRuntime.GetIdentity(lists, left);
-        var b = JsRuntime.GetIdentity(lists, right);
+        var a = Binding(left)?.Invocations;
+        var b = Binding(right)?.Invocations;
         if (a == null || b == null ||
-            !JsRuntime.StrictEquals(JsRuntime.Get(left, "$type"), JsRuntime.Get(right, "$type"))) return false;
+            !JsRuntime.StrictEquals(MetadataModule.Read(left).TypeName, MetadataModule.Read(right).TypeName)) return false;
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
             if (!SameInvocation(a[i], b[i])) return false;
@@ -90,17 +132,16 @@ internal static class DelegateModule
     /// <summary>同一对象的同一方法可创建不同 JS 函数。按调用列表散列，忽略目标对象的用户重写。</summary>
     internal static int FunctionHash(object function)
     {
-        var lists = _invocations;
-        var list = lists == null ? null : JsRuntime.GetIdentity(lists, function);
+        var list = Binding(function)?.Invocations;
         if (list == null) return RuntimeModule.IdentityHash(function);
-        int hash = HashCodeModule.TextHash(JsRuntime.GetText(function, "$type"));
+        int hash = HashCodeModule.TextHash(MetadataModule.Read(function).TypeName);
         for (var i = 0; i < list.Length; i++)
         {
-            var entry = list[i];
-            var target = JsRuntime.Get(entry, "target");
-            hash = hash * 31 + HashCodeModule.TextHash(JsRuntime.GetText(entry, "key"));
+            var entry = Binding(list[i])!;
+            var target = entry.Target;
+            hash = hash * 31 + HashCodeModule.TextHash(entry.Key);
             // 绑定首参也可能是 null 或字符串。只有对象和函数采用 WeakMap 身份散列。
-            if (KeyCollectionModule.NeedsKeyHash(target)) hash = hash * 31 + RuntimeModule.IdentityHash(target!);
+            if (MetadataModule.HasIdentity(target)) hash = hash * 31 + RuntimeModule.IdentityHash(target!);
         }
         return hash;
     }
@@ -110,7 +151,7 @@ internal static class DelegateModule
 
     private static void CheckDelegateTypes(object? left, object? right)
     {
-        if (!JsRuntime.StrictEquals(JsRuntime.Get(left, "$type"), JsRuntime.Get(right, "$type")))
+        if (!JsRuntime.StrictEquals(MetadataModule.Read(left).TypeName, MetadataModule.Read(right).TypeName))
             throw new ArgumentException("Delegates must be of the same type.");
     }
 
@@ -121,8 +162,8 @@ internal static class DelegateModule
         if (JsRuntime.IsNullish(left)) return JsRuntime.IsNullish(right) ? null : right;
         if (JsRuntime.IsNullish(right)) return left;
         CheckDelegateTypes(left, right);
-        var list = JsRuntime.ArrayConcat(JsRuntime.GetIdentity(_invocations!, left)!, JsRuntime.GetIdentity(_invocations!, right)!);
-        return BuildDelegate(list, JsRuntime.GetText(left, "$type"));
+        var list = JsRuntime.ArrayConcat(Binding(left)!.Invocations, Binding(right)!.Invocations);
+        return BuildDelegate(list, MetadataModule.Read(left).TypeName);
     }
 
     [Jazor(Op.Import, "System.Delegate System.Delegate::Remove(System.Delegate, System.Delegate)",
@@ -132,8 +173,8 @@ internal static class DelegateModule
         if (JsRuntime.IsNullish(source)) return null;
         if (JsRuntime.IsNullish(value)) return source;
         CheckDelegateTypes(source, value);
-        var entries = JsRuntime.GetIdentity(_invocations!, source)!;
-        var remove = JsRuntime.GetIdentity(_invocations!, value)!;
+        var entries = Binding(source)!.Invocations;
+        var remove = Binding(value)!.Invocations;
         if (remove.Length == 0) return source;
         // Delegate.Remove removes the last matching contiguous invocation list.
         for (var i = entries.Length - remove.Length; i >= 0; i--)
@@ -146,7 +187,7 @@ internal static class DelegateModule
             if (j == remove.Length)
             {
                 var result = JsRuntime.ArrayConcat(entries.Slice(0, i), entries.Slice(i + j, entries.Length));
-                return BuildDelegate(result, JsRuntime.GetText(source, "$type"));
+                return BuildDelegate(result, MetadataModule.Read(source).TypeName);
             }
         }
         return source;

@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:include ToolingContract.cs
 using System.Diagnostics;
@@ -43,7 +44,7 @@ void Measure(string label, string[] inputs)
         long start = Stopwatch.GetTimestamp();
         foreach (var input in inputs)
         {
-            using var set = AssemblySet.Open(input, ToolingContract.Corpus.SearchDirectories(input, AssemblySet.FrameworkDirectory));
+            using var set = AssemblySet.Open(input, SharpJs.Tests.TestRuntime.SearchDirectories(input));
             var result = SharpJsCompiler.Compile(set);
             if (!result.Success) throw new InvalidOperationException(string.Join("\n", result.Diagnostics));
             foreach (var file in result.Files)

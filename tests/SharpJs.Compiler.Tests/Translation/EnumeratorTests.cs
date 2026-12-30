@@ -8,16 +8,14 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class EnumeratorTests : TranslationTest
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ResetUsesTheInterfaceSlotOrTheVersionedCollection(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ResetUsesTheInterfaceSlotOrTheVersionedCollection(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "EnumeratorReset", optimize, maps, "collections");
+            var result = CompileCase(dir, "EnumeratorReset", maps, "collections");
             var module = Parse(result, "probe.js");
             var reset = ImportedName(module, "./bcl/CollectionModule.js", "ResetCollectionEnumerator");
             var dispatch = Assert.Single(Nodes(Functions(module)["Reset"]).OfType<ConditionalExpression>());
@@ -26,7 +24,7 @@ public sealed class EnumeratorTests : TranslationTest
             var name = Assert.IsType<Identifier>(slot.Property).Name;
             var bridge = Assert.Single(Nodes(module).OfType<MethodDefinition>(),
                 m => m.Key is Identifier id && id.Name == name);
-            Assert.Single(MemberCalls(bridge, "Reset__"));
+            Assert.Single(MemberCalls(bridge, "Reset"));
 
             var runtime = Functions(Parse(result, "bcl/CollectionModule.js"));
             Assert.Single(Calls(runtime["ResetCollectionEnumerator"], "CheckedSource"));
@@ -66,7 +64,7 @@ public sealed class EnumeratorTests : TranslationTest
                   const cursor = open(source);
                   assert.ok(move(cursor));
                   assert.equal(current(cursor), null);
-                  if (source === host) assert.throws(() => reset(cursor), e => e.$type === "System.NotSupportedException");
+                  if (source === host) assert.throws(() => reset(cursor), e => e.name === "System.NotSupportedException");
                   assert.ok(move(cursor));
                   assert.equal(current(cursor), "ok");
                   assert.ok(!move(cursor));

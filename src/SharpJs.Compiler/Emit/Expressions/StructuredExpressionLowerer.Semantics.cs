@@ -17,15 +17,15 @@ public static partial class JsEmitter
             {
                 case BoundLoadConst { Value: IrBuilder.EnumDescriptor descriptor }: return imports.EnumTable(descriptor);
                 case BoundLoadConst c: return Constant(c.Value);
-                case BoundLoadException: return new Identifier(CaughtException);
+                case BoundLoadException: return writer.Temporary(CaughtException);
                 case BoundLoadStaticField f:
-                    var loaded = Clone(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
+                    var loaded = Clone(f.IsInternalTypeField ? Member(new Identifier(imports.TypeName(f.InternalTypeKey!)), f.JsName)
                         : new Identifier(imports.ModuleMember(f.FromModulePath, f.JsName)), f.NeedsClone);
-                    return f.Projection == null ? loaded : ProjectEnum(loaded, f.Projection, inbound: true);
+                    return f.Projection == null ? loaded : imports.WrapInboundExpr(loaded, f.Projection) ?? loaded;
                 case BoundStoreStaticField f:
                     if (f.FromModulePath is { } target)
-                        return Helper(imports.ModuleMember(target, JsNaming.SetterName(f.FieldName)), Child(0));
-                    return WriteStorage(f.IsInternalTypeField ? Member(new Identifier(f.InternalTypeJsName!), f.JsName)
+                        return Helper(imports.ModuleMember(target, f.SetterName!), Child(0));
+                    return WriteStorage(f.IsInternalTypeField ? Member(new Identifier(imports.TypeName(f.InternalTypeKey!)), f.JsName)
                         : new Identifier(f.JsName), Child(0), f.NeedsClone, f.FieldMarshal);
                 case BoundLoadField f:
                     return Clone(Member(Receiver(f.ReceiverIsByRef, f.ReceiverIsValueType), f.FieldJsName), f.NeedsClone);
@@ -41,25 +41,27 @@ public static partial class JsEmitter
                     return MakeReference(ResolveReference(r.Target), r.NeedsClone, r.Marshal);
                 case BoundMakeModuleFieldRef r:
                     Expression targetField = new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName));
-                    if (r.Projection != null) targetField = ProjectEnum(targetField, r.Projection, inbound: true);
+                    if (r.Projection != null) targetField = imports.WrapInboundExpr(targetField, r.Projection) ?? targetField;
                     var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), targetField, true, false);
-                    var setter = new Identifier(r.SetterName is { } name ? imports.ModuleMember(r.FromModulePath, name) : "undefined");
+                    var setter = r.SetterName is { } name ? new Identifier(imports.ModuleMember(r.FromModulePath, name)) : Global("undefined");
                     return imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);
                 case BoundMakeFieldRef f:
                     return MakeFieldReference(f, f.ReceiverIsByRef ? Child(0) : Receiver(false, f.ReceiverIsValueType));
                 case BoundLoadIndirect l: return Clone(Invoke(Member(Child(0), "get")), l.NeedsClone);
                 // 引用的 setter 已知目标位置，统一由它负责复制和更新活动别名。
                 case BoundStoreIndirect s: return Invoke(Member(Child(0), "set"),
-                    s.NeedsClone ? Child(1) : CoerceForField(Child(1), s.Marshal));
-                case BoundInitObj i: return i.IsRefCell ? Invoke(Member(Child(0), "set"), NewExpressionOf(i.TypeJsName)) : NewExpressionOf(i.TypeJsName);
+                    s.NeedsClone ? Child(1) : imports.CoerceForField(Child(1), s.Marshal));
+                case BoundInitObj i:
+                    var initial = NewExpressionOf(imports.TypeName(i.TypeKey));
+                    return i.IsRefCell ? Invoke(Member(Child(0), "set"), initial) : initial;
                 case BoundBox { Nullable: true } b: return imports.RuntimeCall(RuntimeOp.NullableBox, Literal(b.TypeTag), Child(0));
                 case BoundBox b: return imports.RuntimeCall(RuntimeOp.Box, Literal(b.TypeTag), Child(0), ExprBoolean(b.IsValueType));
                 case BoundUnboxAny u:
                     return u.Helper == RuntimeOp.UnboxAny
-                        ? imports.RuntimeCall(u.Helper, Child(0), Literal(u.TypeTag), ExprBoolean(u.IsValueType))
+                        ? imports.TestType(u.Helper, Child(0), u.TypeTag, u.IsValueType)
                         : imports.RuntimeCall(u.Helper, Child(0), Literal(u.TypeTag));
-                case BoundIsInst i: return imports.RuntimeCall(RuntimeOp.IsInst, Child(0), Literal(i.TypeTag));
-                case BoundCastClass c: return imports.RuntimeCall(RuntimeOp.CastClass, Child(0), Literal(c.TypeTag));
+                case BoundIsInst i: return imports.TestType(RuntimeOp.IsInst, Child(0), i.TypeTag);
+                case BoundCastClass c: return imports.TestType(RuntimeOp.CastClass, Child(0), c.TypeTag);
                 case BoundUnary u: return RenderUnary(u, Child(0));
                 case BoundConv c: return RenderConv(imports, c, Child(0));
                 case BoundBinary b: return RenderBinary(imports, b, Child(0), Child(1));
@@ -69,18 +71,30 @@ public static partial class JsEmitter
                     var msg = e.HasMessage ? (Expression)Logical(Operator.NullishCoalescing, Child(index++), Literal(e.DefaultMessage)) : Literal(e.DefaultMessage);
                     return imports.RuntimeCall(RuntimeOp.NewException, types, msg, e.HasInner ? Child(index++) : Null(),
                         e.HasParameter ? Child(index) : Null());
+                case BoundLoadCallback callbackBody:
+                    return InvocationAdapter(callbackBody.Invocation, callbackBody.Invocation.Parameters.Length);
                 case BoundLoadFunction f:
                     var pointer = FunctionPointer(f);
                     return f.IsVirtual ? new SequenceExpression(NodeList.From<Expression>(imports.RuntimeCall(RuntimeOp.NullCheck, Child(0)), pointer)) : pointer;
                 case BoundNewDelegate d:
                     // RequiresSnapshot 保证指针读取稳定，即使来源是有副作用的表达式也只执行一次。
                     var saved = Child(1);
-                    return CreateDelegate(d, Child(0), Member(saved, "fn"), Member(saved, "key"), Member(saved, "arity"));
+                    var arity = Member(saved, "arity");
+                    Expression callback = Member(saved, "fn");
+                    if (d.Boundary != null) callback = AdaptDelegate(imports, callback, arity, d.Boundary);
+                    return CreateDelegate(d, Child(0), callback, Member(saved, "key"), arity);
                 case BoundNewArray a:
-                    return RenderArray(imports, a.Layout, arguments);
-                case BoundArrayLength: return imports.RuntimeCall(RuntimeOp.LdLen, Child(0));
+                    if (a.Access == ArrayAccess.Managed) return RenderArray(imports, a.Layout, arguments);
+                    var length = a.Access == ArrayAccess.Direct ? Child(0) : imports.RuntimeCall(RuntimeOp.CheckArrayLength, Child(0));
+                    return new NewExpression(Global(a.Layout.TypedArrayCtor!), NodeList.From(length));
+                case BoundArrayLength:
+                    return Member(imports.RuntimeCall(RuntimeOp.NullCheck, Child(0)), "length");
                 case BoundLoadElem e:
-                    var raw = imports.RuntimeCall(RuntimeOp.LdElem, Child(0), Child(1), ExprBoolean(e.CloneStruct));
+                    Expression raw = e.Access == ArrayAccess.Managed
+                        ? imports.RuntimeCall(RuntimeOp.LdElem, Child(0), Child(1), ExprBoolean(e.CloneStruct))
+                        : new MemberExpression(Child(0), Child(1), computed: true, optional: false);
+                    if (e.Access == ArrayAccess.Checked)
+                        raw = Logical(Operator.NullishCoalescing, raw, imports.RuntimeCall(RuntimeOp.ArrayBoundsFailure));
                     return e.CoerceKind switch
                     {
                         "i1" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(24)), Integer(24)),
@@ -88,12 +102,13 @@ public static partial class JsEmitter
                         "i2" => Binary(Operator.RightShift, Binary(Operator.LeftShift, raw, Integer(16)), Integer(16)),
                         "u2" => Binary(Operator.BitwiseAnd, raw, Integer(65535)),
                         "i4" => Int32Value(raw),
-                        "i64" => BigIntMethod("asIntN", Integer(64), raw),
                         "f32" => MathMethod("fround", raw),
                         _ => raw,
                     };
                 case BoundStoreElem e:
-                    return imports.RuntimeCall(RuntimeOp.StElem, Child(0), Child(1), e.CloneStruct ? Child(2) : CoerceForField(Child(2), e.Marshal), ExprBoolean(e.CloneStruct));
+                    // 已证明目标是固定类型的视图，写入自身完成位宽截断或单精度舍入。
+                    if (e.Direct) return Assign(new MemberExpression(Child(0), Child(1), computed: true, optional: false), Child(2));
+                    return imports.RuntimeCall(RuntimeOp.StElem, Child(0), Child(1), e.CloneStruct ? Child(2) : imports.CoerceForField(Child(2), e.Marshal), ExprBoolean(e.CloneStruct));
                 case BoundArrayElemRef a:
                     return a.ExpectedElementType is { } expected
                         ? imports.RuntimeCall(RuntimeOp.LdElemA, Child(0), Child(1), ExprBoolean(a.CloneStruct), Literal(expected))
@@ -120,7 +135,7 @@ public static partial class JsEmitter
         private Expression WriteStorage(Expression target, Expression value, bool clone, MarshalSpec spec)
         {
             if (target is ThisExpression) return imports.RuntimeCall(RuntimeOp.CopyValue, value, target);
-            if (!clone) return Assign(target, CoerceForField(value, spec));
+            if (!clone) return Assign(target, imports.CoerceForField(value, spec));
             if (target is MemberExpression { Object: not (Identifier or ThisExpression), Property: Identifier field } member)
                 return imports.RuntimeCall(RuntimeOp.StoreStructField, member.Object, Literal(field.Name), value);
             return Assign(target, imports.RuntimeCall(RuntimeOp.CopyValue, value, target));
@@ -128,9 +143,9 @@ public static partial class JsEmitter
 
         private Expression MakeReference(Expression target, bool clone, MarshalSpec spec)
         {
-            var read = spec.TextEnum == null ? target : ProjectEnum(target, spec, inbound: true);
+            var read = spec.StoresBoundaryValue ? imports.WrapInboundExpr(target, spec) ?? target : target;
             var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), read, true, false);
-            var parameter = new Identifier("$v");
+            var parameter = writer.Temporary("$v");
             var body = BodyOf([new NonSpecialExpressionStatement(WriteStorage(target, parameter, clone, spec))]);
             var setter = new ArrowFunctionExpression(NodeList.From<Node>(parameter), body, false, false);
             return imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);

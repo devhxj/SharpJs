@@ -1,15 +1,14 @@
 using System.Reflection;
-using SharpJs.Compiler.Emit;
 
 namespace Differential;
 
 /// <summary>
-/// Input contract for one observation. Keep only names and primitive tags so neither the
+/// Input contract for one observation. Keep only declaration handles and primitive tags so neither the
 /// collectible assembly nor any reference result crosses into the Node execution plan.
 /// </summary>
-internal sealed record StepBinding(string Export, string ReturnTag, bool IsAsync, string[] ParameterTags)
+internal sealed record StepBinding(int MemberToken, string ReturnTag, bool IsAsync, string[] ParameterTags)
 {
-    public static StepBinding From(FieldInfo field) => new(ExportName(field), Tag(field.FieldType), false, []);
+    public static StepBinding From(FieldInfo field) => new(field.MetadataToken, Tag(field.FieldType), false, []);
 
     public static StepBinding From(MethodInfo method)
     {
@@ -22,26 +21,7 @@ internal sealed record StepBinding(string Export, string ReturnTag, bool IsAsync
             async = true;
             type = type.GetGenericArguments()[0];
         }
-        return new(ExportName(method), Tag(type), async, method.GetParameters().Select(p => Tag(p.ParameterType)).ToArray());
-    }
-
-    // Resolve the contract independently of the emitter, including accessor overrides.
-    private static string ExportName(MemberInfo member)
-    {
-        if (Alias(member) is { } name) return name;
-        if (member is MethodInfo { IsSpecialName: true } method)
-        {
-            foreach (var property in method.DeclaringType!.GetProperties(BindingFlags.Static | BindingFlags.Public))
-            {
-                if (property.GetMethod == method && Alias(property) is { } getter) return "get_" + getter;
-                if (property.SetMethod == method && Alias(property) is { } setter) return "set_" + setter;
-            }
-        }
-        return JsNaming.EscapeModuleMember(member.Name);
-
-        static string? Alias(MemberInfo info) => info.CustomAttributes
-            .SingleOrDefault(a => a.AttributeType.FullName == "SharpJs.Web.WireAttribute")
-            ?.ConstructorArguments[0].Value as string;
+        return new(method.MetadataToken, Tag(type), async, method.GetParameters().Select(p => Tag(p.ParameterType)).ToArray());
     }
 
     private static string Tag(Type type)

@@ -11,22 +11,22 @@ internal static class EqualityComparerT1Module
 
     private const string ObjectComparerCase = "language:collections/ComparerIdentity.cs";
 
-    private static object? _comparers;
+    private static Map<string, object>? _comparers;
 
     /// <summary>缓存闭合比较器的实例。类型对象有自己的身份，不能复用 typeof(T)。</summary>
     /// <remarks>缓存命中不再拆分类型列表。可赋值类型取自元数据，载荷来自原工厂的 T，
     /// 通过逆变接口访问时也不能改用调用方更窄的类型。</remarks>
     [Jazor(Op.Import, "System.Collections.Generic.EqualityComparer<T> System.Collections.Generic.EqualityComparer<T>::get_Default()",
-        PassResultType = typeof(EqualityComparer<>), DifferentialCase = ComparerCase)]
+        FactoryType = typeof(EqualityComparer<>), DifferentialCase = ComparerCase)]
     public static object EqualityComparerDefault(string types, string element)
     {
-        var table = _comparers ??= JsRuntime.NewMonitorTable();
-        var value = JsRuntime.LookupIdentity(table, types);
+        var table = _comparers ??= new Map<string, object>();
+        var value = table.Get(types);
         if (JsRuntime.IsNotNullish(value)) return value!;
         var comparer = JsRuntime.NewObject();
-        CollectionModule.TagResult(comparer, types);
+        MetadataModule.TagResult(comparer, types);
         JsRuntime.Set(comparer, "$comparison", element);
-        JsRuntime.RecordIdentity(table, types, comparer);
+        table.Set(types, comparer);
         return comparer;
     }
 
@@ -77,9 +77,9 @@ internal static class EqualityComparerT1Module
 
     /// <summary>用户实现由虚槽接收原实参。载体在所有实参求值后才检查接收者。</summary>
     [Jazor(Op.Import, "instance bool System.Collections.Generic.EqualityComparer<T>::Equals(T, T)",
-        PassEqualityType = "T", Optimize = "__arg2 === __arg3", DifferentialCase = "language:generics/ScalarComparers.cs")]
+        ComparisonType = "T", Compare = ComparisonUse.Equality, Optimize = ScalarRewrite.Equal, DifferentialCase = "language:generics/ScalarComparers.cs")]
     [Jazor(Op.Import, "instance bool System.Collections.Generic.IEqualityComparer<T>::Equals(T, T)",
-        PassEqualityType = "T", DifferentialCase = ComparerCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Equality, DifferentialCase = ComparerCase)]
     public static bool EqualityComparerEquals(object? comparer, object? left, object? right, string tag)
     {
         RuntimeModule.EnsureNotNull(comparer);
@@ -88,9 +88,9 @@ internal static class EqualityComparerT1Module
     }
 
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.EqualityComparer<T>::GetHashCode(T)",
-        PassHashType = "T", Optimize = "__arg2 | 0", DifferentialCase = "language:generics/ScalarComparers.cs")]
+        ComparisonType = "T", Compare = ComparisonUse.Hash, Optimize = ScalarRewrite.HashInt32, DifferentialCase = "language:generics/ScalarComparers.cs")]
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.IEqualityComparer<T>::GetHashCode(T)",
-        PassHashType = "T", DifferentialCase = ComparerCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Hash, DifferentialCase = ComparerCase)]
     public static int EqualityComparerHash(object? comparer, object? value, string tag)
     {
         RuntimeModule.EnsureNotNull(comparer);

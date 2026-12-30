@@ -11,6 +11,8 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/ICollectionT1Module.js")]
 internal static class ICollectionT1Module
 {
+    [Jazor(Op.Import, "instance int32 System.Collections.ICollection::get_Count()",
+        DifferentialCase = "language:collections/BufferOrder.cs")]
     [Jazor(Op.Import, "instance int32 System.Collections.Generic.ICollection<T>::get_Count()",
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static int Count(object? self) => CollectionModule.InterfaceCollectionCount(self);
@@ -20,7 +22,7 @@ internal static class ICollectionT1Module
         DifferentialCase = "Interfaces.CollectionOverArray")]
     public static bool IsReadOnly(object? self) => CollectionModule.InterfaceCollectionIsReadOnly(self);
 
-    [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::Add(T)", PassKeyType = "T",
+    [Jazor(Op.Import, "instance void System.Collections.Generic.ICollection<T>::Add(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static void Add(object? self, object? item, string tag) => CollectionModule.InterfaceCollectionAdd(self, item, tag);
 
@@ -29,7 +31,7 @@ internal static class ICollectionT1Module
     public static void Clear(object? self) => CollectionModule.InterfaceCollectionClear(self);
 
     [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Contains(T)",
-        PassKeyType = "T", ReferenceArrayEquality = true,
+        ComparisonType = "T", Compare = ComparisonUse.ArrayKey,
         DifferentialCase = "Interfaces.CollectionContainsOverArray")]
     public static bool Contains(object? self, object? item, string tag) => CollectionModule.InterfaceCollectionContains(self, item, tag);
 
@@ -38,7 +40,7 @@ internal static class ICollectionT1Module
     public static void CopyTo(object? self, object? array, int arrayIndex)
         => CollectionModule.InterfaceCollectionCopyTo(self, array, arrayIndex);
 
-    [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Remove(T)", PassKeyType = "T",
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.ICollection<T>::Remove(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.CollectionOverList")]
     public static bool Remove(object? self, object? item, string tag) => CollectionModule.InterfaceCollectionRemove(self, item, tag);
 }

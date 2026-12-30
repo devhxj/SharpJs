@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using System.Text;
 
 namespace SharpJs.Compiler.Metadata;
 
@@ -8,6 +7,17 @@ namespace SharpJs.Compiler.Metadata;
 public static class Naming
 {
     public static string Join(string? @namespace, string name) => string.IsNullOrEmpty(@namespace) ? name : @namespace + "." + name;
+
+    /// <summary>白名单链接、导出判重和委托身份共享开放声明。闭合后类型相同的两个重载仍有不同的原始形参。</summary>
+    internal static string SignatureKey(MethodSignature<TypeInfo> signature) =>
+        FormattableString.Invariant(
+            $"{signature.Header.RawValue}/{signature.GenericParameterCount}/{signature.RequiredParameterCount}/{signature.ReturnType.SignatureIdentity}{Instantiation.ArgumentsKey(signature.ParameterTypes)}");
+
+    internal static string MethodIdentity(LoadedAssembly image, MethodDefinition method, TypeNameFormatter formatter)
+    {
+        var signature = method.DecodeSignature(formatter, Instantiation.Empty);
+        return $"[{image.Name}]{image.TypeName(method.GetDeclaringType())}::{image.Metadata.GetString(method.Name)}|{SignatureKey(signature)}";
+    }
 
     public static string TypeDefinitionFullName(MetadataReader reader, TypeDefinitionHandle handle)
     {
@@ -54,17 +64,6 @@ public static class Naming
 
     /// <summary>Removes the metadata arity suffix: <c>List`1</c> → <c>List</c>.</summary>
     public static string StripArity(string displayName) => SignatureSyntax.StripArity(displayName);
-
-    /// <summary>Appends comma-separated type argument display names without LINQ or intermediate strings.</summary>
-    internal static void AppendTypeArguments(StringBuilder builder, ImmutableArray<TypeInfo> typeArgs, string separator = ", ")
-    {
-        if (typeArgs.IsDefaultOrEmpty) return;
-        for (int i = 0; i < typeArgs.Length; i++)
-        {
-            if (i > 0) builder.Append(separator);
-            builder.Append(typeArgs[i].Display);
-        }
-    }
 
     /// <summary>Formats a declaring type name together with its instantiated type arguments when present.</summary>
     public static string TypeWithArgs(string typeName, ImmutableArray<TypeInfo> typeArgs)

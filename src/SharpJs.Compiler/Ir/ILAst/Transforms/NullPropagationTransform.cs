@@ -51,7 +51,7 @@ internal static partial class NullExpressionTransform
             var fallback = branch.BranchWhenTrue ? value.WhenFalse : value.WhenTrue;
             // A nullable member could trigger the fallback on a non-null receiver.
             // Also keep managed null distinct from JS undefined for reference results.
-            if (present is not Instruction { Operation: BoundLoadField or BoundCall } access ||
+            if (present is not Instruction access ||
                 !(access.ResultType is StackType.Int32 or StackType.Int64 or StackType.Float64 or StackType.NativeInt ||
                   access.ResultType == StackType.Object &&
                   fallback is Instruction { Operation: BoundLoadConst { Value: null } }) ||
@@ -63,12 +63,15 @@ internal static partial class NullExpressionTransform
         {
             // A one-sided guard must rejoin. For two returning arms, preserve
             // the return even inside a loop or another conditional.
-            if (present is not Operations { Block: var body } operations ||
-                !(absent is null && body.Exit.End is FallThrough ||
-                  absent is Operations { Block: { Statements.Count: 0, Exit.End: MethodReturn { HasValue: false } } }
-                      && body.Exit.End is MethodReturn { HasValue: false } ||
-                  absent is Operations { Block: { Statements.Count: 0, Exit.End: FallThrough jump } } && body.Exit.End == jump))
-                return null;
+            if (present is not Operations { Block: var body } operations) return null;
+            var exit = absent switch
+            {
+                null => new FallThrough(),
+                Operations { Block: { Statements.Count: 0, Exit.End: FallThrough or MethodReturn { HasValue: false } } } empty =>
+                    empty.Block.Exit.End,
+                _ => null
+            };
+            if (exit != body.Exit.End) return null;
             var stores = body.Statements;
             if (stores.LastOrDefault() is not { Variable: null,
                 Value: Instruction { Operation: BoundCall or BoundInvokeDelegate } call } effect) return null;
@@ -97,16 +100,8 @@ internal static partial class NullExpressionTransform
         {
             // Only the first access is guarded. Extending through an ordinary
             // dereference would suppress a managed NullReferenceException.
-            if (access.Children is not [LdLoc receiver, ..] || access.Operation is not (
-                BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false, NeedsClone: false } or
-                BoundCall { CloneReturn: false, Target: IrInstanceCallTarget {
-                    ReceiverIsValueType: false, ReceiverIsByRef: false, ConstrainedNeedsBox: false,
-                    IsConstructorCall: false } } or BoundInvokeDelegate { CloneReturn: false })) return false;
-            // Roslyn can emit call for a guarded nonvirtual method. A base
-            // call to a virtual method must still name its declaring prototype.
-            if (access.Operation is BoundCall { Target: IrInstanceCallTarget { RequiresNullCheck: false } method } &&
-                method.Assembly.Metadata.GetMethodDefinition(method.Handle).Attributes
-                    .HasFlag(System.Reflection.MethodAttributes.Virtual)) return false;
+            if (access.Children is not [LdLoc receiver, ..] || !CallTargetFacts.CanUseOptionalAccess(access.Operation))
+                return false;
             if (receiver.Variable == tested)
             {
                 tested.LoadCount--;

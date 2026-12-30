@@ -9,12 +9,16 @@ public sealed record MethodTranslation(string Method, string Assembly, int Token
     bool Structured, string? FallbackReason, int? Offset, int Locals, int Merges, int Spills,
     ImmutableArray<string> CompletedStages)
 {
+    /// <summary>验证完成后分配的函数名或成员槽名。关联闭合实现与最终语法树时无需重新打开输入映像。</summary>
+    internal string JsName { get; init; } = "";
     public ImmutableArray<ProtocolSite> Protocols { get; init; } = [];
     public ImmutableArray<string> SourceLocals { get; init; } = [];
     public int Blocks { get; init; }
     public int Revisited { get; init; }
     public int Rewrites { get; init; }
     public int IterationBindings { get; init; }
+    /// <summary>既未绑定为迭代变量，也没有保留求值快照依据的栈槽。源名称不能作为栈槽证据。</summary>
+    public int UnresolvedStackSlots { get; init; }
     public ImmutableArray<string> Decisions { get; init; } = [];
     public string Provider { get; init; } = "";
     public string EngineVersion { get; init; } = "";
@@ -41,6 +45,7 @@ internal sealed class TranslationTrace
             tree.Locals.Count(v => v.LoadCount + v.StoreCount + v.AddressCount != 0), tree.Merges.Count,
             tree.Temporaries.Count(v => !v.IsIterationVariable), [.. Stages, .. tree.Stages])
         {
+            JsName = input.JsName,
             Blocks = input.Blocks.Length,
             Protocols = ProtocolAnalysis.Collect(input),
             SourceLocals = input.Symbols == null ? [] : [.. input.Symbols.Locals
@@ -48,6 +53,7 @@ internal sealed class TranslationTrace
                 .Select(l => $"V_{l.Index} {l.Name} IL_{l.Start:X4}..IL_{l.End:X4}")],
             Revisited = tree.Revisited, Rewrites = tree.Rewrites,
             IterationBindings = tree.Temporaries.Count(v => v.IsIterationVariable),
+            UnresolvedStackSlots = tree.Temporaries.Count(v => !v.IsIterationVariable && string.IsNullOrEmpty(v.SnapshotReason)),
             Provider = "ILSpy", Profile = Profile, EngineVersion = Version, VisitedNodes = [.. tree.TranslatedNodes],
             Warnings = [.. Warnings], Decisions = [.. Decisions, .. tree.Decisions]
         };

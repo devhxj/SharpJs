@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
@@ -30,48 +31,76 @@ public enum ValueKind
 /// </summary>
 public sealed record MarshalSpec(ValueKind Kind, string DtsType, bool NeedsBoundaryWrapper = false)
 {
+    internal StructProjection.Layout? Structure { get; init; }
+    internal StructProjection.Layout? StructLayout => Structure ?? NullableValue?.Structure;
     internal EnumProjection? TextEnum { get; init; }
+    internal ValueKind EnumStorage { get; init; }
+    /// <summary>仅表示元素必须转换的向量。零拷贝入站验证由 InboundArray 单独描述。</summary>
     internal MarshalSpec? ArrayElement { get; init; }
+    internal IrArrayLayout? InboundArray { get; init; }
     internal MarshalSpec? PromiseResult { get; init; }
-    internal bool ProjectsEnum => TextEnum != null || ArrayElement != null || PromiseResult != null;
+    internal MarshalSpec? IteratorElement { get; init; }
+    internal MarshalSpec? NullableValue { get; init; }
+    internal bool StoresBoundaryValue { get; init; }
+    // 基元向量由 TypedArray 表达位宽及符号。Nullable<T> 需要容纳 null，存储在普通
+    // Array 中。若 T 需要边界转换，必须逐元素转换，不能借用非空向量的位模式。
+    internal bool ProjectsArrayElement => TextEnum != null || Structure != null || ArrayElement != null ||
+        NullableValue != null;
+    internal bool TracksArrays => ArrayElement != null || StructLayout?.TracksArrays == true;
+    internal bool NeedsInbound => NeedsBoundaryWrapper || InboundArray != null;
+    internal bool ProjectsValue => NeedsBoundaryWrapper || Kind == ValueKind.Boolean;
 }
 
 /// <summary>把已解码的签名映射为 JS 边界转换和对应的 TypeScript 类型。</summary>
 public static class MarshallingTable
 {
     /// <summary>只在签名已闭合时判定枚举值域。内部槽与算术继续使用整数。</summary>
-    internal static MarshalSpec Boundary(TypeInfo type, TypeNameFormatter formatter)
+    internal static MarshalSpec Boundary(TypeInfo type, TypeNameFormatter formatter, StructProjection? structs = null)
     {
         if (NullableTypeInfo.TryGetUnderlying(type, out var underlying))
         {
-            var inner = Boundary(underlying, formatter);
-            return new MarshalSpec(ValueKind.Object, inner.DtsType + " | null", inner.TextEnum != null)
-                { TextEnum = inner.TextEnum };
+            var inner = Boundary(underlying, formatter, structs);
+            return new MarshalSpec(ValueKind.Object, inner.DtsType + " | null", inner.NeedsBoundaryWrapper)
+                { NullableValue = inner.NeedsBoundaryWrapper ? inner : null };
         }
-        if (TypeShapeInfo.IsSZArray(type, out var element) && Boundary(element, formatter) is { TextEnum: not null } item)
-            return new MarshalSpec(ValueKind.Other, $"Array<{item.DtsType}>", true) { ArrayElement = item };
+        if (TypeShapeInfo.IsSZArray(type, out var element))
+        {
+            var item = Boundary(element, formatter, structs);
+            return item.ProjectsArrayElement
+                ? new MarshalSpec(ValueKind.Other, $"Array<{item.DtsType}>", true) { ArrayElement = item }
+                : Storage(type, formatter);
+        }
         if (type.Args is [var result] && SuspensionShape.Classify(type).Kind == StateMachineKind.Async)
         {
-            var projected = Boundary(result, formatter);
-            return new MarshalSpec(ValueKind.Object, $"Promise<{projected.DtsType}>", projected.ProjectsEnum)
-                { PromiseResult = projected.ProjectsEnum ? projected : null };
+            var projected = Boundary(result, formatter, structs);
+            // TagTask 与等待器必须持有同一个 Promise。完成站点负责投影，不能再用 then 包装。
+            return new MarshalSpec(ValueKind.Object, $"Promise<{projected.DtsType}>") { PromiseResult = projected };
         }
+        if (type.Args is [var itemType] &&
+            SuspensionShape.Classify(type).Kind is StateMachineKind.Iterator or StateMachineKind.AsyncIterator)
+            return For(type) with { IteratorElement = Boundary(itemType, formatter, structs) };
+        if (structs?.Resolve(type, formatter) is { } layout)
+            return new MarshalSpec(ValueKind.Other, "unknown", true) { Structure = layout };
         if (formatter.EnumStorage(type) is not { } storage) return For(type);
         return EnumProjection.Read(type, formatter) is { } projection
-            ? new MarshalSpec(ValueKind.Other, "string", true) { TextEnum = projection }
+            ? new MarshalSpec(ValueKind.Other, "string", true) { TextEnum = projection, EnumStorage = For(storage).Kind }
             : For(storage);
     }
 
     /// <summary>托管存储按枚举的底层整数类型初始化，包括使用文本投影的枚举。Nullable 自身仍以 null 初始化。</summary>
     internal static MarshalSpec Storage(TypeInfo type, TypeNameFormatter formatter) =>
-        For(formatter.EnumStorage(type) ?? type);
+        TypeShapeInfo.IsSZArray(type, out var element) && formatter.EnumStorage(element) is { } storage &&
+            PrimitiveStorage.FromType(storage).TypedArray is { } array
+            ? new(ValueKind.Other, array) : For(formatter.EnumStorage(type) ?? type);
 
     /// <summary>公开标量字段是 ES 模块的实时绑定。可变数组仍保留同一份托管存储和引用身份。</summary>
     internal static MarshalSpec Field(TypeInfo type, TypeNameFormatter formatter, bool exported)
     {
         if (!exported) return Storage(type, formatter);
         var scalar = NullableTypeInfo.TryGetUnderlying(type, out var value) ? value : type;
-        return formatter.EnumStorage(scalar) != null ? Boundary(type, formatter) : For(type);
+        var spec = formatter.EnumStorage(scalar) != null || TypeShapeInfo.PrimitiveCode(scalar) != default
+            ? Boundary(type, formatter) : Storage(type, formatter);
+        return spec with { StoresBoundaryValue = spec.NeedsBoundaryWrapper };
     }
 
     /// <summary>只对恢复成功的原生生成器声明迭代接口。托管迭代器沿用普通对象边界。</summary>
@@ -94,24 +123,26 @@ public static class MarshallingTable
         if (type.Source == TypeSource.GenericParameter)
             return new MarshalSpec(ValueKind.GenericParameter, "C" + type.GenericParameterIndex);
 
-        return TypeNameFormatter.SignatureName(type.Display) switch
+        return TypeShapeInfo.PrimitiveCode(type) switch
         {
-            "void" => new MarshalSpec(ValueKind.Void, "void"),
-            "bool" => new MarshalSpec(ValueKind.Boolean, "boolean"),
-            "int8" or "int16" or "int32" => new MarshalSpec(ValueKind.Int32, "number"),
-            "uint8" or "uint16" or "uint32" => new MarshalSpec(ValueKind.UInt32, "number"),
-            "int64" => new MarshalSpec(ValueKind.Int64, "bigint"),
-            "uint64" => new MarshalSpec(ValueKind.UInt64, "bigint"),
-            "native int" => new MarshalSpec(ValueKind.NativeInt, "bigint"),
-            "native uint" => new MarshalSpec(ValueKind.NativeUInt, "bigint"),
-            "float32" => new MarshalSpec(ValueKind.Float32, "number"),
-            "float64" => new MarshalSpec(ValueKind.Float64, "number"),
-            "char" => new MarshalSpec(ValueKind.Char, "string", NeedsBoundaryWrapper: true),
-            "string" => new MarshalSpec(ValueKind.String, "string"),
-            "object" => new MarshalSpec(ValueKind.Object, "unknown"),
+            PrimitiveTypeCode.Void => new MarshalSpec(ValueKind.Void, "void"),
+            PrimitiveTypeCode.Boolean => new MarshalSpec(ValueKind.Boolean, "boolean"),
+            PrimitiveTypeCode.SByte or PrimitiveTypeCode.Int16 or PrimitiveTypeCode.Int32 => new MarshalSpec(ValueKind.Int32, "number"),
+            PrimitiveTypeCode.Byte or PrimitiveTypeCode.UInt16 => new MarshalSpec(ValueKind.UInt32, "number"),
+            PrimitiveTypeCode.UInt32 => new MarshalSpec(ValueKind.UInt32, "number", true),
+            PrimitiveTypeCode.Int64 => new MarshalSpec(ValueKind.Int64, "number"),
+            PrimitiveTypeCode.UInt64 => new MarshalSpec(ValueKind.UInt64, "number", true),
+            PrimitiveTypeCode.IntPtr => new MarshalSpec(ValueKind.NativeInt, "number"),
+            PrimitiveTypeCode.UIntPtr => new MarshalSpec(ValueKind.NativeUInt, "number", true),
+            PrimitiveTypeCode.Single => new MarshalSpec(ValueKind.Float32, "number"),
+            PrimitiveTypeCode.Double => new MarshalSpec(ValueKind.Float64, "number"),
+            PrimitiveTypeCode.Char => new MarshalSpec(ValueKind.Char, "string", true),
+            PrimitiveTypeCode.String => new MarshalSpec(ValueKind.String, "string"),
+            PrimitiveTypeCode.Object => new MarshalSpec(ValueKind.Object, "unknown"),
             _ when SuspensionShape.Classify(type).Kind == StateMachineKind.Async =>
                 new MarshalSpec(ValueKind.Object, type.Args is [var result] ? $"Promise<{For(result).DtsType}>" : "Promise<void>"),
-            "System.Decimal" or "decimal" => new MarshalSpec(ValueKind.Decimal, "unknown"),
+            _ when type.DefinitionName == typeof(decimal).FullName && FrameworkAssembly.IsCoreScope(type) =>
+                new MarshalSpec(ValueKind.Decimal, "unknown"),
             _ when TypeShapeInfo.HasVectorShape(type) => MapArray(type),
             _ => new MarshalSpec(ValueKind.Other, "unknown"),
         };

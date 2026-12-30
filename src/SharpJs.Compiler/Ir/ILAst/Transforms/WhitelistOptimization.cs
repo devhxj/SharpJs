@@ -4,46 +4,51 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>在通用变换之后，对实际存活的托管调用和自举调用核实可选替换。</summary>
+/// <summary>在通用变换之后，依据白名单对仍存活的托管调用和自举调用执行经验证的等价改写。</summary>
 /// <remarks>
 /// 验证图证明方法的行为，声明只提供候选表达式。必须同时核实实际声明映像、闭合签名、
 /// 运算方向和操作数表示。失败不登记任何发射依赖，也不改变原树。
 /// </remarks>
-internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
+internal sealed class WhitelistOptimization(OptimizationIndex rules)
 {
-    private readonly Dictionary<(OptimizationCandidate, int, bool? ScalarHash), InlineTemplate?> templates = [];
     private readonly Dictionary<BindingEntry, bool> factories = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<(string Owner, string Method)> rewrittenMethods = [];
     internal IReadOnlySet<(string Owner, string Method)> RewrittenMethods => rewrittenMethods;
 
-    internal void Run(StructuredMethodIr function, bool isExport)
+    internal void Run(StructuredMethodIr function)
     {
         if (function.Bindings == null) return;
         var before = function.Rewrites;
-        new Visitor(this, function, isExport).Run();
+        new Visitor(this, function).Run();
         if (function.Rewrites != before) function.Complete(nameof(WhitelistOptimization));
     }
 
-    private InlineTemplate? Template(SignatureScope scope, string signature, int arity,
-        BindingEntry? implementation = null, bool? scalarHash = null)
+    private bool Permits(SignatureScope scope, string signature, ScalarRewrite operation,
+        BindingEntry? implementation = null)
     {
-        // 首次遇到有方法体证明的调用才加载索引。托管调用直接使用真实定义，不回查基础适配。
-        var candidate = (rules ?? OptimizationIndex.BuiltIns).Find(scope, signature);
-        if (candidate == null) return null;
-        if (implementation?.SelfHosted is { } source &&
-            (candidate.Signature != implementation.FullSignature || candidate.MethodToken != source.Token ||
-             candidate.ProducerId != BindingDeclarations.ModuleVersionId(source.Assembly))) return null;
-
-        if (!templates.TryGetValue((candidate, arity, scalarHash), out var template))
-        {
-            template = InlineTemplate.TryParse(candidate.Expression, arity, out var parsed, out _) ? parsed : null;
-            if (scalarHash is { } hash) template = template?.ScalarComparison(hash);
-            templates.Add((candidate, arity, scalarHash), template);
-        }
-        return template;
+        // 只有证明成功才查表。选择方向与实际运算相同的候选，导入还必须指向被验证的方法。
+        var candidate = rules.Find(scope, signature);
+        return candidate?.Rewrite == operation && (implementation == null ||
+            candidate.Signature == implementation.FullSignature && candidate.Producer == implementation.SelfHosted?.Definition);
     }
 
-    private sealed class Visitor(WhitelistOptimization index, StructuredMethodIr function, bool isExport) : LexicalFlowVisitor
+    /// <summary>操作数已经过验证和裁剪。比较器的接收者、标签在这里不再占用占位符。</summary>
+    private static class Expressions
+    {
+        internal static readonly IReadOnlyDictionary<ScalarRewrite, InlineTemplate> ByOperation =
+            new Dictionary<ScalarRewrite, InlineTemplate>
+            {
+                [ScalarRewrite.SelectGreater] = InlineTemplate.Required("__arg1 >= __arg2 ? __arg1 : __arg2", 2),
+                [ScalarRewrite.SelectLesser] = InlineTemplate.Required("__arg1 <= __arg2 ? __arg1 : __arg2", 2),
+                [ScalarRewrite.IsNaN] = InlineTemplate.Required("Number.isNaN(__arg1)", 1),
+                [ScalarRewrite.IsPositiveInfinity] = InlineTemplate.Required("__arg1 === Infinity", 1),
+                [ScalarRewrite.IsNegativeInfinity] = InlineTemplate.Required("__arg1 === -Infinity", 1),
+                [ScalarRewrite.Equal] = InlineTemplate.Required("__arg1 === __arg2", 2),
+                [ScalarRewrite.HashInt32] = InlineTemplate.Required("__arg1 | 0", 1)
+            };
+    }
+
+    private sealed class Visitor(WhitelistOptimization index, StructuredMethodIr function) : LexicalFlowVisitor
     {
         internal void Run() => Visit(function.Body, Root);
 
@@ -59,56 +64,46 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
                 { DispatchSlot: null, SlotArity: 0, CloneReturn: false } call } node) return;
 
             var facts = function.Bindings!;
-            Comparison? selection;
-            FloatingPredicate? predicate = null;
-            InlineTemplate? template;
+            VerifiedBindingFacts proof;
             string signature;
+            SignatureScope owner;
+            BindingEntry? source = null;
             switch (call.Target)
             {
                 case IrBoundCallTarget { Binding: { Kind: BindingKind.Import, SelfHosted: not null } } bound:
-                    if (bound.Binding.ExtraArguments is ImportArguments.Hash or ImportArguments.Equality)
+                    if (bound.Binding.ExtraArguments is { Payload: ImportPayload.None,
+                        Comparison: ComparisonUse.Hash or ComparisonUse.Equality, Comparer: ComparerUse.None })
                     {
                         TryScalarComparison(node, bound);
                         return;
                     }
-                    selection = facts.For(bound.Binding).IntegerSelection;
-                    if (selection == null) return;
+                    source = bound.Binding;
+                    proof = facts.For(source);
                     signature = bound.Signature;
-                    template = index.Template(bound.DeclaringScope, signature, call.Arity, bound.Binding);
+                    owner = bound.DeclaringScope;
                     break;
                 case IrInternalStaticCallTarget { Signature: { } key } target:
-                    var proof = facts.Managed(target);
-                    if (proof.IntegerSelection == null && proof.Predicate == null) return;
-                    selection = proof.IntegerSelection;
-                    predicate = proof.Predicate;
+                    proof = facts.Managed(target);
                     signature = key;
-                    template = index.Template(target.DeclaringScope, key, call.Arity);
+                    owner = target.DeclaringScope;
                     break;
                 default:
                     return;
             }
-            if (template == null) return;
-            if (selection is { } comparison)
+
+            if (proof.Rewrite == ScalarRewrite.None) return;
+            if (proof.Rewrite is ScalarRewrite.SelectGreater or ScalarRewrite.SelectLesser)
             {
-                if (node.Children is not [var left, var right] || node.ResultType != comparison.OperandType ||
-                    !Stable(left, comparison.OperandType) || !Stable(right, comparison.OperandType) ||
-                    !template.MatchesIntegerSelection(comparison.Kind == IrCmpKind.Ge)) return;
+                if (node.Children is not [var left, var right] || node.ResultType != proof.OperandType ||
+                    !Stable(left, proof.OperandType) || !Stable(right, proof.OperandType)) return;
             }
-            else
-            {
-                // 三种一元模板都只读取实参一次。不得使用可重新求值的 x !== x 模板。
-                if (node.Children is not [{ ResultType: StackType.Float64 }] || node.ResultType != StackType.Int32 ||
-                    !(predicate switch
-                    {
-                        FloatingPredicate.IsNaN => template.IsNumberNaN,
-                        FloatingPredicate.PositiveInfinity => template.MatchesInfinity(false),
-                        FloatingPredicate.NegativeInfinity => template.MatchesInfinity(true),
-                        _ => false
-                    })) return;
-            }
-            node.InlineCall(template);
+            else if (node.Children is not [{ ResultType: StackType.Float64 }] || node.ResultType != StackType.Int32)
+                return;
+
+            if (!index.Permits(owner, signature, proof.Rewrite, source)) return;
+            node.InlineCall(Expressions.ByOperation[proof.Rewrite]);
             if (call.Target is IrInternalStaticCallTarget managed)
-                index.rewrittenMethods.Add((managed.TypeJsName, managed.MethodJsName));
+                index.rewrittenMethods.Add((managed.TypeKey, managed.MethodJsName));
             function.Rewrites++;
             function.Decisions.Add($"ILAst whitelist: {signature}");
         }
@@ -120,7 +115,7 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
                 node.Children is not [Instruction
                 {
                     Operation: BoundCall { DispatchSlot: null, SlotArity: 0, SpreadLast: false, CloneReturn: false,
-                        Target: IrBoundCallTarget { Binding: { ExtraArguments: ImportArguments.ResultType,
+                        Target: IrBoundCallTarget { Binding: { ExtraArguments.Payload: ImportPayload.ResultType,
                             SelfHosted.IsBuiltIn: true }, DefaultComparison: var code } factory },
                     Children: [Instruction { Operation: BoundLoadConst { Value: string } },
                         Instruction { Operation: BoundLoadConst { Value: string payload } }]
@@ -129,7 +124,7 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
 
             // 默认实例的内置工厂只有缓存填充，没有可观察的初始化。其余工厂或用户接收者均不得消去。
             // 排除项也约束被折叠的工厂。布尔值可能是 i4，浮点 NaN 自反，字符散列包含两个半字。
-            bool hash = target.Binding.ExtraArguments == ImportArguments.Hash;
+            bool hash = target.Binding.ExtraArguments.RequiresHash;
             StackType? storage = code switch
             {
                 PrimitiveTypeCode.SByte or PrimitiveTypeCode.Byte or PrimitiveTypeCode.Int16 or
@@ -139,12 +134,12 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
                 PrimitiveTypeCode.String when !hash => StackType.Object,
                 _ => null
             };
+            var operation = hash ? ScalarRewrite.HashInt32 : ScalarRewrite.Equal;
             if (storage == null || node.Children.Length != (hash ? 3 : 4) ||
                 node.Children[1].ResultType != storage || !hash && node.Children[2].ResultType != storage ||
                 !index.CanElideFactory(factory) ||
-                index.Template(target.DeclaringScope, target.Signature, node.Children.Length, target.Binding, hash)
-                    is not { } template) return;
-            node.InlineCall(template, 1..^1);
+                !index.Permits(target.DeclaringScope, target.Signature, operation, target.Binding)) return;
+            node.InlineCall(Expressions.ByOperation[operation], 1..^1);
             function.Rewrites++;
             function.Decisions.Add($"ILAst whitelist: {target.Signature}");
         }
@@ -154,17 +149,21 @@ internal sealed class WhitelistOptimization(OptimizationIndex? rules = null)
         {
             if (value.ResultType != type) return false;
             if (value is Instruction { Operation: BoundLoadConst { Value: int or long } }) return true;
-            if (!isExport || value is not LdLoc { IsAddress: false,
+            if (value is not LdLoc { IsAddress: false,
                 Variable: { Kind: VariableKind.Parameter, AddressCount: 0, StoreCount: 0 } variable }) return false;
+            // 导出和内部形参在进入方法体时都已转换到 CIL 表示。布尔、地址以及
+            // 其他使用同一栈宽的载体不能凭宽度进入可重复读取的整数比较。
             return (type, function.Method.Parameters[variable.Index].Marshal.Kind) is
-                (StackType.Int32, Emit.ValueKind.Int32) or (StackType.Int64, Emit.ValueKind.Int64);
+                (StackType.Int32, Emit.ValueKind.Int32 or Emit.ValueKind.UInt32) or
+                (StackType.Int64, Emit.ValueKind.Int64 or Emit.ValueKind.UInt64) or
+                (StackType.NativeInt, Emit.ValueKind.NativeInt or Emit.ValueKind.NativeUInt);
         }
     }
 
     private bool CanElideFactory(IrBoundCallTarget target)
     {
         // 排除项可以只针对某一闭合实例。声明类型的初始化副作用则在同一实现上只需检查一次。
-        if ((rules ?? OptimizationIndex.BuiltIns).Exclusion(target.DeclaringScope, target.Signature) != null)
+        if (rules.Exclusion(target.DeclaringScope, target.Signature) != null)
             return false;
         if (factories.TryGetValue(target.Binding, out var safe)) return safe;
         var source = target.Binding.SelfHosted!;

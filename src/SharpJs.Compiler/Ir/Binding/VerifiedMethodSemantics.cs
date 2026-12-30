@@ -61,9 +61,9 @@ internal readonly struct VerifiedMethodSemantics
         for (int i = 0; i < operations.Length; i += 2)
         {
             if (operations[i + 1] is not BoundStoreStaticField { IsInternalTypeField: true, NeedsClone: false,
-                    InternalTypeJsName: var target } || target != owner) return false;
+                    InternalTypeKey: var target } || target != owner) return false;
             if (operations[i] is BoundLoadConst { Value: null or int or long or float or double or string }) continue;
-            if (operations[i] is not BoundNewObj { TypeJsName: var type, FactoryName: var factory,
+            if (operations[i] is not BoundNewObj { TypeKey: var type, FactoryName: var factory,
                     Arity: 0, IsValueType: false } || type != owner || !canAllocate(factory)) return false;
         }
         return true;

@@ -81,18 +81,40 @@ public sealed class M4CompilerTests
     public void Compile_GenericMonomorphization_EmitsSpecializedClassesAndMethods()
     {
         var dll = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "corpus", "async-delegates-generics", "bin", "Release", "net11.0", "AsyncDelegatesGenerics.dll"));
-        using var set = AssemblySet.Open(dll, [Path.GetDirectoryName(dll)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(dll, TestRuntime.SearchDirectories(dll));
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var delegatesJs = result.Files.Single(static f => f.RelativePath == "delegates.js").Content;
-        Assert.Contains("class $AsyncDelegatesGenerics_GenericBox_601__int32", delegatesJs, StringComparison.Ordinal);
-        Assert.Contains("class $AsyncDelegatesGenerics_GenericBox_601__string", delegatesJs, StringComparison.Ordinal);
-        Assert.Contains("function Identity__G_int32(", delegatesJs, StringComparison.Ordinal);
-        Assert.Contains("function Identity__G_string(", delegatesJs, StringComparison.Ordinal);
+        var companion = Assert.Single(result.Files, f => f.RelativePath == "GenericBox.js").Content;
+        Assert.Contains("class GenericBox {", delegatesJs);
+        Assert.Contains("\"GenericBox<System.Int32>\"", delegatesJs);
+        Assert.Contains("export class GenericBox {", companion);
+        Assert.Contains("\"GenericBox<System.String>\"", companion);
+        Assert.Contains("import { GenericBox as GenericBox$1 }", delegatesJs);
+        Assert.Contains("GenericBox$1.$new(s)", delegatesJs);
+        Assert.Contains("GenericBox.$new(x)", delegatesJs);
+        Assert.Contains("function Identity(value)", delegatesJs);
+        Assert.Contains("Identity(42) + Identity(10)", delegatesJs);
+        var text = Assert.Single(result.MethodTranslations, m => m.Method.Contains(" Identity(string)", StringComparison.Ordinal) &&
+            m.Instantiation == "::<string>").JsName;
+        Assert.Matches(@"^Identity\$[0-9a-f]{16}$", text);
+        Assert.Contains($"function {text}(value)", delegatesJs);
+        Assert.Contains($"{text}(\"hello\")", delegatesJs);
         var asyncDts = result.Files.Single(static f => f.RelativePath == "async-cases.d.ts").Content;
         Assert.Contains("Promise<number>", asyncDts, StringComparison.Ordinal);
         Assert.Contains("Promise<void>", asyncDts, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(SharpJs.Tests.SynchronousWaitCases.Calls), MemberType = typeof(SharpJs.Tests.SynchronousWaitCases))]
+    public void ExplicitBlockingDenialsApplyToReachableHelpers(string call)
+    {
+        var result = Infrastructure.TranslationTest.CompileApplication(
+            SharpJs.Tests.SynchronousWaitCases.Source(call), set => SharpJsCompiler.Compile(set));
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == DiagnosticIds.UnmappedApi &&
+            d.Message.Contains("blocking-over-async", StringComparison.Ordinal));
     }
 
     [Fact]

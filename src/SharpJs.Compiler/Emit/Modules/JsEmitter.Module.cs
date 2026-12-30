@@ -7,10 +7,11 @@ namespace SharpJs.Compiler.Emit;
 public static partial class JsEmitter
 {
     /// <summary>按依赖顺序构造用户入口、生产模块和共享类型的 ESTree。</summary>
-    private static ModuleDocument BuildModule(ModuleEmitPlan plan, SortedSet<string>? requiredExports)
+    private static ModuleDocument BuildModule(ModuleEmitPlan plan, SortedSet<string>? requiredExports, Func<string> globalModule)
     {
         var output = new ModuleDocument.Builder();
         var exportedSymbols = new HashSet<string>(StringComparer.Ordinal);
+        var specifiers = new List<ExportSpecifier>();
         void AddMember(Declaration member, string name, bool exported)
         {
             if (exported) exportedSymbols.Add(name);
@@ -19,16 +20,13 @@ public static partial class JsEmitter
 
         var referenced = plan.Imports.LocalReferences.Count == 0 ? requiredExports :
             new SortedSet<string>((requiredExports ?? []).Concat(plan.Imports.LocalReferences), StringComparer.Ordinal);
-        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, referenced,
-            name => plan.Imports.Reserved(name) || plan.Imports.ReferencedTypes.Contains(name), plan.Imports.Frontend.Session.Inspect);
+        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, plan.Imports.LocalCandidates, referenced,
+            plan.Imports.Reserved, plan.Imports.Frontend.Session.Inspect);
         plan.Imports.NestedFunctions = nested;
-        foreach (var name in nested.Names.Values) plan.Imports.Reserve(name);
         var hasImports = plan.Imports.WriteImports(output);
         if (hasImports) output.BlankLine();
 
         // 类体不能提前读取尚未声明的类。先建立所有布局，再构造默认值，最后执行提前初始化的 .cctor。
-        // 同模块内的静态读取已经有对应的存储，只把跨模块读边交给依赖图。
-        plan.CctorFieldReads.Remove(plan.ModulePath);
         foreach (var statement in plan.Classes)
         {
             output.Add(statement);
@@ -42,23 +40,25 @@ public static partial class JsEmitter
         void AddField(FieldPlan field)
         {
             Expression init = field.Literal ?? plan.Imports.Initializer(field.Type, field.Marshal);
-            if (field.Marshal.TextEnum != null && field.Literal != null)
-                init = ProjectEnum(field.Literal, field.Marshal, inbound: false);
+            if (field.Marshal.StoresBoundaryValue && field.Literal != null)
+                init = plan.Imports.WrapOutbound(field.Literal, field.Marshal);
             var declaration = new VariableDeclaration(
                 field.IsLiteral ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
                 NodeList.From(new[] { new VariableDeclarator(new Identifier(field.JsName), init) }));
             AddMember(declaration, field.JsName, plan.IsEntry && field.IsPublic);
 
             // 导入方可请求非公开 setter。保留其局部声明，统一在末尾导出，避免改变公开声明。
-            var setterName = field.SetterName;
-            var publicSetter = plan.IsEntry && field.IsPublic && field.Writable;
+            if (field.SetterName is not { } setterName) return;
+            var publicSetter = plan.IsEntry && field.IsPublic;
             if (publicSetter || referenced?.Contains(setterName) == true)
             {
+                // 参数不得遮住赋值目标。即使字段本身就叫 $v，跨模块写入也必须更新模块绑定。
+                var input = new Identifier(new JsNameScope(plan.Imports.Reserved).AllocateNumbered("$v"));
                 Expression assigned = field.IsStruct
-                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, new Identifier("$v"), new Identifier(field.JsName))
-                    : CoerceForField(new Identifier("$v"), field.Marshal);
+                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, input, new Identifier(field.JsName))
+                    : plan.Imports.CoerceForField(input, field.Marshal);
                 var body = BodyOf([new NonSpecialExpressionStatement(Assign(new Identifier(field.JsName), assigned))]);
-                var setter = FunctionOf(setterName, ["$v"], body);
+                var setter = FunctionOf(setterName, [input.Name], body);
                 AddMember(setter, setterName, publicSetter);
             }
         }
@@ -66,16 +66,19 @@ public static partial class JsEmitter
         var hasBody = plan.Fields.Count > 0 || plan.Cctor is not null || plan.HasTopLevelAwait ||
             plan.StaticDefaults.Count != 0 || plan.TypeInitializers.Count != 0;
         if (plan.Cctor is { } cctor)
-            output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.HasTopLevelAwait));
+            output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.Imports,
+                plan.InitializerType, plan.HasTopLevelAwait));
         else if (plan.HasTopLevelAwait)
         {
             output.Add(new NonSpecialExpressionStatement(
-                new AwaitExpression(Invoke(Member(new Identifier("Promise"), "resolve")))));
+                new AwaitExpression(Invoke(Member(Global("Promise"), "resolve")))));
         }
 
+        if (hasBody && (plan.Methods.Count > 0 || plan.Overloads.Count > 0)) output.BlankLine();
+        foreach (var group in plan.Overloads)
+            AddMember(OverloadDispatcher(group), group.Name, true);
         for (var i = 0; i < plan.Methods.Count; i++)
         {
-            if (i == 0 && hasBody) output.BlankLine();
             var (ir, isExport) = plan.Methods[i];
             if (nested.Names.ContainsKey(ir.JsName) || nested.Forwarders.Contains(ir)) continue;
             var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync);
@@ -85,18 +88,29 @@ public static partial class JsEmitter
         }
 
         if (requiredExports is not null)
+            foreach (var symbol in requiredExports)
+                if (!exportedSymbols.Contains(symbol)) specifiers.Add(new ExportSpecifier(new Identifier(symbol)));
+        if (specifiers.Count > 0)
         {
-            var extras = requiredExports.Where(symbol => !exportedSymbols.Contains(symbol)).ToList();
-            if (extras.Count > 0)
-            {
-                var specifiers = NodeList.From(extras.Select(static symbol => (ExportSpecifier)new ExportSpecifier(new Identifier(symbol))).ToArray());
-                output.BlankLine();
-                output.Add(new ExportNamedDeclaration(null, specifiers, null, NodeList.Empty<ImportAttribute>()));
-            }
+            output.BlankLine();
+            output.Add(new ExportNamedDeclaration(null, NodeList.From(specifiers), null, NodeList.Empty<ImportAttribute>()));
         }
 
         plan.Imports.WriteArrayFactories(output);
         plan.Imports.WriteEnumTables(output);
-        return output.Build(plan.ModulePath, plan.CctorFieldReads, plan.HasTopLevelAwait);
+        var document = output.Build(plan.ModulePath, plan.HasTopLevelAwait, globalModule);
+        if (!plan.IsEntry || plan.HasInitializer || plan.Fields.Count == 0) return document;
+        var defaults = plan.Fields.Where(field => !field.IsPublic && !field.IsLiteral && !field.IsStruct &&
+            requiredExports?.Contains(field.JsName) != true).Select(field => field.JsName).ToHashSet(StringComparer.Ordinal);
+        return defaults.Count == 0 ? document : document with { PrivateDefaults = defaults };
+    }
+
+    /// <summary>只有同时遮蔽全局对象及所需宿主引用时才生成。叶模块先求值，循环导入中也能安全读取。</summary>
+    private static ModuleDocument GlobalModule(string path)
+    {
+        var output = new ModuleDocument.Builder();
+        var root = new VariableDeclarator(new Identifier(GlobalReferences.RootExport), Global(Metadata.HostDeclaration.GlobalObject));
+        output.Add(ExportDeclaration(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(root))));
+        return output.Build(path);
     }
 }

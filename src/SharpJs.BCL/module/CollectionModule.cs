@@ -6,8 +6,8 @@ namespace SharpJs.BCL;
 /// 集合载体的身份判定与可变序列语义。List&lt;T&gt;、HashSet&lt;T&gt;、只读包装和接口模块共用，同一操作只有一处定义。
 /// </summary>
 /// <remarks>
-/// List&lt;T&gt; 与 T[] 都以 JS Array 为载体（基元元素为 TypedArray），外形无法区分。只有 List 的构造点与 ToList
-/// 会登记。只读包装的 <c>$items</c> 保存被包装的载体。使用 WeakMap 检查实际身份，避免读取宿主对象的同名 getter。
+/// List&lt;T&gt; 和 T[] 都可由 JS Array 承载。只读包装、栈和队列也有自己的枚举顺序和版本规则。
+/// 类型、私有存储和版本按对象身份查询，避免在数组上公开额外键或读取宿主的同名 getter。
 /// </remarks>
 [SharpJs.Web.Chunk("bcl/CollectionModule.js")]
 internal static partial class CollectionModule
@@ -19,29 +19,29 @@ internal static partial class CollectionModule
 
     internal const string PairKind = "pair";
 
-    private static WeakMap<object, string>? _carriers;
+    private static WeakMap<object, CollectionState>? _carriers;
+
+    private static CollectionState? State(object? value) =>
+        _carriers is null ? null : JsRuntime.GetIdentity(_carriers, value);
+
+    private static CollectionState Attach(object value)
+    {
+        var state = new CollectionState();
+        JsRuntime.SetIdentity(_carriers ??= new WeakMap<object, CollectionState>(), value, state);
+        return state;
+    }
 
     /// <summary>载体身份只在这里登记。各模块通过相同的弱表辨别值，避免修改其他模块的导入变量。</summary>
     internal static void RegisterCarrier(object value, string kind) =>
-        JsRuntime.SetIdentity(_carriers ??= new WeakMap<object, string>(), value, kind);
+        Attach(value).Kind = kind;
 
-    private static string? CarrierKind(object? value) =>
-        _carriers is null ? null : JsRuntime.GetIdentity(_carriers, value);
-
-    /// <summary>登记自举返回值的实际类型和可被程序观察的接口。第一项始终为实际类型。</summary>
-    internal static void TagResult(object? value, string types)
-    {
-        var tags = JsRuntime.SplitTags(types);
-        JsRuntime.Set(value, "$type", tags[0]);
-        JsRuntime.Set(value, "$types", tags);
-    }
+    private static string? CarrierKind(object? value) => State(value)?.Kind;
 
     /// <summary>登记闭合元素的装箱信息。引用为 null，值类型为标签，枚举为声明表。</summary>
     internal static void RegisterSequence(object value, string kind, string types, object? box)
     {
         RegisterCarrier(value, kind);
-        TagResult(value, types);
-        JsRuntime.Set(value, "$elementBox", box);
+        MetadataModule.TagResult(value, types).ElementBox = box;
     }
 
     /// <summary>一次登记列表身份、闭合类型、装箱信息和初始版本。</summary>
@@ -49,7 +49,6 @@ internal static partial class CollectionModule
     internal static void RegisterListCarrier(object list, string types, object? box)
     {
         RegisterSequence(list, ListKind, types, box);
-        JsRuntime.SetInt32(list, JsRuntime.CollectionVersion, 0);
     }
 
     /// <summary>列表构造与 ToList 共用一次枚举和元素复制。两个入口的空参数名由 API 声明决定。</summary>
@@ -81,17 +80,17 @@ internal static partial class CollectionModule
 
     /// <summary>只读集合包装上的读操作落到被包装的载体；其他接收者原样返回。</summary>
     internal static object? UnwrapCollectionView(object? value) =>
-        IsCollectionView(value) ? JsRuntime.Get(value, "$items") : value;
+        IsCollectionView(value) ? ViewSource(value) : value;
 
     /// <summary>只读字典包装上的读操作落到被包装的字典；其他接收者原样返回。</summary>
     internal static object? UnwrapDictionaryView(object? value) =>
-        IsDictionaryView(value) ? JsRuntime.Get(value, "$items") : value;
+        IsDictionaryView(value) ? ViewSource(value) : value;
 
     /// <summary>解开任意一种只读包装，供同时面向集合与字典接口的成员（如 Count）使用。</summary>
     internal static object? UnwrapView(object? value)
     {
         var kind = CarrierKind(value);
-        if (JsRuntime.Equal(kind, CollectionView) || JsRuntime.Equal(kind, DictionaryView)) return JsRuntime.Get(value, "$items");
+        if (JsRuntime.Equal(kind, CollectionView) || JsRuntime.Equal(kind, DictionaryView)) return ViewSource(value);
         return value;
     }
 
@@ -107,13 +106,19 @@ internal static partial class CollectionModule
     {
         var view = JsRuntime.NewObject();
         RegisterSequence(view, kind, types, box);
-        JsRuntime.Set(view, "$items", source);
-        // 包装不是数组，枚举时每次取被包装载体的一个新迭代器。
-        JsRuntime.SetIterator(view, JsRuntime.BindReceiver(JsRuntime.Function(&OpenViewCursor), view));
+        BindView(view, source);
         return view;
     }
 
-    internal static object? OpenViewCursor(object? view) => GetIterator(JsRuntime.Get(view, "$items"));
+    /// <summary>只读包装和分组每次枚举都打开独立的源游标。源元素不会被暴露为包装上的业务键。</summary>
+    internal static unsafe void BindView(object view, object? source)
+    {
+        var state = State(view) ?? Attach(view);
+        state.Source = source;
+        JsRuntime.SetIterator(view, JsRuntime.BindReceiver(JsRuntime.Function(&GetIterator), source));
+    }
+
+    internal static object? ViewSource(object? view) => State(view)!.Source;
 
     /// <summary>
     /// 要求接收者是可变列表。null、只读包装和数组分别对应 CLR 的三种失败：空引用、只读、定长。
@@ -151,12 +156,19 @@ internal static partial class CollectionModule
     }
 
     /// <summary>各载体决定哪些修改会使枚举器失效。读取版本、推进及重置共用同一存储。</summary>
-    internal static void InvalidateCursors(object? storage) =>
-        JsRuntime.SetInt32(storage, JsRuntime.CollectionVersion, JsRuntime.GetInt32(storage, JsRuntime.CollectionVersion) + 1);
+    internal static void InvalidateCursors(object? storage)
+    {
+        var state = State(storage)!;
+        state.Version = unchecked(state.Version + 1);
+    }
+
+    /// <summary>游标只复制版本号。源集合的下一次修改不能同步改变迭代器记录的版本。</summary>
+    internal static void CaptureVersion(object cursor, object? storage) =>
+        Attach(cursor).Version = State(storage)!.Version;
 
     internal static void CheckVersion(object? cursor, object? storage)
     {
-        if (!JsRuntime.StrictEquals(JsRuntime.Get(cursor, JsRuntime.CollectionVersion), JsRuntime.Get(storage, JsRuntime.CollectionVersion)))
+        if (State(cursor) is { } snapshot && snapshot.Version != State(storage)!.Version)
             throw new InvalidOperationException(FrameworkResources.InvalidOperation_EnumFailedVersion);
     }
 
@@ -191,7 +203,7 @@ internal static partial class CollectionModule
     private static int CarrierIndexOf(object? sequence, object? item, string tag)
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
-        bool objects = JsRuntime.GetBoolean(sequence, "$isRefArray");
+        bool objects = RuntimeModule.IsReferenceArray(sequence);
         sequence = ManagedElements(sequence);
         for (int i = 0; i < JsRuntime.Length(sequence); i++)
         {
@@ -247,8 +259,8 @@ internal static partial class CollectionModule
         int count = JsRuntime.Length(sequence);
         if (count > JsRuntime.Length(array) - arrayIndex)
             throw new ArgumentException("Not enough space is available in the destination array.", "destinationArray");
-        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
-        bool reference = JsRuntime.GetBoolean(array, "$isRefArray");
+        bool copy = MetadataModule.Read(array).CopyElements;
+        bool reference = RuntimeModule.IsReferenceArray(array);
         for (int i = 0; i < count; i++)
             ArrayModule.WriteCopiedElement(array, arrayIndex + i, copy, reference, JsRuntime.GetIndex(sequence, i));
     }
@@ -258,6 +270,7 @@ internal static partial class CollectionModule
     internal static int CarrierCount(object? collection)
     {
         if (JsRuntime.IsNullish(collection)) throw new NullReferenceException();
+        if (State(collection)?.Buffer is { } items) return items.Length;
         return IsDictionaryCarrier(collection) || IsSetCarrier(collection)
             ? JsRuntime.GetInt32(collection, "$count") : JsRuntime.Length(collection);
     }

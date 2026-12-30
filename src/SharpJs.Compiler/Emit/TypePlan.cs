@@ -60,71 +60,18 @@ public static class TypePlan
         out ImmutableArray<TypeInfo> baseTypeArgs, ImmutableArray<TypeInfo> typeArgs = default) =>
         TypeFacts.HasDirectBaseInSameSet(set, assembly, typeHandle, formatter, out baseAsm, out baseDef, out baseTypeArgs, typeArgs);
 
-    /// <summary>Deterministic JS class name for an internal type.</summary>
-    public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs = default)
+    /// <summary>可达性、验证和依赖图引用闭合类型身份。转义和拼接 JS 片段会丢失命名空间和实参边界。</summary>
+    internal static string InternalTypeKey(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs) =>
+        "[" + assembly.Name + "]" + assembly.TypeName(handle) + Instantiation.ArgumentsKey(typeArgs);
+
+    /// <summary>类声明保留 TypeDef 的简单名称。程序集、命名空间、嵌套关系和闭合实参只参与身份与模块归属。</summary>
+    public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle)
     {
-        var baseName = JsNaming.EscapeIdentifier("$" + assembly.Name + "_" + GeneratedNames.Type(assembly.TypeName(handle)));
-        if (typeArgs.IsDefaultOrEmpty) return baseName;
-        return baseName + "__" + string.Join("_", typeArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
+        var definition = assembly.Metadata.GetTypeDefinition(handle);
+        var name = assembly.Metadata.GetString(definition.Name);
+        if (CompilerGeneratedName.TryDecodeType(assembly.TypeName(handle), out var generated))
+            name = JsNaming.GeneratedTypeName(generated) ?? name;
+        return JsNaming.EscapeIdentifier(Naming.StripArity(name));
     }
 
-    /// <summary>
-    /// Signature-mangled JS method name for internal/instance/private methods so overloads never collide while
-    /// virtual overrides share the exact same name across base and derived classes.
-    /// </summary>
-    public static string MangledMethodName(string rawName, MethodSignature<TypeInfo> signature, ImmutableArray<TypeInfo> methodArgs = default)
-    {
-        var basePart = rawName switch
-        {
-            ".ctor" => "$ctor",
-            ".cctor" => "$cctor",
-            _ => JsNaming.EscapeIdentifier(GeneratedNames.Method(rawName)),
-        };
-        var name = signature.ParameterTypes.Length == 0
-            ? basePart + "__"
-            : basePart + "__" + string.Join("_", signature.ParameterTypes.Select(static p => JsNaming.EscapeIdentifier(p.Display)));
-        if (!methodArgs.IsDefaultOrEmpty)
-            name += "__G_" + string.Join("_", methodArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
-        return name;
-    }
-
-    internal static string ModuleMethodName(ModuleRecord module, MethodDefinitionHandle handle,
-        string rawName, ImmutableArray<TypeInfo> methodArgs, TypeNameFormatter formatter)
-    {
-        var assembly = module.Assembly;
-        var metadata = assembly.Metadata;
-        var method = metadata.GetMethodDefinition(handle);
-        // PlanModule emits one erased declaration per public export, including for closed calls and ldftn.
-        var isExport = ModuleRecord.IsExport(method);
-        if (module.Names?.TryGetValue(handle, out var alias) == true)
-            return isExport || methodArgs.IsDefaultOrEmpty ? alias : MangledModuleGenericMethodName(alias, methodArgs);
-        if (isExport) return JsNaming.EscapeModuleMember(rawName);
-        if (assembly.HasOverload(method.GetDeclaringType(), rawName))
-            return JsNaming.HashName(assembly.MethodDisplayName(handle, formatter, Instantiation.Empty)
-                + new Instantiation([], methodArgs).Key);
-        return MangledModuleGenericMethodName(GeneratedNames.Method(rawName), methodArgs);
-    }
-
-    /// <summary>为私有泛型模块方法的不同实例分配独立名称。</summary>
-    public static string MangledModuleGenericMethodName(string rawName, ImmutableArray<TypeInfo> methodArgs)
-    {
-        var basePart = JsNaming.EscapeModuleMember(rawName);
-        if (methodArgs.IsDefaultOrEmpty) return basePart;
-        return basePart + "__G_" + string.Join("_", methodArgs.Select(static a => JsNaming.EscapeIdentifier(a.Display)));
-    }
-
-    /// <summary>按构造签名生成工厂名，避免多个构造器覆盖同一个 JS 入口。</summary>
-    public static string MangledFactoryName(MethodSignature<TypeInfo> signature)
-    {
-        if (signature.ParameterTypes.Length == 0) return "$new__";
-        var suffix = string.Join("_", signature.ParameterTypes.Select(static p => JsNaming.EscapeIdentifier(p.Display)));
-        return "$new__" + suffix;
-    }
-
-    /// <summary>静态字段拥有独立前缀，确保声明、访问和取地址使用相同的键。</summary>
-    public static string MangledStaticFieldName(string rawName) =>
-        JsNaming.StaticFieldPrefix + JsNaming.EscapeIdentifier(GeneratedNames.Field(rawName));
-
-    /// <summary>解析生成字段的名称并转义为 JS 实例属性。</summary>
-    public static string MangledInstanceFieldName(string rawName) => JsNaming.EscapeIdentifier(GeneratedNames.Field(rawName));
 }

@@ -7,18 +7,23 @@ public static partial class JsEmitter
     private sealed partial class EmissionSession
     {
         /// <summary>从实际引用传播使用者。基类、字段、接口桥和方法体均可使一个类型被多个入口共享。</summary>
-        /// <remarks>共享相同使用者的闭合类型归入同一依赖，避免重复静态状态。每条类型边上使用者集合
-        /// 只会扩大，互相引用的类因此位于同一文件，extends 在声明时不会跨环读取尚未初始化的类。</remarks>
+        /// <remarks>使用者集合决定共享范围。只有同一文件中无法共存的声明才拆出独立模块。
+        /// 归属确定前，依赖、基类和闭合实例均使用 CIL 身份，导入局部名不参与计算。</remarks>
         private void AssignTypes(List<ModuleEmitPlan> modules, List<InternalTypePlan> types)
         {
-            var byName = types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+            var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
             if (reachability.DynamicTargets is { } targets)
             {
-                var registrations = types.ToLookup(t => t.Type.DisplayName, t => t.Name, StringComparer.Ordinal);
+                var registrations = types.ToLookup(t => t.Type.RuntimeTag, t => t.Key, StringComparer.Ordinal);
+                var dynamicModules = modules.Where(m => m.Dynamic != null)
+                    .ToDictionary(m => m.Dynamic!.Tag, m => m.ModulePath, StringComparer.Ordinal);
                 void Include(ModuleScope scope, Ir.IrMethod method)
                 {
                     foreach (var name in targets[(method.Assembly!, method.MethodHandle)])
+                    {
+                        if (dynamicModules.TryGetValue(name, out var path)) scope.Evaluate(path);
                         scope.ReferencedTypes.UnionWith(registrations[name]);
+                    }
                 }
                 foreach (var module in modules)
                 {
@@ -34,51 +39,33 @@ public static partial class JsEmitter
                 foreach (var name in module.Imports.ReferencedTypes) pending.Push(name);
                 while (pending.TryPop(out var name))
                 {
-                    if (!byName.TryGetValue(name, out var type) || !type.Users.Add(module.ModulePath)) continue;
+                    if (!byKey.TryGetValue(name, out var type) || !type.Users.Add(module.ModulePath)) continue;
                     foreach (var dependency in type.Imports.ReferencedTypes) pending.Push(dependency);
                 }
             }
 
-            var shared = new Dictionary<string, ModuleEmitPlan>(StringComparer.Ordinal);
-            foreach (var type in types)
-            {
-                // 只在签名和类型标签中出现的类型不需要可执行的类声明。
-                if (type.Users.Count == 0) continue;
-                if (type.Users.Count == 1)
-                {
-                    catalog.TypeOwners.Add(type.Name, type.Users.Single());
-                    continue;
-                }
-
-                var key = string.Join('\n', type.Users.Order(StringComparer.Ordinal));
-                if (!shared.TryGetValue(key, out var plan))
-                {
-                    // 文件名由实际使用者和声明身份确定。限制段长，避免闭合泛型显示名超过文件系统上限。
-                    var stem = JsIdentifier.EncodeCharacters(type.Type.Assembly.Name);
-                    var path = $"{stem[..Math.Min(80, stem.Length)]}{JsNaming.HashName(key)}.js";
-                    var imports = CreateModuleScope(path, reachability.UncheckedReceivers);
-                    plan = new ModuleEmitPlan(path, [], [], null, imports, new(StringComparer.Ordinal), false);
-                    shared.Add(key, plan);
-                    modules.Add(plan);
-                }
-                catalog.TypeOwners.Add(type.Name, plan.ModulePath);
-            }
-
-            // 链接前模块身份必须唯一。声明、映射和所需目录要等裁剪完毕才能按实际文件核对。
-            var paths = modules.Select(m => m.ModulePath);
-            foreach (var group in paths.GroupBy(p => p, ModuleOutputPath.Comparer).Where(g => g.Count() > 1))
-                diagnostics.Add(new(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error, $"模块输出路径冲突：{group.Key}。"));
+            var emitted = types.Where(t => t.Users.Count != 0).OrderBy(t => t.Key, StringComparer.Ordinal).ToArray();
+            // 先确定所有文件，再将闭合类型键映射到其声明。类方法和入口共用同一个文件导入表。
+            var locations = PlaceTypes(modules, emitted);
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return;
-
-            var plans = modules.ToDictionary(m => m.ModulePath, StringComparer.Ordinal);
-            foreach (var type in types)
+            var plans = modules.ToDictionary(m => m.ModulePath, ModuleOutputPath.Comparer);
+            foreach (var type in emitted)
             {
-                if (!catalog.TypeOwners.TryGetValue(type.Name, out var path)) continue;
-                var owner = plans[path];
+                var owner = locations[type.Key];
+                catalog.TypeOwners.Add(type.Key, new(owner.ModulePath, type.Name));
                 owner.Imports.Include(type.Imports);
                 owner.Imports.Reserve(type.Name);
-                owner.CctorFieldReads.UnionWith(type.InitializerReads);
             }
+
+            // 只有被别的文件读取的类需要导出。同一文件内的其他声明不进入 ESM 导出面。
+            foreach (var plan in modules)
+                foreach (var key in plan.Imports.ReferencedTypes)
+                    if (locations.TryGetValue(key, out var target) && target != plan)
+                        byKey[key].Exported = true;
+            // 各类的方法体也可能首先消费导入。必须在任何方法被发射前统一决定别名。
+            foreach (var plan in modules) plan.Imports.BindImports();
+            foreach (var plan in modules)
+                if (plan.Dynamic != null) BuildDynamicModule(plan, plan.Dynamic);
             BuildClasses(types, plans);
         }
     }

@@ -76,7 +76,7 @@ public sealed class Proxy<TTarget> where TTarget : class
 /// 用于写入拦截的 JavaScript Proxy trap 强类型对象子集；适合只需要修改策略而不拦截读取或调用的宿主。
 /// </summary>
 /// <typeparam name="TTarget">Static CLR view of the proxied target object. 被代理目标对象的静态 CLR 视图。</typeparam>
-[Realm]
+[Shape]
 public sealed class ProxyMutationHandler<TTarget> where TTarget : class
 {
     /// <summary>

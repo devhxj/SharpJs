@@ -17,7 +17,7 @@ public static partial class IrBuilder
         {
             case ILOpCode.Throw:
             {
-                if (!ctx.TryPop(insn, out var exSlot, out _)) return false;
+                var exSlot = ctx.Pop();
                 // CIL throw null raises NullReferenceException before handler search.
                 // A freshly constructed exception is already known to be non-null.
                 if (ctx.Ops.Count == 0 || ctx.Ops[^1] is not IrNewException created || created.Slot != exSlot)
@@ -39,7 +39,7 @@ public static partial class IrBuilder
 
             case ILOpCode.Endfilter:
             {
-                if (!ctx.TryPop(insn, out var valSlot, out _)) return false;
+                var valSlot = ctx.Pop();
                 ctx.Ops.Add(new IrEndFilter(valSlot));
                 terminator = new IrReturn(null);
                 return true;
@@ -55,7 +55,7 @@ public static partial class IrBuilder
                     terminator = new IrReturn(null);
                     return true;
                 }
-                if (!ctx.TryPop(insn, out var retSlot, out _)) return false;
+                var retSlot = ctx.Pop();
                 terminator = new IrReturn(retSlot);
                 return true;
 
@@ -65,7 +65,7 @@ public static partial class IrBuilder
 
             case ILOpCode.Brtrue or ILOpCode.Brfalse:
             {
-                if (!ctx.TryPop(insn, out var cond, out var condState)) return false;
+                var cond = ctx.Pop(out var condState);
                 var target = ctx.BlockIdByOffset[(int)insn.Integer];
                 var fallthrough = ctx.BlockIdByOffset[insn.NextOffset];
                 terminator = new IrBranchIf(cond, m == ILOpCode.Brtrue, target, fallthrough, condState.Type);
@@ -74,7 +74,8 @@ public static partial class IrBuilder
 
             case var _ when ComparisonKind(m) is { } comparison:
             {
-                if (!ctx.TryPop(insn, out var right, out var rightState) || !ctx.TryPop(insn, out var left, out var leftState)) return false;
+                var right = ctx.Pop(out var rightState);
+                var left = ctx.Pop(out var leftState);
                 var target = ctx.BlockIdByOffset[(int)insn.Integer];
                 var fallthrough = ctx.BlockIdByOffset[insn.NextOffset];
                 terminator = new IrBranchCmp(left, right, leftState.Type == rightState.Type ? leftState.Type : StackType.Object, comparison, target, fallthrough);
@@ -83,7 +84,7 @@ public static partial class IrBuilder
 
             case ILOpCode.Switch:
             {
-                if (!ctx.TryPop(insn, out var valueSlot, out _)) return false;
+                var valueSlot = ctx.Pop();
                 var targetIds = ImmutableArray.CreateBuilder<int>(insn.Targets.Length);
                 foreach (var targetOffset in insn.Targets)
                     targetIds.Add(ctx.BlockIdByOffset[targetOffset]);

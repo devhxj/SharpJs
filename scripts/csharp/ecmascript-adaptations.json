@@ -1,8 +1,11 @@
 {
-  "RecordOptions": { "ArrayBufferOption": { "MaxByteLength": "maxByteLength" } },
+  "HostInterfaces": { "IPromise": "Promise" },
+  "ShapeClasses": ["ProxyMutationHandler"],
+  "ShapeKeys": { "ArrayBufferOption": { "MaxByteLength": "maxByteLength" } },
+  "OptionalShapeParameters": ["CollatorOptions"],
   "ManagedMethods": {
     "Date.GetHashCode()": "base.GetHashCode()",
-    "Array.CopyTo(T[],int)": "System.Array.Copy((T[])this, 0, array, arrayIndex, ((T[])this).Length)",
+    "Array.CopyTo(T[],int)": "CopyElements(array, arrayIndex)",
     "RegExpResult.GetEnumerator()": "((IEnumerable)this).GetEnumerator()",
     "RegExpIndices.GetEnumerator()": "((IEnumerable)this).GetEnumerator()"
   },
@@ -18,6 +21,9 @@
   "ManagedConversions": {
     "Number|Number|decimal": "(Number)(double)__arg1",
     "Number|decimal|Number": "(decimal)(double)__arg1",
+    "Array|T[]|Array<T>": "CopyToArray(__arg1)",
+    "Array|Array<T>|T[]": "CopyFrom(__arg1)",
+    "Array|Array<T>|Array": "CopyFrom((T[])__arg1)",
     "Array|List<T>|Array<T>": "CopyToList(__arg1)",
     "Array|Array<T>|List<T>": "CopyFrom(__arg1)",
     "Array|Array<T>|ReadOnlyCollection<T>": "CopyFrom(__arg1)",
@@ -42,10 +48,22 @@
     "ISearchPattern.SymbolSearch/1": "@@search",
     "ISplitPattern.SymbolSplit/2": "@@split"
   },
+  "PackedMethods": [
+    "ListFormat.Format(string[])",
+    "ListFormat.FormatToParts(string[])"
+  ],
   "GetterTemplates": {
     "IReadOnly.Value": "__arg1"
   },
   "MethodTemplates": {
+    "Number.ToLocaleString(Intl.NumberFormatOptions)": "__arg1.toLocaleString(void 0, __arg2)",
+    "BigInt.ToLocaleString(Intl.NumberFormatOptions)": "__arg1.toLocaleString(void 0, __arg2)",
+    "Array.ToLocaleString(object?)": "__arg1.toLocaleString(void 0, __arg2)",
+    "TypedArray.ToLocaleString(object?)": "__arg1.toLocaleString(void 0, __arg2)",
+    "Date.ToLocaleString(Intl.DateTimeFormatOptions)": "__arg1.toLocaleString(void 0, __arg2)",
+    "Date.ToLocaleDateString(Intl.DateTimeFormatOptions)": "__arg1.toLocaleDateString(void 0, __arg2)",
+    "Date.ToLocaleTimeString(Intl.DateTimeFormatOptions)": "__arg1.toLocaleTimeString(void 0, __arg2)",
+    "string.LocaleCompare(string,Intl.CollatorOptions)": "__arg1.localeCompare(__arg2, void 0, __arg3)",
     "Number.Equals(object?)": "__arg1 === __arg2 || (Number.isNaN(__arg1) && Number.isNaN(__arg2))",
     "Number.GetHashCode()": "__arg1 | 0",
     "BigInt.Equals(object?)": "__arg1 === __arg2",
@@ -61,6 +79,14 @@
     "Array.Remove/1": "(index => index >= 0 && __arg1.splice(index, 1).length === 1)(__arg1.indexOf(__arg2))"
   },
   "ConstructorTemplates": {
+    "Error(ErrorOptions?)": "new Error(void 0, __arg1)",
+    "EvalError(ErrorOptions?)": "new EvalError(void 0, __arg1)",
+    "RangeError(ErrorOptions?)": "new RangeError(void 0, __arg1)",
+    "ReferenceError(ErrorOptions?)": "new ReferenceError(void 0, __arg1)",
+    "SyntaxError(ErrorOptions?)": "new SyntaxError(void 0, __arg1)",
+    "TypeError(ErrorOptions?)": "new TypeError(void 0, __arg1)",
+    "URIError(ErrorOptions?)": "new URIError(void 0, __arg1)",
+    "AggregateError(IEnumerable<object?>,ErrorOptions?)": "new AggregateError(__arg1, void 0, __arg2)",
     "Intl.Collator(CollatorOptions)": "new Intl.Collator(void 0, __arg1)",
     "Intl.DateTimeFormat(DateTimeFormatOptions)": "new Intl.DateTimeFormat(void 0, __arg1)",
     "Intl.DisplayNames(DisplayNamesOptions)": "new Intl.DisplayNames(void 0, __arg1)",
@@ -109,9 +135,6 @@
     "Date|Date|*": "new Date(__arg1)",
     "Date|Number|Date": "Number(__arg1)",
     "Date|string|Date": "String(__arg1)",
-    "NullableValue|*|*": "__arg1",
-    "Array|T[]|*": "__arg1",
-    "Array|Array<T>|T[]": "__arg1",
-    "Array|Array<T>|Array": "__arg1"
+    "NullableValue|*|*": "__arg1"
   }
 }

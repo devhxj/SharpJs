@@ -111,10 +111,10 @@ public sealed class ControlFlowTests : TranslationTest
 
         AssertScriptEqual("""
             export function MinusOne() {
-              return -1n;
+              return -1;
             }
             export function UnsignedMax() {
-              return 4294967295n;
+              return -1 >>> 0;
             }
 
             """, CompileAndEmit(code, "numbers.js"));

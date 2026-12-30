@@ -30,7 +30,7 @@ public sealed class M15ResolutionTests
     public void DecompilerAndMetadataShareTheSameReferencedImageAndTokenChecks()
     {
         using var fixture = new MetadataFixture();
-        var runtime = System.Reflection.AssemblyName.GetAssemblyName(Path.Combine(AssemblySet.FrameworkDirectory, "System.Runtime.dll"));
+        var runtime = System.Reflection.AssemblyName.GetAssemblyName(Path.Combine(TestRuntime.Directory, "System.Runtime.dll"));
         var valid = AssemblyNameReference.Parse(runtime.FullName);
         var token = runtime.GetPublicKeyToken()!;
         token[0] ^= 1;
@@ -146,9 +146,9 @@ public sealed class M15ResolutionTests
         var file = Path.Combine(AppContext.BaseDirectory, BindingScanner.BclAssemblyFileName);
         using var first = AssemblySet.Open(file);
         using var next = AssemblySet.Open(file);
-        var original = BindingScanner.Attach(first.Main, WhiteList.Bcl)
+        var original = BindingScanner.Attach(first.Main, WhiteList.Bcl, new(first)).Entries
             .First(e => e.SelfHosted != null);
-        var reopened = BindingScanner.Attach(next.Main, WhiteList.Bcl)
+        var reopened = BindingScanner.Attach(next.Main, WhiteList.Bcl, new(next)).Entries
             .Single(e => e.FullSignature == original.FullSignature);
         Assert.Same(first.Main, original.SelfHosted!.Assembly);
         Assert.Same(next.Main, reopened.SelfHosted!.Assembly);
@@ -167,7 +167,7 @@ public sealed class M15ResolutionTests
             var operations = BindingScanner.LoadBuiltIns(set, []).Operations;
             var method = operations[RuntimeOp.CollectionGetEnumerator];
             Assert.Same(set.Main, method.Assembly);
-            Assert.Equal(WhiteList.Bcl.Operations[RuntimeOp.CollectionGetEnumerator].Token, method.Token);
+            Assert.Equal(WhiteList.Bcl.Operations[RuntimeOp.CollectionGetEnumerator].Method, method.Definition);
             var definition = set.Main.Metadata.GetMethodDefinition(method.Handle);
             Assert.Equal(method.ExportName, set.Main.Metadata.GetString(definition.Name));
         }

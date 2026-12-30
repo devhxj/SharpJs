@@ -15,7 +15,7 @@ public sealed class WebProjectionTests : TranslationTest
     [Fact]
     public void OnlyOuterDeclarationsMarkHostScopes()
     {
-        using var set = AssemblySet.Open(typeof(Web.Global).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(typeof(Web.Global).Assembly.Location, [TestRuntime.Directory]);
         var image = set.Main;
         var formatter = new TypeNameFormatter(set);
         foreach (var handle in image.Metadata.TypeDefinitions)
@@ -54,7 +54,7 @@ public sealed class WebProjectionTests : TranslationTest
     [Fact]
     public void PublicNativeDeclarationsHaveAValidProjection()
     {
-        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [TestRuntime.Directory]);
         var image = set.Main;
         var metadata = image.Metadata;
         var formatter = new TypeNameFormatter(set);
@@ -89,10 +89,8 @@ public sealed class WebProjectionTests : TranslationTest
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task PackKeepsTheArrayForPromiseAllWhileArrayOfSpreadsIt(bool optimize)
+    [Fact]
+    public async Task PackKeepsTheArrayForPromiseAllWhileArrayOfSpreadsIt()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -102,7 +100,7 @@ public sealed class WebProjectionTests : TranslationTest
                 public static IPromise All(IPromise[] items) => Promise.All(items);
                 public static Array<IPromise> Values(IPromise[] items) => Array<IPromise>.Of(items);
             }
-            """, optimize);
+            """);
         var module = Parse(result, "host.mjs");
         var all = Assert.Single(MemberCalls(module, "all"));
         var of = Assert.Single(MemberCalls(module, "of"));
@@ -117,10 +115,8 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task HostNamesFollowTheDeclaringTypeAndAnonymousResultsUseTheirInstance(bool optimize)
+    [Fact]
+    public async Task HostNamesFollowTheDeclaringTypeAndAnonymousResultsUseTheirInstance()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -134,7 +130,7 @@ public sealed class WebProjectionTests : TranslationTest
                 public static string Raw() => JSON.RawJSON("123").RawJSON;
                 public static string Source(JSON.ParseContext context) => context.Source;
             }
-            """, optimize);
+            """);
         await Check(result, """
             assert.equal(p.Matches("ok"), true);
             assert.equal(p.Matches("no"), false);
@@ -149,10 +145,8 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task HostScopePreservesManagedImplementations(bool optimize)
+    [Fact]
+    public async Task HostScopePreservesManagedImplementations()
     {
         var result = Translate("""
             using System.Threading.Tasks;
@@ -207,7 +201,7 @@ public sealed class WebProjectionTests : TranslationTest
                     return view[0] + roundTrip[0];
                 }
             }
-            """, optimize);
+            """);
         Assert.Contains(result.MethodTranslations, m => m.Assembly == "SharpJs.Web" && m.Provider == "ILSpy" &&
             m.Method.Contains("GetAwaiter", StringComparison.Ordinal));
         await Check(result, """
@@ -232,10 +226,8 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task WebIdlAndHandwrittenContractsUseTheSameValues(bool optimize)
+    [Fact]
+    public async Task WebIdlAndHandwrittenContractsUseTheSameValues()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -274,7 +266,7 @@ public sealed class WebProjectionTests : TranslationTest
                 public static PropertyKeyRef Price() => 1.25m;
                 public static bool Nested() { BodyInit body = "ok"; return body.AsXMLHttpRequestBodyInit != null; }
             }
-            """, optimize);
+            """);
         await Check(result, """
             assert.equal(p.Status(), 201);
             assert.equal(p.Tomorrow(), new Intl.RelativeTimeFormat("en").format(1, "day"));
@@ -294,17 +286,20 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task RecordLiteralsAndEnumsPreserveDeclaredRepresentations(bool optimize)
+    [Fact]
+    public async Task ShapeLiteralsAndEnumsPreserveDeclaredRepresentations()
     {
         var result = Translate("""
             using SharpJs.Web;
             [String] public enum Mode { [Wire("")] Empty, [Wire("a-b")] Named, Other }
             public enum Numeric { [Wire("no")] Value = 1 }
-            public record A([property: Wire("x")] int X);
-            public record B([property: Spread] A Data, [property: Wire("x")] int Override, bool Enabled);
+            [Shape] public class A(int x) { [Wire("x")] public int X { get; init; } = x; }
+            [Shape] public class B(A data, int value, bool enabled)
+            {
+                [Spread] public A Data { get; } = data;
+                [Wire("x")] public int Override { get; } = value;
+                public bool Enabled { get; } = enabled;
+            }
             public record Checked(int X) { public int X { get; init; } = X + 1; }
             public record Swapped
             {
@@ -346,17 +341,18 @@ public sealed class WebProjectionTests : TranslationTest
                     int n = 0;
                     return new B(new A(++n), ++n, n == 2);
                 }
-                public static A Copy(A item) => item with { X = 4 };
+                public static A Copy(A item) => new(item.X + 1);
                 public static int Custom() => new Checked(2).X;
                 public static int Reordered() => new Swapped(1, 2).X;
                 public static bool Equal() => new Value(2) == new Value(2);
             }
-            """, optimize);
+            """);
         var declarations = result.Files.Single(f => f.RelativePath == "host.d.mts").Content;
-        Assert.Contains("export function Identity(value: string): string;", declarations);
+        const string mode = "\"\" | \"a-b\" | \"Other\"";
+        Assert.Contains($"export function Identity(value: {mode}): {mode};", declarations);
         Assert.Contains("export function Plain(): number;", declarations);
-        Assert.Contains("export let State: string;", declarations);
-        Assert.Contains("export function Delayed(): Promise<string>;", declarations);
+        Assert.Contains($"export let State: {mode};", declarations);
+        Assert.Contains($"export function Delayed(): Promise<{mode}>;", declarations);
         await Check(result, """
             import * as other from "./other.mjs";
             assert.equal(await p.Delayed(), "a-b");
@@ -383,16 +379,14 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task RecordDispatchFollowsAllKnownReceiversAndLeavesUnrelatedDataLiteral(bool optimize)
+    [Fact]
+    public async Task RecordDispatchFollowsAllKnownReceiversAndLeavesUnrelatedDataLiteral()
     {
         var result = Translate("""
             using System;
             using SharpJs.Web;
             public interface IRow { int X { get; } }
-            public record Data(int X) : IRow;
+            [Shape] public class Data(int x) { public int X { get; } = x; }
             public record A(int X) : IRow;
             public record B(int X) : IRow;
             [Chunk("host.mjs")]
@@ -442,18 +436,18 @@ public sealed class WebProjectionTests : TranslationTest
                     return hash();
                 }
             }
-            """, optimize);
+            """);
         var js = Assert.Single(result.Files, f => f.RelativePath == "host.mjs").Content;
         Assert.Contains("return { X: 7 };", js);
-        Assert.DoesNotContain("$Example_Data", js);
-        Assert.Contains("class $Example_A ", js);
-        Assert.Contains("class $Example_B ", js);
+        Assert.DoesNotContain("class Data ", js);
+        Assert.Contains("class A ", js);
+        Assert.Contains("class B ", js);
         Assert.Contains("String(n)", js);
         // 同一模块有记录重写，并不表示每个 object 调用都要在桥和载体之间选择。
         var functions = new Acornima.Parser().ParseModule(js).Body.OfType<Ast.ExportNamedDeclaration>()
             .Select(e => e.Declaration).OfType<Ast.FunctionDeclaration>()
             .ToDictionary(f => f.Id!.Name, f => js[f.Body.Start..f.Body.End]);
-        Assert.Contains(".Equals__object(", functions["Direct"]);
+        Assert.Contains(".Equals(", functions["Direct"]);
         Assert.DoesNotContain("$v$", functions["Direct"]);
         Assert.Contains("ObjectEquals(", functions["Boxed"]);
         Assert.Contains("ObjectHash(", functions["Boxed"]);
@@ -470,17 +464,15 @@ public sealed class WebProjectionTests : TranslationTest
             assert.equal(p.Text(), "B { X = 2 }");
             assert.equal(p.Boxed(-2147483648), true);
             assert.equal(p.Direct(true), true);
-            assert.throws(() => p.Direct(false), x => x.$type === "System.NullReferenceException");
+            assert.throws(() => p.Direct(false), x => x.name === "System.NullReferenceException");
             assert.equal(p.Mixed(true), true);
             assert.equal(p.Mixed(false), false);
             assert.equal(p.ViaDelegate(-17), -17);
             """);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task UnknownAndAliasedReceiversKeepAllPossibleRecordOverrides(bool optimize)
+    [Fact]
+    public async Task UnknownAndAliasedReceiversKeepAllPossibleRecordOverrides()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -500,11 +492,11 @@ public sealed class WebProjectionTests : TranslationTest
                     return item.GetType() == typeof(B) && item.Equals(new B(2));
                 }
             }
-            """, optimize);
+            """);
         var js = Assert.Single(result.Files, f => f.RelativePath == "host.mjs").Content;
-        Assert.Contains("class $Example_A ", js);
-        Assert.Contains("class $Example_B ", js);
-        Assert.Contains("return $Example_B.$new__int32(2);", js);
+        Assert.Contains("class A ", js);
+        Assert.Contains("class B ", js);
+        Assert.Matches(@"return B\.\$new\$[0-9a-f]{16}\(2\);", js);
         await Check(result, """
             assert.equal(p.Known(), "A { X = 1 }");
             assert.equal(p.Text(p.Create()), "B { X = 2 }");
@@ -512,17 +504,20 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task RecordDefaultsCopiesAndTypeTestsKeepClrSemantics(bool optimize)
+    [Fact]
+    public async Task RecordDefaultsCopiesAndTypeTestsKeepClrSemantics()
     {
         var result = Translate("""
             using SharpJs.Web;
-            public record Row(int X) { public int Count { get; init; } public string Text { get; init; } }
-            public record Empty { public bool Done { get; init; } }
-            public record Nested(Row Child);
-            public record View([property: Spread] Row Original, int X);
+            [Shape] public class Row(int x)
+            {
+                public int X { get; } = x;
+                public int Count { get; init; }
+                public string Text { get; init; }
+            }
+            [Shape] public class Empty { public bool Done { get; init; } }
+            [Shape] public class Nested(Row child) { public Row Child { get; } = child; }
+            public record View(Row Original, int X);
             public record Boxed(object Payload);
             public record Validated(int X) { protected Validated(Validated from) { X = from.X + 1; } }
             public record Marked(int X);
@@ -541,14 +536,14 @@ public sealed class WebProjectionTests : TranslationTest
             public record DefaultCell { public Cell Value { get; init; } }
             [String] public enum Mode { First, Second }
             [String] public enum NoZero { Ready = 1 }
-            public record DefaultMode { public Mode Mode { get; init; } public Mode? Optional { get; init; } }
+            [Shape] public class DefaultMode { public Mode Mode { get; init; } public Mode? Optional { get; init; } }
             public record StoredMode { public Mode Mode { get; init; } public NoZero Code { get; init; } }
             [Chunk("host.mjs")]
             public static class Host
             {
                 public static Row Default() => new Row(1);
                 public static Empty Empty() => new();
-                public static Nested Clone(Nested item) => item with { };
+                public static Nested Clone(Nested item) => new(item.Child);
                 public static int SpreadRead() => new View(new Row(1), 2).Original.X;
                 public static int Unbox() => (int)new Boxed(12).Payload;
                 public static int CustomCopy() => (new Validated(4) with { }).X;
@@ -582,7 +577,7 @@ public sealed class WebProjectionTests : TranslationTest
                 public static bool NullCopy(Row row)
                 {
                     int n = 0;
-                    try { var copy = row with { Count = ++n }; return false; }
+                    try { var copy = new Row(row.X) { Count = ++n }; return false; }
                     catch (System.NullReferenceException) { return n == 0; }
                 }
                 public static int NullRead(Row row)
@@ -600,12 +595,12 @@ public sealed class WebProjectionTests : TranslationTest
                     return item.Cell.X;
                 }
             }
-            """, optimize);
+            """);
         var js = Assert.Single(result.Files, file => file.RelativePath == "host.mjs").Content;
         var copyCell = Functions(new Acornima.Parser().ParseModule(js))["CopyCell"];
         Assert.Empty(Calls(copyCell, "CreateReference"));
         Assert.Equal(2, Nodes(copyCell).OfType<Ast.CallExpression>().Count(call =>
-            call.Callee is Ast.MemberExpression { Property: Ast.Identifier { Name: "set_X__int32" } }));
+            call.Callee is Ast.MemberExpression { Property: Ast.Identifier { Name: "set_X" } }));
         await Check(result, """
             const row = p.Default();
             assert.deepEqual(row, { X: 1, Count: 0, Text: null });
@@ -635,10 +630,8 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task DictionaryKeysFollowTheParameterContract(bool optimize)
+    [Fact]
+    public async Task DictionaryKeysFollowTheParameterContract()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -648,15 +641,15 @@ public sealed class WebProjectionTests : TranslationTest
                 public static int Calls;
                 private static string Next(string text) { Calls++; return text; }
                 public static ImageEncodeOptions Build(string type) => new(Next(type), 0);
-                public static ImageEncodeOptions Replace(ImageEncodeOptions item, string type) => item with { Type = Next(type) };
+                public static ImageEncodeOptions Replace(ImageEncodeOptions item, string type) => new(Next(type), item.Quality);
                 public static string Read(ImageEncodeOptions item) => item.Type;
                 public static DetectedFace Required(DOMRectReadOnly box) => new(box, null);
                 public static AddEventListenerOptions Inherited() => new(Passive: false, Capture: true);
-                public static AddEventListenerOptions Clear() => Inherited() with { Passive = null };
+                public static AddEventListenerOptions Clear() => new(Passive: true, Capture: true) { Passive = null };
                 public static AuthenticationExtensionsClientInputs Group() => AuthenticationExtensionsClientInputs.OptionalGetCredBlob(false);
                 public static AuthenticationExtensionsClientInputs Empty() => AuthenticationExtensionsClientInputs.OptionalGetCredBlob();
             }
-            """, optimize);
+            """);
         await Check(result, """
             assert.deepEqual(p.Build(null), { quality: 0 });
             assert.equal(p.Calls, 1);
@@ -680,7 +673,7 @@ public sealed class WebProjectionTests : TranslationTest
     [Fact]
     public void DictionaryFactoriesProjectExactlyTheirDeclaredKeys()
     {
-        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(typeof(Web.ChunkAttribute).Assembly.Location, [TestRuntime.Directory]);
         using var session = new Ir.ILAstSession(set);
         var image = set.Main;
         var metadata = image.Metadata;
@@ -689,14 +682,14 @@ public sealed class WebProjectionTests : TranslationTest
         foreach (var type in metadata.TypeDefinitions)
         {
             var definition = metadata.GetTypeDefinition(type);
-            if (!definition.GetMethods().Any(m => metadata.StringComparer.Equals(metadata.GetMethodDefinition(m).Name, "<Clone>$")))
-                continue;
+            if (!AttributeDecoder.Decode(image, definition.GetCustomAttributes(), formatter, ContractNames.ShapeAttribute).Any()) continue;
+            var shape = session.Shapes.Resolve(image, type, formatter);
+            Assert.NotNull(shape);
+            Assert.True(shape.Error == null, $"{image.TypeName(type)} {shape.Error}");
             foreach (var handle in definition.GetMethods())
             {
                 var method = metadata.GetMethodDefinition(handle);
                 if (!HostDeclaration.IsPublicNative(method) || !method.Attributes.HasFlag(MethodAttributes.Static)) continue;
-                var shape = session.Records.Resolve(image, type, formatter);
-                Assert.NotNull(shape);
                 Assert.True(shape.Members.TryGetValue(handle, out var factory), image.MethodDisplayName(handle, formatter, Instantiation.Empty));
                 Assert.Equal(HostOperation.Literal, factory.Operation);
                 var keys = method.GetParameters().Where(p => metadata.GetParameter(p).SequenceNumber > 0)
@@ -709,10 +702,8 @@ public sealed class WebProjectionTests : TranslationTest
         Assert.True(factories > 0);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task SelfConstraintSelectsTheTypedArrayAndLeavesNamedHostsAlone(bool optimize)
+    [Fact]
+    public async Task SelfConstraintSelectsTheTypedArrayAndLeavesNamedHostsAlone()
     {
         var result = Translate("""
             using SharpJs.Web;
@@ -747,7 +738,7 @@ public sealed class WebProjectionTests : TranslationTest
                 public static string Key() => new PropertyKeyRef[] { "x" }[0].AsString!;
                 public static AddEventListenerOptions Option() => new[] { new AddEventListenerOptions(Once: true) }[0];
             }
-            """, optimize);
+            """);
         await Check(result, """
             assert.deepEqual(p.Wide(), BigInt64Array.of(1n));
             assert.deepEqual(p.Narrow(), Uint8Array.of(7));
@@ -763,9 +754,9 @@ public sealed class WebProjectionTests : TranslationTest
             """);
     }
 
-    private static CompilationResult Translate(string code, bool optimize)
+    private static CompilationResult Translate(string code)
     {
-        var result = CompileApplication(code, set => SharpJsCompiler.Compile(set, whitelistOptimizations: optimize));
+        var result = Compile(code);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         return result;
     }

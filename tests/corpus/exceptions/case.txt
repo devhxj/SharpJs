@@ -129,6 +129,10 @@ call CreateNullReferenceException
 call CreateOverflowException
 # @scenario exceptions.ctors.systemexception | SystemException preserves its type, message and inner exception identity.
 call CreateSystemException
+# @scenario exceptions.ctors.format | FormatException preserves the caller's message.
+call CreateFormatException
+# @scenario exceptions.ctors.monitor | An unmatched exit uses the synchronization exception type and message.
+call CreateSynchronizationLockException
 module: Exceptions
 # @scenario exceptions.cursor.0 | Two full enumerations open separate cursors and dispose each once.
 call CursorLifetime(0)

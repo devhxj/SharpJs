@@ -48,6 +48,21 @@ internal sealed record NumericConversion(IrConvKind Kind, StackType Stack, bool 
     internal static bool IsUnsigned(PrimitiveTypeCode type) => type is PrimitiveTypeCode.Byte or PrimitiveTypeCode.UInt16
         or PrimitiveTypeCode.Char or PrimitiveTypeCode.UInt32 or PrimitiveTypeCode.UInt64 or PrimitiveTypeCode.UIntPtr;
 
+    /// <summary>动态绑定允许的非恒等隐式数值转换。类型推断和重载候选的来源表共用此判定。</summary>
+    /// <remarks>比较数域而非栈宽度。char 可提升到 ushort，反方向需要显式转换。
+    /// bool 也有整数存储，但不能作为数值参与提升。</remarks>
+    internal static bool Widens(PrimitiveTypeCode source, PrimitiveTypeCode target)
+    {
+        if (source == PrimitiveTypeCode.Single) return target == PrimitiveTypeCode.Double;
+        if (source is PrimitiveTypeCode.Boolean or PrimitiveTypeCode.Double ||
+            target is PrimitiveTypeCode.Boolean or PrimitiveTypeCode.Char) return false;
+        var width = PrimitiveStorage.FromCode(source).BitWidth;
+        if (width == 0) return false;
+        if (target is PrimitiveTypeCode.Single or PrimitiveTypeCode.Double) return true;
+        if (source == PrimitiveTypeCode.Char && target == PrimitiveTypeCode.UInt16) return true;
+        return width < PrimitiveStorage.FromCode(target).BitWidth && (IsUnsigned(source) || !IsUnsigned(target));
+    }
+
     /// <summary>高层类型转换要恢复源类型的扩展方式。CIL 直接写明扩展方式，使用 Decode。</summary>
     internal static IrConvKind? Select(PrimitiveTypeCode target, StackType source, bool check, bool unsigned)
     {

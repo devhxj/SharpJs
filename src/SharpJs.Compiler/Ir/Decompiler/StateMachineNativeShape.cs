@@ -1,13 +1,9 @@
-using System.Reflection;
-using System.Reflection.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
-using SharpJs.Compiler.Emit;
-using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir;
 
-/// <summary>验证恢复后仍可直接绑定的挂起点和静态字段。无法证明身份时交回显式状态机。</summary>
+/// <summary>核对原生挂起点的等待表达式及其临时变量。</summary>
 internal static class StateMachineNativeShape
 {
     /// <summary>沿单次写入追溯 Yield 调用。按变量身份拒绝循环定义，允许任意层无副作用的包装。</summary>
@@ -41,27 +37,14 @@ internal static class StateMachineNativeShape
             call.Method.DeclaringType?.IsKnownType(KnownTypeCode.Task) == true ? call : null;
     }
 
-    internal static bool TryStaticFieldName(LoadedAssembly? assembly, MethodDefinitionHandle method,
-        IField field, out string name)
+    /// <summary>恢复前后都可能有一个可取址的 awaitable 临时量。只有唯一消费者就是这个
+    /// 已验证的 await 时才消去写入。其他读取必须保留产生 awaitable 的调用。</summary>
+    internal static bool IsYieldTemporary(IL.StLoc store)
     {
-        name = string.Empty;
-        if (assembly is null || !ILSpyImageResolver.Matches(field.ParentModule?.MetadataFile, assembly) ||
-            field.MetadataToken.Kind != HandleKind.FieldDefinition) return false;
-        var metadata = assembly.Metadata;
-        var definition = metadata.GetFieldDefinition((FieldDefinitionHandle)field.MetadataToken);
-        if (!definition.Attributes.HasFlag(FieldAttributes.Static)) return false;
-        if (definition.Attributes.HasFlag(FieldAttributes.InitOnly) || definition.Attributes.HasFlag(FieldAttributes.Literal))
+        if (store.Value is not IL.Call call || store.Variable.LoadCount + store.Variable.AddressCount != 1)
             return false;
-        if (definition.GetDeclaringType() != metadata.GetMethodDefinition(method).GetDeclaringType()) return false;
-        if (!field.Type.IsKnownType(KnownTypeCode.Int32)) return false;
-        // 字段直接映射为模块变量。显式改名需要完整绑定，不能从 CLR 名称推断。
-        foreach (var attributeHandle in definition.GetCustomAttributes())
-        {
-            var attribute = metadata.GetCustomAttribute(attributeHandle);
-            if (assembly.AttributeTypeName(attribute.Constructor) == Bindings.ContractNames.WireAttribute)
-                return false;
-        }
-        name = JsNaming.EscapeModuleMember(metadata.GetString(definition.Name));
-        return true;
+        var use = store.Variable.AddressInstructions.FirstOrDefault() as IL.ILInstruction ??
+            store.Variable.LoadInstructions.FirstOrDefault() as IL.ILInstruction;
+        return use?.Ancestors.OfType<IL.Await>().FirstOrDefault() is { } step && TaskYieldCall(step.Value) == call;
     }
 }

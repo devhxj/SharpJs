@@ -8,45 +8,59 @@ namespace SharpJs.Compiler.Emit;
 public static partial class JsEmitter
 {
     /// <summary>复用 JS 的成员顺序与公开性。只有成功恢复成生成器的方法才声明迭代接口。</summary>
-    private static string RenderDts(ModuleEmitPlan plan, IReadOnlySet<IrMethod> iterators)
+    private static string RenderDts(ModuleEmitPlan plan, IReadOnlySet<IrMethod> iterators, DeclarationTypes types)
+    {
+        var text = RenderSignatures(plan, iterators, types);
+        if (types.AllocateTypeNames()) text = RenderSignatures(plan, iterators, types);
+        return types.Definitions + text;
+    }
+
+    private static string RenderSignatures(ModuleEmitPlan plan, IReadOnlySet<IrMethod> iterators, DeclarationTypes types)
     {
         var sb = new StringBuilder();
         foreach (var field in plan.Fields)
         {
             if (!field.IsPublic) continue;
             var kw = field.IsLiteral ? "const" : "let";
-            sb.Append("export ").Append(kw).Append(' ').Append(field.JsName).Append(": ").Append(field.Marshal.DtsType).Append(";\n");
+            sb.Append("export ").Append(kw).Append(' ').Append(field.JsName).Append(": ")
+                .Append(types.Field(field)).Append(";\n");
         }
+        foreach (var group in plan.Overloads)
+            foreach (var (selector, method) in group.Cases)
+                Signature(method, group.Name, selector);
         foreach (var (ir, isExport) in plan.Methods)
+            if (isExport) Signature(ir, ir.JsName, null);
+        return sb.ToString();
+
+        void Signature(IrMethod ir, string name, string? selector)
         {
-            if (!isExport) continue;
-            sb.Append("export function ").Append(ir.JsName);
-            if (ir.GenericParameterCount > 0)
+            var annotations = types.Signature(ir);
+            var generic = types.Parameters(ir);
+            // 相同的 JS 签名可能有不同实现。公开原始签名，方便 TS 消费方按 CIL 重载选择直接导出名。
+            if (plan.Declaration?.Exports.GetValueOrDefault(ir.MethodHandle).CilSignature is { } signature)
+                sb.Append("/** CIL ").Append(EscapeJsDoc(signature)).Append(" */\n");
+            sb.Append("export function ").Append(name).Append(generic.Header).Append('(');
+            if (selector != null)
             {
-                sb.Append('<');
-                for (var g = 0; g < ir.GenericParameterCount; g++)
-                {
-                    if (g > 0) sb.Append(", ");
-                    sb.Append('T').Append(g);
-                }
-                sb.Append('>');
+                var scope = new JsNameScope();
+                foreach (var parameter in ir.Parameters) scope.Reserve(parameter.Name);
+                sb.Append(scope.AllocateNumbered("hash")).Append(": ").Append(JsQuote(selector));
             }
-            sb.Append('(');
             for (var i = 0; i < ir.Parameters.Length; i++)
             {
-                if (i > 0) sb.Append(", ");
-                sb.Append(ir.Parameters[i].Name).Append(": ").Append(ir.Parameters[i].Marshal.DtsType);
+                if (i > 0 || selector != null) sb.Append(", ");
+                var parameter = ir.Parameters[i];
+                sb.Append(parameter.Name).Append(": ").Append(types.Describe(parameter.Type, parameter.Marshal, annotations[i + 1], generic.Names));
             }
-            var result = ir.ReturnMarshal.DtsType;
+            var result = types.Describe(ir.ReturnType, ir.ReturnMarshal, annotations[0], generic.Names);
             if (iterators.Contains(ir))
             {
-                var wrapper = MarshallingTable.IteratorInterface(SuspensionShape.Classify(ir.ReturnType));
-                var item = ir.ReturnType.Args is [var element] ? MarshallingTable.For(element).DtsType : "unknown";
+                var wrapper = types.GlobalType(MarshallingTable.IteratorInterface(SuspensionShape.Classify(ir.ReturnType)));
+                var item = ir.ReturnType.Args is [var element] ? types.Describe(element, ir.ReturnMarshal.IteratorElement, annotations[0]?.Element(0), generic.Names) : "unknown";
                 result = $"{wrapper}<{item}>";
             }
             sb.Append("): ").Append(result).Append(";\n");
         }
-        return sb.ToString();
     }
 
     /// <summary>按实际实现身份关联存活的调用、委托和默认值工厂，导出名只在所属文件内唯一。</summary>

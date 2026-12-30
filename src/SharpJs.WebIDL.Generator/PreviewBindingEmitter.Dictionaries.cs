@@ -10,7 +10,7 @@ internal sealed partial class PreviewBindingEmitter
     private string EmitDictionary(IReadOnlyList<WebIdlDeclarationInventory> declarations, string? namespaceName)
     {
         var name = declarations[0].Name ?? throw new InvalidOperationException("Dictionary name is required.");
-        var recordName = WebIdlNaming.ToTypeName(name);
+        var typeName = WebIdlNaming.ToTypeName(name);
         var inheritances = declarations
             .Select(static declaration => declaration.Inheritance)
             .Where(static inheritance => !string.IsNullOrWhiteSpace(inheritance))
@@ -26,7 +26,7 @@ internal sealed partial class PreviewBindingEmitter
             .Select(declaration => declaration.Payload.GetArray("members")
                 .Select((member, memberIndex) => EmitDictionaryParameter(
                     member,
-                    recordName,
+                    typeName,
                     namespaceName,
                     GetMemberDocumentation(declaration, memberIndex)?.Documentation))
                 .ToArray())
@@ -37,27 +37,21 @@ internal sealed partial class PreviewBindingEmitter
         var parameters = parameterGroups.SelectMany(g => g).Concat(inherited)
             .DistinctBy(p => p.PascalName).OrderByDescending(p => p.Required).ToArray();
         AppendDictionaryParameterDocumentation(builder, parameters);
-        builder.AppendLine($"public record {recordName}(");
+        builder.AppendLine("[Shape]");
+        builder.AppendLine($"public class {typeName}(");
         builder.Append("    ");
-        builder.Append(string.Join("," + Environment.NewLine + "    ", parameters.Select(p => p.PropertyDeclaration)));
-        builder.Append($"){inheritanceClause}");
-
-        if (parameterGroups.Length == 1)
-        {
-            builder.Append(';');
-            return builder.ToString();
-        }
-
-        builder.AppendLine();
+        builder.Append(string.Join("," + Environment.NewLine + "    ", parameters.Select(p => p.Parameter)));
+        builder.AppendLine($"){inheritanceClause}");
         builder.AppendLine("{");
-        for (var index = 0; index < parameterGroups.Length; index++)
+        foreach (var parameter in parameters.Where(p => !p.Inherited))
         {
-            if (index > 0)
-            {
-                builder.AppendLine();
-            }
-
-            var original = parameterGroups[index];
+            builder.AppendLine($"    [Wire({JsonSerializer.Serialize(parameter.WireName)})]");
+            builder.AppendLine($"    public {parameter.Type} {parameter.PascalName} {{ get; init; }} = {parameter.PascalName};");
+        }
+        if (parameterGroups.Length > 1)
+        foreach (var original in parameterGroups)
+        {
+            builder.AppendLine();
             var group = original.Concat(parameters.Where(p => p.Required)).DistinctBy(p => p.PascalName)
                 .OrderByDescending(p => p.Required).ToArray();
             var methodNameSuffix = original.Length > 3
@@ -66,9 +60,9 @@ internal sealed partial class PreviewBindingEmitter
             AppendBridgeDocumentation(builder, "仅使用本组参数构造 WebIDL 字典。其他扩展组成员保持未指定；运行时按相应 Web API 的默认规则处理。", 1);
             AppendDictionaryParameterDocumentation(builder, group, 1, factory: true);
             builder.AppendLine("    /// <returns>包含本组已指定成员的字典对象。</returns>");
-            // 分组工厂的参数以 Wire 声明当前组的键。编译器与主构造器共用记录投影，
+            // 分组工厂的参数以 Wire 声明当前组的键。编译器与主构造器共用 Shape 投影，
             // 未列出的组没有实参，即使其 WebIDL 默认值非空也不写入对象。
-            builder.Append($"    public extern static {recordName} Optional{methodNameSuffix}(");
+            builder.Append($"    public extern static {typeName} Optional{methodNameSuffix}(");
             if (group.Length == 0)
             {
                 builder.AppendLine(");");
@@ -85,7 +79,7 @@ internal sealed partial class PreviewBindingEmitter
         return builder.ToString();
     }
 
-    // 派生记录转发基类参数。属性与原键仍由基类声明，避免在派生类型上生成同名存储。
+    // 派生类转发基类参数。属性与原键仍由基类声明，避免在派生类型上生成同名存储。
     private DictionaryParameterEmission[] DictionaryParameters(string name, string? namespaceName)
     {
         var declarations = _dictionaryGroups[name];
@@ -116,7 +110,7 @@ internal sealed partial class PreviewBindingEmitter
         if (isRequired)
         {
             var requiredType = isNullable ? ToOptionalType(type) : typeKey;
-            return new DictionaryParameterEmission(memberName, pascalName, pascalName.TrimStart('@'),
+            return new DictionaryParameterEmission(memberName, pascalName, pascalName.TrimStart('@'), requiredType,
                 $"{requiredType} {pascalName}",
                 $"[Wire({JsonSerializer.Serialize(memberName)})] {requiredType} {pascalName}", documentation, Required: true);
         }
@@ -153,6 +147,7 @@ internal sealed partial class PreviewBindingEmitter
                 memberName,
                 pascalName,
                 argumentName.TrimStart('@'),
+                type,
                 $"{type} {pascalName} = {value}",
                 $"[Wire({JsonSerializer.Serialize(memberName)})] {type} {argumentName} = {value}",
                 documentation);
@@ -163,6 +158,7 @@ internal sealed partial class PreviewBindingEmitter
             memberName,
             pascalName,
             pascalName.TrimStart('@'),
+            propertyType,
             $"{propertyType} {pascalName} = default",
             $"[Wire({JsonSerializer.Serialize(memberName)})] {propertyType} {pascalName} = default",
             documentation);
@@ -172,13 +168,10 @@ internal sealed partial class PreviewBindingEmitter
         string WireName,
         string PascalName,
         string ArgumentName,
+        string Type,
         string Parameter,
         string ArgumentCode,
         WebIdlDocumentation? Documentation,
         bool Required = false,
-        bool Inherited = false)
-    {
-        public string PropertyDeclaration => Inherited ? Parameter :
-            $"[property: Wire({JsonSerializer.Serialize(WireName)})] {Parameter}";
-    }
+        bool Inherited = false);
 }

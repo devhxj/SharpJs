@@ -21,13 +21,15 @@ internal sealed class ILAstSession : IDisposable
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
     private readonly List<MetadataReaderProvider> readers = [];
     private ILAstSession? inspection;
-    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), RecoveredIterator?> iterators = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), RecoveredStateMachine?> stateMachines = [];
     private bool disposed;
 
     public ILAstSession(AssemblySet set, bool symbols = false, bool execution = false)
     {
         this.set = set;
-        Records = new RecordProjection(this, set);
+        Shapes = new ShapeProjection(this, set);
+        MemberNames = new Emit.TypeMemberNames(set);
+        Structs = new Emit.StructProjection(set, MemberNames);
         resolver = new ILSpyImageResolver(set);
         this.symbols = symbols;
         this.execution = execution;
@@ -35,7 +37,9 @@ internal sealed class ILAstSession : IDisposable
 
     /// <summary>已创建流水线的映像数。引用模块可以共享主模块的类型系统。</summary>
     internal int PipelineCount => pipelines.Count;
-    internal RecordProjection Records { get; }
+    internal ShapeProjection Shapes { get; }
+    internal Emit.TypeMemberNames MemberNames { get; }
+    internal Emit.StructProjection Structs { get; }
     internal int ResolverOpenCount => resolver.OpenCount;
     internal int ResolverProbeCount => resolver.ProbeCount;
 
@@ -106,19 +110,19 @@ internal sealed class ILAstSession : IDisposable
 
     internal ILAstSession Inspect() => inspection ??= CreateInspectionView();
 
-    /// <summary>依赖分析和翻译共用同一次迭代器恢复。入口与 MoveNext 属于两个独立的 IL 偏移空间。</summary>
-    internal RecoveredIterator? Iterator(LoadedAssembly assembly, MethodDefinitionHandle entry, StateMachineDeclaration machine)
+    /// <summary>依赖分析和翻译共用同一次状态机恢复。入口与 MoveNext 属于两个独立的 IL 偏移空间。</summary>
+    internal RecoveredStateMachine? RecoverStateMachine(LoadedAssembly assembly, MethodDefinitionHandle entry, StateMachineDeclaration machine)
     {
         var key = (assembly, entry);
-        if (!iterators.TryGetValue(key, out var iterator))
-            iterators[key] = iterator = RecoveredIterator.Read(this, assembly, entry, machine);
+        if (!stateMachines.TryGetValue(key, out var iterator))
+            stateMachines[key] = iterator = RecoveredStateMachine.Read(this, assembly, entry, machine);
         return iterator;
     }
 
     /// <summary>读取并变换方法体。成功返回 ILSpy 树并不保证目标访问器能翻译所有节点。</summary>
     public ILAstMethodResult Read(LoadedAssembly assembly, MethodDefinitionHandle method, bool raw = false,
         CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null,
-        bool recoverIterator = false)
+        bool recoverStateMachine = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
@@ -144,7 +148,7 @@ internal sealed class ILAstSession : IDisposable
                 return new(method, null, [], [], new ILAstFailure("Metadata", null, ex.Message));
             }
         }
-        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites, recoverIterator);
+        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites, recoverStateMachine);
         return symbolWarnings.TryGetValue(assembly, out var warning)
             ? result with { Warnings = result.Warnings.Insert(0, warning) }
             : result;
@@ -172,7 +176,7 @@ internal sealed class ILAstSession : IDisposable
         if (disposed) return;
         disposed = true;
         inspection?.Dispose();
-        iterators.Clear();
+        stateMachines.Clear();
         pending.Clear();
         genericSites.Clear();
         contexts.Clear();

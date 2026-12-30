@@ -43,11 +43,16 @@ public sealed class RuntimeTests : TranslationTest
             """;
 
         AssertScriptEqual("""
-            import { GetArrayElement } from "./bcl/ArrayModule.js";
+            import { AdoptArray, CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
 
             export function Read(items, index) {
+              AdoptArray(items, "System.Int32[]", $array$int32);
               index = index | 0;
               return GetArrayElement(items, index, false) | 0;
+            }
+
+            function $array$int32($length) {
+              return CreateArray(Int32Array, $length, "System.Int32", null);
             }
 
             """, CompileAndEmit(code, "array.js"));
@@ -96,7 +101,7 @@ public sealed class RuntimeTests : TranslationTest
             import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
             export function Echo(text) {
-              return TagTask(TaskFromResult(text), "System.Threading.Tasks.Task<string>");
+              return TagTask(TaskFromResult(text), "System.Threading.Tasks.Task<System.String>");
             }
 
             """, files["async.js"]);

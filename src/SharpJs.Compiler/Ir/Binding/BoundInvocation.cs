@@ -9,6 +9,8 @@ namespace SharpJs.Compiler.Ir;
 /// </remarks>
 internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instruction Value)[] Prefix, ILInstruction Result)
 {
+    /// <summary>绑定阶段已证明调用按原顺序使用所有实参，没有需要先执行的操作。</summary>
+    internal bool ForwardsInputs { get; private init; }
     internal bool HasRestParameter => Result is Instruction { Operation: BoundCall { SpreadLast: true } };
 
     internal static BoundInvocation Bind(IrInvocation invocation, bool isInstance)
@@ -42,11 +44,14 @@ internal sealed record BoundInvocation(string[] Parameters, (string? Name, Instr
                         Target: IrModuleCallTarget or IrInternalStaticCallTarget or IrInstanceCallTarget } call
                     && step.Children.SequenceEqual(inputs))
                 {
+                    // calli 和绑定首参的委托仍要逐项转换。不要把多个形参合并成一个 spread 再转换第一个值。
+                    if (call.Target.Web is { Parameters.Length: > 0 })
+                        return new(parameters, [], step) { ForwardsInputs = true };
                     var rest = new CapturedValue("$a", null, StackType.Object);
                     ILInstruction[] args = isInstance ? [inputs[0], rest] : [rest];
                     var forward = call with { Arity = args.Length, SpreadLast = true };
                     return new(isInstance ? [parameters[0], rest.Name] : [rest.Name], [],
-                        new Instruction(forward, step.ResultType, args, null));
+                        new Instruction(forward, step.ResultType, args, null)) { ForwardsInputs = true };
                 }
                 // 最后一步可能只是复制参数或前序结果，ExpandStep 已将它还原成原值。
                 return new(parameters, [.. prefix], step);

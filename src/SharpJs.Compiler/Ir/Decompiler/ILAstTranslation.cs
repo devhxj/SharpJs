@@ -19,6 +19,7 @@ internal sealed partial class ILAstTranslation
     private readonly MethodStructurer.ExceptionPlan? plan;
     private readonly StructuredMethodIr target;
     private readonly BoundMethod projection;
+    private readonly Emit.TypeMemberNames? memberNames;
     private Dictionary<int, BoundOperation[]> Sites => projection.Sites;
     private readonly Dictionary<IL.ILVariable, ILVariable> variables = [];
     private readonly HashSet<int> locals = [];
@@ -27,10 +28,13 @@ internal sealed partial class ILAstTranslation
     private readonly HashSet<string> visited = new(StringComparer.Ordinal);
     internal IEnumerable<string> Visited => visited.Order(StringComparer.Ordinal);
     private MethodSignature Method => target.Method;
+    private ILSpySignature Types => projection.Types ??
+        throw new StructuredMethodPipeline.TranslationFailure($"{Method.DisplayName} 没有闭合的元数据上下文。");
 
     internal ILAstTranslation(ILAstMethodResult source, BoundMethod projection, BindingFacts bindings,
-        MethodStructurer.ExceptionPlan? plan)
+        MethodStructurer.ExceptionPlan? plan, Emit.TypeMemberNames? memberNames = null)
     {
+        this.memberNames = memberNames;
         this.plan = plan;
         this.source = source;
         this.projection = projection;
@@ -51,14 +55,14 @@ internal sealed partial class ILAstTranslation
     }
 
     private BoundMethod Projection(IL.ILInstruction node) =>
-        iterator?.Sites.TryGetValue(node, out var site) == true
+        recovery?.Sites.TryGetValue(node, out var site) == true
             ? site.Source : projection;
 
     private SourcePosition? Origin(IL.ILInstruction node)
     {
-        if (iterator?.Sites.TryGetValue(node, out var site) == true)
+        if (recovery?.Sites.TryGetValue(node, out var site) == true)
             return site.Source.Signature.Symbols?.At(site.Offset);
-        var points = iterator == null ? Method.Symbols : iterator.Symbols(node, Method.Symbols);
+        var points = recovery == null ? Method.Symbols : recovery.Symbols(node, Method.Symbols);
         return source.OriginalRanges.TryGetValue(node, out var range)
             ? points?.At(range.Start) : node.ILRangeIsEmpty ? null : points?.At(node.StartILOffset);
     }
@@ -67,7 +71,9 @@ internal sealed partial class ILAstTranslation
     // prefix may start the range before the call instruction itself.
     private BoundOperation[] Site(IL.ILInstruction node)
     {
-        if (recoveredInput != null) return RecoveredSite(node);
+        if (source.Dependencies.TreeIndex(node) is { } index)
+            return projection.TreeOperations[index];
+        if (recovery != null) return RecoveredSite(node);
         var originalRange = source.OriginalRanges.TryGetValue(node, out var range);
         if (!originalRange && node.ILRangeIsEmpty) return [];
         // An inlined ldflda is a separate instruction for initobj/ldind/stind.
@@ -88,6 +94,7 @@ internal sealed partial class ILAstTranslation
             if (!matchedMember) continue;
             if (!Sites.TryGetValue(offset, out var site)) continue;
             var operation = site.LastOrDefault();
+            if (node is IL.CallIndirect && operation is not BoundRuntimeCall { Operation: RuntimeOp.MemoryCallIndirect }) continue;
             if (node is IL.BinaryNumericInstruction && operation is not (BoundBinary or BoundUnary)) continue;
             if (node is IL.CallInstruction && operation is not BoundCopy && !IsCallTarget(operation)) continue;
             if (found != null)
@@ -102,7 +109,7 @@ internal sealed partial class ILAstTranslation
 
     // BoundCopy 只能作为单参数 newobj 的展开结果，不能作为普通调用目标。
     private static bool IsCallTarget(BoundOperation? op) => op is BoundCall or BoundRuntimeCall or BoundInvokeDelegate
-        or BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundBinary or BoundConv;
+        or BoundNewObj or BoundNewDelegate or BoundNewException or BoundStoreIndirect or BoundBinary or BoundUnary or BoundConv;
 
     private bool NeedsStoreCopy(IL.StLoc store) =>
         Site(store).LastOrDefault() is BoundStoreLocal { NeedsClone: true } or BoundStoreArg { NeedsClone: true };
@@ -132,20 +139,18 @@ internal sealed partial class ILAstTranslation
     {
         var source = Representation(conversion.InputType);
         var target = Representation(conversion.ResultType);
-        if (source is StackType.ManagedRef or StackType.Object || source == target &&
-            conversion.ResultType != IL.StackType.F4) return null;
-        var code = conversion.ResultType switch
-        {
-            IL.StackType.I4 => System.Reflection.Metadata.PrimitiveTypeCode.Int32,
-            IL.StackType.I => System.Reflection.Metadata.PrimitiveTypeCode.IntPtr,
-            IL.StackType.I8 => System.Reflection.Metadata.PrimitiveTypeCode.Int64,
-            IL.StackType.F4 => System.Reflection.Metadata.PrimitiveTypeCode.Single,
-            IL.StackType.F8 => System.Reflection.Metadata.PrimitiveTypeCode.Double,
-            _ => default
-        };
+        if (source is StackType.ManagedRef or StackType.Object) return null;
+        // ILSpy 的 PrimitiveType 与元数据 PrimitiveTypeCode 一一对应，只有 R 是 CIL 的中间浮点栈型。
+        // conv.u1 等会保持 I4 栈宽，仍必须截断到目标存储宽度。
+        var code = conversion.TargetType == IL.PrimitiveType.R
+            ? System.Reflection.Metadata.PrimitiveTypeCode.Double
+            : (System.Reflection.Metadata.PrimitiveTypeCode)conversion.TargetType;
+        if (source == target && !conversion.CheckForOverflow && conversion.ResultType != IL.StackType.F4 &&
+            PrimitiveStorage.FromCode(code).Width is not (1 or 2)) return null;
         return NumericConversion.Select(code, source, conversion.CheckForOverflow,
             conversion.InputSign == ICSharpCode.Decompiler.TypeSystem.Sign.Unsigned) is { } kind
-            ? new BoundConv(target, kind, source) : null;
+            ? new BoundConv(target, kind, source) { RoundToSingle = code == System.Reflection.Metadata.PrimitiveTypeCode.Single }
+            : null;
     }
 
     // 恢复正文和表达式树只保留已验证的数值种类，不能凭栈宽推断指针或托管引用。
@@ -160,7 +165,9 @@ internal sealed partial class ILAstTranslation
     private ILVariable Variable(IL.ILVariable original)
     {
         if (variables.TryGetValue(original, out var variable)) return variable;
-        if (recoveredInput != null && !(iterator != null && original.Kind == IL.VariableKind.StackSlot) &&
+        // 初始化器的无地址临时量只在当前表达式内存活，与求值栈槽一样没有 MoveNext 局部签名。
+        if (recovery != null && original.Kind != IL.VariableKind.StackSlot &&
+            original is not { Kind: IL.VariableKind.InitializerTarget, AddressCount: 0, StoreCount: 1 } &&
             (original.Kind != IL.VariableKind.Parameter ||
             original.Index is not int position || (uint)(position + (Method.IsInstance ? 1 : 0)) >= target.Parameters.Length ||
             position == -1 && original.StateMachineField == null))

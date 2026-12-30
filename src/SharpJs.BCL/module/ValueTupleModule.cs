@@ -14,10 +14,12 @@ internal static class ValueTupleModule
     public static unsafe object TupleCreate(string tag, int layout, object? items)
     {
         var tuple = JsRuntime.NewObject();
-        JsRuntime.Set(tuple, "$type", tag);
+        var metadata = MetadataModule.Define(tuple);
+        metadata.TypeName = tag;
+        metadata.Tuple = true;
+        metadata.Copy = JsRuntime.Function(&CopyTuple);
         JsRuntime.SetInt32(tuple, "$layout", layout);
         JsRuntime.Set(tuple, "$items", items);
-        JsRuntime.Set(tuple, "$clone", JsRuntime.BindReceiver(JsRuntime.Function(&CopyTuple), tuple));
         return tuple;
     }
 
@@ -25,7 +27,7 @@ internal static class ValueTupleModule
     {
         var items = JsRuntime.Get(tuple, "$items");
         int mask = JsRuntime.GetInt32(tuple, "$layout");
-        var copy = storage ?? TupleCreate(JsRuntime.GetText(tuple, "$type"), mask, JsRuntime.NewArray());
+        var copy = storage ?? TupleCreate(MetadataModule.Read(tuple).TypeName, mask, JsRuntime.NewArray());
         var destination = JsRuntime.Get(copy, "$items");
         for (int i = 0; i < JsRuntime.Length(items); i++)
         {
@@ -39,13 +41,11 @@ internal static class ValueTupleModule
     /// <summary>分量比较、散列和格式化都按闭合类型操作。Nullable 位由编译器核实，类型标记只负责提供载荷名称。</summary>
     internal static Array<string> TupleElementTypes(object? tuple)
     {
-        var types = RuntimeModule.ClosedArguments(JsRuntime.GetText(tuple, "$type"));
+        var types = RuntimeModule.ClosedArguments(MetadataModule.Read(tuple).TypeName);
         int optional = JsRuntime.GetInt32(tuple, "$layout") >> TupleLayout.NullableOffset;
         for (int i = 0; i < JsRuntime.Length(types); i++)
         {
-            var tag = types[i];
-            if ((optional & (1 << i)) != 0) tag = RuntimeModule.ClosedArguments(tag)[0];
-            types[i] = ArrayModule.CanonicalElement(tag);
+            if ((optional & (1 << i)) != 0) types[i] = RuntimeModule.ClosedArguments(types[i])[0];
         }
         return types;
     }
@@ -87,7 +87,7 @@ internal static class ValueTupleModule
         {
             if (i != 0) result = JsRuntime.Concat2(result, ", ");
             var part = TupleReceiver(item, i);
-            result = JsRuntime.Concat2(result, i == 7 && JsRuntime.IsTuple(part)
+            result = JsRuntime.Concat2(result, i == 7 && MetadataModule.Read(part).Tuple
                 ? TupleContents(part) : RuntimeModule.ValueToString(part, types[i]));
         }
         return result;

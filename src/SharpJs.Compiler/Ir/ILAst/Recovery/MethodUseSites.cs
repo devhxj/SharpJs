@@ -1,57 +1,41 @@
-using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using ICSharpCode.Decompiler.IL.Transforms;
-using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
+using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>记录 ILSpy 恢复的声明范围、委托用途、调用目标和捕获证据。</summary>
-/// <remarks>未命中的候选保留默认值。最终能否嵌套或移除闭包帧由 LocalFunctions.Build 验证。</remarks>
-internal sealed class LocalFunctionUseSiteProof
-{
-    public bool TreeVerified { get; init; }
-    public bool IsLocalFunctionKind { get; init; }
-    public bool DeclarationScopeIsOwnerRoot { get; init; }
-    public bool RecognizedByIlSpy { get; init; }
-    public bool DelegateUsed { get; init; }
-    public bool CapturesReadOnly { get; init; }
-    public bool Recursive { get; init; }
-    public int CapturedVariableCount { get; init; }
-    public ImmutableArray<string> CapturedVariables { get; init; } = [];
-    public HashSet<MethodDefinitionHandle> Calls { get; init; } = [];
-}
+/// <summary>只记录 ILSpy 已确认声明范围的局部函数。委托引用阻止嵌套，写入或取址阻止移除闭包帧。</summary>
+internal readonly record struct LocalFunctionUseSiteProof(bool DelegateUsed, bool CapturesReadOnly);
 
 /// <summary>按外层方法读取一次检查树，沿用 ILSpy 的局部函数、委托和显示类分析结果。</summary>
 internal static class LocalFunctionUseSites
 {
-    internal static Dictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>? Prove(
-        IReadOnlyList<LocalFunctions.Candidate> candidates, ILAstSession? session)
+    internal static Dictionary<IrMethod, LocalFunctionUseSiteProof> Prove(
+        IReadOnlyList<LocalFunctions.Candidate> candidates, ILAstSession session)
     {
-        if (session is null) return null;
-        var proofs = new Dictionary<MethodDefinitionHandle, LocalFunctionUseSiteProof>();
-        foreach (var group in candidates.GroupBy<LocalFunctions.Candidate, IrMethod>(static candidate => candidate.Owner, ReferenceEqualityComparer.Instance))
+        var proofs = new Dictionary<IrMethod, LocalFunctionUseSiteProof>();
+        foreach (var group in candidates.GroupBy(c => c.Owner))
         {
             var owner = group.Key;
-            if (owner.Assembly is not { } assembly) continue;
+            var assembly = owner.Assembly!;
             var result = session.Read(assembly, owner.MethodHandle);
-            if (result.Failure is not null || result.Function is not { } root) continue;
-            var module = session.GetPipeline(assembly)?.TypeSystem.MainModule.MetadataFile;
-            var functions = CollectLocalFunctions(root);
-            var delegates = DelegateTargets(root);
+            if (result.Function is not { } root) continue;
+            var functions = CollectLocalFunctions(root, assembly);
+            var delegates = DelegateTargets(root, assembly);
             foreach (var candidate in group)
             {
                 var handle = candidate.Method.MethodHandle;
-                proofs[handle] = functions.TryGetValue(handle, out var local)
-                    ? InspectCandidate(module, root, local, handle, delegates.Contains(handle))
-                    : new LocalFunctionUseSiteProof();
+                if (!functions.TryGetValue(handle, out var local) || local.DeclarationScope is not { } scope ||
+                    EnclosingFunction(scope) != root) continue;
+                proofs.Add(candidate.Method, new(local.DelegateType != null || delegates.Contains(handle),
+                    CapturesReadOnly(local)));
             }
         }
         return proofs;
     }
 
-    private static Dictionary<MethodDefinitionHandle, IL.ILFunction> CollectLocalFunctions(IL.ILFunction root)
+    private static Dictionary<MethodDefinitionHandle, IL.ILFunction> CollectLocalFunctions(IL.ILFunction root, LoadedAssembly assembly)
     {
         var functions = new Dictionary<MethodDefinitionHandle, IL.ILFunction>();
         var seen = new HashSet<IL.ILFunction>(ReferenceEqualityComparer.Instance);
@@ -68,61 +52,24 @@ internal static class LocalFunctionUseSites
         void Collect(IL.ILFunction nested)
         {
             if (!seen.Add(nested)) return;
-            if (nested.Kind == IL.ILFunctionKind.LocalFunction && HandleOf(nested.Method) is { } handle)
+            if (nested.Kind == IL.ILFunctionKind.LocalFunction && HandleOf(nested.Method, assembly) is { } handle)
                 functions.TryAdd(handle, nested);
             Visit(nested);
         }
     }
 
-    private static LocalFunctionUseSiteProof InspectCandidate(MetadataFile? module, IL.ILFunction root,
-        IL.ILFunction local, MethodDefinitionHandle handle, bool delegateUsed)
+    // 只检查当前局部函数的写入。捕获源在外层的所有写入和取址由帧验证统一检查。
+    private static bool CapturesReadOnly(IL.ILFunction local)
     {
-        var scopeIsOwner = false;
-        if (local.DeclarationScope is { } scope)
-            scopeIsOwner = ReferenceEquals(EnclosingFunction(scope), root);
-
-        var recognized = module is not null && LocalFunctionDecompiler.IsLocalFunctionMethod(module, handle);
-        var mutable = new HashSet<IL.ILVariable>(ReferenceEqualityComparer.Instance);
-        var calls = new HashSet<MethodDefinitionHandle>();
         foreach (var node in local.Descendants)
         {
-            switch (node)
-            {
-                case IL.StLoc store: mutable.Add(store.Variable); break;
-                case IL.LdLoca address: mutable.Add(address.Variable); break;
-                case IL.Call or IL.CallVirt:
-                    if (HandleOf(((IL.CallInstruction)node).Method) is { } callHandle) calls.Add(callHandle);
-                    break;
-            }
+            if (node is IL.StLoc store && local.CapturedVariables.Contains(store.Variable) ||
+                node is IL.LdLoca address && local.CapturedVariables.Contains(address.Variable)) return false;
         }
-
-        // 取址允许被调方写回。遇到首个可能变化的捕获就停止，保留原有的证据前缀。
-        var capturesReadOnly = true;
-        var capturedNames = new List<string>();
-        foreach (var captured in local.CapturedVariables)
-        {
-            capturedNames.Add(captured.Name ?? string.Empty);
-            if (!mutable.Contains(captured)) continue;
-            capturesReadOnly = false;
-            break;
-        }
-
-        return new LocalFunctionUseSiteProof
-        {
-            TreeVerified = scopeIsOwner && (recognized || local.Method is not null),
-            IsLocalFunctionKind = local.Kind == IL.ILFunctionKind.LocalFunction,
-            DeclarationScopeIsOwnerRoot = scopeIsOwner,
-            RecognizedByIlSpy = recognized,
-            DelegateUsed = local.DelegateType is not null || delegateUsed,
-            CapturesReadOnly = capturesReadOnly,
-            Recursive = calls.Contains(handle),
-            CapturedVariableCount = capturedNames.Count,
-            CapturedVariables = [.. capturedNames],
-            Calls = calls,
-        };
+        return true;
     }
 
-    private static HashSet<MethodDefinitionHandle> DelegateTargets(IL.ILFunction root)
+    private static HashSet<MethodDefinitionHandle> DelegateTargets(IL.ILFunction root, LoadedAssembly assembly)
     {
         var targets = new HashSet<MethodDefinitionHandle>();
         foreach (var node in root.Descendants)
@@ -131,10 +78,9 @@ internal static class LocalFunctionUseSites
             {
                 IL.LdFtn ftn => ftn.Method,
                 IL.LdVirtDelegate vdel => vdel.Method,
-                IL.NewObj { Arguments.Count: 2 } obj when obj.Arguments[1] is IL.LdFtn pointer => pointer.Method,
                 _ => null
             };
-            if (HandleOf(method) is { } handle) targets.Add(handle);
+            if (HandleOf(method, assembly) is { } handle) targets.Add(handle);
         }
         return targets;
     }
@@ -146,7 +92,8 @@ internal static class LocalFunctionUseSites
         return null;
     }
 
-    private static MethodDefinitionHandle? HandleOf(IMethod? method) =>
-        method is not null && !method.MetadataToken.IsNil && method.MetadataToken.Kind == HandleKind.MethodDefinition
-            ? (MethodDefinitionHandle)method.MetadataToken : null;
+    private static MethodDefinitionHandle? HandleOf(IMethod? method, LoadedAssembly assembly) =>
+        method?.MetadataToken is { IsNil: false, Kind: HandleKind.MethodDefinition } token &&
+        ILSpyImageResolver.Matches(method.ParentModule?.MetadataFile, assembly)
+            ? (MethodDefinitionHandle)token : null;
 }

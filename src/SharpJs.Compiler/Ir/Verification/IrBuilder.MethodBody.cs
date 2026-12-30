@@ -40,33 +40,35 @@ public static partial class IrBuilder
 
     private static ImmutableArray<IrParameter> ReadParameters(AssemblySet set, LoadedAssembly ownerAssembly,
         ModuleRecord? ownerModule, MethodDefinition method, MethodSignature<TypeInfo> signature,
-        Instantiation inst, TypeNameFormatter formatter, LoweringScope scope)
+        Instantiation inst, TypeNameFormatter formatter, LoweringScope scope, StructProjection? structs)
     {
         var metadata = ownerAssembly.Metadata;
         var declaringTypeHandle = method.GetDeclaringType();
         var isInstance = signature.Header.IsInstance;
-        var paramNames = ReadParameterNames(metadata, method, ownerModule);
-
         var paramCount = ArgumentCount(signature);
         var parameters = ImmutableArray.CreateBuilder<IrParameter>(paramCount);
-        var usedNames = new HashSet<string>(StringComparer.Ordinal);
+        var usedNames = new JsNameScope(scope.ModuleNames is { } names ? names.Contains : null);
         if (isInstance)
         {
             var thisTypeInfo = new TypeInfo(ownerAssembly.TypeName(declaringTypeHandle), TypeSource.Definition, declaringTypeHandle, ownerAssembly, inst.TypeArgs);
             var thisIsStruct = TypeFacts.IsStructType(set, thisTypeInfo, formatter);
             parameters.Add(new IrParameter(0, "this", thisTypeInfo, thisIsStruct ? StackType.ManagedRef : StackType.Object, MarshallingTable.For(thisTypeInfo), thisIsStruct, thisIsStruct, false));
-            usedNames.Add("this");
+            usedNames.Reserve("this");
         }
+        var rawNames = ReadParameterNames(metadata, method, ownerModule, signature.ParameterTypes.Length);
+        for (var i = 0; i < rawNames.Length; i++)
+            if (string.IsNullOrEmpty(rawNames[i]))
+                rawNames[i] = "arg" + (i + (isInstance ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
+        var paramNames = JsNaming.AllocateParameters(rawNames, usedNames);
         for (var i = 0; i < signature.ParameterTypes.Length; i++)
         {
-            var rawName = i < paramNames.Length && !string.IsNullOrEmpty(paramNames[i]) ? paramNames[i] : "arg" + (i + (isInstance ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
-            var paramJsName = JsNaming.AllocateParameter(rawName, usedNames, scope.ModuleNames);
+            var paramJsName = paramNames[i];
             var pType = signature.ParameterTypes[i];
             var isByRef = TypeShapeInfo.HasByReferenceShape(pType);
             var isStruct = !isByRef && TypeFacts.NeedsValueCopy(set, pType, formatter);
-            var isF32 = pType.Display == "float32";
+            var isF32 = PrimitiveStorage.FromType(pType).IsFloat32;
             var st = StorageStack(formatter, pType, isStruct);
-            var marshal = ownerModule == null ? MarshallingTable.For(pType) : MarshallingTable.Boundary(pType, formatter);
+            var marshal = ownerModule == null ? MarshallingTable.For(pType) : MarshallingTable.Boundary(pType, formatter, structs);
             parameters.Add(new IrParameter(i + (isInstance ? 1 : 0), paramJsName, pType, st, marshal, isStruct, isByRef, isF32));
         }
         return parameters.MoveToImmutable();
@@ -82,35 +84,31 @@ public static partial class IrBuilder
             var lt = localTypes[i];
             var isByRef = TypeShapeInfo.HasByReferenceShape(lt);
             var isStruct = !isByRef && TypeFacts.NeedsValueCopy(set, lt, formatter);
-            var isF32 = lt.Display == "float32";
+            var isF32 = PrimitiveStorage.FromType(lt).IsFloat32;
             string? initType = null;
             if (isStruct && !TypeFacts.IsInlineArray(set, lt, formatter) &&
                 TypeFacts.TryResolve(set, ownerAssembly, lt, out var sAsm, out var sDef) &&
                 (!FrameworkAssembly.IsFramework(sAsm) ||
                  scope.FrameworkBodies?.HasLayout(sAsm, sDef, new Instantiation(lt.Args, []).Key) == true))
-                initType = TypePlan.InternalTypeJsName(sAsm, sDef, lt.Args);
+                initType = TypePlan.InternalTypeKey(sAsm, sDef, lt.Args);
             var st = StorageStack(formatter, lt, isStruct);
             locals.Add(new IrLocal(i, lt, st, MarshallingTable.Storage(lt, formatter), isStruct, isByRef, isF32, initType));
         }
         return locals.MoveToImmutable();
     }
 
-    private static string[] ReadParameterNames(MetadataReader metadata, MethodDefinition method, ModuleRecord? module)
+    private static string[] ReadParameterNames(MetadataReader metadata, MethodDefinition method, ModuleRecord? module, int count)
     {
-        var list = new List<(int Sequence, string Name)>();
+        var names = new string[count];
         foreach (var handle in method.GetParameters())
         {
             var p = metadata.GetParameter(handle);
-            if (p.SequenceNumber > 0)
+            if (p.SequenceNumber > 0 && p.SequenceNumber <= count)
             {
                 var raw = metadata.GetString(p.Name);
-                list.Add((p.SequenceNumber, module?.NameOf(handle, raw) ?? raw));
+                names[p.SequenceNumber - 1] = module?.NameOf(handle, raw) ?? raw;
             }
         }
-        if (list.Count == 0) return [];
-        var max = list.Max(static p => p.Sequence);
-        var names = new string[max];
-        foreach (var (seq, name) in list) names[seq - 1] = name;
         return names;
     }
 }

@@ -5,13 +5,16 @@ using Microsoft.CodeAnalysis;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
+using static SharpJs.Compiler.Ir.MethodStructurer;
 using SharpJs.Compiler.Tests.Infrastructure;
 using SharpJs.NodeHost;
 using Xunit;
 
 namespace SharpJs.Compiler.Tests;
 
-/// <summary>同一份实现 DLL 必须先经过相同的结构化翻译，只有候选改写和最终依赖可以不同。</summary>
+/// <summary>核对已验证的调用点、白名单实际命中、生成的表达式及传递依赖。</summary>
 public sealed class WhitelistOptimizationTests : TranslationTest
 {
     private const string Comparer = "System.Collections.Generic.EqualityComparer<T>";
@@ -33,61 +36,43 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ScalarConsumersHaveTheSameVerifiedInputsAndCanEliminateTheLastImport(bool maps)
+    public async Task ScalarConsumersEliminateTheLastImportAfterVerification(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
             var path = Path.Combine(dir.FullName, "Scalar.dll");
             EmitAssembly(path, true, Scalars);
-            CompilationResult Translate(bool enabled, List<string> snapshot, OptimizationIndex? rules = null)
-            {
-                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-                var reader = new BaselineSnapshot(snapshot);
-                using var compilation = new CompilationSession(set, sourceMap: maps,
-                    optimizations: enabled ? new(rules) : null, observeBaseline: tree =>
-                    {
-                        // 只比较输入程序集。最后一个 Import 消失后，按需编译的自举模块也应消失。
-                        if (tree.Method.DisplayName.StartsWith("Scalar::", StringComparison.Ordinal)) reader.ReadTree(tree);
-                    });
-                var result = compilation.Emit();
-                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                return result;
-            }
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             var before = new List<string>();
-            var after = new List<string>();
-            var baseline = Translate(false, before);
-            var optimized = Translate(true, after);
-            Assert.Equal(before, after);
+            using var compilation = new CompilationSession(set, sourceMap: maps,
+                observeBaseline: new BaselineSnapshot(before).ReadTree);
+            var result = compilation.Emit();
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             Assert.Contains(before, s => s.Contains(Close(Equal)));
             Assert.Contains(before, s => s.Contains(Close(Hash)));
             Assert.Equal(2, before.Count(s => s.Contains(Close(Default))));
-            Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
-            Assert.Equal(baseline.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)),
-                optimized.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)));
-            Assert.Equal(baseline.Files.ToArray(), Translate(true, [], new(new())).Files.ToArray());
-            Assert.Equal(optimized.Files.ToArray(), Translate(true, []).Files.ToArray());
-            Assert.Equal(baseline.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)),
-                optimized.Files.Where(f => f.RelativePath.EndsWith(".d.ts", StringComparison.Ordinal)));
-            Assert.True(ScriptBytes(optimized) < ScriptBytes(baseline));
-            Assert.Contains("bcl/EqualityComparerT1Module.js", baseline.GeneratedModules.Paths);
-            Assert.Empty(optimized.GeneratedModules.Paths);
-            Assert.Empty(optimized.ModuleDependencies);
-            var functions = Functions(Parse(optimized, "scalar.mjs"));
+            Assert.Equal(new[] { Close(Equal), Close(Hash) }.Order(StringComparer.Ordinal),
+                result.MethodTranslations.SelectMany(t => t.Decisions)
+                    .Where(s => s.StartsWith("ILAst whitelist: ", StringComparison.Ordinal))
+                    .Select(s => s["ILAst whitelist: ".Length..]).Order(StringComparer.Ordinal));
+            Assert.Equal(result.Files.ToArray(), SharpJsCompiler.Compile(set, sourceMap: maps).Files.ToArray());
+            Assert.Empty(result.GeneratedModules.Paths);
+            Assert.Empty(result.ModuleDependencies);
+            var functions = Functions(Parse(result, "scalar.mjs"));
             Assert.True(Assert.Single(Nodes(functions["Same"]).OfType<ReturnStatement>()).Argument is
                 BinaryExpression { Operator: Operator.StrictEquality, Left: Identifier { Name: "a" }, Right: Identifier { Name: "b" } });
             Assert.True(Assert.Single(Nodes(functions["Code"]).OfType<ReturnStatement>()).Argument is
                 BinaryExpression { Operator: Operator.BitwiseOr, Left: Identifier { Name: "n" }, Right: NumericLiteral { Value: 0 } });
-            foreach (var result in new[] { baseline, optimized })
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import { Same, Code } from "./scalar.mjs";
-                    for (const n of [-2147483648, -1, 0, 1, 2147483647]) {
-                        assert.equal(Same(n, n), true);
-                        assert.equal(Same(n, ~n), false);
-                        assert.equal(Code(n), n);
-                    }
-                    """);
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Same, Code } from "./scalar.mjs";
+                for (const n of [-2147483648, -1, 0, 1, 2147483647]) {
+                    assert.equal(Same(n, n), true);
+                    assert.equal(Same(n, ~n), false);
+                    assert.equal(Code(n), n);
+                }
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -104,7 +89,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
             if (exclude != null) entries.Exclusions.Add(new(exclude, scope, "excluded"));
             var result = CompileApplication(Scalars, set =>
             {
-                using var session = new CompilationSession(set, optimizations: new(new OptimizationIndex(entries)));
+                using var session = new CompilationSession(set, declarations: new OptimizationIndex(entries));
                 return session.Emit();
             });
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -117,18 +102,19 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         foreach (var candidate in new[] { equal, hash })
         {
             Check(candidate, true);
-            Check(candidate with { MethodToken = 0 }, false);
-            Check(candidate with { ProducerId = Guid.Empty }, false);
+            Check(candidate with { Producer = candidate.Producer with { Signature = "" } }, false);
+            Check(candidate with { Producer = candidate.Producer with { Assembly = "Other" } }, false);
             Check(candidate, true, Default, "Unrelated");
             Check(candidate, false, Default);
             Check(candidate, false, Close(Default), typeof(int).Assembly.GetName().Name);
             Check(candidate, false, candidate.Signature);
             Check(candidate, false, Close(candidate.Signature));
         }
-        foreach (var expression in new[] { "__arg3 === __arg2", "__arg2 === __arg2", "__arg2 == __arg3", "(" })
-            Check(equal with { Expression = expression }, false);
-        foreach (var expression in new[] { "__arg1 | 0", "__arg2 | 1", "__arg2 >>> 0" })
-            Check(hash with { Expression = expression }, false);
+        foreach (var operation in Enum.GetValues<ScalarRewrite>())
+        {
+            if (operation != equal.Rewrite) Check(equal with { Rewrite = operation }, false);
+            if (operation != hash.Rewrite) Check(hash with { Rewrite = operation }, false);
+        }
     }
 
     private const string Selection = """
@@ -141,34 +127,71 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         """;
 
     [Fact]
-    public void EmptyOptimizationIndexPreservesTheCompleteBaseline()
+    public async Task AddingOneDeclarationOptimizesOnlyTheProvenOverload()
     {
-        var directory = Directory.CreateTempSubdirectory();
+        var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var path = Path.Combine(directory.FullName, "Selection.dll");
-            EmitAssembly(path, true, Selection);
-            CompilationResult Translate(bool enabled, OptimizationIndex? rules = null)
+            var path = Path.Combine(dir.FullName, "Ranking.dll");
+            EmitAssembly(path, true, """
+                internal static class Rank
+                {
+                    public static int Best(int a, int b) => a >= b ? a : b;
+                    public static long Best(long a, long b) => a >= b ? a : b;
+                }
+                [SharpJs.Web.Chunk("scores.js")]
+                public static class Scores
+                {
+                    public static int Pick(int a, int b) => Rank.Best(a, b);
+                    public static long Wide(long a, long b) => Rank.Best(a, b);
+                    public static int Min(int a, int b) => System.Math.Min(a, b);
+                }
+                """);
+            // 模拟在编译器之外给生产模块增加一行。两个版本均使用完整的内置索引。
+            var producer = Path.Combine(dir.FullName, "Rules.dll");
+            ProducerFixture.Emit(producer, """
+                using SharpJs.BCL.Contracts;
+                internal static class RankingRules
+                {
+                    [Jazor(Op.Inline, "int32 Rank::Best(int32, int32)", TargetAssembly = "Ranking",
+                        Optimize = ScalarRewrite.SelectGreater, DifferentialCase = "Scores.Pick")]
+                    public static extern int Best(int a, int b);
+                }
+                """);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+            var original = SharpJsCompiler.Compile(set);
+            var extended = ProducerFixture.CompileWithProducer(set, producer);
+            Assert.True(original.Success, string.Join("\n", original.Diagnostics));
+            Assert.True(extended.Success, string.Join("\n", extended.Diagnostics));
+            Assert.Equal(original.Diagnostics.ToArray(), extended.Diagnostics.ToArray());
+            Assert.Equal(original.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)),
+                extended.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)));
+            Assert.Equal(FileOf(original, "scores.d.ts"), FileOf(extended, "scores.d.ts"));
+            AssertStaticMethod(original, "scores.js", "Rank::int32 Best(int32, int32)", emitted: true);
+            AssertStaticMethod(extended, "scores.js", "Rank::int32 Best(int32, int32)", emitted: false);
+            Assert.Contains("return a >= b ? a : b;", FileOf(extended, "scores.js"));
+            Assert.Contains("ILAst whitelist: int32 Rank::Best(int32, int32)",
+                extended.MethodTranslations.SelectMany(t => t.Decisions));
+            Assert.True(ScriptBytes(extended) < ScriptBytes(original));
+            foreach (var result in new[] { original, extended })
             {
-                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-                using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new(rules) : null);
-                return compilation.Emit();
+                AssertStaticMethod(result, "scores.js", "Rank::int64 Best(int64, int64)", emitted: true);
+                Assert.Contains("return a <= b ? a : b;", FileOf(result, "scores.js"));
+                Assert.Empty(result.ModuleDependencies);
+                await Execute(dir, result, """
+                    import assert from "node:assert/strict";
+                    import { Pick, Wide, Min } from "./scores.js";
+                    for (const a of [-2147483648, 0, 2147483647]) {
+                        for (const b of [-2147483648, 0, 2147483647]) {
+                            assert.equal(Pick(a, b), Math.max(a, b));
+                            assert.equal(Wide(a, b), Math.max(a, b));
+                            assert.equal(Min(a, b), Math.min(a, b));
+                        }
+                    }
+                    """);
             }
-
-            var baseline = Translate(false);
-            var empty = Translate(true, new OptimizationIndex(new OptimizationDeclarations()));
-            var optimized = Translate(true);
-            Assert.True(baseline.Success, string.Join("\n", baseline.Diagnostics));
-            Assert.Equal(baseline.Diagnostics.ToArray(), empty.Diagnostics.ToArray());
-            Assert.Equal(baseline.Reachability.Methods.Select(m => m.DisplayName),
-                empty.Reachability.Methods.Select(m => m.DisplayName));
-            Assert.Equal(baseline.Files.ToArray(), empty.Files.ToArray());
-            Assert.Equal(baseline.ModuleDependencies.ToArray(), empty.ModuleDependencies.ToArray());
-            Assert.False(empty.GeneratedModules.Contains("bcl/MathModule.js"));
-            Assert.Contains(optimized.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
-            Assert.True(ScriptBytes(optimized) < ScriptBytes(empty));
         }
-        finally { directory.Delete(true); }
+        finally { dir.Delete(true); }
     }
 
     [Fact]
@@ -187,24 +210,25 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 internal static class Mapping
                 {
                     [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)",
-                        Optimize = "__arg1 >= __arg2 ? __arg1 : __arg2", DifferentialCase = "MathOps.MinMax")]
+                        Optimize = ScalarRewrite.SelectGreater, DifferentialCase = "MathOps.MinMax")]
                     public static int Pick(int a, int b) => a >= b ? a : b;
                 }
                 """);
-            using var inputs = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var inputs = AssemblySet.Open(path, [TestRuntime.Directory]);
             var valid = Assert.Single(ProducerFixture.Read(inputs, inputs.LoadFile(producer)).Optimizations.Candidates,
                 c => c.Signature == key);
             CompilationResult Translate(OptimizationCandidate candidate)
             {
-                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+                using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
                 var image = set.LoadFile(producer);
                 var table = BindingScanner.LoadBuiltIns(set, []).AttachProducer(set, image, out _);
                 var index = new OptimizationIndex(new() { Candidates = { candidate } });
-                using var compilation = new CompilationSession(set, optimizations: new(index), bindings: table);
+                using var compilation = new CompilationSession(set, declarations: index, bindings: table);
                 return compilation.Emit();
             }
             Assert.Contains(Translate(valid).MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
-            foreach (var stale in new[] { valid with { ProducerId = Guid.Empty }, valid with { MethodToken = 0 } })
+            foreach (var stale in new[] { valid with { Producer = valid.Producer with { Type = "Other" } },
+                                          valid with { Producer = valid.Producer with { Name = "Missing" } } })
             {
                 var result = Translate(stale);
                 Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -236,17 +260,11 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 [SharpJs.Web.Chunk("flags.js")]
                 public static class Flags { public static bool Test(double x) => double.IsNaN(x); }
                 """);
-            CompilationResult Translate(bool enabled)
-            {
-                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-                return ProducerFixture.CompileWithProducer(set, producer, enabled);
-            }
-            var baseline = Translate(false);
-            var enabled = Translate(true);
-            Assert.True(enabled.Success, string.Join("\n", enabled.Diagnostics));
-            Assert.Equal(baseline.Files.ToArray(), enabled.Files.ToArray());
-            Assert.DoesNotContain(enabled.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
-            Assert.Contains("Number.isNaN(", FileOf(enabled, "flags.js"));
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+            var result = ProducerFixture.CompileWithProducer(set, producer);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.DoesNotContain(result.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
+            Assert.Contains("Number.isNaN(", FileOf(result, "flags.js"));
         }
         finally { directory.Delete(true); }
     }
@@ -261,7 +279,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         Assert.True(set.Main.TryFindType("System.Array", out var handle));
         var scope = WhiteListLookup.Scope(set, set.Main.DefinitionType(handle));
         var rules = new OptimizationDeclarations();
-        var candidate = new OptimizationCandidate(open, null, "__arg1", "example", Guid.Empty, 1);
+        var candidate = new OptimizationCandidate(open, null, ScalarRewrite.SelectGreater, "example", new("Library", "Ops", "Pick", open));
         rules.Candidates.Add(candidate);
         rules.Exclusions.Add(new(open, "Unrelated", null));
         rules.Exclusions.Add(new(closed, set.Main.Name.ToLowerInvariant(), "only int"));
@@ -291,43 +309,20 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         {
             var path = Path.Combine(directory.FullName, "Selection.dll");
             EmitAssembly(path, true, Selection);
-            CompilationResult Translate(bool enabled)
-            {
-                using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
-                var result = SharpJsCompiler.Compile(set, sourceMap: sourceMap, whitelistOptimizations: enabled);
-                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                return result;
-            }
-
-            using var inputs = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
-            Assert.NotEqual(IncrementalCache.ComputeInputHash(inputs),
-                IncrementalCache.ComputeInputHash(inputs, whitelistOptimizations: false));
-            var baseline = Translate(false);
-            var optimized = Translate(true);
-            Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
-            Assert.Equal(baseline.Files.ToArray(), Translate(false).Files.ToArray());
-            Assert.Equal(optimized.Files.ToArray(), Translate(true).Files.ToArray());
-
-            var before = Assert.Single(baseline.MethodTranslations, t => t.Assembly == "Selection");
-            var after = Assert.Single(optimized.MethodTranslations, t => t.Assembly == "Selection");
-            Assert.Equal(before.VisitedNodes.ToArray(), after.VisitedNodes.ToArray());
-            Assert.Equal(before.CompletedStages.Append("WhitelistOptimization"), after.CompletedStages);
-            Assert.Contains("ILAst whitelist: int32 System.Math::Max(int32, int32)", after.Decisions);
-            Assert.Equal(FileOf(baseline, "select.d.ts"), FileOf(optimized, "select.d.ts"));
-            Assert.Equal(sourceMap, optimized.Files.Any(f => f.RelativePath == "select.js.map"));
-            Assert.Empty(baseline.ModuleDependencies);
-            Assert.Contains(".Max__int32_int32(a, b)", FileOf(baseline, "select.js"));
-            Assert.Contains("static Max__int32_int32", FileOf(baseline, "select.js"));
-            Assert.All(new[] { baseline, optimized }, result =>
-            {
-                Assert.DoesNotContain(result.Reachability.BoundReferences, b => b.FullSignature.Contains("System.Math::Max"));
-                Assert.Equal("ILSpy", Assert.Single(result.MethodTranslations, t => t.Assembly == "System.Private.CoreLib").Provider);
-            });
-            Assert.Empty(optimized.ModuleDependencies);
-            Assert.DoesNotContain("class ", FileOf(optimized, "select.js"));
-            Assert.Empty(optimized.GeneratedModules.Paths);
-            Assert.Contains("return a >= b ? a : b;", FileOf(optimized, "select.js"));
-            Assert.True(ScriptBytes(optimized) < ScriptBytes(baseline));
+            using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set, sourceMap: sourceMap);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Equal(result.Files.ToArray(), SharpJsCompiler.Compile(set, sourceMap: sourceMap).Files.ToArray());
+            var entry = Assert.Single(result.MethodTranslations, t => t.Assembly == "Selection");
+            Assert.Equal("WhitelistOptimization", entry.CompletedStages.Last());
+            Assert.Contains("ILAst whitelist: int32 System.Math::Max(int32, int32)", entry.Decisions);
+            Assert.Equal(sourceMap, result.Files.Any(f => f.RelativePath == "select.js.map"));
+            Assert.DoesNotContain(result.Reachability.BoundReferences, b => b.FullSignature.Contains("System.Math::Max"));
+            Assert.Equal("ILSpy", Assert.Single(result.MethodTranslations, t => t.Assembly == "System.Private.CoreLib").Provider);
+            Assert.Empty(result.ModuleDependencies);
+            Assert.DoesNotContain("class ", FileOf(result, "select.js"));
+            Assert.Empty(result.GeneratedModules.Paths);
+            Assert.Contains("return a >= b ? a : b;", FileOf(result, "select.js"));
         }
         finally
         {
@@ -392,30 +387,26 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 }
                 """);
             var cancellation = TestContext.Current.CancellationToken;
-            foreach (var enabled in new[] { false, true })
-            {
-                using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
-                var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                Assert.Equal(2, result.MethodTranslations.Count(t => t.Assembly == "Business"));
-                var rewritten = result.MethodTranslations.Where(t => t.CompletedStages.Contains("WhitelistOptimization"));
-                if (enabled) Assert.Contains("Candidate", Assert.Single(rewritten).Method);
-                else Assert.Empty(rewritten);
-                var output = directory.CreateSubdirectory(enabled ? "optimized" : "baseline");
-                result.WriteTo(output.FullName);
-                var check = Path.Combine(output.FullName, "check.mjs");
-                await File.WriteAllTextAsync(check, """
-                    import assert from "node:assert/strict";
-                    import * as entry from "./identity.mjs";
-                    assert.equal(entry.SameName(-7), 93);
-                    assert.equal(entry.Framework(-7), 7);
-                    assert.throws(() => entry.Framework(-2147483648), e => e.$type === "System.OverflowException");
-                    assert.equal(entry.Original(3, 8), 8);
-                    assert.equal(entry.Candidate(3, 8), 8);
-                    """, cancellation);
-                var node = await NodeHostClient.RunFileAsync(check, cancellationToken: cancellation);
-                Assert.True(node.ExitCode == 0, node.Stderr);
-            }
+            using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Equal(2, result.MethodTranslations.Count(t => t.Assembly == "Business"));
+            var rewritten = result.MethodTranslations.Where(t => t.CompletedStages.Contains("WhitelistOptimization"));
+            Assert.Contains("Candidate", Assert.Single(rewritten).Method);
+            var output = directory.CreateSubdirectory("output");
+            result.WriteTo(output.FullName);
+            var check = Path.Combine(output.FullName, "check.mjs");
+            await File.WriteAllTextAsync(check, """
+                import assert from "node:assert/strict";
+                import * as entry from "./identity.mjs";
+                assert.equal(entry.SameName(-7), 93);
+                assert.equal(entry.Framework(-7), 7);
+                assert.throws(() => entry.Framework(-2147483648), e => e.name === "System.OverflowException");
+                assert.equal(entry.Original(3, 8), 8);
+                assert.equal(entry.Candidate(3, 8), 8);
+                """, cancellation);
+            var node = await NodeHostClient.RunFileAsync(check, cancellationToken: cancellation);
+            Assert.True(node.ExitCode == 0, node.Stderr);
         }
         finally
         {
@@ -435,35 +426,32 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 [Chunk("scalar.js")]
                 public static class Scalar
                 {
-                    public static short Max(short a, short b) => System.Math.Max(a, b);
-                    public static short Min(short a, short b) => System.Math.Min(a, b);
+                    public static uint Max(uint a, uint b) => System.Math.Max(a, b);
+                    public static uint Min(uint a, uint b) => System.Math.Min(a, b);
                 }
                 """);
-            foreach (var enabled in new[] { false, true })
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            var bodies = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
+            Assert.Equal(2, bodies.Length);
+            Assert.All(bodies, t =>
             {
-                using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-                var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                var bodies = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
-                Assert.Equal(2, bodies.Length);
-                Assert.All(bodies, t =>
-                {
-                    Assert.True(t.Structured);
-                    Assert.Equal("ILSpy", t.Provider);
-                    Assert.DoesNotContain("WhitelistOptimization", t.CompletedStages);
-                });
-                var script = FileOf(result, "scalar.js");
-                Assert.Contains("static Max__int16_int16", script);
-                Assert.Contains("static Min__int16_int16", script);
-                Assert.DoesNotContain("constructor(", script);
-                Assert.Empty(result.GeneratedModules.Paths);
+                Assert.True(t.Structured);
+                Assert.Equal("ILSpy", t.Provider);
+                Assert.DoesNotContain("WhitelistOptimization", t.CompletedStages);
+            });
+            var script = FileOf(result, "scalar.js");
+            AssertStaticMethod(result, "scalar.js", "System.Math::uint32 Max(uint32, uint32)", emitted: true);
+            AssertStaticMethod(result, "scalar.js", "System.Math::uint32 Min(uint32, uint32)", emitted: true);
+            Assert.DoesNotContain("constructor(", script);
+            Assert.Empty(result.GeneratedModules.Paths);
 
-                using var unresolved = AssemblySet.Open(path);
-                var missing = SharpJsCompiler.Compile(unresolved, whitelistOptimizations: enabled);
-                Assert.Empty(missing.Files);
-                Assert.Contains(missing.Diagnostics, d => d.Id == "SJS0009" &&
-                    d.Message.Contains("System.Math::Max(int16, int16)") && d.Message.Contains("IL_"));
-            }
+            using var unresolved = AssemblySet.Open(path);
+            var missing = SharpJsCompiler.Compile(unresolved);
+            Assert.Empty(missing.Files);
+            Assert.Contains(missing.Diagnostics, d => d.Id == "SJS0009" &&
+                d.Message.Contains("System.Math::Max(uint32, uint32)") && d.Message.Contains("IL_"));
         }
         finally
         {
@@ -472,19 +460,56 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     }
 
     [Fact]
-    public void DiscardedApproximationReportsTheActualNativeBoundary()
+    public async Task NativeHyperbolicFunctionsPreserveSpecialValuesAndBoundKnownRoundingDifferences()
     {
         var result = Compile("""
             using SharpJs.Web;
             [Chunk("native.js")]
             public static class Native
             {
-                public static double Invoke(double x) => System.Math.Acosh(x);
+                public static double CoshInverse(double x) => System.Math.Acosh(x);
+                public static double TanhInverse(double x) => System.Math.Atanh(x);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Empty(result.GeneratedModules.Paths);
+        var script = Assert.Single(result.Files, f => f.RelativePath == "native.js").Content;
+        Assert.Contains("Math.acosh(x)", script);
+        Assert.Contains("Math.atanh(x)", script);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            // 这两个输入的 V8 与 CoreCLR 结果可能只差一个可表示的 double。
+            static string Adjacent(double value) => FormattableString.Invariant(
+                $"[{Math.BitDecrement(value):R}, {value:R}, {Math.BitIncrement(value):R}]");
+            await Execute(dir, result, $$"""
+                import assert from "node:assert/strict";
+                import { CoshInverse, TanhInverse } from "./native.js";
+                for (const x of [-Infinity, -2, -1, -.5, -0, 0, .5, 1, 2, Infinity, NaN]) {
+                    assert.equal(CoshInverse(x), Math.acosh(x));
+                    assert.equal(TanhInverse(x), Math.atanh(x));
+                }
+                assert.ok({{Adjacent(Math.Acosh(2))}}.includes(CoshInverse(2)));
+                assert.ok({{Adjacent(Math.Atanh(.5))}}.includes(TanhInverse(.5)));
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public void UnmappedNativeCallReportsTheActualNativeBoundary()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [Chunk("native.js")]
+            public static class Native
+            {
+                public static float Invoke(float x) => System.MathF.Acosh(x);
             }
             """);
         Assert.Empty(result.Files);
         var diagnostic = Assert.Single(result.Diagnostics, d => d.Id == "SJS0009");
-        Assert.Contains("System.Math::Acosh", diagnostic.Message);
+        Assert.Contains("System.MathF::Acosh", diagnostic.Message);
         Assert.Contains("IL_", diagnostic.Message);
         Assert.Contains("无可读取的托管 IL 方法体", diagnostic.Message);
     }
@@ -508,15 +533,15 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         Assert.Contains("a >= b ? a : b", script);
         Assert.Contains("a <= b ? a : b", script);
         Assert.Contains("(Next(), Next())", script);
-        Assert.Contains("static Max__int32_int32", script);
-        Assert.DoesNotContain("static Min__int32_int32", script);
+        AssertStaticMethod(result, "select.js", "System.Math::int32 Max(int32, int32)", emitted: true);
+        AssertStaticMethod(result, "select.js", "System.Math::int32 Min(int32, int32)", emitted: false);
         Assert.Empty(result.ModuleDependencies);
     }
 
     [Theory]
     [InlineData("Discard", true)]
     [InlineData("Reject", false)]
-    public void ExplicitPolicyIsIndependentOfTheOptimizationSwitch(string operation, bool allowed)
+    public void ExplicitPolicyDistinguishesExclusionFromRejection(string operation, bool allowed)
     {
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -534,26 +559,19 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                     public static extern long Pick(long a, long b);
                 }
                 """);
-            CompilationResult Translate(bool enabled)
-            {
-                using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
-                return ProducerFixture.CompileWithProducer(set, rules, whitelistOptimizations: enabled);
-            }
-
-            var baseline = Translate(false);
-            var enabled = Translate(true);
-            Assert.Equal(allowed, baseline.Success);
-            Assert.Equal(baseline.Diagnostics.ToArray(), enabled.Diagnostics.ToArray());
-            Assert.Equal(baseline.Files.ToArray(), enabled.Files.ToArray());
+            using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
+            var result = ProducerFixture.CompileWithProducer(set, rules);
+            Assert.Equal(allowed, result.Success);
+            Assert.DoesNotContain(result.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
             if (allowed)
             {
-                Assert.Empty(enabled.Diagnostics);
-                Assert.Contains("static Max__int32_int32", FileOf(enabled, "select.js"));
+                Assert.Empty(result.Diagnostics);
+                AssertStaticMethod(result, "select.js", "System.Math::int32 Max(int32, int32)", emitted: true);
             }
             else
             {
-                Assert.Empty(enabled.Files);
-                var diagnostic = Assert.Single(enabled.Diagnostics);
+                Assert.Empty(result.Files);
+                var diagnostic = Assert.Single(result.Diagnostics);
                 Assert.Equal("SJS0009", diagnostic.Id);
                 Assert.Contains("policy for int32 only", diagnostic.Message);
                 Assert.Contains("IL_", diagnostic.Message);
@@ -566,10 +584,10 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     }
 
     [Theory]
-    [InlineData("__arg1 <= __arg2 ? __arg1 : __arg2")]
-    [InlineData("__arg1 >= __arg2 ? __arg2 : __arg1")]
-    [InlineData("__arg3")]
-    [InlineData("(")]
+    [InlineData("SelectLesser")]
+    [InlineData("Equal")]
+    [InlineData("IsNaN")]
+    [InlineData("HashInt32")]
     public void UnprovenCandidatePreservesTheActualImport(string candidate)
     {
         var directory = Directory.CreateTempSubdirectory();
@@ -581,7 +599,7 @@ public sealed class WhitelistOptimizationTests : TranslationTest
                 [SharpJs.Web.Chunk("ops/selection.js")]
                 public static class Mapping
                 {
-                    [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", Optimize = "{{candidate}}",
+                    [Jazor(Op.Import, "int32 System.Math::Max(int32, int32)", Optimize = ScalarRewrite.{{candidate}},
                         DifferentialCase = "MathOps.MinMax")]
                     public static int Pick(int a, int b) => a >= b ? a : b;
                 }
@@ -604,4 +622,133 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     private static int ScriptBytes(CompilationResult result) => result.Files
         .Where(f => Path.GetExtension(f.RelativePath) is ".js" or ".mjs")
         .Sum(f => Encoding.UTF8.GetByteCount(f.Content));
+
+    [Fact]
+    public void NestedScalarRewritesRequireMatchingOperandAndResultRepresentations()
+    {
+        var result = CompileApplication("""
+            [SharpJs.Web.Chunk("case.js")]
+            public static class Select
+            {
+                public static bool Check(double value) => double.IsNaN(value);
+                public static long Maximum(long a, long b) => System.Math.Max(a, b);
+            }
+            """, set =>
+        {
+            // 优化会原地改写调用。保存已验证的调用对象，避免从最终表达式反推改写前的目标。
+            var inputs = new List<(StructuredMethodIr Tree, BoundCall Target)>();
+            using var session = new CompilationSession(set, observeBaseline: method =>
+            {
+                if (!method.Method.DisplayName.StartsWith("Select::", StringComparison.Ordinal)) return;
+                var instruction = Assert.IsType<Instruction>(Assert.Single(Assert.Single(method.Blocks).Exit.Children));
+                inputs.Add((method, Assert.IsType<BoundCall>(instruction.Operation)));
+            });
+            var compilation = session.Emit();
+            Assert.True(compilation.Success, string.Join("\n", compilation.Diagnostics));
+            var check = Assert.Single(inputs, m => m.Tree.Parameters.Length == 1);
+            var maximum = Assert.Single(inputs, m => m.Tree.Parameters.Length == 2);
+            static Instruction Literal(StackType type, object value) => new(new BoundLoadConst(type, value), type, [], null);
+
+            void Verify((StructuredMethodIr Tree, BoundCall Target) input, bool expected,
+                StackType type, bool facts, params ILInstruction[] operands)
+            {
+                var (original, target) = input;
+                var call = new Instruction(target, type, operands, null);
+                var region = new ContainerValue(new ReturnValue(call), type, null);
+                var tree = new StructuredMethodIr(original.Method)
+                {
+                    Body = new ReturnValue(region),
+                    Bindings = facts ? original.Bindings : null
+                };
+                var pass = new WhitelistOptimization(OptimizationIndex.BuiltIns);
+                pass.Run(tree);
+                pass.Run(tree);
+                Assert.Equal(expected ? 1 : 0, tree.Rewrites);
+                if (expected) Assert.IsType<IrInlineCallTarget>(Assert.IsType<BoundCall>(call.Operation).Target);
+                else Assert.Same(target, call.Operation);
+            }
+
+            var d = Literal(StackType.Float64, double.NaN);
+            var n = Literal(StackType.Int64, long.MinValue);
+            var other = Literal(StackType.Int64, 5L);
+            Verify(check, true, StackType.Int32, true, d);
+            Verify(check, false, StackType.Int32, false, d);
+            Verify(check, false, StackType.Int32, true);
+            Verify(check, false, StackType.Int32, true, n);
+            Verify(check, false, StackType.Int64, true, d);
+            Verify(maximum, true, StackType.Int64, true, n, other);
+            Verify(maximum, false, StackType.Int64, true, d, other);
+            Verify(maximum, false, StackType.Int64, true, n, d);
+            Verify(maximum, false, StackType.Int32, true, n, other);
+            Verify(maximum, false, StackType.Int64, true, n);
+            return compilation;
+        });
+        Assert.Equal(2, result.MethodTranslations.Count(m => m.CompletedStages.Contains("WhitelistOptimization")));
+    }
+
+    [Fact]
+    public async Task SelectionUsesTheVerifiedComparisonDomainForEachDeclaredWidth()
+    {
+        var result = Compile("""
+            using System;
+
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                public static sbyte MaxSbyte(sbyte a, sbyte b) => Math.Max(a, b);
+                public static sbyte MinSbyte(sbyte a, sbyte b) => Math.Min(a, b);
+                public static byte MaxByte(byte a, byte b) => Math.Max(a, b);
+                public static byte MinByte(byte a, byte b) => Math.Min(a, b);
+                public static short MaxShort(short a, short b) => Math.Max(a, b);
+                public static short MinShort(short a, short b) => Math.Min(a, b);
+                public static ushort MaxUshort(ushort a, ushort b) => Math.Max(a, b);
+                public static ushort MinUshort(ushort a, ushort b) => Math.Min(a, b);
+                public static nint MaxNint(nint a, nint b) => Math.Max(a, b);
+                public static nint MinNint(nint a, nint b) => Math.Min(a, b);
+                public static uint MaxUint(uint a, uint b) => Math.Max(a, b);
+                public static uint MinUint(uint a, uint b) => Math.Min(a, b);
+                public static ulong MaxUlong(ulong a, ulong b) => Math.Max(a, b);
+                public static ulong MinUlong(ulong a, ulong b) => Math.Min(a, b);
+                public static nuint MaxNuint(nuint a, nuint b) => Math.Max(a, b);
+                public static nuint MinNuint(nuint a, nuint b) => Math.Min(a, b);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        var expected = new[] { "int8", "uint8", "int16", "uint16", "native int" }
+            .SelectMany(type => new[] { "Max", "Min" }.Select(op => $"ILAst whitelist: {type} System.Math::{op}({type}, {type})"));
+        var decisions = result.MethodTranslations.SelectMany(m => m.Decisions)
+            .Where(d => d.StartsWith("ILAst whitelist:", StringComparison.Ordinal));
+        Assert.Equal(expected.Order(StringComparer.Ordinal), decisions.Order(StringComparer.Ordinal));
+        Assert.Equal(16, result.MethodTranslations.Count(t => t.Assembly == "System.Private.CoreLib"));
+        Assert.Empty(result.ModuleDependencies);
+        AssertStaticMethod(result, "probe.js", "System.Math::int16 Max(int16, int16)", emitted: false);
+        Assert.Contains("return a >= b ? a : b;", js);
+        Assert.Contains("return (a <= b ? a : b) >>> 0;", js);
+        AssertStaticMethod(result, "probe.js", "System.Math::uint32 Max(uint32, uint32)", emitted: true);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                for (const [name, values] of [
+                    ["Sbyte", [-128, -1, 0, 127]],
+                    ["Byte", [0, 127, 128, 255]],
+                    ["Short", [-32768, -1, 0, 32767]],
+                    ["Ushort", [0, 32767, 32768, 65535]],
+                    ["Nint", [-(2 ** 63), -1, 0, 2 ** 63]],
+                    ["Uint", [0, 1, 2147483648, 4294967295]],
+                    ["Ulong", [0, 1, 2 ** 63, 2 ** 64]],
+                    ["Nuint", [0, 1, 2 ** 63, 2 ** 64]]
+                ]) {
+                    for (const a of values) for (const b of values) {
+                        assert.equal(p["Max" + name](a, b), a >= b ? a : b);
+                        assert.equal(p["Min" + name](a, b), a <= b ? a : b);
+                    }
+                }
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
 }

@@ -20,6 +20,13 @@ internal readonly record struct StateMachineDeclaration(StateMachineKind Kind, T
             ? constructor.Inst : null;
     }
 
+    private static readonly Dictionary<string, StateMachineKind> Kinds = new(StringComparer.Ordinal)
+    {
+        [typeof(AsyncStateMachineAttribute).FullName!] = StateMachineKind.Async,
+        [typeof(IteratorStateMachineAttribute).FullName!] = StateMachineKind.Iterator,
+        [typeof(AsyncIteratorStateMachineAttribute).FullName!] = StateMachineKind.AsyncIterator
+    };
+
     internal static StateMachineDeclaration? Read(LoadedAssembly assembly, MethodDefinitionHandle method, TypeNameFormatter formatter)
     {
         var metadata = assembly.Metadata;
@@ -28,14 +35,8 @@ internal readonly record struct StateMachineDeclaration(StateMachineKind Kind, T
         foreach (var handle in definition.GetCustomAttributes())
         {
             var attribute = metadata.GetCustomAttribute(handle);
-            StateMachineKind? kind = assembly.AttributeTypeName(attribute.Constructor) switch
-            {
-                "System.Runtime.CompilerServices." + nameof(AsyncStateMachineAttribute) => StateMachineKind.Async,
-                "System.Runtime.CompilerServices." + nameof(IteratorStateMachineAttribute) => StateMachineKind.Iterator,
-                "System.Runtime.CompilerServices." + nameof(AsyncIteratorStateMachineAttribute) => StateMachineKind.AsyncIterator,
-                _ => null
-            };
-            if (kind == null) continue;
+            if (assembly.AttributeTypeName(attribute.Constructor) is not { } name ||
+                !Kinds.TryGetValue(name, out var kind)) continue;
             if (result != null) return null;
             try
             {
@@ -43,7 +44,7 @@ internal readonly record struct StateMachineDeclaration(StateMachineKind Kind, T
                 if (arguments is not [{ Value: TypeInfo { Owner: var owner, Handle: { Kind: HandleKind.TypeDefinition } type } }] ||
                     owner != assembly || metadata.GetTypeDefinition((TypeDefinitionHandle)type).GetDeclaringType() != definition.GetDeclaringType())
                     return null;
-                result = new(kind.Value, (TypeDefinitionHandle)type);
+                result = new(kind, (TypeDefinitionHandle)type);
             }
             catch (BadImageFormatException)
             {

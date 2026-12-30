@@ -188,7 +188,7 @@ public sealed class ILAstPipelineTests : TranslationTest
                 new("BadTarget", signature, Body: e => { e.OpCode(ILOpCode.Br_s); e.CodeBuilder.WriteByte(20); }),
                 new("Good", signature, Body: e => { e.LoadConstantI4(7); e.OpCode(ILOpCode.Ret); })
             ]);
-        }), [AssemblySet.FrameworkDirectory]);
+        }), [TestRuntime.Directory]);
         using var session = new ILAstSession(set);
         var bad = session.Read(set.Main, Find(set, method), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Null(bad.Function);
@@ -255,7 +255,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         WithSession((set, session) =>
         {
-            using var other = AssemblySet.Open(set.Main.Path, [AssemblySet.FrameworkDirectory]);
+            using var other = AssemblySet.Open(set.Main.Path, [TestRuntime.Directory]);
             Assert.Throws<ArgumentException>(() => session.Read(other.Main, Find(other, "Combine"), cancellationToken: TestContext.Current.CancellationToken));
         });
     }
@@ -276,7 +276,7 @@ public sealed class ILAstPipelineTests : TranslationTest
         if (state == "valid") File.Copy(original + ".pdb", pdb);
         if (state == "mismatch") File.Copy(Path.Combine(corpus, "exceptions", "bin", "Release", "net11.0", "Exceptions.pdb"), pdb);
         if (state == "malformed") File.WriteAllText(pdb, "invalid");
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set, symbols: true);
         var result = Read(set, session, "LoopSum", raw: true);
         if (state == "valid") Assert.Contains(result.Function!.Variables, v => v.Name == "acc");
@@ -291,7 +291,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/readable-structures",
             "bin/Release/net11.0/ReadableStructures.dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var reference = Assert.Single(Read(set, session, name).Function!.Descendants.OfType<SwitchInstruction>());
         var fallback = reference.GetDefaultSection();
@@ -322,7 +322,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/readable-structures",
             "bin/Release/net11.0/ReadableStructures.dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var reference = Read(set, session, "SumArray").Function!;
         var loop = Assert.Single(reference.Descendants.OfType<BlockContainer>(), b => b.Kind == ContainerKind.For);
@@ -341,7 +341,10 @@ public sealed class ILAstPipelineTests : TranslationTest
         Assert.Equal("array", Assert.IsType<Ast.Identifier>(iteration.Right).Name);
         Assert.Single(Descendants(iteration.Body).OfType<Ast.Identifier>(), id => id.Name == item.Name);
         var indexed = Assert.Single(functions["IndexedArray"].Body.ChildNodes.OfType<Ast.ForStatement>());
-        Assert.Single(Descendants(indexed.Body).OfType<Ast.CallExpression>(),
+        var read = Assert.Single(Descendants(indexed.Body).OfType<Ast.MemberExpression>(), member => member.Computed);
+        Assert.Equal("array", Assert.IsType<Ast.Identifier>(read.Object).Name);
+        Assert.Equal("i", Assert.IsType<Ast.Identifier>(read.Property).Name);
+        Assert.DoesNotContain(Descendants(indexed.Body).OfType<Ast.CallExpression>(),
             c => c.Callee is Ast.Identifier { Name: "GetArrayElement" });
     }
 
@@ -350,7 +353,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/readable-structures",
             "bin/Release/net11.0/ReadableStructures.dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var reference = Read(set, session, "CachedMethod").Function!;
         Assert.Equal("Record", Assert.Single(reference.Descendants.OfType<LdFtn>()).Method.Name);
@@ -368,10 +371,9 @@ public sealed class ILAstPipelineTests : TranslationTest
         Assert.Equal(6, creation.Arguments.Count);
         Assert.IsType<Ast.NullLiteral>(creation.Arguments[0]);
         Assert.Equal("Record", Assert.IsType<Ast.Identifier>(creation.Arguments[1]).Name);
-        var token = System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(Find(set, "Record"));
-        Assert.Equal($"{set.IndexOf(set.Main)}:{token}:{Instantiation.Empty.Key}",
+        Assert.Equal("[ReadableStructures]ReadableStructures::Record|0/0/1/int32<int32>|",
             Assert.IsType<Ast.StringLiteral>(creation.Arguments[2]).Value);
-        Assert.Equal("System.Func<int32, int32>", Assert.IsType<Ast.StringLiteral>(creation.Arguments[3]).Value);
+        Assert.Equal("System.Func<System.Int32, System.Int32>", Assert.IsType<Ast.StringLiteral>(creation.Arguments[3]).Value);
         Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[4]).Value);
         Assert.Equal(1, Assert.IsType<Ast.NumericLiteral>(creation.Arguments[5]).Value);
         Assert.Empty(Descendants(creation).OfType<Ast.CallExpression>());
@@ -391,7 +393,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/readable-structures",
             "bin/Release/net11.0/ReadableStructures.dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var reference = Read(set, session, "Notify").Function!;
         var guarded = Assert.Single(reference.Descendants.OfType<NullableRewrap>());
@@ -428,7 +430,7 @@ public sealed class ILAstPipelineTests : TranslationTest
                 public static string Choose(string text) => text ?? "default";
             }
             """);
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var reference = Read(set, session, "Choose").Function!;
         var coalesce = Assert.Single(reference.Descendants.OfType<NullCoalescingInstruction>());
@@ -450,7 +452,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
             "../../../../corpus/readable-structures/bin/Release/net11.0/ReadableStructures.dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -491,7 +493,7 @@ public sealed class ILAstPipelineTests : TranslationTest
                 }
             }
             """);
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         var tree = Read(set, session, "Select").Function!;
         Assert.Contains(tree.Descendants, n => n is SwitchInstruction or NullableUnwrap);
@@ -549,7 +551,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         var corpus = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "corpus"));
         var path = Path.Combine(corpus, Path.GetDirectoryName(input)!, "bin", "Release", framework, Path.GetFileName(input) + ".dll");
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set, symbols: true);
         var count = 0;
         foreach (var method in set.Main.Metadata.MethodDefinitions)
@@ -598,7 +600,7 @@ public sealed class ILAstPipelineTests : TranslationTest
                 e.OpCode(ILOpCode.Ldind_i4);
                 e.OpCode(ILOpCode.Ret);
             })], addModuleAttr: false);
-        }), [AssemblySet.FrameworkDirectory]);
+        }), [TestRuntime.Directory]);
         using var session = new ILAstSession(set);
         var raw = Read(set, session, "Run", raw: true);
         Assert.Contains(raw.Function!.Descendants, node => node is LocAlloc);
@@ -610,7 +612,7 @@ public sealed class ILAstPipelineTests : TranslationTest
     {
         using var fixture = new MetadataFixture();
         using var set = AssemblySet.Open(fixture.WriteAssembly("Bodyless", b =>
-            b.AddStaticClass("", "Cases", [new("Run", b.VoidMethodSig(false, 0))], addModuleAttr: false)), [AssemblySet.FrameworkDirectory]);
+            b.AddStaticClass("", "Cases", [new("Run", b.VoidMethodSig(false, 0))], addModuleAttr: false)), [TestRuntime.Directory]);
         using var session = new ILAstSession(set);
         var result = session.Read(set.Main, Find(set, "Run"), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Null(result.Function);
@@ -635,7 +637,7 @@ public sealed class ILAstPipelineTests : TranslationTest
         using var fixture = new MetadataFixture();
         var path = fixture.WriteAssembly("Example", _ => { });
         EmitAssembly(path, Source);
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         using var session = new ILAstSession(set);
         action(set, session);
     }

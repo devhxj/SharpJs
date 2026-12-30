@@ -9,6 +9,8 @@ internal static class ContractNames
     public const string ChunkAttribute = WebNamespace + nameof(ChunkAttribute);
     public const string WireAttribute = WebNamespace + nameof(WireAttribute);
     public const string StringAttribute = WebNamespace + nameof(StringAttribute);
+    public const string ShapeAttribute = WebNamespace + nameof(ShapeAttribute);
+    public const string IShapeObject = WebNamespace + nameof(IShapeObject);
     public const string SpreadAttribute = WebNamespace + nameof(SpreadAttribute);
     public const string SnippetAttribute = WebNamespace + nameof(SnippetAttribute);
     public const string RealmAttribute = WebNamespace + nameof(RealmAttribute);

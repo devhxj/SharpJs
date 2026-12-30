@@ -72,6 +72,18 @@ internal sealed class FrameworkBodies
     {
         var key = (assembly, handle, inst.Key);
         if (layouts.Contains(key)) return true;
+        if (!TryDescribeLayout(set, bindings, assembly, handle, inst, formatter, out var instance)) return false;
+        foreach (var field in instance) fields.Add((assembly, field, key.Item3));
+        layouts.Add(key);
+        owners.Add(key);
+        return true;
+    }
+
+    /// <summary>语义检查与默认值规划共用此证明。查询布局不改变可达性，只有 RegisterLayout 登记所需字段。</summary>
+    internal static bool TryDescribeLayout(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
+        TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter, out FieldDefinitionHandle[] instance)
+    {
+        instance = [];
         var reader = assembly.Metadata;
         var type = reader.GetTypeDefinition(handle);
         var owner = assembly.DefinitionType(handle) with { GenericArgs = inst.TypeArgs };
@@ -85,15 +97,11 @@ internal sealed class FrameworkBodies
             TypeFacts.IsInlineArray(set, owner, formatter) || NullableTypeInfo.IsNullable(owner) ||
             FrameworkTypeInfo.IsValueTuple(owner)) return false;
         var parent = TokenResolver.TypeOf(assembly, type.BaseType, formatter, inst);
-        if (!FrameworkAssembly.IsFramework(set, parent) || parent.Display is not ("System.Object" or "System.ValueType"))
+        if (!FrameworkTypeInfo.IsObject(set, assembly, parent) &&
+            !FrameworkTypeInfo.IsCoreIdentity(set, assembly, parent, typeof(ValueType).FullName!))
             return false;
-        var instance = type.GetFields().Where(f => (reader.GetFieldDefinition(f).Attributes & FieldAttributes.Static) == 0).ToArray();
-        if (instance.Any(f => !HasDirectRepresentation(set, reader.GetFieldDefinition(f).DecodeSignature(formatter, inst), formatter)))
-            return false;
-        foreach (var field in instance) fields.Add((assembly, field, key.Item3));
-        layouts.Add(key);
-        owners.Add(key);
-        return true;
+        instance = type.GetFields().Where(f => (reader.GetFieldDefinition(f).Attributes & FieldAttributes.Static) == 0).ToArray();
+        return instance.All(f => HasDirectRepresentation(set, reader.GetFieldDefinition(f).DecodeSignature(formatter, inst), formatter));
     }
 
     private static bool HasDirectRepresentation(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
@@ -169,9 +177,20 @@ internal sealed class FrameworkBodies
     {
         if (tree.Function is not { Body: IL.BlockContainer { Blocks: [var block] } } function) return null;
         // CoreLib 的 IntrinsicAttribute 是内部契约。方法或声明类型均可携带，不能让同名业务特性生效。
-        bool Marked(CustomAttributeHandleCollection attributes) => attributes.Any(a =>
-            assembly.AttributeTypeName(assembly.Metadata.GetCustomAttribute(a).Constructor) ==
-                "System.Runtime.CompilerServices.IntrinsicAttribute");
+        bool Marked(CustomAttributeHandleCollection attributes)
+        {
+            // 该特性不公开，必须从实际框架映像中找到定义，并用该类型的构造器核实特性来源。
+            if (!assembly.TryFindType("System.Runtime.CompilerServices.IntrinsicAttribute", out var marker)) return false;
+            var metadata = assembly.Metadata;
+            foreach (var handle in attributes)
+            {
+                var constructor = metadata.GetCustomAttribute(handle).Constructor;
+                if (constructor.Kind == HandleKind.MethodDefinition &&
+                    metadata.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType() == marker)
+                    return true;
+            }
+            return false;
+        }
 
         // 部分 VM 原语只有 throw 占位。允许构造平台异常后，不能把它们误当成可执行的托管实现。
         if (block.Instructions is [IL.Throw { Argument: IL.NewObj { Arguments.Count: 0 } error }] &&

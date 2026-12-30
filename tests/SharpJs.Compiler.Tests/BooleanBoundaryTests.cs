@@ -12,7 +12,7 @@ public sealed class BooleanBoundaryTests
     {
         var dll = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "corpus",
             "scenario-boolean", "bin", "Release", "net11.0", "scenario-boolean.dll"));
-        using var set = AssemblySet.Open(dll, [Path.GetDirectoryName(dll)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(dll, TestRuntime.SearchDirectories(dll));
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var declarations = result.Files.Single(f => f.RelativePath == "scenario-boolean.d.ts").Content;
@@ -45,7 +45,7 @@ public sealed class BooleanBoundaryTests
             const task = api.AfterYield(6);
             assert.ok(task instanceof Promise);
             assert.equal(await task, false);
-            assert.equal(task.$result, false);
+            assert.deepEqual(Object.keys(task), []);
             assert.equal(await api.Immediate(-1), true);
             assert.equal(await api.Completed(-1), false);
             process.stdout.write("ok");

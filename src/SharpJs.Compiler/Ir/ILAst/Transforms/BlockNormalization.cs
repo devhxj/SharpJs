@@ -1,4 +1,6 @@
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Ir.ILAst;
 
 namespace SharpJs.Compiler.Ir;
@@ -18,8 +20,8 @@ internal static partial class MethodStructurer
                     Value: LdLoc first } inner ||
                 stores[i + 2] is not { Variable: { Kind: VariableKind.Parameter, AddressCount: 0 } b,
                     Value: LdLoc second } outer || a == b || first.Variable != shared || second.Variable != shared ||
-                function.Method.Parameters[a.Index].Type.Display != "int32" ||
-                function.Method.Parameters[b.Index].Type.Display != "int32") continue;
+                !TypeShapeInfo.IsPrimitive(function.Method.Parameters[a.Index].Type, PrimitiveTypeCode.Int32) ||
+                !TypeShapeInfo.IsPrimitive(function.Method.Parameters[b.Index].Type, PrimitiveTypeCode.Int32)) continue;
             inner.Children[0] = producer.Value;
             outer.Children[0] = new AssignmentResult(inner);
             stores.RemoveRange(i, 2);
@@ -55,7 +57,7 @@ internal static partial class MethodStructurer
         var local = function.Method.Locals[target.Index];
         if (local.IsByRef) return null;
         if (write.Operation is BoundInitObj { IsRefCell: true } init && reference.NeedsClone &&
-            local.StructInitJsType == init.TypeJsName)
+            local.StructInitTypeKey == init.TypeKey)
             return new StLoc(variable, new Instruction(init with { IsRefCell = false }, StackType.ValueType, [], write.Origin), store.Origin);
         if (write.Operation is BoundStoreIndirect { NeedsClone: true } && reference.NeedsClone &&
             write.Children[1].ResultType == StackType.ValueType)

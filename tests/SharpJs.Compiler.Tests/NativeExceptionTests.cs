@@ -12,7 +12,7 @@ public sealed class NativeExceptionTests
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "corpus",
             project, "bin", "Release", "net11.0", name + ".dll"));
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         return result;
@@ -142,7 +142,7 @@ public sealed class NativeExceptionTests
             assert.throws(cases.ThrowDerivedException, e => e instanceof Error &&
               e.message === "failed" && e.cause instanceof Error && e.cause.message === "cause");
             for (let i = 0; i < 3; i++) {
-              assert.throws(cases.CrossFrameDecline, e => e.$type === "System.ArgumentException");
+              assert.throws(cases.CrossFrameDecline, e => e.name === "System.ArgumentException");
               assert.equal(runtime.BeforeUnwind(error), null);
               assert.equal(cases.CrossFrameLocalCatch(), "AABBTFITWFC");
               assert.equal(cases.CrossFrameReentrantFilter(), "TTFWFC");
@@ -209,14 +209,15 @@ public sealed class NativeExceptionTests
         var cancellation = TestContext.Current.CancellationToken;
         await File.WriteAllTextAsync(file, """
             import assert from "node:assert/strict";
+            import { Read } from "./bcl/MetadataModule.js";
             import { Count as count, Sum as sum, First as first, ToList as materialize,
                      Where as where, Select as select } from "./bcl/EnumerableModule.js";
             function list(source) {
-              const type = "System.Collections.Generic.List<int32>";
+              const type = "System.Collections.Generic.List<System.Int32>";
               const result = materialize(source, type, "System.Int32");
-              assert.equal(result.$type, type);
-              assert.equal(result.$elementBox, "System.Int32");
-              assert.equal(result.$version, 0);
+              assert.equal(Read(result).TypeName, type);
+              assert.equal(Read(result).ElementBox, "System.Int32");
+              assert.equal(Object.hasOwn(result, "$version"), false);
               return Array.from(result);
             }
             const readError = new Error("read"), closeError = new Error("close");

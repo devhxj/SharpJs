@@ -6,7 +6,7 @@ namespace SharpJs.Web.GPUBufferUsage;
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPU">MDN Web Docs: GPU</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPU")]
 public class GPU
 {
     /// <summary>
@@ -49,7 +49,7 @@ public class GPU
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter">MDN Web Docs: GPUAdapter</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUAdapter")]
 public class GPUAdapter
 {
     /// <summary>
@@ -106,7 +106,7 @@ public class GPUAdapter
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapterInfo">MDN Web Docs: GPUAdapterInfo</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUAdapterInfo")]
 public class GPUAdapterInfo
 {
     /// <summary>
@@ -200,7 +200,7 @@ public class GPUAdapterInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBindGroup">MDN Web Docs: GPUBindGroup</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUBindGroup")]
 public class GPUBindGroup
 {
     #region mixin GPUObjectBase
@@ -226,7 +226,7 @@ public class GPUBindGroup
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBindGroupLayout">MDN Web Docs: GPUBindGroupLayout</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUBindGroupLayout")]
 public class GPUBindGroupLayout
 {
     #region mixin GPUObjectBase
@@ -252,7 +252,7 @@ public class GPUBindGroupLayout
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUBuffer">MDN Web Docs: GPUBuffer</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUBuffer")]
 public class GPUBuffer
 {
     /// <summary>
@@ -357,7 +357,7 @@ public class GPUBuffer
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext">MDN Web Docs: GPUCanvasContext</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUCanvasContext")]
 public class GPUCanvasContext
 {
     /// <summary>
@@ -418,7 +418,7 @@ public class GPUCanvasContext
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandBuffer">MDN Web Docs: GPUCommandBuffer</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUCommandBuffer")]
 public class GPUCommandBuffer
 {
     #region mixin GPUObjectBase
@@ -444,7 +444,7 @@ public class GPUCommandBuffer
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder">MDN Web Docs: GPUCommandEncoder</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUCommandEncoder")]
 public class GPUCommandEncoder
 {
     /// <summary>
@@ -622,7 +622,7 @@ public class GPUCommandEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo">MDN Web Docs: GPUCompilationInfo</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUCompilationInfo")]
 public class GPUCompilationInfo
 {
     /// <summary>
@@ -644,7 +644,7 @@ public class GPUCompilationInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationMessage">MDN Web Docs: GPUCompilationMessage</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUCompilationMessage")]
 public class GPUCompilationMessage
 {
     /// <summary>
@@ -726,7 +726,7 @@ public class GPUCompilationMessage
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePassEncoder">MDN Web Docs: GPUComputePassEncoder</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUComputePassEncoder")]
 public class GPUComputePassEncoder
 {
     /// <summary>
@@ -866,7 +866,7 @@ public class GPUComputePassEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUComputePipeline">MDN Web Docs: GPUComputePipeline</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUComputePipeline")]
 public class GPUComputePipeline
 {
     #region mixin GPUObjectBase
@@ -899,12 +899,306 @@ public class GPUComputePipeline
 }
 
 /// <summary>
+/// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The GPUDevice interface of the WebGPU API represents a logical GPU device. This is the main interface through which the majority of WebGPU functionality is accessed. A GPUDevice object is requested using the GPUAdapter.requestDevice() method.
+/// </summary>
+/// <remarks>
+/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice">MDN Web Docs: GPUDevice</see>
+/// </remarks>
+[Realm, Wire("globalThis.GPUDevice")]
+public partial class GPUDevice : EventTarget
+{
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The features read-only property of the GPUDevice interface returns a GPUSupportedFeatures object that describes additional functionality supported by the device. Only features requested during the creation of the device (i.e., when GPUAdapter.requestDevice() is called) are included. Note: Not all features will be available to WebGPU in all browsers that support it, even if the features are supported by the underlying hardware. See GPUAdapter.features for more details.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/features">MDN Web Docs: GPUDevice.features</see>
+    /// </remarks>
+    public extern GPUSupportedFeatures Features
+    {
+        [Snippet("(__arg1).features")]
+        get;
+    }
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The limits read-only property of the GPUDevice interface returns a GPUSupportedLimits object that describes the limits supported by the device. All limit values will be included, and the limits requested during the creation of the device (i.e., when GPUAdapter.requestDevice() is called) will be reflected in those values. Note: Not all limits will be reported as expected, even if they are supported by the underlying hardware. See GPUAdapter.limits for more details.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/limits">MDN Web Docs: GPUDevice.limits</see>
+    /// </remarks>
+    public extern GPUSupportedLimits Limits
+    {
+        [Snippet("(__arg1).limits")]
+        get;
+    }
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The adapterInfo read-only property of the GPUDevice interface returns a GPUAdapterInfo object containing identifying information about the device&apos;s originating adapter.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/adapterInfo">MDN Web Docs: GPUDevice.adapterInfo</see>
+    /// </remarks>
+    public extern GPUAdapterInfo AdapterInfo
+    {
+        [Snippet("(__arg1).adapterInfo")]
+        get;
+    }
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The queue read-only property of the GPUDevice interface returns the primary GPUQueue for the device.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/queue">MDN Web Docs: GPUDevice.queue</see>
+    /// </remarks>
+    public extern GPUQueue Queue
+    {
+        [Snippet("(__arg1).queue")]
+        get;
+    }
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The destroy() method of the GPUDevice interface destroys the device, preventing further operations on it. Note that: Any commands currently enqueued on the device&apos;s GPUQueue will be executed before the device is destroyed. Any WebGPU resources created using the device (buffers, textures, etc.) are also destroyed. Any mapped buffers created using the device will be unmapped.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/destroy">MDN Web Docs: GPUDevice.destroy</see>
+    /// </remarks>
+    [Snippet("(__arg1).destroy()")]
+    public extern void Destroy();
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBuffer() method of the GPUDevice interface creates a GPUBuffer in which to store raw data to use in GPU operations.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer">MDN Web Docs: GPUDevice.createBuffer</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mappedAtCreation Optional A boolean. If set to true, the buffer will be mapped upon creation, meaning that you can set the values inside the buffer immediately by calling GPUBuffer.getMappedRange(). The default value is false. Note that it is valid to set mappedAtCreation: true so you can set the buffer&apos;s initial data, even if the GPUBufferUsage.MAP_READ or GPUBufferUsage.MAP_WRITE usage flags are not set. size A number representing the size of the buffer, in bytes. If mappedAtCreation is set to true, this must be a multiple of 4. usage The bitwise flags representing the allowed usages for the GPUBuffer. The possible values are in the GPUBuffer.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUBufferUsage.COPY_SRC | GPUBufferUsage.MAP_WRITE. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUBuffer object instance.</returns>
+    [Snippet("(__arg1).createBuffer(__arg2)")]
+    public extern GPUBuffer CreateBuffer(GPUBufferDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createTexture() method of the GPUDevice interface creates a GPUTexture in which to store 1D, 2D, or 3D arrays of data, such as images, to use in GPU rendering operations.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture">MDN Web Docs: GPUDevice.createTexture</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: dimension Optional An enumerated value indicating the dimension level of the texture. Possible values are: &quot;1d&quot;: The texture is one-dimensional. &quot;2d&quot;: The texture is two-dimensional or an array of two-dimensional layers. &quot;3d&quot;: The texture is three-dimensional. dimension defaults to &quot;2d&quot; if the value is omitted. format An enumerated value specifying the format of the texture. See the Texture formats section of the specification for all the possible values. Note: The depth32float-stencil8 feature needs to be enabled to create depth32float-stencil8-format GPUTextures. The texture-compression-bc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) BC compressed GPUTextures: bc1-rgba-unorm, bc1-rgba-unorm-srgb, bc2-rgba-unorm, bc2-rgba-unorm-srgb, bc3-rgba-unorm, bc3-rgba-unorm-srgb, bc4-r-unorm, bc4-r-snorm, bc5-rg-unorm, bc5-rg-snorm, bc6h-rgb-ufloat, bc6h-rgb-float, bc7-rgba-unorm, and bc7-rgba-unorm-srgb formats. The texture-compression-bc and texture-compression-bc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-astc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) ASTC compressed GPUTextures: astc-4x4-unorm, astc-4x4-unorm-srgb, astc-5x4-unorm, astc-5x4-unorm-srgb, astc-5x5-unorm, astc-5x5-unorm-srgb, astc-6x5-unorm, astc-6x5-unorm-srgb, astc-6x6-unorm, astc-6x6-unorm-srgb, astc-8x5-unorm, astc-8x5-unorm-srgb, astc-8x6-unorm, astc-8x6-unorm-srgb, astc-8x8-unorm, astc-8x8-unorm-srgb, astc-10x5-unorm, astc-10x5-unorm-srgb, astc-10x6-unorm, astc-10x6-unorm-srgb, astc-10x8-unorm, astc-10x8-unorm-srgb, astc-10x10-unorm, astc-10x10-unorm-srgb, astc-12x10-unorm, astc-12x10-unorm-srgb, astc-12x12-unorm, and astc-12x12-unorm-srgb formats. The texture-compression-astc and texture-compression-astc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-etc2 feature needs to be enabled to create two-dimensional ETC2 compressed GPUTextures: etc2-rgb8unorm, etc2-rgb8unorm-srgb, etc2-rgb8a1unorm, etc2-rgb8a1unorm-srgb, etc2-rgba8unorm, etc2-rgba8unorm-srgb, eac-r11unorm, eac-r11snorm, eac-rg11unorm, and eac-rg11snorm formats. See the Tier 1 and Tier 2 texture formats section for more information about those texture format sets and the requirements to create them. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mipLevelCount Optional A number specifying the number of mip levels the texture will contain. If omitted, this defaults to 1. sampleCount Optional A number specifying the texture&apos;s sample count. To be valid, the value must be 1 or 4. If omitted, this defaults to 1. A value higher than 1 indicates a multi-sampled texture. size An object or array specifying the width, height, and depth/array layer count of the texture. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array like [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. usage The bitwise flags representing the allowed usages for the GPUTexture. The possible values are in the GPUTexture.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT. Note: The bgra8unorm-storage feature needs to be enabled to specify STORAGE_BINDING usage for a bgra8unorm-format GPUTexture. The rg11b10ufloat-renderable feature needs to be enabled to specify RENDER_ATTACHMENT usage for a rg11b10ufloat-format GPUTexture, as well as its blending and multisampling. viewFormats Optional An array of enumerated values specifying other texture formats permitted when calling GPUTexture.createView() on this texture, in addition to the texture format specified in its format value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUTexture object instance.</returns>
+    [Snippet("(__arg1).createTexture(__arg2)")]
+    public extern GPUTexture CreateTexture(GPUTextureDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createSampler() method of the GPUDevice interface creates a GPUSampler, which controls how shaders transform and filter texture resource data.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler">MDN Web Docs: GPUDevice.createSampler</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: addressModeU Optional An enumerated value specifying the behavior of the sampler when the sample footprint width extends beyond the width of the texture. Possible values are: &quot;clamp-to-edge&quot;: The texture coordinates are clamped between 0.0 and 1.0, inclusive. &quot;repeat&quot;: The texture coordinates wrap to the other side of the texture. &quot;mirror-repeat&quot;: The texture coordinates wrap to the other side of the texture, but the texture is flipped when the integer part of the coordinate is odd. If omitted, addressModeU defaults to &quot;clamp-to-edge&quot;. addressModeV Optional An enumerated value specifying the behavior of the sampler when the sample footprint height extends beyond the height of the texture. Possible and default values are the same as for addressModeU. addressModeW Optional An enumerated value specifying the behavior of the sampler when the sample footprint depth extends beyond the depth of the texture. Possible and default values are the same as for addressModeU. compare Optional If specified, the sampler will be a comparison sampler of the specified type. Possible (enumerated) values are: &quot;never&quot;: Comparison tests never pass. &quot;less&quot;: A provided value passes the comparison test if it is less than the sampled value. &quot;equal&quot;: A provided value passes the comparison test if it is equal to the sampled value. &quot;less-equal&quot;: A provided value passes the comparison test if it is less than or equal to the sampled value. &quot;greater&quot;: A provided value passes the comparison test if it is greater than the sampled value. &quot;not-equal&quot;: A provided value passes the comparison test if it is not equal to the sampled value. &quot;greater-equal&quot;: A provided value passes the comparison test if it is greater than or equal to the sampled value. &quot;always&quot;: Comparison tests always pass. Comparison samplers may use filtering, but the sampling results will be implementation-dependent and may differ from the normal filtering rules. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. lodMinClamp Optional A number specifying the minimum level of detail used internally when sampling a texture. If omitted, lodMinClamp defaults to 0. lodMaxClamp Optional A number specifying the maximum level of detail used internally when sampling a texture. If omitted, lodMaxClamp defaults to 32. maxAnisotropy Optional Specifies the maximum anisotropy value clamp used by the sampler. If omitted, maxAnisotropy defaults to 1. Most implementations support maxAnisotropy values in a range between 1 and 16, inclusive. The value used will be clamped to the maximum value that the underlying platform supports. magFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is smaller than or equal to one texel. Possible values are: &quot;nearest&quot;: Return the value of the texel nearest to the texture coordinates. &quot;linear&quot;: Select two texels in each dimension and return a linear interpolation between their values. If omitted, magFilter defaults to &quot;nearest&quot;. Note: The float32-filterable feature needs to be enabled for r32float-, rg32float-, and rgba32float-format GPUTextures to be filterable. minFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is larger than one texel. Possible and default values are the same as for magFilter. mipmapFilter Optional An enumerated value specifying the behavior when sampling between mipmap levels. Possible and default values are the same as for magFilter. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUSampler object instance.</returns>
+    [Snippet("(__arg1).createSampler((__arg2 ?? undefined))")]
+    public extern GPUSampler CreateSampler(GPUSamplerDescriptor? descriptor = default);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The importExternalTexture() method of the GPUDevice interface takes an HTMLVideoElement or a VideoFrame object as an input and returns a GPUExternalTexture wrapper object containing a snapshot of the video that can be used as a frame in GPU rendering operations.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/importExternalTexture">MDN Web Docs: GPUDevice.importExternalTexture</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: colorSpace Optional An enumerated value specifying the color space to use for the video frame. Possible values are &quot;srgb&quot; and &quot;display-p3&quot;. If omitted, colorSpace defaults to &quot;srgb&quot;. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. source The HTMLVideoElement or VideoFrame source of the video snapshot. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/importExternalTexture">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUExternalTexture object instance. Note that the moment when the GPUExternalTexture object expires (is destroyed) depends on what its source is: GPUExternalTexture objects with an HTMLVideoElement source expire as soon as they are used (for example in a bind group). GPUExternalTexture objects with a VideoFrame source expire only when the VideoFrame is closed, for example via a VideoFrame.close() call.</returns>
+    [Snippet("(__arg1).importExternalTexture(__arg2)")]
+    public extern GPUExternalTexture ImportExternalTexture(GPUExternalTextureDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBindGroupLayout() method of the GPUDevice interface creates a GPUBindGroupLayout that defines the structure and purpose of related GPU resources such as buffers that will be used in a pipeline, and is used as a template when creating GPUBindGroups.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout">MDN Web Docs: GPUDevice.createBindGroupLayout</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: entries An array of entry objects, each one of which describes a single shader resource binding to be included in the GPUBindGroupLayout. Each entry will correspond to an entry defined in a GPUBindGroup (created via a GPUDevice.createBindGroup() call) that uses this GPUBindGroupLayout object as a template. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUBindGroupLayout object instance.</returns>
+    [Snippet("(__arg1).createBindGroupLayout(__arg2)")]
+    public extern GPUBindGroupLayout CreateBindGroupLayout(GPUBindGroupLayoutDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createPipelineLayout() method of the GPUDevice interface creates a GPUPipelineLayout that defines the GPUBindGroupLayouts used by a pipeline. GPUBindGroups used with the pipeline during command encoding must have compatible GPUBindGroupLayouts.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createPipelineLayout">MDN Web Docs: GPUDevice.createPipelineLayout</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: bindGroupLayouts An array of values representing the bind group layouts for a pipeline. Each value can be: A GPUBindGroupLayout object, created via a call to GPUDevice.createBindGroupLayout(). Each object corresponds to a @group attribute in the shader code contained in the GPUShaderModule used in a related pipeline. null, which represents an empty bind group layout. null values are ignored when creating a pipeline layout. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createPipelineLayout">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUPipelineLayout object instance.</returns>
+    [Snippet("(__arg1).createPipelineLayout(__arg2)")]
+    public extern GPUPipelineLayout CreatePipelineLayout(GPUPipelineLayoutDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBindGroup() method of the GPUDevice interface creates a GPUBindGroup based on a GPUBindGroupLayout that defines a set of resources to be bound together in a group and how those resources are used in shader stages.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroup">MDN Web Docs: GPUDevice.createBindGroup</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: entries An array of entry objects describing the resources to expose to the shader. There will be one for each corresponding entry described by the GPUBindGroupLayout referenced in layout. Each entry object has the following properties: binding A number representing a unique identifier for this resource binding, which matches the binding value of a corresponding GPUBindGroupLayout entry. In addition, it matches the n index value of the corresponding @binding(n) attribute in the shader (GPUShaderModule) used in the related pipeline. resource The resource to bind. This can be one of the following: GPUBufferBinding: Wraps a GPUBuffer; see GPUBufferBinding objects for a definition. GPUBuffer: Can be used directly rather than being wrapped in a GPUBufferBinding, provided the default offset and size values are being used. GPUExternalTexture GPUTextureView: Can be used in place of a GPUExternalTexture provided it is compatible (a 2D format with a single subresource, that is, dimension: &quot;2d&quot;). GPUTexture: Can be used in place of a GPUTextureView, provided a default view is desired. When used in this context, GPUTexture is equivalent to a GPUTextureView object created using a GPUTexture.createView() call with no argument specified. GPUSampler label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout The GPUBindGroupLayout that the entries of this bind group will conform to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroup">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUBindGroup object instance.</returns>
+    [Snippet("(__arg1).createBindGroup(__arg2)")]
+    public extern GPUBindGroup CreateBindGroup(GPUBindGroupDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createShaderModule() method of the GPUDevice interface creates a GPUShaderModule from a string of WGSL source code.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule">MDN Web Docs: GPUDevice.createShaderModule</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: code A string representing the WGSL source code for the shader module. hints Optional A sequence of record types, with the structure (&quot;string&quot;, compilationHint). These behave like ordered maps. In each case, the &quot;string&quot; is a key used to identify or select the record, and the compilationHint is either a GPUPipelineLayout object instance or an enumerated value of &quot;auto&quot;. The point of hints is to provide information about the pipeline layout as early as possible to improve performance. The idea is to maximize the amount of compilation that can be done once by createShaderModule(), rather than multiple times in multiple calls to GPUDevice.createComputePipeline() and GPUDevice.createRenderPipeline(). Note: Different implementations may handle hints in different ways, including possibly ignoring them entirely. Providing hints does not guarantee improved shader compilation performance on all browsers/systems. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sourceMap Optional A source map definition to provide developer tool integration such as source-language debugging. WGSL names (identifiers) in source maps should follow the rules defined in WGSL identifier comparison. If defined, the source map may be interpreted as a source-map-v3 format. Note: Different implementations may handle sourceMaps in different ways, including possibly ignoring them entirely. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUShaderModule object instance.</returns>
+    [Snippet("(__arg1).createShaderModule(__arg2)")]
+    public extern GPUShaderModule CreateShaderModule(GPUShaderModuleDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createComputePipeline() method of the GPUDevice interface creates a GPUComputePipeline that can control the compute shader stage and be used in a GPUComputePassEncoder.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline">MDN Web Docs: GPUDevice.createComputePipeline</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: compute An object describing the compute shader entry point of the pipeline. This object can contain the following properties: constants Optional A sequence of record types, with the structure (id, value), representing override values for WGSL constants that can be overridden in the pipeline. These behave like ordered maps. In each case, the id is a key used to identify or select the record, and the constant is an enumerated value representing a WGSL. Depending on which constant you want to override, the id may take the form of the numeric ID of the constant, if one is specified, or otherwise the constant&apos;s identifier name. A code snippet providing override values for several overridable constants might look like this: js({ // … constants: { 0: false, 1200: 3.0, 1300: 2.0, width: 20, depth: -1, height: 15, }, }); entryPoint Optional The name of the function in the module that this stage will use to perform its work. The corresponding shader function must have the @compute attribute to be identified as this entry point. See Entry Point Declaration for more information. You can omit the entryPoint property if your shader code contains a single function with the @compute attribute set — the browser will use this as the default entry point. If entryPoint is omitted and the browser cannot determine a default entry point, a GPUValidationError is generated and the resulting GPUComputePipeline will be invalid. module A GPUShaderModule object containing the WGSL code that this programmable stage will execute. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUComputePipeline object instance.</returns>
+    [Snippet("(__arg1).createComputePipeline(__arg2)")]
+    public extern GPUComputePipeline CreateComputePipeline(GPUComputePipelineDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderPipeline() method of the GPUDevice interface creates a GPURenderPipeline that can control the vertex and fragment shader stages and be used in a GPURenderPassEncoder or GPURenderBundleEncoder.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline">MDN Web Docs: GPUDevice.createRenderPipeline</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: depthStencil Optional An object (see depthStencil object structure) describing depth-stencil properties including testing, operations, and bias. fragment Optional An object (see fragment object structure) describing the fragment shader entry point of the pipeline and its output colors. If no fragment shader entry point is defined, the pipeline will not produce any color attachment outputs, but it still performs rasterization and produces depth values based on the vertex position output. Depth testing and stencil operations can still be used. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. multisample Optional An object (see multisample object structure) describing how the pipeline interacts with a render pass&apos;s multisampled attachments. primitive Optional An object (see primitive object structure) describing how a pipeline constructs and rasterizes primitives from its vertex inputs. vertex An object (see vertex object structure) describing the vertex shader entry point of the pipeline and its input buffer layouts. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPURenderPipeline object instance.</returns>
+    [Snippet("(__arg1).createRenderPipeline(__arg2)")]
+    public extern GPURenderPipeline CreateRenderPipeline(GPURenderPipelineDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createComputePipelineAsync() method of the GPUDevice interface returns a Promise that fulfills with a GPUComputePipeline, which can control the compute shader stage and be used in a GPUComputePassEncoder, once the pipeline can be used without any stalling. Note: It is generally preferable to use this method over GPUDevice.createComputePipeline() whenever possible, as it prevents blocking of GPU operation execution on pipeline compilation.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipelineAsync">MDN Web Docs: GPUDevice.createComputePipelineAsync</see>
+    /// </remarks>
+    /// <param name="descriptor">See the descriptor definition for the GPUDevice.createComputePipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipelineAsync">MDN Web Docs: descriptor</see></param>
+    /// <returns>A Promise that fulfills with a GPUComputePipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
+    [Snippet("(__arg1).createComputePipelineAsync(__arg2)")]
+    public extern PromiseResult<GPUComputePipeline> CreateComputePipelineAsync(GPUComputePipelineDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderPipelineAsync() method of the GPUDevice interface returns a Promise that fulfills with a GPURenderPipeline, which can control the vertex and fragment shader stages and be used in a GPURenderPassEncoder or GPURenderBundleEncoder, once the pipeline can be used without any stalling. Note: It is generally preferable to use this method over GPUDevice.createRenderPipeline() whenever possible, as it prevents blocking of GPU operation execution on pipeline compilation.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync">MDN Web Docs: GPUDevice.createRenderPipelineAsync</see>
+    /// </remarks>
+    /// <param name="descriptor">See the descriptor definition for the GPUDevice.createRenderPipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync">MDN Web Docs: descriptor</see></param>
+    /// <returns>A Promise that fulfills with a GPURenderPipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
+    [Snippet("(__arg1).createRenderPipelineAsync(__arg2)")]
+    public extern PromiseResult<GPURenderPipeline> CreateRenderPipelineAsync(GPURenderPipelineDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createCommandEncoder() method of the GPUDevice interface creates a GPUCommandEncoder, used to encode commands to be issued to the GPU.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder">MDN Web Docs: GPUDevice.createCommandEncoder</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUCommandEncoder object instance.</returns>
+    [Snippet("(__arg1).createCommandEncoder((__arg2 ?? undefined))")]
+    public extern GPUCommandEncoder CreateCommandEncoder(GPUCommandEncoderDescriptor? descriptor = default);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderBundleEncoder() method of the GPUDevice interface creates a GPURenderBundleEncoder that can be used to pre-record bundles of commands. These can be reused in GPURenderPassEncoders via the executeBundles() method, as many times as required.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderBundleEncoder">MDN Web Docs: GPUDevice.createRenderBundleEncoder</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: colorFormats An array of enumerated values specifying the expected color formats for render targets. For possible values, see the GPUTextureFormat definition in the spec. depthReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the depth component of the depthStencilFormat when executed. If omitted, depthReadOnly will default to false. depthStencilFormat Optional An enumerated value that specifies the expected depth-or-stencil format for render targets. For possible values, see the Depth-stencil formats section of the spec. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sampleCount Optional A number representing the expected sample count for render targets. stencilReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the stencil component of the depthStencilFormat when executed. If omitted, stencilReadOnly will default to false. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderBundleEncoder">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPURenderBundleEncoder object instance.</returns>
+    [Snippet("(__arg1).createRenderBundleEncoder(__arg2)")]
+    public extern GPURenderBundleEncoder CreateRenderBundleEncoder(GPURenderBundleEncoderDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createQuerySet() method of the GPUDevice interface creates a GPUQuerySet that can be used to record the results of queries on passes, such as occlusion or timestamp queries.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet">MDN Web Docs: GPUDevice.createQuerySet</see>
+    /// </remarks>
+    /// <param name="descriptor">An object containing the following properties: count A number specifying the number of queries to be managed by the resulting GPUQuerySet. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. type An enumerated value specifying the type of queries to be managed by the resulting GPUQuerySet. Possible values are: &quot;occlusion&quot; Occlusion queries are available on render passes to query the number of fragment samples that pass all the per-fragment tests for a set of drawing commands (including scissor, sample mask, alpha to coverage, stencil, and depth tests). To run an occlusion query, an appropriate GPUQuerySet must be provided as the value of the occlusionQuerySet descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass. &quot;timestamp&quot; Timestamp queries allow applications to write timestamps to a GPUQuerySet. To run a timestamp query, appropriate GPUQuerySets must be provided inside the value of the timestampWrites descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass, or GPUCommandEncoder.beginComputePass() to run a compute pass. Alternatively, you can run a single timestamp query at any time by invoking GPUCommandEncoder.writeTimeStamp() with an appropriate GPUQuerySet as a parameter. Note: The timestamp-query feature needs to be enabled to use timestamp queries. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet">MDN Web Docs: descriptor</see></param>
+    /// <returns>A GPUQuerySet object instance.</returns>
+    [Snippet("(__arg1).createQuerySet(__arg2)")]
+    public extern GPUQuerySet CreateQuerySet(GPUQuerySetDescriptor descriptor);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The lost read-only property of the GPUDevice interface contains a Promise that remains pending throughout the device&apos;s lifetime and resolves with a GPUDeviceLostInfo object when the device is lost. GPUAdapter.requestDevice() will never return null, and it will reject only if the request is invalid, i.e., it exceeds the capabilities of the GPUAdapter. If a valid device request can&apos;t be fulfilled for some reason however it may resolve to a device that has already been lost. Additionally, devices can be lost at any time after creation for a variety of reasons (such as browser resource management or driver updates), so it&apos;s a good idea to always handle lost devices gracefully. Many causes for lost devices are transient, so you should try getting a new device once a previous one has been lost unless the loss was caused by the application intentionally destroying the device (i.e., with GPUDevice.destroy()). Note that any WebGPU resources created with a previous device (buffers, textures, etc.) will need to be re-created with the new one. Note: Also bear in mind that a GPUAdapter may become unavailable, e.g., if the physical GPU is unplugged from the system or disabled to save power. From then on, the adapter can no longer return valid devices, and will always return already-lost devices.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost">MDN Web Docs: GPUDevice.lost</see>
+    /// </remarks>
+    public extern PromiseResult<GPUDeviceLostInfo> Lost
+    {
+        [Snippet("(__arg1).lost")]
+        get;
+    }
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The pushErrorScope() method of the GPUDevice interface pushes a new GPU error scope onto the device&apos;s error scope stack, allowing you to capture errors of a particular type. Once you are done capturing errors, you can end capture by invoking GPUDevice.popErrorScope(). This pops the scope from the stack and returns a Promise that resolves to an object describing the first error captured in the scope, or null if no errors were captured.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: GPUDevice.pushErrorScope</see>
+    /// </remarks>
+    /// <param name="filter">An enumerated value that specifies what type of error will be caught in this particular error scope. Possible values are: &quot;internal&quot; The error scope will catch a GPUInternalError. &quot;out-of-memory&quot; The error scope will catch a GPUOutOfMemoryError. &quot;validation&quot; The error scope will catch a GPUValidationError. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: filter</see></param>
+    [Snippet("(__arg1).pushErrorScope(__arg2)")]
+    public extern void PushErrorScope(GPUErrorFilter filter);
+
+    /// <summary>
+    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The popErrorScope() method of the GPUDevice interface pops an existing GPU error scope from the error scope stack (originally pushed using GPUDevice.pushErrorScope()) and returns a Promise that resolves to an object describing the first error captured in the scope, or null if no error occurred.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/popErrorScope">MDN Web Docs: GPUDevice.popErrorScope</see>
+    /// </remarks>
+    /// <returns>A Promise that resolves to an object describing the first error captured in the scope. This can be of type: GPUInternalError GPUOutOfMemoryError GPUValidationError If no error occurred, it resolves to null.</returns>
+    [Snippet("(__arg1).popErrorScope()")]
+    public extern PromiseResult<GPUError?> PopErrorScope();
+
+    /// <summary>
+    /// JavaScript 属性 GPUDevice.onuncapturederror：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudevice-onuncapturederror">WebGPU: 22.4 Telemetry</see>
+    /// </remarks>
+    public extern EventHandler Onuncapturederror
+    {
+        [Snippet("(__arg1).onuncapturederror")]
+        get;
+        [Snippet("((__arg1).onuncapturederror = __arg2)")]
+        set;
+    }
+
+    #region mixin GPUObjectBase
+    /// <summary>
+    /// JavaScript 属性 GPUObjectBase.label：USVString。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectbase-label">WebGPU: 3.1.2 WebGPU Objects</see>
+    /// </remarks>
+    public extern string Label
+    {
+        [Snippet("(__arg1).label")]
+        get;
+        [Snippet("((__arg1).label = __arg2)")]
+        set;
+    }
+    #endregion
+}
+
+/// <summary>
 /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The GPUDeviceLostInfo interface of the WebGPU API represents the object returned when the GPUDevice.lost Promise resolves. This provides information as to why a device has been lost. See the GPUDevice.lost page for more information about &quot;lost&quot; state.
 /// </summary>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDeviceLostInfo">MDN Web Docs: GPUDeviceLostInfo</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUDeviceLostInfo")]
 public class GPUDeviceLostInfo
 {
     /// <summary>
@@ -938,7 +1232,7 @@ public class GPUDeviceLostInfo
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUError">MDN Web Docs: GPUError</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUError")]
 public class GPUError
 {
     /// <summary>
@@ -960,7 +1254,7 @@ public class GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUExternalTexture">MDN Web Docs: GPUExternalTexture</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUExternalTexture")]
 public class GPUExternalTexture
 {
     #region mixin GPUObjectBase
@@ -986,7 +1280,7 @@ public class GPUExternalTexture
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUInternalError">MDN Web Docs: GPUInternalError</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUInternalError")]
 public class GPUInternalError : GPUError
 {
     /// <summary>
@@ -1006,7 +1300,7 @@ public class GPUInternalError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUOutOfMemoryError">MDN Web Docs: GPUOutOfMemoryError</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUOutOfMemoryError")]
 public class GPUOutOfMemoryError : GPUError
 {
     /// <summary>
@@ -1026,7 +1320,7 @@ public class GPUOutOfMemoryError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineError">MDN Web Docs: GPUPipelineError</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUPipelineError")]
 public class GPUPipelineError(string message, string name) : DOMException(message, name)
 {
     /// <summary>
@@ -1059,7 +1353,7 @@ public class GPUPipelineError(string message, string name) : DOMException(messag
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUPipelineLayout">MDN Web Docs: GPUPipelineLayout</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUPipelineLayout")]
 public class GPUPipelineLayout
 {
     #region mixin GPUObjectBase
@@ -1085,7 +1379,7 @@ public class GPUPipelineLayout
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQuerySet">MDN Web Docs: GPUQuerySet</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUQuerySet")]
 public class GPUQuerySet
 {
     /// <summary>
@@ -1144,7 +1438,7 @@ public class GPUQuerySet
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue">MDN Web Docs: GPUQueue</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUQueue")]
 public class GPUQueue
 {
     /// <summary>
@@ -1229,7 +1523,7 @@ public class GPUQueue
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundle">MDN Web Docs: GPURenderBundle</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPURenderBundle")]
 public class GPURenderBundle
 {
     #region mixin GPUObjectBase
@@ -1255,7 +1549,7 @@ public class GPURenderBundle
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderBundleEncoder">MDN Web Docs: GPURenderBundleEncoder</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPURenderBundleEncoder")]
 public class GPURenderBundleEncoder
 {
     /// <summary>
@@ -1451,7 +1745,7 @@ public class GPURenderBundleEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPassEncoder">MDN Web Docs: GPURenderPassEncoder</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPURenderPassEncoder")]
 public class GPURenderPassEncoder
 {
     /// <summary>
@@ -1722,7 +2016,7 @@ public class GPURenderPassEncoder
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPURenderPipeline">MDN Web Docs: GPURenderPipeline</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPURenderPipeline")]
 public class GPURenderPipeline
 {
     #region mixin GPUObjectBase
@@ -1760,7 +2054,7 @@ public class GPURenderPipeline
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSampler">MDN Web Docs: GPUSampler</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUSampler")]
 public class GPUSampler
 {
     #region mixin GPUObjectBase
@@ -1786,7 +2080,7 @@ public class GPUSampler
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUShaderModule">MDN Web Docs: GPUShaderModule</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUShaderModule")]
 public class GPUShaderModule
 {
     /// <summary>
@@ -1822,7 +2116,7 @@ public class GPUShaderModule
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedFeatures">MDN Web Docs: GPUSupportedFeatures</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUSupportedFeatures")]
 public class GPUSupportedFeatures : ISet<string>
 {
     /// <summary>
@@ -1861,7 +2155,7 @@ public class GPUSupportedFeatures : ISet<string>
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits">MDN Web Docs: GPUSupportedLimits</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUSupportedLimits")]
 public class GPUSupportedLimits
 {
     /// <summary>
@@ -2303,7 +2597,7 @@ public class GPUSupportedLimits
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture">MDN Web Docs: GPUTexture</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUTexture")]
 public class GPUTexture
 {
     /// <summary>
@@ -2457,7 +2751,7 @@ public class GPUTexture
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUTextureView">MDN Web Docs: GPUTextureView</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUTextureView")]
 public class GPUTextureView
 {
     #region mixin GPUObjectBase
@@ -2483,7 +2777,7 @@ public class GPUTextureView
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUUncapturedErrorEvent">MDN Web Docs: GPUUncapturedErrorEvent</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUUncapturedErrorEvent")]
 public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : EventRef(type, eventInitDict)
 {
     /// <summary>
@@ -2516,7 +2810,7 @@ public class GPUUncapturedErrorEvent(string type, EventInit eventInitDict) : Eve
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUValidationError">MDN Web Docs: GPUValidationError</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.GPUValidationError")]
 public class GPUValidationError : GPUError
 {
     /// <summary>
@@ -2536,7 +2830,7 @@ public class GPUValidationError : GPUError
 /// <remarks>
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/WGSLLanguageFeatures">MDN Web Docs: WGSLLanguageFeatures</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WGSLLanguageFeatures")]
 public class WGSLLanguageFeatures : ISet<string>
 {
     /// <summary>
@@ -2566,299 +2860,5 @@ public class WGSLLanguageFeatures : ISet<string>
     extern void ISet<string>.UnionWith(IEnumerable<string> other);
     extern void ICollection<string>.Add(string item);
     extern IEnumerator IEnumerable.GetEnumerator();
-    #endregion
-}
-
-/// <summary>
-/// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The GPUDevice interface of the WebGPU API represents a logical GPU device. This is the main interface through which the majority of WebGPU functionality is accessed. A GPUDevice object is requested using the GPUAdapter.requestDevice() method.
-/// </summary>
-/// <remarks>
-/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice">MDN Web Docs: GPUDevice</see>
-/// </remarks>
-[Realm]
-public partial class GPUDevice : EventTarget
-{
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The features read-only property of the GPUDevice interface returns a GPUSupportedFeatures object that describes additional functionality supported by the device. Only features requested during the creation of the device (i.e., when GPUAdapter.requestDevice() is called) are included. Note: Not all features will be available to WebGPU in all browsers that support it, even if the features are supported by the underlying hardware. See GPUAdapter.features for more details.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/features">MDN Web Docs: GPUDevice.features</see>
-    /// </remarks>
-    public extern GPUSupportedFeatures Features
-    {
-        [Snippet("(__arg1).features")]
-        get;
-    }
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The limits read-only property of the GPUDevice interface returns a GPUSupportedLimits object that describes the limits supported by the device. All limit values will be included, and the limits requested during the creation of the device (i.e., when GPUAdapter.requestDevice() is called) will be reflected in those values. Note: Not all limits will be reported as expected, even if they are supported by the underlying hardware. See GPUAdapter.limits for more details.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/limits">MDN Web Docs: GPUDevice.limits</see>
-    /// </remarks>
-    public extern GPUSupportedLimits Limits
-    {
-        [Snippet("(__arg1).limits")]
-        get;
-    }
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The adapterInfo read-only property of the GPUDevice interface returns a GPUAdapterInfo object containing identifying information about the device&apos;s originating adapter.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/adapterInfo">MDN Web Docs: GPUDevice.adapterInfo</see>
-    /// </remarks>
-    public extern GPUAdapterInfo AdapterInfo
-    {
-        [Snippet("(__arg1).adapterInfo")]
-        get;
-    }
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The queue read-only property of the GPUDevice interface returns the primary GPUQueue for the device.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/queue">MDN Web Docs: GPUDevice.queue</see>
-    /// </remarks>
-    public extern GPUQueue Queue
-    {
-        [Snippet("(__arg1).queue")]
-        get;
-    }
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The destroy() method of the GPUDevice interface destroys the device, preventing further operations on it. Note that: Any commands currently enqueued on the device&apos;s GPUQueue will be executed before the device is destroyed. Any WebGPU resources created using the device (buffers, textures, etc.) are also destroyed. Any mapped buffers created using the device will be unmapped.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/destroy">MDN Web Docs: GPUDevice.destroy</see>
-    /// </remarks>
-    [Snippet("(__arg1).destroy()")]
-    public extern void Destroy();
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBuffer() method of the GPUDevice interface creates a GPUBuffer in which to store raw data to use in GPU operations.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer">MDN Web Docs: GPUDevice.createBuffer</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mappedAtCreation Optional A boolean. If set to true, the buffer will be mapped upon creation, meaning that you can set the values inside the buffer immediately by calling GPUBuffer.getMappedRange(). The default value is false. Note that it is valid to set mappedAtCreation: true so you can set the buffer&apos;s initial data, even if the GPUBufferUsage.MAP_READ or GPUBufferUsage.MAP_WRITE usage flags are not set. size A number representing the size of the buffer, in bytes. If mappedAtCreation is set to true, this must be a multiple of 4. usage The bitwise flags representing the allowed usages for the GPUBuffer. The possible values are in the GPUBuffer.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUBufferUsage.COPY_SRC | GPUBufferUsage.MAP_WRITE. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBuffer">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUBuffer object instance.</returns>
-    [Snippet("(__arg1).createBuffer(__arg2)")]
-    public extern GPUBuffer CreateBuffer(GPUBufferDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createTexture() method of the GPUDevice interface creates a GPUTexture in which to store 1D, 2D, or 3D arrays of data, such as images, to use in GPU rendering operations.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture">MDN Web Docs: GPUDevice.createTexture</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: dimension Optional An enumerated value indicating the dimension level of the texture. Possible values are: &quot;1d&quot;: The texture is one-dimensional. &quot;2d&quot;: The texture is two-dimensional or an array of two-dimensional layers. &quot;3d&quot;: The texture is three-dimensional. dimension defaults to &quot;2d&quot; if the value is omitted. format An enumerated value specifying the format of the texture. See the Texture formats section of the specification for all the possible values. Note: The depth32float-stencil8 feature needs to be enabled to create depth32float-stencil8-format GPUTextures. The texture-compression-bc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) BC compressed GPUTextures: bc1-rgba-unorm, bc1-rgba-unorm-srgb, bc2-rgba-unorm, bc2-rgba-unorm-srgb, bc3-rgba-unorm, bc3-rgba-unorm-srgb, bc4-r-unorm, bc4-r-snorm, bc5-rg-unorm, bc5-rg-snorm, bc6h-rgb-ufloat, bc6h-rgb-float, bc7-rgba-unorm, and bc7-rgba-unorm-srgb formats. The texture-compression-bc and texture-compression-bc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-astc feature needs to be enabled to create two-dimensional (dimension: &quot;2d&quot;) ASTC compressed GPUTextures: astc-4x4-unorm, astc-4x4-unorm-srgb, astc-5x4-unorm, astc-5x4-unorm-srgb, astc-5x5-unorm, astc-5x5-unorm-srgb, astc-6x5-unorm, astc-6x5-unorm-srgb, astc-6x6-unorm, astc-6x6-unorm-srgb, astc-8x5-unorm, astc-8x5-unorm-srgb, astc-8x6-unorm, astc-8x6-unorm-srgb, astc-8x8-unorm, astc-8x8-unorm-srgb, astc-10x5-unorm, astc-10x5-unorm-srgb, astc-10x6-unorm, astc-10x6-unorm-srgb, astc-10x8-unorm, astc-10x8-unorm-srgb, astc-10x10-unorm, astc-10x10-unorm-srgb, astc-12x10-unorm, astc-12x10-unorm-srgb, astc-12x12-unorm, and astc-12x12-unorm-srgb formats. The texture-compression-astc and texture-compression-astc-sliced-3d features need to be enabled to create three-dimensional BC compressed GPUTextures (the same format values specified in the previous bullet, but with dimension set to 3d). The texture-compression-etc2 feature needs to be enabled to create two-dimensional ETC2 compressed GPUTextures: etc2-rgb8unorm, etc2-rgb8unorm-srgb, etc2-rgb8a1unorm, etc2-rgb8a1unorm-srgb, etc2-rgba8unorm, etc2-rgba8unorm-srgb, eac-r11unorm, eac-r11snorm, eac-rg11unorm, and eac-rg11snorm formats. See the Tier 1 and Tier 2 texture formats section for more information about those texture format sets and the requirements to create them. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. mipLevelCount Optional A number specifying the number of mip levels the texture will contain. If omitted, this defaults to 1. sampleCount Optional A number specifying the texture&apos;s sample count. To be valid, the value must be 1 or 4. If omitted, this defaults to 1. A value higher than 1 indicates a multi-sampled texture. size An object or array specifying the width, height, and depth/array layer count of the texture. The width value must always be specified, while the height and depth/array layer count values are optional and will default to 1 if omitted. For example, you can pass an array like [16, 16, 2], or its equivalent object { width: 16, height: 16, depthOrArrayLayers: 2 }. usage The bitwise flags representing the allowed usages for the GPUTexture. The possible values are in the GPUTexture.usage value table. Note that multiple possible usages can be specified by separating values with bitwise OR, for example: GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT. Note: The bgra8unorm-storage feature needs to be enabled to specify STORAGE_BINDING usage for a bgra8unorm-format GPUTexture. The rg11b10ufloat-renderable feature needs to be enabled to specify RENDER_ATTACHMENT usage for a rg11b10ufloat-format GPUTexture, as well as its blending and multisampling. viewFormats Optional An array of enumerated values specifying other texture formats permitted when calling GPUTexture.createView() on this texture, in addition to the texture format specified in its format value. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createTexture">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUTexture object instance.</returns>
-    [Snippet("(__arg1).createTexture(__arg2)")]
-    public extern GPUTexture CreateTexture(GPUTextureDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createSampler() method of the GPUDevice interface creates a GPUSampler, which controls how shaders transform and filter texture resource data.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler">MDN Web Docs: GPUDevice.createSampler</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: addressModeU Optional An enumerated value specifying the behavior of the sampler when the sample footprint width extends beyond the width of the texture. Possible values are: &quot;clamp-to-edge&quot;: The texture coordinates are clamped between 0.0 and 1.0, inclusive. &quot;repeat&quot;: The texture coordinates wrap to the other side of the texture. &quot;mirror-repeat&quot;: The texture coordinates wrap to the other side of the texture, but the texture is flipped when the integer part of the coordinate is odd. If omitted, addressModeU defaults to &quot;clamp-to-edge&quot;. addressModeV Optional An enumerated value specifying the behavior of the sampler when the sample footprint height extends beyond the height of the texture. Possible and default values are the same as for addressModeU. addressModeW Optional An enumerated value specifying the behavior of the sampler when the sample footprint depth extends beyond the depth of the texture. Possible and default values are the same as for addressModeU. compare Optional If specified, the sampler will be a comparison sampler of the specified type. Possible (enumerated) values are: &quot;never&quot;: Comparison tests never pass. &quot;less&quot;: A provided value passes the comparison test if it is less than the sampled value. &quot;equal&quot;: A provided value passes the comparison test if it is equal to the sampled value. &quot;less-equal&quot;: A provided value passes the comparison test if it is less than or equal to the sampled value. &quot;greater&quot;: A provided value passes the comparison test if it is greater than the sampled value. &quot;not-equal&quot;: A provided value passes the comparison test if it is not equal to the sampled value. &quot;greater-equal&quot;: A provided value passes the comparison test if it is greater than or equal to the sampled value. &quot;always&quot;: Comparison tests always pass. Comparison samplers may use filtering, but the sampling results will be implementation-dependent and may differ from the normal filtering rules. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. lodMinClamp Optional A number specifying the minimum level of detail used internally when sampling a texture. If omitted, lodMinClamp defaults to 0. lodMaxClamp Optional A number specifying the maximum level of detail used internally when sampling a texture. If omitted, lodMaxClamp defaults to 32. maxAnisotropy Optional Specifies the maximum anisotropy value clamp used by the sampler. If omitted, maxAnisotropy defaults to 1. Most implementations support maxAnisotropy values in a range between 1 and 16, inclusive. The value used will be clamped to the maximum value that the underlying platform supports. magFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is smaller than or equal to one texel. Possible values are: &quot;nearest&quot;: Return the value of the texel nearest to the texture coordinates. &quot;linear&quot;: Select two texels in each dimension and return a linear interpolation between their values. If omitted, magFilter defaults to &quot;nearest&quot;. Note: The float32-filterable feature needs to be enabled for r32float-, rg32float-, and rgba32float-format GPUTextures to be filterable. minFilter Optional An enumerated value specifying the sampling behavior when the sample footprint is larger than one texel. Possible and default values are the same as for magFilter. mipmapFilter Optional An enumerated value specifying the behavior when sampling between mipmap levels. Possible and default values are the same as for magFilter. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createSampler">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUSampler object instance.</returns>
-    [Snippet("(__arg1).createSampler((__arg2 ?? undefined))")]
-    public extern GPUSampler CreateSampler(GPUSamplerDescriptor? descriptor = default);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The importExternalTexture() method of the GPUDevice interface takes an HTMLVideoElement or a VideoFrame object as an input and returns a GPUExternalTexture wrapper object containing a snapshot of the video that can be used as a frame in GPU rendering operations.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/importExternalTexture">MDN Web Docs: GPUDevice.importExternalTexture</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: colorSpace Optional An enumerated value specifying the color space to use for the video frame. Possible values are &quot;srgb&quot; and &quot;display-p3&quot;. If omitted, colorSpace defaults to &quot;srgb&quot;. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. source The HTMLVideoElement or VideoFrame source of the video snapshot. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/importExternalTexture">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUExternalTexture object instance. Note that the moment when the GPUExternalTexture object expires (is destroyed) depends on what its source is: GPUExternalTexture objects with an HTMLVideoElement source expire as soon as they are used (for example in a bind group). GPUExternalTexture objects with a VideoFrame source expire only when the VideoFrame is closed, for example via a VideoFrame.close() call.</returns>
-    [Snippet("(__arg1).importExternalTexture(__arg2)")]
-    public extern GPUExternalTexture ImportExternalTexture(GPUExternalTextureDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBindGroupLayout() method of the GPUDevice interface creates a GPUBindGroupLayout that defines the structure and purpose of related GPU resources such as buffers that will be used in a pipeline, and is used as a template when creating GPUBindGroups.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout">MDN Web Docs: GPUDevice.createBindGroupLayout</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: entries An array of entry objects, each one of which describes a single shader resource binding to be included in the GPUBindGroupLayout. Each entry will correspond to an entry defined in a GPUBindGroup (created via a GPUDevice.createBindGroup() call) that uses this GPUBindGroupLayout object as a template. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroupLayout">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUBindGroupLayout object instance.</returns>
-    [Snippet("(__arg1).createBindGroupLayout(__arg2)")]
-    public extern GPUBindGroupLayout CreateBindGroupLayout(GPUBindGroupLayoutDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createPipelineLayout() method of the GPUDevice interface creates a GPUPipelineLayout that defines the GPUBindGroupLayouts used by a pipeline. GPUBindGroups used with the pipeline during command encoding must have compatible GPUBindGroupLayouts.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createPipelineLayout">MDN Web Docs: GPUDevice.createPipelineLayout</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: bindGroupLayouts An array of values representing the bind group layouts for a pipeline. Each value can be: A GPUBindGroupLayout object, created via a call to GPUDevice.createBindGroupLayout(). Each object corresponds to a @group attribute in the shader code contained in the GPUShaderModule used in a related pipeline. null, which represents an empty bind group layout. null values are ignored when creating a pipeline layout. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createPipelineLayout">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUPipelineLayout object instance.</returns>
-    [Snippet("(__arg1).createPipelineLayout(__arg2)")]
-    public extern GPUPipelineLayout CreatePipelineLayout(GPUPipelineLayoutDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createBindGroup() method of the GPUDevice interface creates a GPUBindGroup based on a GPUBindGroupLayout that defines a set of resources to be bound together in a group and how those resources are used in shader stages.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroup">MDN Web Docs: GPUDevice.createBindGroup</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: entries An array of entry objects describing the resources to expose to the shader. There will be one for each corresponding entry described by the GPUBindGroupLayout referenced in layout. Each entry object has the following properties: binding A number representing a unique identifier for this resource binding, which matches the binding value of a corresponding GPUBindGroupLayout entry. In addition, it matches the n index value of the corresponding @binding(n) attribute in the shader (GPUShaderModule) used in the related pipeline. resource The resource to bind. This can be one of the following: GPUBufferBinding: Wraps a GPUBuffer; see GPUBufferBinding objects for a definition. GPUBuffer: Can be used directly rather than being wrapped in a GPUBufferBinding, provided the default offset and size values are being used. GPUExternalTexture GPUTextureView: Can be used in place of a GPUExternalTexture provided it is compatible (a 2D format with a single subresource, that is, dimension: &quot;2d&quot;). GPUTexture: Can be used in place of a GPUTextureView, provided a default view is desired. When used in this context, GPUTexture is equivalent to a GPUTextureView object created using a GPUTexture.createView() call with no argument specified. GPUSampler label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout The GPUBindGroupLayout that the entries of this bind group will conform to. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createBindGroup">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUBindGroup object instance.</returns>
-    [Snippet("(__arg1).createBindGroup(__arg2)")]
-    public extern GPUBindGroup CreateBindGroup(GPUBindGroupDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createShaderModule() method of the GPUDevice interface creates a GPUShaderModule from a string of WGSL source code.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule">MDN Web Docs: GPUDevice.createShaderModule</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: code A string representing the WGSL source code for the shader module. hints Optional A sequence of record types, with the structure (&quot;string&quot;, compilationHint). These behave like ordered maps. In each case, the &quot;string&quot; is a key used to identify or select the record, and the compilationHint is either a GPUPipelineLayout object instance or an enumerated value of &quot;auto&quot;. The point of hints is to provide information about the pipeline layout as early as possible to improve performance. The idea is to maximize the amount of compilation that can be done once by createShaderModule(), rather than multiple times in multiple calls to GPUDevice.createComputePipeline() and GPUDevice.createRenderPipeline(). Note: Different implementations may handle hints in different ways, including possibly ignoring them entirely. Providing hints does not guarantee improved shader compilation performance on all browsers/systems. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sourceMap Optional A source map definition to provide developer tool integration such as source-language debugging. WGSL names (identifiers) in source maps should follow the rules defined in WGSL identifier comparison. If defined, the source map may be interpreted as a source-map-v3 format. Note: Different implementations may handle sourceMaps in different ways, including possibly ignoring them entirely. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createShaderModule">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUShaderModule object instance.</returns>
-    [Snippet("(__arg1).createShaderModule(__arg2)")]
-    public extern GPUShaderModule CreateShaderModule(GPUShaderModuleDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createComputePipeline() method of the GPUDevice interface creates a GPUComputePipeline that can control the compute shader stage and be used in a GPUComputePassEncoder.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline">MDN Web Docs: GPUDevice.createComputePipeline</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: compute An object describing the compute shader entry point of the pipeline. This object can contain the following properties: constants Optional A sequence of record types, with the structure (id, value), representing override values for WGSL constants that can be overridden in the pipeline. These behave like ordered maps. In each case, the id is a key used to identify or select the record, and the constant is an enumerated value representing a WGSL. Depending on which constant you want to override, the id may take the form of the numeric ID of the constant, if one is specified, or otherwise the constant&apos;s identifier name. A code snippet providing override values for several overridable constants might look like this: js({ // … constants: { 0: false, 1200: 3.0, 1300: 2.0, width: 20, depth: -1, height: 15, }, }); entryPoint Optional The name of the function in the module that this stage will use to perform its work. The corresponding shader function must have the @compute attribute to be identified as this entry point. See Entry Point Declaration for more information. You can omit the entryPoint property if your shader code contains a single function with the @compute attribute set — the browser will use this as the default entry point. If entryPoint is omitted and the browser cannot determine a default entry point, a GPUValidationError is generated and the resulting GPUComputePipeline will be invalid. module A GPUShaderModule object containing the WGSL code that this programmable stage will execute. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUComputePipeline object instance.</returns>
-    [Snippet("(__arg1).createComputePipeline(__arg2)")]
-    public extern GPUComputePipeline CreateComputePipeline(GPUComputePipelineDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderPipeline() method of the GPUDevice interface creates a GPURenderPipeline that can control the vertex and fragment shader stages and be used in a GPURenderPassEncoder or GPURenderBundleEncoder.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline">MDN Web Docs: GPUDevice.createRenderPipeline</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: depthStencil Optional An object (see depthStencil object structure) describing depth-stencil properties including testing, operations, and bias. fragment Optional An object (see fragment object structure) describing the fragment shader entry point of the pipeline and its output colors. If no fragment shader entry point is defined, the pipeline will not produce any color attachment outputs, but it still performs rasterization and produces depth values based on the vertex position output. Depth testing and stencil operations can still be used. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. layout Defines the layout (structure, purpose, and type) of all the GPU resources (buffers, textures, etc.) used during the execution of the pipeline. Possible values are: A GPUPipelineLayout object, created using GPUDevice.createPipelineLayout(), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. A string of &quot;auto&quot;, which causes the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code. If &quot;auto&quot; is used, the generated bind group layouts may only be used with the current pipeline. multisample Optional An object (see multisample object structure) describing how the pipeline interacts with a render pass&apos;s multisampled attachments. primitive Optional An object (see primitive object structure) describing how a pipeline constructs and rasterizes primitives from its vertex inputs. vertex An object (see vertex object structure) describing the vertex shader entry point of the pipeline and its input buffer layouts. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipeline">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPURenderPipeline object instance.</returns>
-    [Snippet("(__arg1).createRenderPipeline(__arg2)")]
-    public extern GPURenderPipeline CreateRenderPipeline(GPURenderPipelineDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createComputePipelineAsync() method of the GPUDevice interface returns a Promise that fulfills with a GPUComputePipeline, which can control the compute shader stage and be used in a GPUComputePassEncoder, once the pipeline can be used without any stalling. Note: It is generally preferable to use this method over GPUDevice.createComputePipeline() whenever possible, as it prevents blocking of GPU operation execution on pipeline compilation.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipelineAsync">MDN Web Docs: GPUDevice.createComputePipelineAsync</see>
-    /// </remarks>
-    /// <param name="descriptor">See the descriptor definition for the GPUDevice.createComputePipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipelineAsync">MDN Web Docs: descriptor</see></param>
-    /// <returns>A Promise that fulfills with a GPUComputePipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
-    [Snippet("(__arg1).createComputePipelineAsync(__arg2)")]
-    public extern PromiseResult<GPUComputePipeline> CreateComputePipelineAsync(GPUComputePipelineDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderPipelineAsync() method of the GPUDevice interface returns a Promise that fulfills with a GPURenderPipeline, which can control the vertex and fragment shader stages and be used in a GPURenderPassEncoder or GPURenderBundleEncoder, once the pipeline can be used without any stalling. Note: It is generally preferable to use this method over GPUDevice.createRenderPipeline() whenever possible, as it prevents blocking of GPU operation execution on pipeline compilation.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync">MDN Web Docs: GPUDevice.createRenderPipelineAsync</see>
-    /// </remarks>
-    /// <param name="descriptor">See the descriptor definition for the GPUDevice.createRenderPipeline() method. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync">MDN Web Docs: descriptor</see></param>
-    /// <returns>A Promise that fulfills with a GPURenderPipeline object instance when the created pipeline is ready to be used without additional delay.</returns>
-    [Snippet("(__arg1).createRenderPipelineAsync(__arg2)")]
-    public extern PromiseResult<GPURenderPipeline> CreateRenderPipelineAsync(GPURenderPipelineDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createCommandEncoder() method of the GPUDevice interface creates a GPUCommandEncoder, used to encode commands to be issued to the GPU.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder">MDN Web Docs: GPUDevice.createCommandEncoder</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createCommandEncoder">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUCommandEncoder object instance.</returns>
-    [Snippet("(__arg1).createCommandEncoder((__arg2 ?? undefined))")]
-    public extern GPUCommandEncoder CreateCommandEncoder(GPUCommandEncoderDescriptor? descriptor = default);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createRenderBundleEncoder() method of the GPUDevice interface creates a GPURenderBundleEncoder that can be used to pre-record bundles of commands. These can be reused in GPURenderPassEncoders via the executeBundles() method, as many times as required.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderBundleEncoder">MDN Web Docs: GPUDevice.createRenderBundleEncoder</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: colorFormats An array of enumerated values specifying the expected color formats for render targets. For possible values, see the GPUTextureFormat definition in the spec. depthReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the depth component of the depthStencilFormat when executed. If omitted, depthReadOnly will default to false. depthStencilFormat Optional An enumerated value that specifies the expected depth-or-stencil format for render targets. For possible values, see the Depth-stencil formats section of the spec. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. sampleCount Optional A number representing the expected sample count for render targets. stencilReadOnly Optional A boolean. If true, specifies that executing any GPURenderBundle created by the GPURenderBundleEncoder will not modify the stencil component of the depthStencilFormat when executed. If omitted, stencilReadOnly will default to false. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderBundleEncoder">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPURenderBundleEncoder object instance.</returns>
-    [Snippet("(__arg1).createRenderBundleEncoder(__arg2)")]
-    public extern GPURenderBundleEncoder CreateRenderBundleEncoder(GPURenderBundleEncoderDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The createQuerySet() method of the GPUDevice interface creates a GPUQuerySet that can be used to record the results of queries on passes, such as occlusion or timestamp queries.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet">MDN Web Docs: GPUDevice.createQuerySet</see>
-    /// </remarks>
-    /// <param name="descriptor">An object containing the following properties: count A number specifying the number of queries to be managed by the resulting GPUQuerySet. label Optional A string providing a label that can be used to identify the object, for example in GPUError messages or console warnings. type An enumerated value specifying the type of queries to be managed by the resulting GPUQuerySet. Possible values are: &quot;occlusion&quot; Occlusion queries are available on render passes to query the number of fragment samples that pass all the per-fragment tests for a set of drawing commands (including scissor, sample mask, alpha to coverage, stencil, and depth tests). To run an occlusion query, an appropriate GPUQuerySet must be provided as the value of the occlusionQuerySet descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass. &quot;timestamp&quot; Timestamp queries allow applications to write timestamps to a GPUQuerySet. To run a timestamp query, appropriate GPUQuerySets must be provided inside the value of the timestampWrites descriptor property when invoking GPUCommandEncoder.beginRenderPass() to run a render pass, or GPUCommandEncoder.beginComputePass() to run a compute pass. Alternatively, you can run a single timestamp query at any time by invoking GPUCommandEncoder.writeTimeStamp() with an appropriate GPUQuerySet as a parameter. Note: The timestamp-query feature needs to be enabled to use timestamp queries. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createQuerySet">MDN Web Docs: descriptor</see></param>
-    /// <returns>A GPUQuerySet object instance.</returns>
-    [Snippet("(__arg1).createQuerySet(__arg2)")]
-    public extern GPUQuerySet CreateQuerySet(GPUQuerySetDescriptor descriptor);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The lost read-only property of the GPUDevice interface contains a Promise that remains pending throughout the device&apos;s lifetime and resolves with a GPUDeviceLostInfo object when the device is lost. GPUAdapter.requestDevice() will never return null, and it will reject only if the request is invalid, i.e., it exceeds the capabilities of the GPUAdapter. If a valid device request can&apos;t be fulfilled for some reason however it may resolve to a device that has already been lost. Additionally, devices can be lost at any time after creation for a variety of reasons (such as browser resource management or driver updates), so it&apos;s a good idea to always handle lost devices gracefully. Many causes for lost devices are transient, so you should try getting a new device once a previous one has been lost unless the loss was caused by the application intentionally destroying the device (i.e., with GPUDevice.destroy()). Note that any WebGPU resources created with a previous device (buffers, textures, etc.) will need to be re-created with the new one. Note: Also bear in mind that a GPUAdapter may become unavailable, e.g., if the physical GPU is unplugged from the system or disabled to save power. From then on, the adapter can no longer return valid devices, and will always return already-lost devices.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost">MDN Web Docs: GPUDevice.lost</see>
-    /// </remarks>
-    public extern PromiseResult<GPUDeviceLostInfo> Lost
-    {
-        [Snippet("(__arg1).lost")]
-        get;
-    }
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The pushErrorScope() method of the GPUDevice interface pushes a new GPU error scope onto the device&apos;s error scope stack, allowing you to capture errors of a particular type. Once you are done capturing errors, you can end capture by invoking GPUDevice.popErrorScope(). This pops the scope from the stack and returns a Promise that resolves to an object describing the first error captured in the scope, or null if no errors were captured.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: GPUDevice.pushErrorScope</see>
-    /// </remarks>
-    /// <param name="filter">An enumerated value that specifies what type of error will be caught in this particular error scope. Possible values are: &quot;internal&quot; The error scope will catch a GPUInternalError. &quot;out-of-memory&quot; The error scope will catch a GPUOutOfMemoryError. &quot;validation&quot; The error scope will catch a GPUValidationError. <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/pushErrorScope">MDN Web Docs: filter</see></param>
-    [Snippet("(__arg1).pushErrorScope(__arg2)")]
-    public extern void PushErrorScope(GPUErrorFilter filter);
-
-    /// <summary>
-    /// Secure context: This feature is available only in secure contexts (HTTPS), in some or all supporting browsers. Note: This feature is available in Web Workers. The popErrorScope() method of the GPUDevice interface pops an existing GPU error scope from the error scope stack (originally pushed using GPUDevice.pushErrorScope()) and returns a Promise that resolves to an object describing the first error captured in the scope, or null if no error occurred.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/popErrorScope">MDN Web Docs: GPUDevice.popErrorScope</see>
-    /// </remarks>
-    /// <returns>A Promise that resolves to an object describing the first error captured in the scope. This can be of type: GPUInternalError GPUOutOfMemoryError GPUValidationError If no error occurred, it resolves to null.</returns>
-    [Snippet("(__arg1).popErrorScope()")]
-    public extern PromiseResult<GPUError?> PopErrorScope();
-
-    /// <summary>
-    /// JavaScript 属性 GPUDevice.onuncapturederror：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpudevice-onuncapturederror">WebGPU: 22.4 Telemetry</see>
-    /// </remarks>
-    public extern EventHandler Onuncapturederror
-    {
-        [Snippet("(__arg1).onuncapturederror")]
-        get;
-        [Snippet("((__arg1).onuncapturederror = __arg2)")]
-        set;
-    }
-
-    #region mixin GPUObjectBase
-    /// <summary>
-    /// JavaScript 属性 GPUObjectBase.label：USVString。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://gpuweb.github.io/gpuweb/#dom-gpuobjectbase-label">WebGPU: 3.1.2 WebGPU Objects</see>
-    /// </remarks>
-    public extern string Label
-    {
-        [Snippet("(__arg1).label")]
-        get;
-        [Snippet("((__arg1).label = __arg2)")]
-        set;
-    }
     #endregion
 }

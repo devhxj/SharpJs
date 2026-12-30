@@ -4,7 +4,7 @@ using SharpJs.Web;
 namespace SharpJs.BCL;
 
 /// <summary>System.Collections.Generic.KeyValuePair&lt;K, V&gt; 绑定。</summary>
-[Jazor(Op.Allowed, "System.Collections.Generic.KeyValuePair")]
+[Jazor(Op.Allowed, "System.Collections.Generic.KeyValuePair<K, V>", Carrier = ValueCarrier.Entry)]
 [SharpJs.Web.Chunk("bcl/KeyValuePairT2Module.js")]
 internal static class KeyValuePairT2Module
 {
@@ -14,8 +14,8 @@ internal static class KeyValuePairT2Module
     {
         var pair = JsRuntime.NewObject();
         CollectionModule.RegisterCarrier(pair, CollectionModule.PairKind);
-        JsRuntime.Set(pair, "$key", key);
-        JsRuntime.Set(pair, "$value", value);
+        JsRuntime.Set(pair, CarrierKeys.Key, key);
+        JsRuntime.Set(pair, CarrierKeys.Value, value);
         return pair;
     }
 
@@ -25,7 +25,7 @@ internal static class KeyValuePairT2Module
     {
         var p = RuntimeModule.Deref(pair);
         if (JsRuntime.IsNullish(p)) throw new NullReferenceException();
-        return JsRuntime.Get(p, "$key");
+        return JsRuntime.Get(p, CarrierKeys.Key);
     }
 
     [Jazor(Op.Import, "instance V System.Collections.Generic.KeyValuePair<K, V>::get_Value()",
@@ -34,6 +34,6 @@ internal static class KeyValuePairT2Module
     {
         var p = RuntimeModule.Deref(pair);
         if (JsRuntime.IsNullish(p)) throw new NullReferenceException();
-        return JsRuntime.Get(p, "$value");
+        return JsRuntime.Get(p, CarrierKeys.Value);
     }
 }

@@ -29,28 +29,19 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         }
         """;
 
-    private static (CompilationResult Baseline, CompilationResult Optimized, List<string> Tree)
-        ComparePipelines(string path)
+    /// <summary>核对分析入口与编译入口的 CIL 闭包。只在原地改写前记录一次已验证的 ILAst。</summary>
+    private static (CompilationResult Result, List<string> Tree) CompileVerified(string path)
     {
-        CompilationResult Translate(bool enabled, List<string> snapshot)
-        {
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
-            using var compilation = new CompilationSession(set, sourceMap: true, optimizations: enabled ? new() : null,
-                observeBaseline: new BaselineSnapshot(snapshot).ReadTree);
-            var result = compilation.Emit();
-            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-            return result;
-        }
-        var before = new List<string>();
-        var after = new List<string>();
-        var baseline = Translate(false, before);
-        var optimized = Translate(true, after);
-        Assert.Equal(before, after);
-        Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
-        Assert.Equal(baseline.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)),
-            optimized.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)));
-        Assert.DoesNotContain(baseline.MethodTranslations, t => t.CompletedStages.Contains("WhitelistOptimization"));
-        return (baseline, optimized, before);
+        using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+        var analysis = SharpJsCompiler.Analyze(set);
+        var snapshot = new List<string>();
+        using var compilation = new CompilationSession(set, sourceMap: true,
+            observeBaseline: new BaselineSnapshot(snapshot).ReadTree);
+        var result = compilation.Emit();
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Equal(analysis.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)),
+            result.Reachability.Methods.Select(m => (m.Assembly.Name, m.DisplayName, m.Inst.Key)));
+        return (result, snapshot);
     }
 
     [Fact]
@@ -61,9 +52,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
         {
             var path = Path.Combine(dir.FullName, "Operations.dll");
             EmitAssembly(path, true, Source);
-            var (baseline, optimized, before) = ComparePipelines(path);
+            var (result, before) = CompileVerified(path);
             Assert.Contains(before, s => s.Contains("int32 System.Math::Max(int32, int32)"));
-            var actual = optimized.MethodTranslations.SelectMany(m => m.Decisions)
+            var actual = result.MethodTranslations.SelectMany(m => m.Decisions)
                 .Where(s => s.StartsWith("ILAst whitelist: ", StringComparison.Ordinal)).Order(StringComparer.Ordinal);
             Assert.Equal(new[]
             {
@@ -72,24 +63,23 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 "bool System.Single::IsNegativeInfinity(float32)", "bool System.Single::IsPositiveInfinity(float32)",
                 "int32 System.Math::Max(int32, int32)"
             }.Select(s => "ILAst whitelist: " + s), actual);
-            var types = Assert.Single(optimized.Files, f => f.RelativePath == "operations.mjs").Content;
-            Assert.Contains("static Max__int32_int32", types);
-            Assert.DoesNotContain("IsNaN__", types);
-            foreach (var result in new[] { baseline, optimized })
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import * as o from "./operations.mjs";
-                    assert.equal(o.Pick(-3, 2), 2);
-                    assert.equal(o.Pointer(8, -2), 8);
-                    for (const x of [NaN, -Infinity, Infinity, 0, -0, 1, 1e100]) {
-                        assert.equal(o.IsNan(x), Number.isNaN(x));
-                        assert.equal(o.Positive(x), x === Infinity);
-                        assert.equal(o.Negative(x), x === -Infinity);
-                        assert.equal(o.NaNF(x), Number.isNaN(Math.fround(x)));
-                        assert.equal(o.PositiveF(x), Math.fround(x) === Infinity);
-                        assert.equal(o.NegativeF(x), Math.fround(x) === -Infinity);
-                    }
-                    """);
+            AssertStaticMethod(result, "operations.mjs", "System.Math::int32 Max(int32, int32)", emitted: true);
+            AssertStaticMethod(result, "operations.mjs", "System.Double::bool IsNaN(float64)", emitted: false);
+            AssertStaticMethod(result, "operations.mjs", "System.Single::bool IsNaN(float32)", emitted: false);
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as o from "./operations.mjs";
+                assert.equal(o.Pick(-3, 2), 2);
+                assert.equal(o.Pointer(8, -2), 8);
+                for (const x of [NaN, -Infinity, Infinity, 0, -0, 1, 1e100]) {
+                    assert.equal(o.IsNan(x), Number.isNaN(x));
+                    assert.equal(o.Positive(x), x === Infinity);
+                    assert.equal(o.Negative(x), x === -Infinity);
+                    assert.equal(o.NaNF(x), Number.isNaN(Math.fround(x)));
+                    assert.equal(o.PositiveF(x), Math.fround(x) === Infinity);
+                    assert.equal(o.NegativeF(x), Math.fround(x) === -Infinity);
+                }
+                """);
         }
         finally { dir.Delete(recursive: true); }
     }
@@ -110,47 +100,44 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static int Clamp(int x, int min, int max) => System.Math.Clamp(x, min, max);
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
-            Assert.Equal(baseline.Files.ToArray(), optimized.Files.ToArray());
+            var (result, _) = CompileVerified(path);
             var (overflow, invalid) = CoreClrLeg.ObserveInvariant(() => (
                 Assert.Throws<OverflowException>(() => Math.Abs(int.MinValue)).Message,
                 Assert.Throws<ArgumentException>(() => Math.Clamp(0, int.MaxValue, int.MinValue)).Message));
-            foreach (var result in new[] { baseline, optimized })
+            var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
+            var references = result.Reachability.BoundReferences;
+            var math = Assert.Single(result.Files, f => f.RelativePath == "bcl/MathModule.js").Content;
+            Assert.True(result.GeneratedModules.Contains("bcl/SRModule.js"));
+            Assert.DoesNotContain("MathOps.ClampShort", math);
+            Assert.DoesNotContain("ThrowInvalidUnsignedBounds", math);
+            Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
+            foreach (var key in new[]
             {
-                var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
-                var references = result.Reachability.BoundReferences;
-                var math = Assert.Single(result.Files, f => f.RelativePath == "bcl/MathModule.js").Content;
-                Assert.True(result.GeneratedModules.Contains("bcl/SRModule.js"));
-                Assert.DoesNotContain("MathOps.ClampShort", math);
-                Assert.DoesNotContain("ThrowInvalidUnsignedBounds", math);
-                Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
-                foreach (var key in new[]
-                {
-                    "System.Math::int32 Abs(int32)", "System.Math::int64 Abs(int64)",
-                    "System.Math::void ThrowNegateTwosCompOverflow()", "System.Math::int32 Clamp(int32, int32, int32)"
-                })
-                    Assert.Contains(methods, m => m.Method == key);
-                Assert.Equal(new[]
-                {
-                    "generic<1> void System.Math::ThrowMinMaxException(int32, int32)",
-                    "string System.SR::get_Overflow_NegateTwosCompNum()"
-                }, references.Where(r => r.Binding.SelfHosted != null).Select(r => r.FullSignature));
-                Assert.Contains("MathOps.ClampMessage", math);
-                Assert.DoesNotContain("MathOps.AbsI32", math);
-                await Execute(dir, result, $$"""
-                    import assert from "node:assert/strict";
-                    import * as m from "./integer.js";
-                    const overflow = {{System.Text.Json.JsonSerializer.Serialize(overflow)}};
-                    const invalid = {{System.Text.Json.JsonSerializer.Serialize(invalid)}};
-                    assert.equal(m.Abs(-2147483647), 2147483647);
-                    assert.equal(m.Wide(-9223372036854775807n), 9223372036854775807n);
-                    assert.equal(m.Clamp(3, 4, 4), 4);
-                    assert.equal(m.Clamp(-2, -3, 1), -2);
-                    assert.throws(() => m.Abs(-2147483648), { $type: "System.OverflowException", message: overflow });
-                    assert.throws(() => m.Wide(-9223372036854775808n), { $type: "System.OverflowException", message: overflow });
-                    assert.throws(() => m.Clamp(0, 2147483647, -2147483648), { $type: "System.ArgumentException", message: invalid });
-                    """);
-            }
+                "System.Math::int32 Abs(int32)",
+                "System.Math::void ThrowNegateTwosCompOverflow()", "System.Math::int32 Clamp(int32, int32, int32)"
+            })
+                Assert.Contains(methods, m => m.Method == key);
+            Assert.Equal(new[]
+            {
+                "generic<1> void System.Math::ThrowMinMaxException(int32, int32)",
+                "int64 System.Math::Abs(int64)",
+                "string System.SR::get_Overflow_NegateTwosCompNum()"
+            }, references.Where(r => r.Binding.SelfHosted != null).Select(r => r.FullSignature));
+            Assert.Contains("MathOps.ClampMessage", math);
+            Assert.DoesNotContain("MathOps.AbsI32", math);
+            await Execute(dir, result, $$"""
+                import assert from "node:assert/strict";
+                import * as m from "./integer.js";
+                const overflow = {{System.Text.Json.JsonSerializer.Serialize(overflow)}};
+                const invalid = {{System.Text.Json.JsonSerializer.Serialize(invalid)}};
+                assert.equal(m.Abs(-2147483647), 2147483647);
+                assert.equal(m.Wide(Number.MIN_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
+                assert.equal(m.Clamp(3, 4, 4), 4);
+                assert.equal(m.Clamp(-2, -3, 1), -2);
+                assert.throws(() => m.Abs(-2147483648), { name: "System.OverflowException", message: overflow });
+                assert.throws(() => m.Wide(-(2 ** 63)), { name: "System.OverflowException", message: overflow });
+                assert.throws(() => m.Clamp(0, 2147483647, -2147483648), { name: "System.ArgumentException", message: invalid });
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -193,50 +180,49 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static double Scale(double x, int n) => Math.ScaleB(x, n);
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
-            foreach (var result in new[] { baseline, optimized })
+            var (result, _) = CompileVerified(path);
+            var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
+            var references = result.Reachability.BoundReferences;
+            Assert.True(result.GeneratedModules.Contains("bcl/UnsafeModule.js"));
+            Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
+            Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
+            foreach (var key in new[]
             {
-                var methods = result.MethodTranslations.Where(t => t.Assembly == "System.Private.CoreLib").ToArray();
-                var references = result.Reachability.BoundReferences;
-                Assert.True(result.GeneratedModules.Contains("bcl/UnsafeModule.js"));
-                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
-                Assert.All(methods, m => Assert.Equal("ILSpy", m.Provider));
-                foreach (var key in new[]
-                {
-                    "System.Single::bool IsFinite(float32)", "System.Single::bool IsInfinity(float32)",
-                    "System.Double::bool IsFinite(float64)", "System.Double::bool IsInfinity(float64)",
-                    "System.Math::float64 Abs(float64)", "System.Math::float64 ScaleB(float64, int32)",
-                    "System.Math::float64 Min(float64, float64)", "System.Math::float64 Max(float64, float64)",
-                    "System.BitConverter::uint32 SingleToUInt32Bits(float32)",
-                    "System.BitConverter::float64 Int64BitsToDouble(int64)"
-                })
-                    Assert.Contains(methods, m => m.Method == key);
-                Assert.Contains(references, r => r.FullSignature ==
-                    "generic<2> uint32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)");
-                var producer = Assert.Single(result.Files, f => f.RelativePath == "bcl/UnsafeModule.js").Content;
-                Assert.Single(producer.Split("new DataView(").Skip(1));
-                Assert.DoesNotContain("Math.pow(", producer);
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import * as o from "./floating.js";
-                    const samples = [NaN, Infinity, -Infinity, 0, -0, Number.MIN_VALUE, Number.MAX_VALUE, -1.5];
-                    for (const x of samples) {
-                        assert.equal(o.Finite(x), Number.isFinite(x));
-                        assert.equal(o.FiniteF(x), Number.isFinite(Math.fround(x)));
-                        assert.equal(o.Infinite(x), Math.abs(x) === Infinity);
-                        assert.equal(o.InfiniteF(x), Math.abs(Math.fround(x)) === Infinity);
-                        assert.equal(o.Abs(x), Math.abs(x));
-                        for (const y of samples) {
-                            assert.equal(o.Min(x, y), Math.min(x, y));
-                            assert.equal(o.Max(x, y), Math.max(x, y));
-                        }
+                "System.Single::bool IsFinite(float32)", "System.Single::bool IsInfinity(float32)",
+                "System.Math::float64 ScaleB(float64, int32)",
+                "System.Math::float64 Min(float64, float64)", "System.Math::float64 Max(float64, float64)",
+                "System.BitConverter::uint32 SingleToUInt32Bits(float32)",
+                "System.BitConverter::float64 Int64BitsToDouble(int64)"
+            })
+                Assert.Contains(methods, m => m.Method == key);
+            Assert.Contains(references, r => r.FullSignature == "bool System.Double::IsFinite(float64)");
+            Assert.Contains(references, r => r.FullSignature == "bool System.Double::IsInfinity(float64)");
+            Assert.Contains(references, r => r.FullSignature == "float64 System.Math::Abs(float64)");
+            Assert.Contains(references, r => r.FullSignature ==
+                "generic<2> uint32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)");
+            var producer = Assert.Single(result.Files, f => f.RelativePath == "bcl/UnsafeModule.js").Content;
+            Assert.Single(producer.Split("new DataView(").Skip(1));
+            Assert.DoesNotContain("Math.pow(", producer);
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as o from "./floating.js";
+                const samples = [NaN, Infinity, -Infinity, 0, -0, Number.MIN_VALUE, Number.MAX_VALUE, -1.5];
+                for (const x of samples) {
+                    assert.equal(o.Finite(x), Number.isFinite(x));
+                    assert.equal(o.FiniteF(x), Number.isFinite(Math.fround(x)));
+                    assert.equal(o.Infinite(x), Math.abs(x) === Infinity);
+                    assert.equal(o.InfiniteF(x), Math.abs(Math.fround(x)) === Infinity);
+                    assert.equal(o.Abs(x), Math.abs(x));
+                    for (const y of samples) {
+                        assert.equal(o.Min(x, y), Math.min(x, y));
+                        assert.equal(o.Max(x, y), Math.max(x, y));
                     }
-                    assert.equal(o.Calls(), samples.length);
-                    assert.equal(o.Scale(-0, 1024), -0);
-                    assert.equal(o.Scale(0.5, 1024), 2 ** 1023);
-                    assert.equal(o.Scale(2, -1075), Number.MIN_VALUE);
-                    """);
-            }
+                }
+                assert.equal(o.Calls(), samples.length);
+                assert.equal(o.Scale(-0, 1024), -0);
+                assert.equal(o.Scale(0.5, 1024), 2 ** 1023);
+                assert.equal(o.Scale(2, -1075), Number.MIN_VALUE);
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -258,20 +244,17 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static long Constant() => Unsafe.BitCast<double, long>(double.NaN);
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
-            foreach (var result in new[] { baseline, optimized })
-            {
-                var targets = result.Reachability.BoundReferences.Select(r => r.Binding.SelfHosted).ToArray();
-                Assert.Equal(2, targets.Length);
-                Assert.Equal("DoubleBits", Assert.Single(targets.Distinct())!.ExportName);
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import * as bits from "./bits.js";
-                    assert.equal(bits.Signed(-0), -(1n << 63n));
-                    assert.equal(bits.Unsigned(-0), 1n << 63n);
-                    assert.equal(bits.Constant(), -2251799813685248n);
-                    """);
-            }
+            var (result, _) = CompileVerified(path);
+            var targets = result.Reachability.BoundReferences.Select(r => r.Binding.SelfHosted).ToArray();
+            Assert.Equal(2, targets.Length);
+            Assert.Equal("DoubleBits", Assert.Single(targets.Distinct())!.ExportName);
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as bits from "./bits.js";
+                assert.equal(bits.Signed(-0), -(2 ** 63));
+                assert.equal(bits.Unsigned(-0), 2 ** 63);
+                assert.equal(bits.Constant(), -2251799813685248);
+                """);
 
             var other = Path.Combine(dir.FullName, "Different.dll");
             EmitAssembly(other, """
@@ -282,16 +265,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                         System.Runtime.CompilerServices.Unsafe.BitCast<double, int>(x);
                 }
                 """);
-            CompilationResult Unresolved(bool enabled)
-            {
-                using var set = AssemblySet.Open(other);
-                var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-                Assert.Empty(result.Files);
-                Assert.Empty(result.Reachability.BoundReferences);
-                Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("BitCast"));
-                return result;
-            }
-            Assert.Equal(Unresolved(false).Diagnostics.ToArray(), Unresolved(true).Diagnostics.ToArray());
+            using var set = AssemblySet.Open(other);
+            var unresolved = SharpJsCompiler.Compile(set);
+            Assert.Empty(unresolved.Files);
+            Assert.Empty(unresolved.Reachability.BoundReferences);
+            Assert.Contains(unresolved.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("BitCast"));
         }
         finally { dir.Delete(true); }
     }
@@ -320,26 +298,29 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static int Local(int i) { System.ReadOnlySpan<byte> data = "abc"u8; return data[i]; }
                 }
                 """);
-            foreach (var enabled in new[] { false, true })
-            {
-                using var set = AssemblySet.Open(app, [dir.FullName, AssemblySet.FrameworkDirectory]);
-                var result = SharpJsCompiler.Compile(set, sourceMap: true, whitelistOptimizations: enabled);
-                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-                Assert.All(result.MethodTranslations, m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
-                Assert.Contains(result.MethodTranslations, m => m.Assembly == "Read" && m.VisitedNodes.Contains("LdStrUtf8"));
-                Assert.Contains(result.MethodTranslations, m => m.Assembly == "Data" && m.VisitedNodes.Contains("LdsFlda"));
-                var script = Assert.Single(result.Files, f => f.RelativePath == "read.mjs").Content;
-                Assert.DoesNotContain("PrivateImplementationDetails", script);
-                // 只有仍在使用原始地址的 Data.Read 需要回收内存，Local 已经恢复为 UTF-8 字面量。
-                Assert.Equal(1, script.Split("MemoryMark(").Length - 1);
-                Assert.Equal(1, script.Split("MemoryRelease(").Length - 1);
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import { Local, Other } from "./read.mjs";
-                    assert.deepEqual([0, 1, 2].map(Local), [97, 98, 99]);
-                    assert.deepEqual([0, 1, 2].map(Other), [120, 121, 122]);
-                    """);
-            }
+            using var set = AssemblySet.Open(app, [dir.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set, sourceMap: true);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.All(result.MethodTranslations, m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
+            Assert.Contains(result.MethodTranslations, m => m.Assembly == "Read" && m.VisitedNodes.Contains("LdStrUtf8"));
+            Assert.Contains(result.MethodTranslations, m => m.Assembly == "Data" && m.VisitedNodes.Contains("LdsFlda"));
+            var entry = Parse(result, "read.mjs");
+            var data = Assert.Single(entry.Body.OfType<Acornima.Ast.ImportDeclaration>(),
+                import => import.Specifiers.OfType<Acornima.Ast.ImportSpecifier>().Any(i =>
+                    i.Imported is Acornima.Ast.Identifier { Name: "Data" }));
+            var script = Parse(result, data.Source.Value[2..]);
+            Assert.DoesNotContain(result.Files, file => file.Content.Contains("PrivateImplementationDetails", StringComparison.Ordinal));
+            // 只有仍在使用原始地址的 Data.Read 需要回收内存，Local 已经恢复为 UTF-8 字面量。
+            Assert.Empty(Calls(entry, "MemoryMark"));
+            Assert.Empty(Calls(entry, "MemoryRelease"));
+            Assert.Single(Calls(script, "MemoryMark"));
+            Assert.Single(Calls(script, "MemoryRelease"));
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Local, Other } from "./read.mjs";
+                assert.deepEqual([0, 1, 2].map(Local), [97, 98, 99]);
+                assert.deepEqual([0, 1, 2].map(Other), [120, 121, 122]);
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -364,34 +345,35 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static int LogWide(ulong n) => BitOperations.Log2(n);
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
+            var (result, _) = CompileVerified(path);
             var random = new Random(104729);
             var values = Enumerable.Range(0, 64).SelectMany(i => new[] { 1UL << i, (1UL << i) - 1 })
                 .Concat(Enumerable.Range(0, 128).Select(_ => unchecked((ulong)random.NextInt64(long.MinValue, long.MaxValue))))
                 .Append(ulong.MaxValue);
-            var rows = string.Join(",\n", values.Select(n =>
-                $"[{n}n,{uint.PopCount((uint)n)},{uint.LeadingZeroCount((uint)n)},{uint.Log2((uint)n)}," +
-                $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}]"));
-            foreach (var result in new[] { baseline, optimized })
+            // 每个输入先经过 JS number 的 binary64 舍入，计数仍由独立的 CLR 位运算核对。
+            var rows = string.Join(",\n", values.Select(value =>
             {
-                Assert.Contains(result.MethodTranslations, m => m.Assembly == "System.Private.CoreLib" &&
-                    m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
-                Assert.All(result.MethodTranslations.Where(m => m.Method.Contains("BitOperations::")),
-                    m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
-                Assert.DoesNotContain(result.Files, f => f.RelativePath == "bcl/X86Module.js");
-                var js = Assert.Single(result.Files, f => f.RelativePath == "counts.mjs").Content;
-                Assert.DoesNotContain("Unsupported32", js);
-                Assert.DoesNotContain("Unsupported64", js);
-                await Execute(dir, result, $$"""
-                    import assert from "node:assert/strict";
-                    import * as bits from "./counts.mjs";
-                    for (const [n, ...expected] of [{{rows}}]) {
-                      const lo = Number(BigInt.asUintN(32, n));
-                      assert.deepEqual([bits.Count(lo), bits.Leading(lo), bits.Log(lo),
-                          bits.CountWide(n), bits.LeadingWide(n), bits.LogWide(n)], expected, String(n));
-                    }
-                    """);
-            }
+                ulong n = ulong.CreateSaturating((double)value);
+                return $"[{value},{(uint)value},{uint.PopCount((uint)value)},{uint.LeadingZeroCount((uint)value)},{uint.Log2((uint)value)}," +
+                    $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}]";
+            }));
+            Assert.Contains(result.MethodTranslations, m => m.Assembly == "System.Private.CoreLib" &&
+                m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
+            Assert.All(result.MethodTranslations.Where(m => m.Method.Contains("BitOperations::")),
+                m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
+            Assert.Contains(result.Files, f => f.RelativePath == "bcl/NumericModule.js" && f.Content.Contains("PopulationCount"));
+            Assert.DoesNotContain(result.Files, f => f.RelativePath == "bcl/X86Module.js");
+            var js = Assert.Single(result.Files, f => f.RelativePath == "counts.mjs").Content;
+            Assert.DoesNotContain("Unsupported32", js);
+            Assert.DoesNotContain("Unsupported64", js);
+            await Execute(dir, result, $$"""
+                import assert from "node:assert/strict";
+                import * as bits from "./counts.mjs";
+                for (const [n, lo, ...expected] of [{{rows}}]) {
+                  assert.deepEqual([bits.Count(lo), bits.Leading(lo), bits.Log(lo),
+                      bits.CountWide(n), bits.LeadingWide(n), bits.LogWide(n)], expected, String(n));
+                }
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -419,21 +401,18 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     public static uint Calls() => count;
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
-            foreach (var result in new[] { baseline, optimized })
-            {
-                Assert.Contains(result.Files, f => f.RelativePath == "bcl/X86Module.js");
-                await Execute(dir, result, """
-                    import assert from "node:assert/strict";
-                    import * as cpu from "./hardware.mjs";
-                    assert.equal(cpu.Available(), false);
-                    for (const invoke of [cpu.Count, cpu.CountWide, cpu.Leading, cpu.LeadingWide]) {
-                      const before = cpu.Calls();
-                      assert.throws(invoke, error => error.$type === "System.PlatformNotSupportedException");
-                      assert.equal(cpu.Calls(), before + 1);
-                    }
-                    """);
-            }
+            var (result, _) = CompileVerified(path);
+            Assert.Contains(result.Files, f => f.RelativePath == "bcl/X86Module.js");
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as cpu from "./hardware.mjs";
+                assert.equal(cpu.Available(), false);
+                for (const invoke of [cpu.Count, cpu.CountWide, cpu.Leading, cpu.LeadingWide]) {
+                  const before = cpu.Calls();
+                  assert.throws(invoke, error => error.name === "System.PlatformNotSupportedException");
+                  assert.equal(cpu.Calls(), before + 1);
+                }
+                """);
         }
         finally { dir.Delete(true); }
     }
@@ -451,14 +430,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             [SharpJs.Web.Chunk("hardware.mjs")]
             public static class Hardware { public static int Run() { {{body}} } }
             """;
-        CompilationResult Run(bool enabled) =>
-            CompileApplication(code, set => SharpJsCompiler.Compile(set, whitelistOptimizations: enabled));
-        var baseline = Run(false);
-        var optimized = Run(true);
-        Assert.Empty(baseline.Files);
-        Assert.Empty(optimized.Files);
-        Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
-        Assert.Contains(baseline.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains(target) &&
+        var result = Compile(code);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains(target) &&
             d.Message.Contains(offset + " 是需要 VM 替换的递归内建占位体"));
     }
 
@@ -472,14 +446,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 public static float Bits(int x) => System.Runtime.CompilerServices.Unsafe.As<int, float>(ref x);
             }
             """;
-        CompilationResult Run(bool enabled) =>
-            CompileApplication(code, set => SharpJsCompiler.Compile(set, whitelistOptimizations: enabled));
-        var baseline = Run(false);
-        var optimized = Run(true);
-        Assert.Empty(baseline.Files);
-        Assert.Empty(optimized.Files);
-        Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
-        Assert.Contains(baseline.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As") &&
+        var result = Compile(code);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As") &&
             d.Message.Contains("异常占位体"));
     }
 
@@ -564,7 +533,8 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 assert.equal(o.Shared(), true);
                 assert.equal(o.Separate(), false);
                 assert.equal(o.Box(46), 47);
-                assert.equal(o.WideBox(9007199254740993n), 9007199254740994n);
+                assert.equal(o.WideBox(42), 43);
+                assert.equal(o.WideBox(9007199254740993), 2 ** 53);
                 """);
         }
         finally { dir.Delete(recursive: true); }
@@ -581,17 +551,10 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 [SharpJs.Web.Chunk("minimal.mjs")]
                 public static class Minimal { public static int Max(int x,int y) => System.Math.Max(x,y); }
                 """);
-            CompilationResult Translate(bool enabled)
-            {
-                using var set = AssemblySet.Open(path);
-                return SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-            }
-            var baseline = Translate(false);
-            var optimized = Translate(true);
-            Assert.Empty(baseline.Files);
-            Assert.Empty(optimized.Files);
-            Assert.Contains(baseline.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("System.Math::Max"));
-            Assert.Equal(baseline.Diagnostics.ToArray(), optimized.Diagnostics.ToArray());
+            using var set = AssemblySet.Open(path);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.Empty(result.Files);
+            Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("System.Math::Max"));
         }
         finally { dir.Delete(recursive: true); }
     }
@@ -629,24 +592,21 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     }
                 }
                 """);
-            var (baseline, optimized, tree) = ComparePipelines(path);
-            Assert.Contains(tree, s => s.Contains("System.Collections.Generic.List<int32>"));
-            Assert.Contains(optimized.MethodTranslations, m => m.CompletedStages.Contains("WhitelistOptimization"));
-            foreach (var result in new[] { baseline, optimized })
-            {
-                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
-                Assert.Contains(new ModuleDependency("groups.mjs", "bcl/EnumerableModule.js"), result.ModuleDependencies);
-                Assert.Contains(new ModuleDependency("groups.mjs", "bcl/ListT1Module.js"), result.ModuleDependencies);
-                await Execute(directory, result, """
-                    import assert from "node:assert/strict";
-                    import * as g from "./groups.mjs";
-                    assert.equal(g.Max(-4, 8), 8);
-                    assert.equal(g.Pointer(9, -3), 9);
-                    assert.equal(g.Indirect(-7), -7);
-                    assert.equal(g.Collect(4), 444);
-                    assert.equal(g.Collect(-2), -220);
-                    """);
-            }
+            var (result, tree) = CompileVerified(path);
+            Assert.Contains(tree, s => s.Contains("System.Collections.Generic.List<System.Int32>"));
+            Assert.Contains(result.MethodTranslations, m => m.CompletedStages.Contains("WhitelistOptimization"));
+            Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
+            Assert.Contains(new ModuleDependency("groups.mjs", "bcl/EnumerableModule.js"), result.ModuleDependencies);
+            Assert.Contains(new ModuleDependency("groups.mjs", "bcl/ListT1Module.js"), result.ModuleDependencies);
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import * as g from "./groups.mjs";
+                assert.equal(g.Max(-4, 8), 8);
+                assert.equal(g.Pointer(9, -3), 9);
+                assert.equal(g.Indirect(-7), -7);
+                assert.equal(g.Collect(4), 444);
+                assert.equal(g.Collect(-2), -220);
+                """);
         }
         finally { directory.Delete(true); }
     }
@@ -723,31 +683,28 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     }
                 }
                 """);
-            var (baseline, optimized, tree) = ComparePipelines(path);
+            var (result, tree) = CompileVerified(path);
             Assert.Contains(tree, s => s.Contains(nameof(IrHostCallTarget)));
             Assert.Contains(tree, s => s.Contains(nameof(IrInlineCallTarget)));
             Assert.Contains(tree, s => s.Contains(nameof(RuntimeOp.ObjectString)));
             Assert.Contains(tree, s => s.Contains(nameof(RuntimeOp.TaskFromResult)));
-            foreach (var result in new[] { baseline, optimized })
-            {
-                Assert.Contains(result.MethodTranslations, t =>
-                    t.Assembly == "System.Private.CoreLib" && t.Method == "System.Double::bool IsFinite(float64)");
-                Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
-                await Execute(directory, result, """
-                    import assert from "node:assert/strict";
-                    import * as t from "./targets.mjs";
-                    assert.equal(t.Swap(3), 43);
-                    assert.equal(t.Root(16), 4);
-                    assert.equal(t.Power(-3), -27);
-                    assert.equal(t.Finite(-0), true);
-                    assert.equal(t.Finite(Infinity), false);
-                    assert.equal(t.Format(65), "A");
-                    assert.equal(await t.Complete(true), true);
-                    assert.equal(await t.Complete(false), false);
-                    assert.equal(t.Join(null), "x,y");
-                    assert.equal(t.Join("/"), "x/y");
-                    """);
-            }
+            Assert.DoesNotContain(result.MethodTranslations, t =>
+                t.Assembly == "System.Private.CoreLib" && t.Method == "System.Double::bool IsFinite(float64)");
+            Assert.False(result.GeneratedModules.Contains("bcl/MathModule.js"));
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import * as t from "./targets.mjs";
+                assert.equal(t.Swap(3), 43);
+                assert.equal(t.Root(16), 4);
+                assert.equal(t.Power(-3), -27);
+                assert.equal(t.Finite(-0), true);
+                assert.equal(t.Finite(Infinity), false);
+                assert.equal(t.Format(65), "A");
+                assert.equal(await t.Complete(true), true);
+                assert.equal(await t.Complete(false), false);
+                assert.equal(t.Join(null), "x,y");
+                assert.equal(t.Join("/"), "x/y");
+                """);
         }
         finally { directory.Delete(true); }
     }
@@ -812,41 +769,38 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     }
                 }
                 """);
-            var (baseline, optimized, _) = ComparePipelines(path);
-            foreach (var result in new[] { baseline, optimized })
-            {
-                var module = Assert.Single(result.Files, f => f.RelativePath == "output.mjs").Content;
-                Assert.Contains("console.log(`${a}bbbb`);", module);
-                Assert.Contains("console.log(\"%d\", n);", module);
-                Assert.Contains("console.time(\"work\");", module);
-                Assert.Contains("console.count();", module);
-                await Execute(directory, result, """
-                    import assert from "node:assert/strict";
-                    import * as output from "./output.mjs";
-                    const calls = [];
-                    const original = globalThis.console;
-                    const lookalike = { $type: "System.Int32", get value() { throw new Error("unexpected unbox"); } };
-                    try {
-                      globalThis.console = new Proxy({}, { get: (_, key) => (...args) => calls.push([key, ...args]) });
-                      output.Write(42);
-                      output.Native(7);
-                      assert.equal(output.Shared(lookalike), 43);
-                    } finally { globalThis.console = original; }
-                    assert.equal(output.Return(-2, null), "`${-2}\r\n\\");
-                    assert.equal(output.Format(7), "007");
-                    assert.deepEqual(calls, [
-                      ["log", "42bbbb"], ["assert", true, 7], ["assert", false, "%d", 7], ["clear"],
-                      ["count"], ["countReset", "work"], ["debug", 7], ["debug", "%d", 7], ["dir", 7],
-                      ["error", 7], ["error", "%d", 7], ["group", 7], ["groupCollapsed", 7], ["groupEnd"],
-                      ["info", 7], ["info", "%d", 7], ["log", 7], ["log", "%d", 7], ["table", 7],
-                      ["time", "work"], ["timeEnd", "work"], ["timeLog"], ["timeLog", "work", 7],
-                      ["trace", 7], ["warn", 7], ["warn", "%d", 7], ["clear"], ["log", "hello"],
-                      ["log", 7, 8, true], ["log", "a", "b"],
-                      ["log", 42, true, "中", lookalike], ["log", 42, true, "中", lookalike], ["dir", "中"]
-                    ]);
-                    assert.equal(calls.at(-2)[4], lookalike);
-                    """);
-            }
+            var (result, _) = CompileVerified(path);
+            var module = Assert.Single(result.Files, f => f.RelativePath == "output.mjs").Content;
+            Assert.Contains("console.log(`${a}bbbb`);", module);
+            Assert.Contains("console.log(\"%d\", n);", module);
+            Assert.Contains("console.time(\"work\");", module);
+            Assert.Contains("console.count();", module);
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import * as output from "./output.mjs";
+                const calls = [];
+                const original = globalThis.console;
+                const lookalike = { $type: "System.Int32", get value() { throw new Error("unexpected unbox"); } };
+                try {
+                  globalThis.console = new Proxy({}, { get: (_, key) => (...args) => calls.push([key, ...args]) });
+                  output.Write(42);
+                  output.Native(7);
+                  assert.equal(output.Shared(lookalike), 43);
+                } finally { globalThis.console = original; }
+                assert.equal(output.Return(-2, null), "`${-2}\r\n\\");
+                assert.equal(output.Format(7), "007");
+                assert.deepEqual(calls, [
+                  ["log", "42bbbb"], ["assert", true, 7], ["assert", false, "%d", 7], ["clear"],
+                  ["count"], ["countReset", "work"], ["debug", 7], ["debug", "%d", 7], ["dir", 7],
+                  ["error", 7], ["error", "%d", 7], ["group", 7], ["groupCollapsed", 7], ["groupEnd"],
+                  ["info", 7], ["info", "%d", 7], ["log", 7], ["log", "%d", 7], ["table", 7],
+                  ["time", "work"], ["timeEnd", "work"], ["timeLog"], ["timeLog", "work", 7],
+                  ["trace", 7], ["warn", 7], ["warn", "%d", 7], ["clear"], ["log", "hello"],
+                  ["log", 7, 8, true], ["log", "a", "b"],
+                  ["log", 42, true, "中", lookalike], ["log", 42, true, "中", lookalike], ["dir", "中"]
+                ]);
+                assert.equal(calls.at(-2)[4], lookalike);
+                """);
         }
         finally { directory.Delete(true); }
     }
@@ -922,9 +876,9 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             await Execute(directory, result, """
                 import assert from "node:assert/strict";
                 import * as operations from "./timespan.mjs";
-                assert.equal(operations.Construct(-42n), -42n);
-                assert.equal(operations.ZeroTicks(), 0n);
-                assert.equal(operations.MaxTicks(), 9223372036854775807n);
+                assert.equal(operations.Construct(-42), -42);
+                assert.equal(operations.ZeroTicks(), 0);
+                assert.equal(operations.MaxTicks(), 2 ** 63);
                 """);
         }
         finally { directory.Delete(recursive: true); }

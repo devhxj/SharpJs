@@ -3,15 +3,24 @@ using System.Text;
 
 namespace Differential;
 
+/// <summary>One observation whose wide integers cannot preserve the CLR result in binary64.</summary>
+public sealed record NumberExpectation(string CoreClr, string JavaScript, string Reason);
+
 /// <summary>One observation of a case: a static field read, or a call to an exported static method with literal arguments.</summary>
 public sealed record Step(string Module, string Member, IReadOnlyList<string> Arguments, bool IsField, string? ScenarioId = null, string? ScenarioIntent = null)
 {
     public int? Take { get; init; }
     public bool ObserveOutput { get; init; }
+    public NumberExpectation? Number { get; init; }
     public string Display => IsField ? $"{Module}.{Member}" :
         (Take is int count ? $"take {count} " : "") + $"{Module}.{Member}({string.Join(", ", Arguments)})";
 
     internal string Prefix(int sequence) => $"{sequence}\t{Display} => ";
+
+    /// <summary>Validate both legs verbatim, including the original call and observation order.</summary>
+    internal bool Matches(int sequence, string core, string js) => Number is { } expected
+        ? core == Prefix(sequence) + expected.CoreClr && js == Prefix(sequence) + expected.JavaScript
+        : core == js;
 }
 
 /// <summary>
@@ -37,6 +46,7 @@ public sealed class CaseFile
         var file = new CaseFile(Path.GetFullPath(directory));
         var module = string.Empty;
         (string Id, string Intent)? pendingScenario = null;
+        NumberExpectation? number = null;
         var lineNumber = 0;
         FormatException Error(string message) => new($"{file.Name}/case.txt:{lineNumber}: {message}");
         foreach (var raw in File.ReadLines(Path.Combine(directory, "case.txt")))
@@ -47,6 +57,17 @@ public sealed class CaseFile
             if (line[0] == '#')
             {
                 var comment = line[1..].TrimStart();
+                if (comment.StartsWith("@number", StringComparison.Ordinal))
+                {
+                    if (pendingScenario == null || number != null)
+                        throw Error("expected one @number after its @scenario");
+                    var values = comment["@number".Length..].Split('|', 3, StringSplitOptions.TrimEntries);
+                    if (!comment.StartsWith("@number ", StringComparison.Ordinal) || values.Length != 3 ||
+                        values.Any(string.IsNullOrWhiteSpace) || values[0] == values[1])
+                        throw Error("expected @number <CoreCLR> | <JavaScript> | <reason> with distinct values");
+                    number = new(values[0], values[1], values[2]);
+                    continue;
+                }
                 if (!comment.StartsWith("@scenario", StringComparison.Ordinal)) continue;
                 if (pendingScenario is { } previous) throw Error($"scenario '{previous.Id}' has no observation");
                 var prefix = "@scenario".Length;
@@ -89,8 +110,9 @@ public sealed class CaseFile
             if (open >= 0 && (isField || !target.EndsWith(')'))) throw Error("invalid argument list");
             var args = open < 0 ? [] : SplitArguments(target[(open + 1)..^1]);
             file.Steps.Add(new Step(module, member, args, isField, pendingScenario?.Id, pendingScenario?.Intent)
-                { Take = take, ObserveOutput = line[..separator] == "stdout" });
+                { Take = take, ObserveOutput = line[..separator] == "stdout", Number = number });
             pendingScenario = null;
+            number = null;
         }
         if (pendingScenario is not null) throw new FormatException($"{file.Name}/case.txt: scenario '{pendingScenario.Value.Id}' has no observation.");
         if (file.Steps.Count == 0) throw new FormatException($"{file.Name}/case.txt has no call or field steps.");

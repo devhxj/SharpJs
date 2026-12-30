@@ -97,7 +97,7 @@ internal sealed partial class SignatureTemplate
         if (fullSignature.StartsWith("generic<", StringComparison.Ordinal))
         {
             var close = fullSignature.IndexOf('>', "generic<".Length);
-            if (close < 0 || close + 1 >= fullSignature.Length || fullSignature[close + 1] != ' ')
+            if (close < 0 || fullSignature[close + 1] != ' ')
                 return false;
             if (!int.TryParse(fullSignature.Substring("generic<".Length, close - "generic<".Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out genericArity))
                 return false;
@@ -115,7 +115,7 @@ internal sealed partial class SignatureTemplate
         if (sep < 0) return false;
 
         var openParen = fullSignature.IndexOf('(', sep + 2);
-        if (openParen < 0 || openParen >= fullSignature.Length - 1) return false;
+        if (openParen < 0) return false;
 
         var methodName = fullSignature.Substring(sep + 2, openParen - sep - 2).Trim();
         var paramsText = fullSignature.Substring(openParen + 1, fullSignature.Length - openParen - 2);
@@ -153,13 +153,10 @@ internal sealed partial class SignatureTemplate
     }
 
     public bool TryMatch(SignatureTemplate candidate, out int concreteMatches, out int boundVarCount)
-        => TryMatch(candidate, BucketKey, out concreteMatches, out boundVarCount);
-
-    private bool TryMatch(SignatureTemplate candidate, SignatureBucketKey expected, out int concreteMatches, out int boundVarCount)
     {
         concreteMatches = 0;
         boundVarCount = 0;
-        if (expected != candidate.BucketKey)
+        if (BucketKey != candidate.BucketKey)
             return false;
 
         var bindings = new Dictionary<string, TypeNode>(StringComparer.Ordinal);
@@ -264,7 +261,6 @@ internal sealed partial class SignatureTemplate
     {
         types = default;
         var parts = SplitTopLevelArgs(text);
-        if (parts.Count == 0) return false;
         var builder = ImmutableArray.CreateBuilder<TypeNode>(parts.Count);
         foreach (var part in parts)
         {
@@ -291,8 +287,8 @@ internal sealed partial class SignatureTemplate
                 start = i + 1;
             }
         }
-        if (start < text.Length)
-            result.Add(text.Substring(start).Trim());
+        // 保留末尾空项交给类型解析器拒绝，避免把 F(T,) 当成 F(T) 命中其它重载。
+        result.Add(text.Substring(start).Trim());
         return result;
     }
 }

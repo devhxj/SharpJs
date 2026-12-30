@@ -77,7 +77,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
                 public static async Task<int> Pause(int x) { await Task.Yield(); return x + 1; }
             }
             """);
-        using var set = AssemblySet.Open(dll, [directory, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(dll, [directory, TestRuntime.Directory]);
         var result = ProducerFixture.Compile(set, new BindingTable([
             new BindingEntry("System.Runtime.CompilerServices.YieldAwaitable System.Threading.Tasks.Task::Yield()",
                 "", "Observable custom suspension", Kind: BindingKind.Inline, InlineTemplate: "globalThis.customYield()")]));

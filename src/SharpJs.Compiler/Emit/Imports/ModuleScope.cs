@@ -3,6 +3,7 @@ using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using static SharpJs.Compiler.Ir.MethodStructurer;
@@ -15,8 +16,14 @@ public static partial class JsEmitter
     private sealed class EmissionRequirements
     {
         public HashSet<SelfHostedBinding> Requested { get; } = [];
+        public Dictionary<string, StructProjection.Layout> Structures { get; } = new(StringComparer.Ordinal);
+        public HashSet<TypeInfo> InboundVectors { get; } = [];
+        public IReadOnlyDictionary<string, TypeInfo> TypeTests { get; set; } = new Dictionary<string, TypeInfo>();
+        public Dictionary<TypeInfo, System.Collections.Immutable.ImmutableArray<string>> VectorTags { get; } = [];
         // 多条声明可以共享同一个方法。保留真正降到 ESTree 的行，避免被内联的调用冒用其他重载的证据。
         public HashSet<BindingEntry> EmittedBindings { get; } = new(ReferenceEqualityComparer.Instance);
+        public IReadOnlyDictionary<string, List<string>> PrimitiveInterfaces { get; set; } =
+            new Dictionary<string, List<string>>();
         public bool OpensIterators { get; set; }
         public HashSet<IrMethod> ManagedIterators { get; } = new(ReferenceEqualityComparer.Instance);
     }
@@ -28,39 +35,59 @@ public static partial class JsEmitter
         bool hasFilters, StructuredMethodPipeline frontend, EmissionRequirements requirements)
     {
         public HashSet<string> ReferencedTypes { get; } = new(StringComparer.Ordinal);
+        public IReadOnlyDictionary<IrMethod, LocalFunctions.Candidate> LocalCandidates { get; set; } =
+            System.Collections.Immutable.ImmutableDictionary<IrMethod, LocalFunctions.Candidate>.Empty;
         public Ir.ILAst.LocalFunctions? NestedFunctions { get; set; }
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
         public StructuredMethodPipeline Frontend => frontend;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
+        public IReadOnlySet<string> Declarations => _imports.DeclaredNames;
         public HashSet<string> LocalReferences => _imports.LocalReferences;
         public bool HasImports => _imports.HasImports;
+        public IEnumerable<string> ModuleDependencies => _imports.Dependencies;
         public bool UsesManagedCursor(IrMethod method) => requirements.ManagedIterators.Contains(method);
         public bool Reserved(string name) => _imports.Reserved(name);
+        public bool CapturesType(string key, string name) => _imports.CapturesType(key, name);
         public void Reserve(string name) => _imports.Reserve(name);
 
-        /// <summary>按最终模块分配合成声明名，避开用户导出、导入别名、类型和局部绑定。</summary>
-        private string ReserveDeclaration(string stem)
+        private ModuleImports.MethodScope EnterMethod(IrMethod ir) =>
+            new(_imports, ir, LocalCandidates.GetValueOrDefault(ir)?.Owner);
+
+        private void UseType(string key)
         {
-            var name = stem;
-            for (int suffix = 1; Reserved(name) || ReferencedTypes.Contains(name); suffix++)
-                name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            Reserve(name);
-            return name;
+            ReferencedTypes.Add(key);
+            _imports.UseType(key);
         }
+
+        /// <summary>按最终模块分配合成声明名，避开用户导出、导入别名、类型和局部绑定。</summary>
+        public string ReserveDeclaration(string stem) => _imports.ReserveDeclaration(stem);
         public void CollectRequiredExports(Dictionary<string, SortedSet<string>> required) => _imports.CollectRequiredExports(required);
+        public void Evaluate(string path) => _imports.Evaluate(path);
         public string ModuleMember(string? path, string name) => _imports.ModuleMember(path, name);
+        public string ImportedName(string source, string name) => _imports.ImportedName(source, name);
+        public string TypeName(string symbol) => catalog.TypeOwners.TryGetValue(symbol, out var target)
+            ? ModuleMember(target.Module, target.Name) : symbol;
+
+        public void BindImports()
+        {
+            foreach (var symbol in ReferencedTypes)
+                if (catalog.TypeOwners.TryGetValue(symbol, out var target) && target.Module != fromModulePath)
+                    _imports.AddType(target.Module, target.Name);
+
+            _imports.BindImports(catalog.TypeOwners);
+        }
 
         private void UseSelfHosted(SelfHostedBinding source)
         {
-            _imports.AddPeer(source.ModulePath, source.ExportName);
+            _imports.AddPeer(source.ModulePath, catalog.LocalName(source));
             requirements.Requested.Add(source);
         }
 
         public string BindingMember(BindingEntry entry)
         {
             requirements.EmittedBindings.Add(entry);
-            return ModuleMember(entry.SelfHosted!.ModulePath, entry.SelfHosted.ExportName);
+            return ModuleMember(entry.SelfHosted!.ModulePath, catalog.LocalName(entry.SelfHosted));
         }
 
         public void Include(ModuleScope type)
@@ -75,7 +102,7 @@ public static partial class JsEmitter
         {
             var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
             if (plan.Factory is { } factory) UseSelfHosted(factory.SelfHosted!);
-            if (plan.Layout is { } layout) ReferencedTypes.Add(layout.ClassName);
+            if (plan.Layout is { } layout) UseType(layout.ClassKey);
             if (plan.Operation is { } operation) UseHelper(operation);
             foreach (var argument in plan.Arguments)
                 if (argument.Type is { } input) CollectDefault(input);
@@ -88,7 +115,7 @@ public static partial class JsEmitter
         {
             var plan = DefaultValuePlan.Resolve(set, formatter, bindings, type);
             if (plan.Factory is { } factory) return Helper(BindingMember(factory), plan.Arguments.Select(Argument).ToArray());
-            if (plan.Layout is { } layout) return NewExpressionOf(layout.ClassName);
+            if (plan.Layout is { } layout) return NewExpressionOf(TypeName(layout.ClassKey));
             if (plan.Operation is not { } operation) return DefaultValue(spec);
             return RuntimeCall(operation, plan.Arguments.Select(Argument).ToArray());
 
@@ -97,20 +124,11 @@ public static partial class JsEmitter
                 : Initializer(input);
         }
 
-        // 内部类名在编译单元内唯一，跨文件时按最终归属合并导入。
         public bool WriteImports(ModuleDocument.Builder output)
         {
-            var any = false;
-            foreach (var group in ReferencedTypes.Where(catalog.TypeOwners.ContainsKey)
-                .GroupBy(name => catalog.TypeOwners[name]).OrderBy(g => g.Key, StringComparer.Ordinal))
-            {
-                if (group.Key == fromModulePath) continue;
-                WriteImport(output, JsNaming.RelativeSpecifier(fromModulePath, group.Key), group.Order(StringComparer.Ordinal));
-                any = true;
-            }
             foreach (var (specifier, names) in _imports.Declarations())
                 WriteImport(output, specifier, names);
-            return any || HasImports;
+            return HasImports;
         }
 
         public void UseHelper(RuntimeOp operation)
@@ -129,11 +147,23 @@ public static partial class JsEmitter
         private string OperationMember(RuntimeOp operation)
         {
             var target = Resolve(operation);
-            return ModuleMember(target.ModulePath, target.ExportName);
+            return ModuleMember(target.ModulePath, catalog.LocalName(target));
         }
 
         /// <summary>在运行时调用边界按协议收集可变数量的操作数，保留 CIL 的求值顺序。</summary>
         /// <remarks>维度和元组字段在 ILAst 中仍是独立操作数。显式构造与隐式默认值共用相同的封装。</remarks>
+        internal Expression? PrimitiveSources(string typeName) =>
+            requirements.PrimitiveInterfaces.TryGetValue(typeName, out var sources)
+                ? new ArrayExpression(NodeList.From<Expression?>(sources.Select(name => (Expression?)Literal(name)).ToArray()))
+                : null;
+
+        internal Expression TestType(RuntimeOp operation, Expression value, string type, bool? unbox = null)
+        {
+            Expression[] args = unbox.HasValue ? [value, Literal(type), ExprBoolean(unbox.Value)] : [value, Literal(type)];
+            if (PrimitiveSources(type) is { } sources) args = [.. args, sources];
+            return RuntimeCall(operation, args);
+        }
+
         public CallExpression RuntimeCall(RuntimeOp operation, params Expression[] arguments)
         {
             var name = OperationMember(operation);
@@ -159,6 +189,4 @@ public static partial class JsEmitter
         output.Add(declaration);
     }
 
-    private static void WriteImport(ModuleDocument.Builder output, string specifier, IEnumerable<string> names) =>
-        WriteImport(output, specifier, names.Select(static name => new ImportSpecifier(new Identifier(name))));
 }

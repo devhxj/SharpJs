@@ -13,7 +13,7 @@ internal static partial class SpanModule
         var text = JsRuntime.GetBoolean(s, "$str");
         for (var i = 0; i < length; i++)
         {
-            var value = text ? JsRuntime.CharCodeAt(source, start + i) : JsRuntime.GetIndex(source, start + i);
+            var value = ArrayModule.ReadElement(source, start + i, text);
             if (EqualityComparerT1Module.MatchesElement(value, item, tag, comparer, equals)) return true;
         }
         return false;

@@ -53,7 +53,7 @@ public sealed class SelfHostedBindingTests
             ], modulePath: "user.js");
         });
 
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -108,7 +108,7 @@ public sealed class SelfHostedBindingTests
             ], modulePath: "user.js");
         });
 
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -241,7 +241,7 @@ public sealed class SelfHostedBindingTests
     [Fact]
     public void DecimalBindingsMatchFrameworkSignaturesAndGeneratedExports()
     {
-        using var set = AssemblySet.Open(Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll"));
+        using var set = AssemblySet.Open(Path.Combine(TestRuntime.Directory, "System.Private.CoreLib.dll"));
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
@@ -249,8 +249,20 @@ public sealed class SelfHostedBindingTests
         Assert.Empty(diagnostics);
         var scaffold = Assert.Single(files, f => f.RelativePath == "module/DecimalModule.cs").Content;
         var entries = bindings.Entries.Where(e => e.SelfHosted?.SourceName.Contains(".DecimalModule.", StringComparison.Ordinal) == true).ToArray();
-        Assert.Equal(30, entries.Length);
+        // 同一实现可承载多个 CLR 签名。逐条对照生产者声明，新增绑定时无需维护独立的总数。
+        var signatures = typeof(SharpJs.BCL.DecimalModule)
+            .GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+            .SelectMany(m => m.GetCustomAttributes<SharpJs.BCL.Contracts.JazorAttribute>())
+            .Where(a => a.Op == SharpJs.BCL.Contracts.Op.Import && a.Member != null)
+            .Select(a => a.Member!).Order(StringComparer.Ordinal);
+        Assert.Equal(signatures, entries.Select(e => e.FullSignature).Order(StringComparer.Ordinal));
+        Assert.Single(entries, e => e.FullSignature == "System.Decimal System.Decimal::Round(System.Decimal, int32, System.MidpointRounding)");
+        var remainder = Assert.Single(entries, e => e.FullSignature == "System.Decimal System.Decimal::Remainder(System.Decimal, System.Decimal)");
+        Assert.Equal(remainder.SelfHosted, Assert.Single(entries,
+            e => e.FullSignature == "System.Decimal System.Decimal::op_Modulus(System.Decimal, System.Decimal)").SelfHosted);
         Assert.Single(entries, e => e.FullSignature == "instance int32 System.Decimal::GetHashCode()");
+        Assert.Single(entries, e => e.FullSignature == "int32[] System.Decimal::GetBits(System.Decimal)");
+        Assert.Single(entries, e => e.FullSignature == "bool System.Decimal::IsNegative(System.Decimal)");
         foreach (var entry in entries)
         {
             var name = JsNaming.HashName(entry.FullSignature);
@@ -266,8 +278,8 @@ public sealed class SelfHostedBindingTests
     public void ManifestAndBindingTableAgreeOnEmptyStringReadOnly()
     {
         const string signature = "ldsfld string System.String::Empty";
-        var coreLib = Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll");
-        using var set = AssemblySet.Open(coreLib, [AssemblySet.FrameworkDirectory]);
+        var coreLib = Path.Combine(TestRuntime.Directory, "System.Private.CoreLib.dll");
+        using var set = AssemblySet.Open(coreLib, [TestRuntime.Directory]);
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var scaffold = BindingManifestGenerator.Generate(set, ["System.String"], formatter, BindingTable.Default, diagnostics);
@@ -287,10 +299,10 @@ public sealed class SelfHostedBindingTests
     }
 
     [Fact]
-    public void BindingManifestGenerator_EmitsHashNamedManifestAndDiscardScaffold()
+    public void BindingManifestGenerator_EmitsHashNamedManifestAndBoundScaffold()
     {
-        var coreLib = Path.Combine(AssemblySet.FrameworkDirectory, "System.Private.CoreLib.dll");
-        using var set = AssemblySet.Open(coreLib, [AssemblySet.FrameworkDirectory]);
+        var coreLib = Path.Combine(TestRuntime.Directory, "System.Private.CoreLib.dll");
+        using var set = AssemblySet.Open(coreLib, [TestRuntime.Directory]);
         var formatter = new TypeNameFormatter(set);
         var diagnostics = new List<Diagnostic>();
         var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
@@ -310,9 +322,9 @@ public sealed class SelfHostedBindingTests
         Assert.Contains($"| `{JsNaming.HashName("int32 System.Math::Max(int32, int32)")}` | `Optimize` | `int32 System.Math::Max(int32, int32)` | `MathOps.MinMax`", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Sqrt(float64)")}` | `Alias` | `float64 System.Math::Sqrt(float64)` |", mathMd, StringComparison.Ordinal);
         Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acos(float64)")}` | `Alias` | `float64 System.Math::Acos(float64)` |", mathMd, StringComparison.Ordinal);
-        Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acosh(float64)")}` | `Discard` | `float64 System.Math::Acosh(float64)` |", mathMd, StringComparison.Ordinal);
+        Assert.Contains($"| `{JsNaming.HashName("float64 System.Math::Acosh(float64)")}` | `Alias` | `float64 System.Math::Acosh(float64)` | `language:bcl/Hyperbolic.cs`", mathMd, StringComparison.Ordinal);
         Assert.Contains($"// [Optimize] {JsNaming.HashName("int32 System.Math::Max(int32, int32)")} int32 System.Math::Max(int32, int32)", mathCs, StringComparison.Ordinal);
-        Assert.Contains($"[Jazor(Op.Discard, \"float64 System.Math::Acosh(float64)\", TargetAssembly = \"System.Private.CoreLib\")]\n    public static extern double {JsNaming.HashName("float64 System.Math::Acosh(float64)")}(", mathCs, StringComparison.Ordinal);
+        Assert.Contains($"// [Alias] {JsNaming.HashName("float64 System.Math::Acosh(float64)")} float64 System.Math::Acosh(float64)", mathCs, StringComparison.Ordinal);
 
         Assert.Contains("internal static class ListT1Module<T>", listCs, StringComparison.Ordinal);
         Assert.Contains("instance void System.Collections.Generic.List<T>::Add(T)", listMd, StringComparison.Ordinal);
@@ -352,6 +364,9 @@ public sealed class SelfHostedBindingTests
         Assert.Equal("Box_New", boxCtor.RuntimeExport);
         Assert.True(table.IsRuntimeInterceptedType("Custom.Box<int32>"));
         Assert.True(table.IsRuntimeInterceptedType("Custom.Box`1"));
+        Assert.False(table.IsRuntimeInterceptedType("Custom.Box"));
+        Assert.False(table.IsRuntimeInterceptedType("Custom.Box<int32, int32>"));
+        Assert.False(table.IsRuntimeInterceptedType("Custom.Box`2"));
 
         // Exact closed specialization wins over open template; mismatched argument types do NOT match.
         Assert.True(table.TryGet("instance void Custom.Box<string>::Set(string)", out var strSet));
@@ -379,11 +394,11 @@ public sealed class SelfHostedBindingTests
         var coreTable = BindingTable.Default.Merge(coreEntries);
         Assert.True(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(System.Collections.Generic.IEqualityComparer<string>)", out var dictCmp));
         Assert.Equal("WithComparer", dictCmp.RuntimeExport);
-        Assert.Equal(ImportArguments.SequenceType | ImportArguments.ComparerSlots, dictCmp.ExtraArguments);
+        Assert.Equal(new ImportArguments(ImportPayload.Sequence, Comparer: ComparerUse.Slots), dictCmp.ExtraArguments);
         Assert.Equal(new ComparisonArgument(0, 0), dictCmp.Comparison);
         Assert.True(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(int32)", out var capacity));
         Assert.Equal("WithCapacity", capacity.RuntimeExport);
-        Assert.Equal(ImportArguments.SequenceType, capacity.ExtraArguments);
+        Assert.Equal(new ImportArguments(ImportPayload.Sequence), capacity.ExtraArguments);
         Assert.False(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(int64)", out _));
         Assert.False(coreTable.TryGet("instance void System.Collections.Generic.Dictionary<string, int32>::.ctor(System.Collections.Generic.IEqualityComparer<int32>)", out _));
 
@@ -398,7 +413,8 @@ public sealed class SelfHostedBindingTests
         using var fixture = new MetadataFixture();
         var appPath = fixture.WriteAssembly("SortedSetUser", b =>
         {
-            var colAsm = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("System.Collections"), new Version(11, 0, 0, 0), default, default, 0, default);
+            var colAsm = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("System.Collections"), new Version(11, 0, 0, 0), default,
+                b.Metadata.GetOrAddBlob(WhiteList.FrameworkAssemblies["System.Collections"]), 0, default);
             var ssRef = b.AddTypeRef(colAsm, "System.Collections.Generic", "SortedSet`1");
             var ssIntSpec = b.AddTypeSpec(t => t.GenericInstantiation(ssRef, 1, isValueType: false).AddArgument().Int32());
 
@@ -432,7 +448,7 @@ public sealed class SelfHostedBindingTests
                 public static extern bool Add(object instance, object value);
             }
             """);
-        using var set = AssemblySet.Open(appPath, [Path.GetDirectoryName(appPath)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(appPath, TestRuntime.SearchDirectories(appPath));
         var result = ProducerFixture.CompileWithProducer(set, bindingPath);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -479,7 +495,7 @@ public sealed class SelfHostedBindingTests
         });
 
         using var set = AssemblySet.Open(appPath,
-            [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, AssemblySet.FrameworkDirectory]);
+            [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -507,8 +523,9 @@ public sealed class SelfHostedBindingTests
             }
             """, set => SharpJsCompiler.Compile(set));
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        // Web 投影直接调用宿主。值转换和接收者检查走相应的指令实现。
-        Assert.Equal(["bcl/NumericModule.js", "bcl/RuntimeModule.js"], result.GeneratedModules.Paths.ToArray());
+        // 宿主投影不生成托管类。object 参数解箱要查询布局，布局访问的 callvirt 需要 CLR 判空及异常资源。
+        Assert.Equal(["bcl/ExceptionModule.js", "bcl/MetadataModule.js", "bcl/NumericModule.js",
+            "bcl/RuntimeModule.js", "bcl/SRModule.js"], result.GeneratedModules.Paths.ToArray());
         var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == "bcl/NumericModule.js").Content;
         Assert.Contains("FloatToInt32", runtimeJs, StringComparison.Ordinal);
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
@@ -585,7 +602,7 @@ public sealed class SelfHostedBindingTests
             ], modulePath: "webidl.js");
         });
 
-        using var set = AssemblySet.Open(appPath, [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(appPath, [Path.GetDirectoryName(appPath)!, Path.GetDirectoryName(webPath)!, TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
 
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -597,5 +614,32 @@ public sealed class SelfHostedBindingTests
         Assert.Contains(".append(", js, StringComparison.Ordinal);
         Assert.Contains(".fetch(", js, StringComparison.Ordinal);
         Assert.Contains(".get(", js, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void InvalidCarrierSignaturesFailWithoutPartialDeclarations(int count)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("InvalidCarrier", b =>
+        {
+            var type = b.AddTypeRef(b.CoreLib, "System.Collections.Generic", "Dictionary`2");
+            var blob = new BlobBuilder();
+            var field = new BlobEncoder(blob).FieldSignature();
+            if (count == 0) field.Type(type, false);
+            else
+            {
+                var arguments = field.GenericInstantiation(type, count, false);
+                for (int i = 0; i < count; i++) arguments.AddArgument().Int32();
+            }
+            b.AddStaticClass("", "Api", [], modulePath: "api.js",
+                staticFields: [("Items", b.Metadata.GetOrAddBlob(blob))]);
+        });
+        var result = SharpJsCompiler.Compile(set);
+        Assert.False(result.Success);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Message.Contains("Dictionary`2") && d.Message.Contains("类型实参"));
     }
 }

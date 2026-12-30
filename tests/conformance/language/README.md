@@ -1,6 +1,6 @@
 # C# 语言覆盖语料
 
-当前有 318 个独立输入，包括 111 个 M12 基线样本、96 个审查样本、56 个 M13 组合样本、17 个 M15 边界样本、7 个 M16 契约样本和 31 个后续回归样本。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
+[清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
 
 后续回归样本按以下行为组织。
 
@@ -10,17 +10,18 @@
 | [结构体](objects-members/StructStorage.cs)、[内联数组](objects-members/InlineStorage.cs)、[复合默认值](objects-members/AggregateDefaults.cs) | 整值覆盖后已有的地址和 Span、矩形数组、工厂依赖与间接静态初始化 |
 | [元组](records-tuples/TupleStorage.cs) | 同一记录结构体按值、装箱或可空存储时的复制差异，以及第八项的嵌套存储 |
 | [整数无参格式化](bcl/IntegerText.cs)、[装箱枚举](enums/BoxedEnumText.cs) | 同一数值在不同声明类型下的格式化结果 |
-| [记录投影](records-tuples/RecordProjection.cs)、[元组回调](records-tuples/TupleCallbacks.cs)、[可空值](nullable/NullableCopies.cs) | 只读数据流保留字面量，比较和散列按实际分量调用，写回可空结构体时隔离副本 |
+| [值对象投影](records-tuples/ShapeProjection.cs)、[元组回调](records-tuples/TupleCallbacks.cs)、[可空值](nullable/NullableCopies.cs) | `[Shape]` 保留字面量，比较和散列按实际分量调用，写回可空结构体时隔离副本 |
 | [默认比较器](objects-members/DefaultComparers.cs)、[字段](objects-members/FieldComparisons.cs)、[闭合类型](generics/ClosedComparers.cs)、[泛型接收者](objects-members/GenericReceivers.cs) | 对象虚槽与强类型相等的区别，字段比较顺序，实参改写接收者时的求值时机 |
 | [冲突](collections/CollisionKeys.cs)、[委托键](collections/DelegateKeys.cs)、[分组](collections/GroupedKeys.cs)、[集合](collections/CollectionEquality.cs) | 冲突链、删除和重用、委托身份、键类型与元素类型不同时的比较 |
 | [字典](collections/DictionaryDefaults.cs)、[接口](collections/InterfaceCalls.cs) | 未命中的闭合默认值、输出地址与用户接口实现的实参 |
 | [值与箱](objects-members/ScalarBoxes.cs)、[Guid](bcl/GuidFormats.cs)、[散列](bcl/ValueHashes.cs) | 箱的真实类型、不同格式的 Guid、数值零和 NaN |
 | [任务状态](async-iterators/ValueTaskStates.cs)、[参数](async-iterators/TaskArguments.cs)、[令牌](async-iterators/TokenIdentity.cs)、[回调](async-iterators/TokenCallbacks.cs) | 包装任务的身份、异常参数、取消状态、注销和回调顺序 |
 | [延迟执行](async-iterators/IteratorCalls.cs)、[清理](async-iterators/IteratorCleanup.cs) | 枚举时才求值，嵌套作用域中的正常完成、提前退出和异常展开 |
+| [表达式树分支](delegates/TreeCondition.cs)、[委托执行](delegates/TreeExecution.cs)、[泛型迭代器](delegates/TreeIterator.cs) | 可空转换、递归临时量、解释偏好求值、捕获读写和跨挂起点的闭合泛型调用 |
 
 以 [cases.txt](cases.txt) 为完整输入清单。每个文件独立编译为一个程序集，驱动检查文件缺失、额外输入和重名。新增用例时按路径序号排序并同步更新清单。
 
-M13 的 [audit](audit/) 保留 96 个审查输入，按原来的 11 个领域分组。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单。两种模式共用 [输入配置](inputs.json) 和 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
+[audit](audit/) 保留 M13 的 96 个审查输入，并按领域增加后续回归。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单。两种模式共用 [输入配置](inputs.json) 和 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
 
 ## M16 契约样本
 

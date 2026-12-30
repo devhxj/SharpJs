@@ -40,17 +40,45 @@ public abstract class TranslationTest
     }
 
     /// <summary>编译与 CoreCLR 对照相同的语言样本，保留 PDB 以检查两种 Source Map 配置的结构。</summary>
-    protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool optimize, bool maps,
-        string category = "objects-members")
+    protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool maps, string category = "objects-members")
     {
         var path = Path.Combine(dir.FullName, name + ".dll");
         var source = Path.Combine(AppContext.BaseDirectory, "../../../../conformance/language", category, name + ".cs");
         EmitAssembly(path, true, File.ReadAllText(source));
-        using var set = AssemblySet.Open(path, [dir.FullName, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set, sourceMap: maps, whitelistOptimizations: optimize);
+        using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
+        var result = SharpJsCompiler.Compile(set, sourceMap: maps);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        Assert.Equal(maps, result.Files.Any(f => f.RelativePath == "probe.js.map"));
+        // async 入口可能只负责启动状态机，所有可见序列点都在同源文件的 MoveNext 中。
+        // 只接受确实指向本次样本的映射，依赖模块自己的映射不能替代样本。
+        var sampleMaps = result.Files.Where(f => f.RelativePath.EndsWith(".js.map", StringComparison.Ordinal) &&
+            f.Content.Contains("\"Example0.cs\"", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(maps, sampleMaps.Length != 0);
+        foreach (var map in sampleMaps)
+        {
+            var js = Assert.Single(result.Files, f => f.RelativePath == map.RelativePath[..^4]);
+            Assert.Contains("//# sourceMappingURL=" + Uri.EscapeDataString(Path.GetFileName(map.RelativePath)), js.Content);
+        }
         return result;
+    }
+
+    /// <summary>从实际翻译证据定位模块内的闭合实现，避免测试重新实现名称分配或猜测摘要。</summary>
+    protected static string ClosedName(CompilationResult result, string method, string argument, string path = "probe.js")
+    {
+        var module = Assert.Single(result.Reachability.Modules, m => m.OutputPath == path);
+        return Assert.Single(result.MethodTranslations, m => m.Assembly == module.Assembly.Name &&
+            m.Method.StartsWith(module.TypeName + "::", StringComparison.Ordinal) &&
+            m.Method.Contains(" " + method + "(", StringComparison.Ordinal) &&
+            m.Instantiation == "::<" + argument + ">").JsName;
+    }
+
+    /// <summary>优化后可能只剩某个重载。以精确的 CIL 声明定位已翻译的候选，独立检查最终 AST 是否保留了它。</summary>
+    protected static void AssertStaticMethod(CompilationResult result, string path, string signature, bool emitted)
+    {
+        var name = Assert.Single(result.MethodTranslations, m => m.Method == signature).JsName;
+        var matches = Nodes(Parse(result, path)).OfType<MethodDefinition>()
+            .Where(m => m.Static && m.Key is Identifier key && key.Name == name);
+        if (emitted) Assert.Single(matches);
+        else Assert.Empty(matches);
     }
 
     /// <summary>按声明名索引模块顶层的函数，排除局部函数和类方法。</summary>
@@ -96,6 +124,45 @@ public abstract class TranslationTest
     protected static CompilationResult Compile(string code) =>
         CompileApplication(code, set => SharpJsCompiler.Compile(set));
 
+    /// <summary>用同一份 Release 映像对照 CoreCLR 与 SharpJs。每个公开入口均为 int → int。</summary>
+    /// <remarks>先检查生成模块的结构，再按声明顺序调用全部入口，保留调用间共享状态。</remarks>
+    protected static async Task CompareExports(string source, int[] inputs, Action<Module> inspect,
+        IReadOnlyDictionary<string, Func<int, (int Clr, int Number)>>? numberCases = null)
+    {
+        var dir = Directory.CreateTempSubdirectory("sharpjs-exports-");
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Probe.dll");
+            EmitAssembly(path, true, source);
+            var type = System.Reflection.Assembly.Load(File.ReadAllBytes(path)).GetType("Probe", true)!;
+            var methods = type.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.DeclaredOnly);
+            Assert.NotEmpty(methods);
+            var expected = methods.ToDictionary(m => m.Name, m => inputs.Select(m.CreateDelegate<Func<int, int>>()).ToArray());
+            // 仅为会跨过 binary64 有效位数的运算分别提供两个独立的期望值。两端都要精确命中。
+            if (numberCases != null)
+                foreach (var (name, compute) in numberCases)
+                {
+                    var cases = inputs.Select(compute).ToArray();
+                    Assert.Equal(cases.Select(c => c.Clr), expected[name]);
+                    Assert.Contains(cases, c => c.Clr != c.Number);
+                    expected[name] = cases.Select(c => c.Number).ToArray();
+                }
+            using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            inspect(Parse(result, "probe.js"));
+            await Execute(dir, result, $$"""
+                import * as probe from "./probe.js";
+                import assert from "node:assert/strict";
+                const inputs = {{System.Text.Json.JsonSerializer.Serialize(inputs)}};
+                for (const [name, expected] of Object.entries({{System.Text.Json.JsonSerializer.Serialize(expected)}}))
+                    assert.deepEqual(inputs.map(x => probe[name](x)), expected, name);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     internal static CompilationResult CompileApplication(string code, Func<AssemblySet, CompilationResult> compile)
     {
         var directory = Directory.CreateTempSubdirectory("sharpjs-translation-");
@@ -103,7 +170,7 @@ public abstract class TranslationTest
         {
             var path = Path.Combine(directory.FullName, "Example.dll");
             EmitAssembly(path, code);
-            using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
             return compile(set);
         }
         finally

@@ -1,0 +1,123 @@
+<Project>
+  <!-- SDK 自带任务和分析器。相对导入文件定位工具，构建节点不依赖仓库、工作目录或命令行程序。 -->
+  <PropertyGroup>
+    <SharpJsEnabled Condition="'$(SharpJsEnabled)' == ''">true</SharpJsEnabled>
+    <_SharpJsToolDir>$(MSBuildThisFileDirectory)</_SharpJsToolDir>
+    <SharpJsAnalyzerEnabled Condition="'$(SharpJsAnalyzerEnabled)' == ''">true</SharpJsAnalyzerEnabled>
+    <SharpJsSourceMap Condition="'$(SharpJsSourceMap)' == ''">false</SharpJsSourceMap>
+    <_SharpJsTargetsFile>$(MSBuildThisFileFullPath)</_SharpJsTargetsFile>
+  </PropertyGroup>
+
+  <UsingTask TaskName="SharpJs.Sdk.CompileModules" AssemblyFile="$(_SharpJsToolDir)SharpJs.Sdk.dll" />
+
+  <ItemGroup Condition="'$(SharpJsAnalyzerEnabled)' == 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <!-- Roslyn 只从登记的路径解析分析器的依赖。缺文件时让 Csc 明确报错。 -->
+    <Analyzer Include="$(_SharpJsToolDir)analyzers/SharpJs.Analyzer.dll;$(_SharpJsToolDir)analyzers/Acornima.dll" />
+  </ItemGroup>
+
+  <!-- 只传项目声明的实现目录。自包含应用已有运行时资产，框架依赖应用按 SDK 选中的
+       FrameworkReference 找实现版本。不能把 targeting pack 的 ref DLL 交给 CIL 读取器。 -->
+  <Target Name="_ResolveSharpJsReferences" DependsOnTargets="ResolveTargetingPackAssets">
+    <PropertyGroup>
+      <_SharpJsTarget>$(TargetFramework.Split('-').GetValue(0))</_SharpJsTarget>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SharpJsSdkRuntime Include="@(KnownFrameworkReference->WithMetadataValue('TargetFramework', '$(_SharpJsTarget)'))"
+                          Condition="'$(SelfContained)' != 'true' and '$(RuntimeFrameworkVersion)' == ''" />
+      <_SharpJsUnusedRuntime Include="@(_SharpJsSdkRuntime)" Exclude="@(ResolvedFrameworkReference)" />
+      <_SharpJsSdkRuntime Remove="@(_SharpJsUnusedRuntime)" />
+      <_SharpJsRuntimeDir Include="@(_SharpJsSdkRuntime->'$(NetCoreRoot)shared/%(RuntimeFrameworkName)/%(LatestRuntimeFrameworkVersion)')" />
+      <_SharpJsRuntimeDir Include="@(RuntimeFramework->'$(NetCoreRoot)shared/%(Identity)/%(Version)')"
+                          Condition="'$(SelfContained)' != 'true' and '$(RuntimeFrameworkVersion)' != ''" />
+      <_SharpJsReference Include="@(SharpJsReference)" />
+      <_SharpJsReference Include="@(_SharpJsRuntimeDir)" Condition="Exists('%(_SharpJsRuntimeDir.Identity)')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_SetSharpJsPaths">
+    <PropertyGroup>
+      <SharpJsAssetsFile Condition="'$(SharpJsAssetsFile)' == ''">$(ProjectAssetsFile)</SharpJsAssetsFile>
+      <_SharpJsOutDir Condition="'$(SharpJsEmitOutDir)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(SharpJsEmitOutDir)'))</_SharpJsOutDir>
+      <_SharpJsOutDir Condition="'$(_SharpJsOutDir)' == ''">$([System.IO.Path]::Combine('$(TargetDir)', 'sharpjs'))</_SharpJsOutDir>
+      <_SharpJsFileList>$(IntermediateOutputPath)$(MSBuildProjectFile).SharpJs.outputs</_SharpJsFileList>
+      <_SharpJsInputList>$(IntermediateOutputPath)$(MSBuildProjectFile).SharpJs.inputs</_SharpJsInputList>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_PrepareSharpJsEmit" DependsOnTargets="_SetSharpJsPaths;_ResolveSharpJsReferences">
+    <ItemGroup>
+      <_SharpJsInput Include="$(MSBuildAllProjects);$(_SharpJsTargetsFile);$(TargetPath);$(TargetDir)*.dll;$(TargetDir)*.pdb" />
+      <_SharpJsInput Include="$(_SharpJsToolDir)*.dll;$(_SharpJsToolDir)*.json;@(RuntimeCopyLocalItems)" />
+      <_SharpJsInput Include="%(_SharpJsReference.FullPath)/*.dll;%(_SharpJsReference.FullPath)/*.pdb"
+                     Condition="'%(_SharpJsReference.Identity)' != ''" />
+      <_SharpJsAssets Include="$(SharpJsAssetsFile)" Condition="Exists('$(SharpJsAssetsFile)')" />
+      <_SharpJsInput Include="@(_SharpJsAssets)" />
+      <_SharpJsOption Include="output=$(_SharpJsOutDir);tfm=$(TargetFramework);rid=$(RuntimeIdentifier);map=$(SharpJsSourceMap)" />
+      <_SharpJsOption Include="@(_SharpJsReference->'reference=%(FullPath)');@(SharpJsTopLevelAwait->'await=%(Identity)')" />
+    </ItemGroup>
+    <!-- 引用顺序、输入增删及只改属性的构建也会改变结果。无变化时保持时间戳不变。 -->
+    <WriteLinesToFile File="$(_SharpJsInputList)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="@(_SharpJsOption);@(_SharpJsInput->'%(FullPath)')" />
+    <ReadLinesFromFile File="$(_SharpJsFileList)" Condition="Exists('$(_SharpJsFileList)')">
+      <Output TaskParameter="Lines" ItemName="_SharpJsPreviousOutput" />
+    </ReadLinesFromFile>
+  </Target>
+
+  <!-- 成功发布后最后更新清单。旧产物作为校验输入，删除或外部改写会触发重验。 -->
+  <Target Name="_RunSharpJsEmit" DependsOnTargets="_PrepareSharpJsEmit"
+          Inputs="$(_SharpJsInputList);@(_SharpJsInput);@(_SharpJsPreviousOutput)"
+          Outputs="$(_SharpJsFileList)">
+    <SharpJs.Sdk.CompileModules AssemblyPath="$(TargetPath)" OutputDirectory="$(_SharpJsOutDir)"
+                                OutputList="$(_SharpJsFileList)" SourceMap="$(SharpJsSourceMap)"
+                                AssetsFile="@(_SharpJsAssets)" TargetFramework="$(TargetFramework)"
+                                RuntimeIdentifier="$(RuntimeIdentifier)" References="@(_SharpJsReference)"
+                                TopLevelAwaitModules="@(SharpJsTopLevelAwait)" />
+  </Target>
+
+  <!-- 发布时可以跳过构建。只读取成功构建的清单，不重新编译，也不遍历用户输出目录。 -->
+  <Target Name="_ReadSharpJsOutputs" DependsOnTargets="_SetSharpJsPaths">
+    <Error Condition="!Exists('$(_SharpJsFileList)')" Text="Missing SharpJs outputs. Build $(MSBuildProjectName) before publishing." />
+    <ReadLinesFromFile File="$(_SharpJsFileList)">
+      <Output TaskParameter="Lines" ItemName="_SharpJsPublishedFile" />
+    </ReadLinesFromFile>
+    <FindUnderPath Path="$(_SharpJsOutDir)" Files="@(_SharpJsPublishedFile)">
+      <Output TaskParameter="OutOfPath" ItemName="_SharpJsInvalidFile" />
+    </FindUnderPath>
+    <Error Condition="'@(_SharpJsInvalidFile)' != ''" Text="SharpJs output list does not match $(_SharpJsOutDir). Rebuild the project." />
+    <ItemGroup>
+      <SharpJsOutput Include="@(_SharpJsPublishedFile)" Exclude="$(_SharpJsOutDir)/.sharpjs.hash" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 此时实现 DLL 已复制到 TargetDir，SDK 还没有记录本轮 FileWrites。跳过任务时也须登记现有产物。 -->
+  <Target Name="SharpJsEmit" AfterTargets="PrepareForRun" DependsOnTargets="_RunSharpJsEmit;_ReadSharpJsOutputs"
+          Condition="'$(SharpJsEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <ItemGroup>
+      <FileWrites Include="@(_SharpJsPublishedFile);$(_SharpJsFileList);$(_SharpJsInputList)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 保留所有模块的相对布局，单文件应用也必须能由 JS 宿主直接读取这些文件。 -->
+  <Target Name="_PublishSharpJs" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="_ReadSharpJsOutputs"
+          Condition="'$(SharpJsEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(SharpJsOutput)">
+        <RelativePath>sharpjs/$([MSBuild]::MakeRelative('$(_SharpJsOutDir)', '%(SharpJsOutput.FullPath)'))</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <!-- SDK 只自动清理 bin 和 obj。自定义目录只回收本项目记录且仍在指定目录中的文件。 -->
+  <Target Name="_CleanSharpJsCustomOutput" BeforeTargets="CoreClean" DependsOnTargets="_SetSharpJsPaths"
+          Condition="'$(SharpJsEmitOutDir)' != '' and Exists('$(IntermediateOutputPath)$(MSBuildProjectFile).SharpJs.outputs')">
+    <ReadLinesFromFile File="$(_SharpJsFileList)">
+      <Output TaskParameter="Lines" ItemName="_SharpJsOwnedFile" />
+    </ReadLinesFromFile>
+    <FindUnderPath Path="$(_SharpJsOutDir)" Files="@(_SharpJsOwnedFile)">
+      <Output TaskParameter="InPath" ItemName="_SharpJsToClean" />
+    </FindUnderPath>
+    <Delete Files="@(_SharpJsToClean)" />
+  </Target>
+</Project>

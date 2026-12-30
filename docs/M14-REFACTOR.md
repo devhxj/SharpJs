@@ -12,7 +12,7 @@
 | 验证结果交接 | [BoundMethod](../src/SharpJs.Compiler/Ir/Binding/BoundMethod.cs) | 以原始 IL 位置关联操作。同一位置展开的操作按实例和求值顺序区分。重写后的表达式引用已求得的结果 |
 | ILSpy 结构恢复 | [变换计划](../src/SharpJs.Compiler/Ir/Decompiler/ILSpyTransformPlan.cs)、[方法管线](../src/SharpJs.Compiler/Ir/StructuredMethodPipeline.cs) | 直接复用 ILSpy 的 ILReader、ILFunction 和上游 IL 变换。依赖发现与翻译共用方法树。保守重试需要新树，两次均失败则报告诊断 |
 | 方法语义和目标 AST | [ILAst](../src/SharpJs.Compiler/Ir/ILAst/)、[EmissionSession](../src/SharpJs.Compiler/Emit/EmissionSession.cs) | Model、Analysis、Recovery、Transforms 分开维护结构化方法。Emit 分模块、导入、类型、方法、表达式和输出处理 ESTree、声明与映射 |
-| 模块与工具 | [Artifacts](../src/SharpJs.Compiler/Artifacts/)、[CLI](../src/SharpJs.Cli/)、[NodeHost](../src/SharpJs.NodeHost/) | 文件发布、增量清理和缓存共用输出路径规则。命令解析与执行分开，宿主负责进程内 JS 环境和资源释放 |
+| 模块与工具 | [Artifacts](../src/SharpJs.Compiler/Artifacts/)、[CLI](../tests/SharpJs.Cli/)、[NodeHost](../src/SharpJs.NodeHost/) | 文件发布、增量清理和缓存共用输出路径规则。命令解析与执行分开，宿主负责进程内 JS 环境和资源释放 |
 | 外部协议 | [ContractNames](../src/SharpJs.Compiler/Bindings/ContractNames.cs)、[WebIDL 生成器](../src/SharpJs.WebIDL.Generator/)、[Web](../src/SharpJs.Web/) | 分析器与编译器共享契约名和诊断标识。生成文件从 inventory 重建，投影和绑定注释在源声明维护 |
 
 `IrBuilder.cs` 从 2185 行缩至 93 行，`JsEmitter.cs` 从 1436 行缩至 69 行。这两个数字只描述入口文件。实现分布在各自负责的组件中。注释重点说明生命周期、求值次数、地址写回、异常传播、捕获和挂起协议。代码评审准则见 [AGENTS.md](../AGENTS.md)。
@@ -40,7 +40,7 @@
 
 ## 复现
 
-M14 使用当时的普通和 Source Map 差分，专项包含 `SharedSemanticsTests`、`VerifiedSemanticsTests`、`MethodDispatchTests` 和 `ILAstNodeMatrixTests`。历史输出目录为 `out/refactor`。当前[复验命令](../ROADMAP.md#复现与验证命令)还独立切换白名单优化。额外 JS 引擎可按本机安装路径传给 [check-engines.cs](../scripts/csharp/check-engines.cs)。
+M14 使用当时的普通和 Source Map 差分，专项包含 `SharedSemanticsTests`、`VerifiedSemanticsTests`、`MethodDispatchTests` 和 `ILAstNodeMatrixTests`。历史输出目录为 `out/refactor`。当前[复验命令](../ROADMAP.md#复现与验证命令)也覆盖白名单命中与未命中的调用。额外 JS 引擎可按本机安装路径传给 [check-engines.cs](../scripts/csharp/check-engines.cs)。
 
 ## 边界与差异
 

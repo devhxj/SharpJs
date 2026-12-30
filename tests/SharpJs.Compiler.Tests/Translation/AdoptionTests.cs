@@ -55,7 +55,7 @@ public sealed class AdoptionTests : TranslationTest
 
     [Theory]
     [InlineData("SumUnsigned", "Uint32Array")]
-    [InlineData("SumWide", "BigUint64Array")]
+    [InlineData("SumWide", "Float64Array")]
     [InlineData("SumSingles", "Float32Array")]
     [InlineData("SumEmpty", "Int32Array")]
     public void FreshBuffersHaveOneIterationBindingAndNoIndexRead(string method, string constructor)
@@ -115,7 +115,7 @@ public sealed class AdoptionTests : TranslationTest
                     }
                 }
                 """);
-            using var set = AssemblySet.Open(dll, [directory.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(dll, [directory.FullName, TestRuntime.Directory]);
             var result = ProducerFixture.Compile(set, new BindingTable([
                 new BindingEntry("bool System.String::op_Equality(string, string)", "", "ordinal",
                     Kind: BindingKind.Inline, InlineTemplate: "__arg1.toLowerCase() === __arg2")]));
@@ -227,7 +227,7 @@ public sealed class AdoptionTests : TranslationTest
         await File.WriteAllTextAsync(file, """
             import { Reverse, Drop, Log } from "./order.mjs";
             const trace = [Reverse(), Drop(1), Log()];
-            try { Drop(0); } catch (error) { trace.push(error.$type, Log()); }
+            try { Drop(0); } catch (error) { trace.push(error.name, Log()); }
             process.stdout.write(JSON.stringify(trace));
             """, token);
         var node = await NodeHostClient.RunFileAsync(file, cancellationToken: token);
@@ -270,7 +270,7 @@ public sealed class AdoptionTests : TranslationTest
             import { Switch, Value, ThreeValuedAnd } from "./nullable.js";
             function capture(fn) {
               try { return fn(); }
-              catch (error) { return error.$type || error.name; }
+              catch (error) { return error.name; }
             }
             process.stdout.write(JSON.stringify([
               Switch(false, 2),

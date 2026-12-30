@@ -20,10 +20,6 @@ internal static partial class JsRuntime
     [Snippet("Number(__arg1) | 0")]
     public static extern int IntegerValue(object? value);
 
-    // CIL Int64 已经使用 BigInt。这里仅擦除静态类型，不能再引入 CLR 箱。
-    [Snippet("__arg1")]
-    public static extern object AsTicks(long ticks);
-
     [Snippet("Number(__arg1).toFixed((__arg2) | 0)")]
     public static extern string ToFixed(double value, int digits);
 
@@ -41,6 +37,9 @@ internal static partial class JsRuntime
 
     [Snippet("JSON.stringify(__arg1)")]
     public static extern string? JsonStringify(object? value);
+
+    [Snippet("Object.create(null)")]
+    internal static extern object NewPropertyMap();
 
     [Snippet("crypto.randomUUID()")]
     public static extern string RandomUuid();

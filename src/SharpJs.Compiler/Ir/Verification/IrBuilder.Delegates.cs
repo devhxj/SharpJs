@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
@@ -31,7 +31,7 @@ public static partial class IrBuilder
             TypeInfo? receiver = null;
             if (isVirtual)
             {
-                if (!ctx.TryPop(insn, out var slot, out var state)) return false;
+                var slot = ctx.Pop(out var state);
                 virtualSlot = slot;
                 receiver = state.ExactType;
             }
@@ -59,9 +59,9 @@ public static partial class IrBuilder
         // 优先使用定义身份，缺少映像时使用原声明范围、签名和闭合实参。
         string key;
         if ((implementation ?? resolved?.Declaration ?? lookup.InheritedDeclaration) is { } definition)
-            key = $"{ctx.Set.IndexOf(definition.Owner.Assembly)}:{MetadataTokens.GetToken(definition.Handle)}:{definition.Owner.Inst.Key}";
+            key = Naming.MethodIdentity(definition.Owner.Assembly, definition.Definition, ctx.Formatter) + "|" + definition.Owner.Inst.Key;
         else if (raw is { } reference)
-            key = $"{WhiteListLookup.AssemblyName(ctx.Set, owner)}:{reference.FullSignature}:{new Instantiation(owner.Args, reference.MethodArgs).Key}";
+            key = $"{owner.SignatureIdentity}::{reference.Name}|{Naming.SignatureKey(reference.Signature)}|{Instantiation.ArgumentsKey(reference.MethodArgs)}";
         else return false;
 
         ctx.Ops.Add(new IrLoadFunction(ctx.Push(StackType.NativeInt), instance, key, virtualSlot,
@@ -69,22 +69,58 @@ public static partial class IrBuilder
         return true;
     }
 
-    private static bool? TryLowerDelegateRuntimeCall(ref LowerContext ctx, IlInstruction insn, TypeInfo declaringType,
+    private static bool? TryLowerDelegateRuntimeCall(ref LowerContext ctx, TypeInfo declaringType,
         string methodName, MethodSignature<TypeInfo> sig)
     {
         if (!sig.Header.IsInstance || methodName != "Invoke" ||
             !TypeFacts.IsDelegateType(ctx.Set, ctx.OwnerAssembly, declaringType, ctx.Formatter)) return null;
-        if (!TryPopArgs(ref ctx, insn, sig.ParameterTypes.Length, out var args) ||
-            !ctx.TryPop(insn, out var delSlot, out _)) return false;
-        if (sig.ReturnType.Display == "void")
+        var args = ctx.PopArguments(sig.ParameterTypes.Length);
+        var delSlot = ctx.Pop();
+        if (sig.ReturnType == TypeInfo.Void)
         {
-            ctx.Ops.Add(new IrInvokeDelegate(null, null, delSlot, [.. args]));
+            ctx.Ops.Add(new IrInvokeDelegate(null, null, delSlot, [.. args])
+                { Boundary = DelegateBoundary(sig, ctx.Boundaries) });
             return true;
         }
         var clone = TypeFacts.NeedsValueCopy(ctx.Set, sig.ReturnType, ctx.Formatter);
         var stack = clone ? StackType.ValueType : StorageStack(ctx.Formatter, sig.ReturnType);
-        var slot = ctx.Push(stack, sig.ReturnType.Display == "float32", clone, exactType: sig.ReturnType);
-        ctx.Ops.Add(new IrInvokeDelegate(slot, stack, delSlot, [.. args], CloneReturn: clone));
+        var slot = ctx.Push(stack, isStruct: clone, exactType: sig.ReturnType);
+        var boundary = DelegateBoundary(sig, ctx.Boundaries);
+        ctx.Ops.Add(new IrInvokeDelegate(slot, stack, delSlot, [.. args], CloneReturn: clone && boundary?.Result.StructLayout == null)
+            { Boundary = boundary });
         return true;
+    }
+
+    /// <summary>自举方法内部调用已擦除的回调时，使用与直接 Invoke 相同的闭合参数和结果转换。</summary>
+    /// <remarks>只转换声明本身要求的委托。List&lt;Func&lt;T&gt;&gt;.Add(T) 的形参是数据，
+    /// 即使闭合后也为委托，替换它会破坏取回的引用身份。按需解码开放签名以区分这两种情况。</remarks>
+    private static ImmutableArray<(int, WebSignature)> ImportedCallbacks(ref LowerContext ctx,
+        ImmutableArray<TypeInfo> parameters, bool hasReceiver, MethodDefinition? declaration, RawCall? reference)
+    {
+        ImmutableArray<TypeInfo> open = default;
+        ImmutableArray<(int, WebSignature)>.Builder? result = null;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (!parameters[i].IsNamed ||
+                TypeFacts.DelegateSignature(ctx.Set, ctx.OwnerAssembly, parameters[i], ctx.Formatter) is not { } invoke)
+                continue;
+            if (open.IsDefault)
+                open = reference?.Declaration(ctx.Formatter).ParameterTypes ??
+                    declaration?.DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes ?? parameters;
+            if (open[i].IsGenericParameter ||
+                DelegateBoundary(invoke, ctx.Boundaries) is not { } signature) continue;
+            (result ??= ImmutableArray.CreateBuilder<(int, WebSignature)>()).Add((hasReceiver ? i + 1 : i, signature));
+        }
+        return result?.ToImmutable() ?? [];
+    }
+
+    /// <summary>只为表示确实变化的委托记录转换。简单签名保留原生可选调用和直接转发。</summary>
+    private static WebSignature? DelegateBoundary(MethodSignature<TypeInfo> signature, BoundaryContext boundaries, bool creation = false)
+    {
+        var projection = creation ? boundaries.Callback(signature) : boundaries.Call(signature);
+        // bool 的转换只在出站方向需要。构造时转换回调结果，调用时转换传入 JS 的实参。
+        return projection.Result.NeedsInbound || creation && projection.Result.Kind == ValueKind.Boolean ||
+            projection.Parameters.Any(p => p.NeedsInbound || !creation && p.Kind == ValueKind.Boolean)
+            ? projection : null;
     }
 }

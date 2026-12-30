@@ -6,7 +6,7 @@ namespace SharpJs.Web.WebAssembly;
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#exception">WebAssembly JavaScript Interface: 5.9 Exceptions</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Exception")]
 public class Exception
 {
     /// <summary>
@@ -61,7 +61,7 @@ public class Exception
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#global">WebAssembly JavaScript Interface: 5.5 Globals</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Global")]
 public class Global
 {
     /// <summary>
@@ -105,7 +105,7 @@ public class Global
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#instance">WebAssembly JavaScript Interface: 5.2 Instances</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Instance")]
 public class Instance
 {
     /// <summary>
@@ -138,7 +138,7 @@ public class Instance
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#memory">WebAssembly JavaScript Interface: 5.3 Memories</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Memory")]
 public class Memory
 {
     /// <summary>
@@ -198,7 +198,7 @@ public class Memory
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#module">WebAssembly JavaScript Interface: 5.1 Modules</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Module")]
 public class Module
 {
     /// <summary>
@@ -250,7 +250,7 @@ public class Module
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#table">WebAssembly JavaScript Interface: 5.4 Tables</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Table")]
 public class Table
 {
     /// <summary>
@@ -315,7 +315,7 @@ public class Table
 /// <remarks>
 /// <see href="https://webassembly.github.io/content-security-policy/js-api/#tag">WebAssembly JavaScript Interface: 5.7.1 Tag types</see>
 /// </remarks>
-[Realm]
+[Realm, Wire("globalThis.WebAssembly.Tag")]
 public class Tag
 {
     /// <summary>

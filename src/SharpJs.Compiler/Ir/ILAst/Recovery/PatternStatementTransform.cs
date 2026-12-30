@@ -24,12 +24,11 @@ namespace SharpJs.Compiler.Ir.ILAst;
 
 internal static partial class LoopRecovery
 {
-    /// <summary>仅将从零开始、逐项访问固定长度类型化数组的循环恢复为 for-of。</summary>
-    /// <remarks>元素读取不能越过可能抛出异常或有副作用的操作。无符号数组仍需保留 CIL 加载时的符号解释。</remarks>
-    private static ForEach? MatchArrayIteration(StructuredMethodIr function, ILBlock prefix, For loop)
+    /// <summary>识别从零开始、每次加一且严格小于同一数组长度的循环。计数器在循环体中不能被改写。</summary>
+    internal static LdLoc? ArrayLimit(For loop)
     {
         var guard = loop.Condition;
-        if (loop.Start.Variable is not { LoadCount: 3, AddressCount: 0 } index ||
+        if (loop.Start.Variable is not { StoreCount: 2, AddressCount: 0 } index ||
             loop.Start.Value is not Instruction { Operation: BoundLoadConst { Value: 0 } } ||
             loop.Step.Value is not Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.Add },
                 Children: [_, Instruction { Operation: BoundLoadConst { Value: 1 } }] } ||
@@ -38,8 +37,17 @@ internal static partial class LoopRecovery
             guard.Test.Children is not [LdLoc counter,
                 Instruction { Operation: BoundConv { Kind: IrConvKind.I4 },
                     Children: [Instruction { Operation: BoundArrayLength, Children: [LdLoc array] }] }] ||
-            counter.Variable != index || array.Variable is not { Kind: VariableKind.Local, AddressCount: 0 } source)
+            counter.Variable != index || array.Variable is not { Kind: VariableKind.Local, IsSingleDefinition: true })
             return null;
+        return array;
+    }
+
+    /// <summary>仅将从零开始、逐项访问固定长度类型化数组的循环恢复为 for-of。</summary>
+    /// <remarks>元素读取不能越过可能抛出异常或有副作用的操作。无符号数组仍需保留 CIL 加载时的符号解释。</remarks>
+    private static ForEach? MatchArrayIteration(StructuredMethodIr function, ILBlock prefix, For loop)
+    {
+        if (loop.Start.Variable is not { LoadCount: 3 } index || ArrayLimit(loop) is not { } array) return null;
+        var source = array.Variable;
         // A fresh typed array has fixed length and a known element
         // representation. An unconstrained JS input can be null or iterable
         // with different semantics, even if the body never calls a method.
@@ -48,7 +56,7 @@ internal static partial class LoopRecovery
         while (allocation >= 0 && stores[allocation] is { Variable: null,
             Value: Instruction { Operation: BoundStoreElem { CloneStruct: false }, Children: [LdLoc receiver, ..] } } &&
             receiver.Variable == source) allocation--;
-        if (allocation < 0 || stores[allocation].Variable != source || !source.IsSingleDefinition) return null;
+        if (allocation < 0 || stores[allocation].Variable != source) return null;
         // Roslyn copies the array to an iteration local after a fill loop.
         // Follow only single-definition, non-addressable local aliases.
         var definition = stores[allocation].Value;
@@ -56,8 +64,7 @@ internal static partial class LoopRecovery
         while (definition is LdLoc { Variable: { Kind: VariableKind.Local, IsSingleDefinition: true,
                 Definitions: [var store] } alias } && visited.Add(alias))
             definition = store.Value;
-        if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, Layout.TypedArrayCtor: { } constructor } }) return null;
-        bool unsigned = constructor is "Uint32Array" or "BigUint64Array";
+        if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, Layout: { TypedArrayCtor: not null } layout } }) return null;
 
         var first = FlowSequence.First(loop.Body);
         if (first is not Operations { Block.Statements: [var statement, ..] } ||
@@ -72,10 +79,8 @@ internal static partial class LoopRecovery
         };
         function.Temporaries.Add(item);
         ILInstruction operand = new LdLoc(item, element.Origin);
-        if (load.CoerceKind == "i4" && unsigned)
+        if (layout.Storage.ReadCoercion(load.CoerceKind) == "i4")
             operand = new Instruction(new BoundConv(load.Type, IrConvKind.I4, load.Type), load.Type, [operand], element.Origin);
-        else if (load.CoerceKind == "i64" && unsigned)
-            operand = new Instruction(new BoundConv(load.Type, IrConvKind.I8, load.Type), load.Type, [operand], element.Origin);
         parent.Children[position] = operand;
         index.StoreCount = index.LoadCount = 0;
         source.LoadCount--;

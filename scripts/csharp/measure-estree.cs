@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:include ToolingContract.cs
 #:property PublishAot=false
@@ -26,7 +27,7 @@ foreach (var path in inputs)
 {
     rows.Clear();
     string dll = Path.GetFullPath(path);
-    using var set = AssemblySet.Open(dll, ToolingContract.Corpus.SearchDirectories(dll, AssemblySet.FrameworkDirectory));
+    using var set = AssemblySet.Open(dll, SharpJs.Tests.TestRuntime.SearchDirectories(dll));
     var result = SharpJsCompiler.Compile(set);
     if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics));
     if (!result.MethodTranslations.SequenceEqual(rows.Select(r => r.Method)))
@@ -55,7 +56,7 @@ sealed class MethodObserver(List<(MethodTranslation, Shape)> rows) :
     public void OnNext(KeyValuePair<string, object?> item)
     {
         if (item.Key == "MethodBody" && item.Value is ValueTuple<MethodTranslation, FunctionBody> pair)
-            rows.Add((pair.Item1, Shape.Measure(pair.Item2)));
+            rows.Add((pair.Item1, Shape.Measure(pair.Item2, pair.Item1.UnresolvedStackSlots)));
     }
     public void OnError(Exception error) => throw error;
     public void OnCompleted() { }
@@ -64,17 +65,15 @@ sealed class MethodObserver(List<(MethodTranslation, Shape)> rows) :
 
 sealed record Shape(int Slots, int Dispatchers, int Labels, int LabelDepth, int Clones, int NestedClones)
 {
-    public static Shape Measure(FunctionBody root)
+    public static Shape Measure(FunctionBody root, int slots)
     {
-        int slots = 0, dispatchers = 0, labels = 0, maxDepth = 0, clones = 0, nested = 0;
+        int dispatchers = 0, labels = 0, maxDepth = 0, clones = 0, nested = 0;
         Visit(root, 0);
         return new(slots, dispatchers, labels, maxDepth, clones, nested);
 
         void Visit(Node node, int depth)
         {
             if (node is FunctionDeclaration) return;
-            if (node is VariableDeclarator { Id: Identifier id } && id.Name.StartsWith('s') &&
-                int.TryParse(id.Name.AsSpan(1), out _)) slots++;
             if (node is SwitchStatement { Discriminant: Identifier { Name: var state } } &&
                 (state == "$pc" || state.StartsWith("$pc", StringComparison.Ordinal) &&
                     int.TryParse(state.AsSpan(3), out _))) dispatchers++;

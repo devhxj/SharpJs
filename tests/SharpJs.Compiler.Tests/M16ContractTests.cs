@@ -123,7 +123,9 @@ public sealed class M16ContractTests
         Assert.Equal("System.Guid", bclMembers["ldsfld System.Guid System.Guid::Empty"].DefaultValueFor);
         Assert.True(bclMembers.ContainsKey("ldsflda System.Guid System.Guid::Empty"));
         Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile()", WhiteList.ExpressionFactories);
-        Assert.DoesNotContain("instance !0 System.Linq.Expressions.Expression`1::Compile(bool)", WhiteList.ExpressionFactories);
+        Assert.Contains("instance !0 System.Linq.Expressions.Expression`1::Compile(bool)", WhiteList.ExpressionFactories);
+        Assert.DoesNotContain("instance !0 System.Linq.Expressions.Expression`1::Compile(System.Runtime.CompilerServices.DebugInfoGenerator)",
+            WhiteList.ExpressionFactories);
         using var set = AssemblySet.Open(typeof(object).Assembly.Location);
         var formatter = new TypeNameFormatter(set);
         var item = formatter.GetPrimitiveType(PrimitiveTypeCode.Int32);

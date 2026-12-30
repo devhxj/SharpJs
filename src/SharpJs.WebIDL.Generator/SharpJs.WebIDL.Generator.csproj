@@ -8,6 +8,7 @@
     <CETCompat>false</CETCompat>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\SharpJs.Compiler\Ir\Verification\PrimitiveStorage.Layout.cs" Link="PrimitiveStorage.Layout.cs" />
     <ProjectReference Include="..\SharpJs.NodeHost\SharpJs.NodeHost.csproj" />
   </ItemGroup>
 </Project>

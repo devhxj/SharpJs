@@ -7,8 +7,15 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/StringBuilderModule.js")]
 internal static class StringBuilderModule
 {
-    [Snippet("({ $type: \"System.Text.StringBuilder\", $parts: [], $len: 0 })")]
-    private static extern object CreateEmpty();
+    [Snippet("({ $parts: [], $len: 0 })")]
+    private static extern object Allocate();
+
+    private static object CreateEmpty()
+    {
+        var builder = Allocate();
+        MetadataModule.Define(builder).TypeName = "System.Text.StringBuilder";
+        return builder;
+    }
 
     [Snippet("((__arg1).$parts)")]
     private static extern SharpJs.Web.Array<string> GetParts(object sb);

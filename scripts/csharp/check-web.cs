@@ -1,5 +1,8 @@
+#!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.12.0
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
+#:include ../../tests/Infrastructure/ApplicationReferences.cs
 #:property PublishAot=false
 using System.Diagnostics;
 using System.Reflection;
@@ -21,7 +24,8 @@ var declarations = inventory.RootElement.GetProperty("files").EnumerateArray()
 var web = typeof(ChunkAttribute).Assembly;
 var types = web.GetExportedTypes();
 var enums = types.Where(t => t.IsEnum).ToArray();
-var records = types.Where(t => t.GetMethod("<Clone>$", BindingFlags.Public | BindingFlags.Instance) != null)
+var shapes = types.Where(t => t.IsClass &&
+    (t.IsDefined(typeof(ShapeAttribute), inherit: false) || typeof(IShapeObject).IsAssignableFrom(t)))
     .ToDictionary(t => t.Name, StringComparer.Ordinal);
 var required = 0;
 var idlEnums = 0;
@@ -43,9 +47,9 @@ foreach (var declaration in declarations)
             {
                 if (!field.GetProperty("required").GetBoolean()) continue;
                 var key = field.GetProperty("name").GetString();
-                var record = records[name!];
-                var property = record.GetProperties().Single(p => Wire(p) == key);
-                var parameters = record.GetConstructors().Single().GetParameters();
+                var shape = shapes[name!];
+                var property = shape.GetProperties().Single(p => Wire(p) == key);
+                var parameters = shape.GetConstructors().Single().GetParameters();
                 if (parameters.Single(p => p.Name == property.Name).IsOptional)
                     throw new InvalidDataException($"{name}.{key} 必须显式提供。");
                 required++;
@@ -104,7 +108,7 @@ foreach (var union in unions)
         }
         string value = branch.IsEnum ? JsonSerializer.Serialize(Wire(Fields(branch).First()))
             : branch == typeof(string) ? "'text'" : branch == typeof(bool) ? "true"
-            : branch == typeof(long) || branch == typeof(ulong) ? "7n"
+            : branch == typeof(SharpJs.Web.BigInt) ? "7n"
             : branch.IsPrimitive || branch == typeof(Number) ? "7"
             : branch.IsArray ? "[]" : "Object.freeze({})";
         conversions.AppendLine($"{{ const v = {value}; assert.strictEqual(module.{name}(v), v, '{name}: {branch.Name}'); }}");
@@ -115,41 +119,36 @@ var temp = Directory.CreateTempSubdirectory("sharpjs-web-");
 try
 {
     var path = Path.Combine(temp.FullName, "Check.dll");
-    var references = Directory.GetFiles(AssemblySet.FrameworkDirectory, "*.dll")
-        .Where(p => Path.GetFileName(p).StartsWith("System.", StringComparison.Ordinal))
-        .Append(web.Location).Select(p => MetadataReference.CreateFromFile(p));
+    var references = SharpJs.Tests.ApplicationReferences.Default;
     var compilation = CSharpCompilation.Create("Check", [CSharpSyntaxTree.ParseText(source.ToString(),
         new CSharpParseOptions(LanguageVersion.Preview))], references,
         new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
     var emit = compilation.Emit(path);
     if (!emit.Success) throw new InvalidDataException(string.Join("\n", emit.Diagnostics.Take(10)));
-    foreach (var enabled in new[] { false, true })
+    using var set = AssemblySet.Open(path, [AppContext.BaseDirectory, SharpJs.Tests.TestRuntime.Directory]);
+    var result = SharpJsCompiler.Compile(set);
+    if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics.Take(10)));
+    var output = temp.CreateSubdirectory("output").FullName;
+    result.WriteTo(output);
+    var signatures = File.ReadAllLines(Path.Combine(output, "check.d.mts")).ToHashSet(StringComparer.Ordinal);
+    foreach (var (method, expected) in expectations)
     {
-        using var set = AssemblySet.Open(path, [AppContext.BaseDirectory, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set, whitelistOptimizations: enabled);
-        if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics.Take(10)));
-        var output = temp.CreateSubdirectory(enabled.ToString()).FullName;
-        result.WriteTo(output);
-        var signatures = File.ReadAllLines(Path.Combine(output, "check.d.mts")).ToHashSet(StringComparer.Ordinal);
-        foreach (var (method, expected) in expectations)
-        {
-            var kind = expected is string ? "string" : "number";
-            if (!signatures.Contains($"export function {method}(): {kind};"))
-                throw new InvalidDataException($"类型声明与 {method} 的 {kind} 表示不一致。");
-        }
-        var check = Path.Combine(output, "verify.mjs");
-        File.WriteAllText(check, $$"""
-            import assert from "node:assert/strict";
-            import * as module from "./check.mjs";
-            for (const [name, value] of Object.entries({{JsonSerializer.Serialize(expectations)}}))
-                assert.equal(module[name](), value, name);
-            {{conversions}}
-            """);
-        using var node = Process.Start(new ProcessStartInfo("node") { ArgumentList = { check } })!;
-        await node.WaitForExitAsync();
-        if (node.ExitCode != 0) return 1;
-        Console.WriteLine($"优化 {enabled}，执行 {expectations.Count} 个枚举导出、{unions.Length} 个联合类型的 {conversionCount} 个隐式转换。");
+        var kind = expected is string ? "string" : "number";
+        if (!signatures.Contains($"export function {method}(): {kind};"))
+            throw new InvalidDataException($"类型声明与 {method} 的 {kind} 表示不一致。");
     }
+    var check = Path.Combine(output, "verify.mjs");
+    File.WriteAllText(check, $$"""
+        import assert from "node:assert/strict";
+        import * as module from "./check.mjs";
+        for (const [name, value] of Object.entries({{JsonSerializer.Serialize(expectations)}}))
+            assert.equal(module[name](), value, name);
+        {{conversions}}
+        """);
+    using var node = Process.Start(new ProcessStartInfo("node") { ArgumentList = { check } })!;
+    await node.WaitForExitAsync();
+    if (node.ExitCode != 0) return 1;
+    Console.WriteLine($"执行 {expectations.Count} 个枚举导出、{unions.Length} 个联合类型的 {conversionCount} 个隐式转换。");
 }
 finally { temp.Delete(true); }
 return 0;

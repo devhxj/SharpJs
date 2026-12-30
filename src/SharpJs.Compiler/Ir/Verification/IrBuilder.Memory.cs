@@ -13,19 +13,23 @@ public static partial class IrBuilder
         {
             case ILOpCode.Localloc:
             {
-                if (!ctx.TryPop(insn, out var size, out _)) return false;
+                var size = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.NativeInt), StackType.NativeInt, RuntimeOp.MemoryLocAlloc, [size]));
                 return true;
             }
             case ILOpCode.Cpblk:
             {
-                if (!ctx.TryPop(insn, out var size, out _) || !ctx.TryPop(insn, out var source, out _) || !ctx.TryPop(insn, out var destination, out _)) return false;
+                var size = ctx.Pop();
+                var source = ctx.Pop();
+                var destination = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryBlockCopy, [destination, source, size]));
                 return true;
             }
             case ILOpCode.Initblk:
             {
-                if (!ctx.TryPop(insn, out var size, out _) || !ctx.TryPop(insn, out var value, out _) || !ctx.TryPop(insn, out var destination, out _)) return false;
+                var size = ctx.Pop();
+                var value = ctx.Pop();
+                var destination = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryBlockInit, [destination, value, size]));
                 return true;
             }
@@ -40,14 +44,14 @@ public static partial class IrBuilder
             case ILOpCode.Mkrefany:
             {
                 var type = OperandType(ref ctx, insn);
-                if (!ctx.TryPop(insn, out var reference, out _)) return false;
+                var reference = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ValueType), StackType.ValueType, RuntimeOp.MemoryMakeRefAny,
                     [reference, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type))]));
                 return true;
             }
             case ILOpCode.Refanytype:
             {
-                if (!ctx.TryPop(insn, out var reference, out _)) return false;
+                var reference = ctx.Pop();
                 // 与 refanyval 共用运行时的空引用及 TypedReference 形态检查，保留异常发生的路径。
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ValueType), StackType.ValueType, RuntimeOp.MemoryRefAnyType, [reference]));
                 return true;
@@ -55,7 +59,7 @@ public static partial class IrBuilder
             case ILOpCode.Refanyval:
             {
                 var type = OperandType(ref ctx, insn);
-                if (!ctx.TryPop(insn, out var reference, out _)) return false;
+                var reference = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ManagedRef, exactType: type), StackType.ManagedRef, RuntimeOp.MemoryRefAnyValue,
                     [reference, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type))]));
                 return true;
@@ -79,49 +83,48 @@ public static partial class IrBuilder
         var signature = ctx.Members.IndirectCall((StandaloneSignatureHandle)insn.Entity);
         var count = ArgumentCount(signature);
         var args = new int[count + 1];
-        if (!ctx.TryPop(insn, out args[0], out _)) return false;
+        args[0] = ctx.Pop();
         for (var i = count - 1; i >= 0; i--)
-            if (!ctx.TryPop(insn, out args[i + 1], out _)) return false;
+            args[i + 1] = ctx.Pop();
         var returnType = signature.ReturnType;
-        if (returnType.Display == "void")
+        if (returnType == TypeInfo.Void)
         {
             ctx.Ops.Add(new IrRuntimeCall(null, null, RuntimeOp.MemoryCallIndirect, [.. args]));
             return true;
         }
-        var st = StackTypeOf(returnType);
-        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(st, returnType.Display == "float32", exactType: returnType), st,
+        var st = StorageStack(ctx.Formatter, returnType, TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter));
+        ctx.Ops.Add(new IrRuntimeCall(ctx.Push(st, exactType: returnType), st,
             RuntimeOp.MemoryCallIndirect, [.. args]));
         return true;
     }
 
-    private static bool? MemoryCall(ref LowerContext ctx, IlInstruction instruction, RawCall call, bool create)
+    private static bool? MemoryCall(ref LowerContext ctx, RawCall call, bool create)
     {
         var parent = call.Parent;
-        var match = MemoryCallMatcher.Match(parent, call.Name, call.Signature);
+        var match = MemoryCallMatcher.Match(ctx.Set, parent, call.Name, call.Signature);
         switch (match.Protocol)
         {
             case MemoryProtocol.TaskReferenceSpan:
-                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.TaskReferenceSpan, create);
+                return LowerProtocolCall(ref ctx, call, RuntimeOp.TaskReferenceSpan, create);
             case MemoryProtocol.SpanFromPointer:
             {
-                if (!TryPopArgs(ref ctx, instruction, 2, out var args)) return false;
-                var element = match.Element!;
-                var elementTag = TypeFacts.RuntimeTypeTag(element);
-                var width = PrimitiveStorage.FromType(element).Width;
-                if (width == 0) return ctx.Error(DiagnosticIds.UnsupportedIL, $"Unsupported pointer span element {element.Display}.");
-                int size = LiteralArgument(ref ctx, width);
-                int tag = LiteralArgument(ref ctx, elementTag);
-                AddRuntime(ref ctx, RuntimeOp.MemorySpanFromPointer, [.. args, size, tag], StackType.ValueType, parent);
-                return create || StoreConstructedValue(ref ctx, instruction, parent);
+                var args = ctx.PopArguments(2);
+                var element = ctx.Formatter.EnumStorage(match.Element!) ?? match.Element!;
+                if (!PrimitiveStorage.FromType(element).IsPrimitive)
+                    return ctx.Error(DiagnosticIds.UnsupportedIL, $"Unsupported pointer span element {element.Display}.");
+                int span = ctx.Push(StackType.ValueType, isStruct: true, exactType: parent);
+                ctx.Ops.Add(new IrRuntimeCall(span, StackType.ValueType, RuntimeOp.MemorySpanFromPointer, [.. args])
+                    { ElementTag = TypeFacts.RuntimeTypeTag(element) });
+                return create || StoreConstructedValue(ref ctx, parent);
             }
             case MemoryProtocol.GetPinnableReference:
-                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryGetPinnableReference, false);
+                return LowerProtocolCall(ref ctx, call, RuntimeOp.MemoryGetPinnableReference, false);
             case MemoryProtocol.ArgIteratorCreate:
-                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCreate, create);
+                return LowerProtocolCall(ref ctx, call, RuntimeOp.MemoryArgIteratorCreate, create);
             case MemoryProtocol.ArgIteratorNext:
-                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorNext, create);
+                return LowerProtocolCall(ref ctx, call, RuntimeOp.MemoryArgIteratorNext, create);
             case MemoryProtocol.ArgIteratorRemainingCount:
-                return LowerProtocolCall(ref ctx, instruction, call, RuntimeOp.MemoryArgIteratorCount, create);
+                return LowerProtocolCall(ref ctx, call, RuntimeOp.MemoryArgIteratorCount, create);
             default:
                 return null;
         }

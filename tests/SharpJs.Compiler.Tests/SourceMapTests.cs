@@ -1,4 +1,7 @@
+using System.Reflection.Metadata;
 using System.Text.Json;
+using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Tests.Infrastructure;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
@@ -14,7 +17,7 @@ public sealed class SourceMapTests
 
     private static CompilationResult Compile(string path, bool enabled = true)
     {
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         return SharpJsCompiler.Compile(set, sourceMap: enabled);
     }
 
@@ -132,7 +135,7 @@ public sealed class SourceMapTests
     public void UnsupportedCallDiagnosticIncludesSequencePointAndIlOffset()
     {
         var path = Corpus("greetings", "Greetings.dll");
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
         var bindings = new BindingTable([new BindingEntry("string System.String::Concat(string, string)",
             "", "test refusal", Kind: BindingKind.Reject)]);
         var result = ProducerFixture.Compile(set, bindings, sourceMap: true);
@@ -164,5 +167,46 @@ public sealed class SourceMapTests
         Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
         var bindings = result.Files.Single(f => f.RelativePath == "bcl/StringModule.js.map").Content;
         Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SymbolsPreserveDocumentChangesAndHiddenPointsWithinOneMethod()
+    {
+        var compilation = TranslationTest.CreateCompilation("Lines", [], """
+            public static class Test
+            {
+                public static int Compute(int n)
+                {
+            #line 24 "first.cs"
+                    n += 1;
+            #line hidden
+                    n += 2;
+            #line 45 "second.cs"
+                    return n;
+            #line default
+                }
+            }
+            """);
+        using var pe = new MemoryStream();
+        using var pdb = new MemoryStream();
+        var emit = compilation.Emit(pe, pdb, cancellationToken: TestContext.Current.CancellationToken,
+            options: new Microsoft.CodeAnalysis.Emit.EmitOptions(
+                debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb));
+        Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
+        pdb.Position = 0;
+        using var provider = MetadataReaderProvider.FromPortablePdbStream(pdb);
+        var reader = provider.GetMetadataReader();
+        var symbols = new ILSpyPortableSymbols(reader, "Lines.pdb");
+        var method = Assert.Single(reader.MethodDebugInformation).ToDefinitionHandle();
+        var points = symbols.GetSequencePoints(method);
+        Assert.Equal("Portable PDB", symbols.Description);
+        Assert.Equal("Lines.pdb", symbols.SourceFileName);
+        Assert.Equal([24, SequencePoint.HiddenLine, 45], points.Select(p => p.StartLine));
+        Assert.Equal("first.cs", points[0].DocumentUrl);
+        Assert.Equal("second.cs", points[2].DocumentUrl);
+        Assert.Equal(0, points[0].Offset);
+        Assert.True(points[2].Offset > points[1].Offset);
+        Assert.Equal(45, points[2].EndLine);
+        Assert.True(points[2].EndColumn > points[2].StartColumn);
     }
 }

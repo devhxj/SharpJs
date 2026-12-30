@@ -1,3 +1,8 @@
+#!/usr/bin/env dotnet
+#:sdk Microsoft.NET.Sdk.Web
+#:property RunWorkingDirectory=$(MSBuildStartupDirectory)
+#:project ../../src/SharpJs.Web/SharpJs.Web.csproj
+#:include JazorTypeAliases.cs
 #:package Microsoft.CodeAnalysis.CSharp@5.12.0
 #:property PublishAot=false
 using System.Security.Cryptography;
@@ -35,8 +40,8 @@ var result = new StringBuilder("""
     """);
 foreach (var (module, type, digest, tests, refused, exclusions, optimizations) in inputs)
 {
-    var optimized = new HashSet<string>(optimizations ?? [], StringComparer.Ordinal);
-    if (!optimized.IsSubsetOf(tests.Keys))
+    var optimized = optimizations ?? [];
+    if (optimized.Keys.Any(key => !tests.ContainsKey(key)))
         throw new InvalidDataException($"Optimization without evidence in {module}.");
     var discarded = exclusions ?? [];
     var source = Path.Combine(directory, module + "Module.cs");
@@ -72,12 +77,12 @@ foreach (var (module, type, digest, tests, refused, exclusions, optimizations) i
         var target = implemented && mapping.Length == 3 ? ", " + SymbolDisplay.FormatLiteral(mapping[2], true) : "";
         var evidence = reason != null ? ", Note = " + SymbolDisplay.FormatLiteral(reason, true)
             : ", DifferentialCase = " + SymbolDisplay.FormatLiteral(test!, true);
-        // 复用上游表达式时只登记一次。Optimize 不向基础绑定表写入实现。
-        if (optimized.Contains(key))
+        // 上游提供 API 和原始映射。可选操作由审核清单选择，编译器只按已证明的 CIL 语义改写。
+        if (optimized.TryGetValue(key, out var operation))
         {
-            if (mapping is not ["Inline", _, var expression])
-                throw new InvalidDataException($"Missing inline expression for {key}.");
-            target = ", Optimize = " + SymbolDisplay.FormatLiteral(expression, true);
+            if (mapping is not ["Inline", _, _] || !SyntaxFacts.IsValidIdentifier(operation))
+                throw new InvalidDataException($"Invalid optimization declaration for {key}.");
+            target = ", Optimize = ScalarRewrite." + operation;
         }
         result.AppendLine($"    [Jazor(Op.{op}, \"{signature}\"{target}{evidence})]")
             .AppendLine($"    public static extern {method.ReturnType.ToDisplayString(format)} {name}({parameters});");
@@ -86,11 +91,17 @@ foreach (var (module, type, digest, tests, refused, exclusions, optimizations) i
         throw new InvalidDataException("Unmatched framework methods: " + string.Join(", ", tests.Keys.Concat(refused.Keys).Concat(discarded.Keys)));
     result.AppendLine("}");
 }
-const string path = "src/SharpJs.BCL/module/BclMappings.g.cs";
-var output = result.ToString().ReplaceLineEndings("\n");
-if (args[0] == "--write") File.WriteAllText(path, output);
-else if (output != File.ReadAllText(path).ReplaceLineEndings("\n")) throw new InvalidDataException(path);
-Console.WriteLine($"{args[0]} {path}");
+var aliases = JazorTypeAliases.Generate(directory);
+Sync("src/SharpJs.BCL/module/BclMappings.g.cs", result.ToString());
+Sync("src/SharpJs.BCL/Contracts/JsTypeFamilies.g.cs", aliases);
+
+void Sync(string path, string content)
+{
+    var output = content.ReplaceLineEndings("\n");
+    if (args[0] == "--write") File.WriteAllText(path, output);
+    else if (output != File.ReadAllText(path).ReplaceLineEndings("\n")) throw new InvalidDataException(path);
+    Console.WriteLine($"{args[0]} {path}");
+}
 
 static IEnumerable<string[]> Attributes(MemberDeclarationSyntax member)
 {
@@ -115,4 +126,4 @@ static string Cil(ITypeSymbol type) => type.SpecialType switch
 
 record Selection(string Module, string Type, string Digest, Dictionary<string, string> Tests,
     Dictionary<string, string> Refused, Dictionary<string, string>? Discarded = null,
-    string[]? Optimizations = null);
+    Dictionary<string, string>? Optimizations = null);

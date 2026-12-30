@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
@@ -7,8 +8,8 @@ using MethodAttributes = System.Reflection.MethodAttributes;
 
 namespace SharpJs.Compiler.Reachability;
 
-/// <summary>JSON 发射所需的属性名和 getter 槽。Boolean 指示发射器按布尔值写出该结果。</summary>
-internal sealed record JsonGetter(string Name, string Method, bool Boolean);
+/// <summary>JSON 可见的 CLR 属性名、已分派 getter 和该属性的标量边界表示。</summary>
+internal sealed record JsonGetter(string Name, string Method, MarshalSpec Result);
 
 /// <summary>按元数据声明顺序保存闭合字段。相等遍历全部字段，默认散列只尝试到第一个值类型字段。</summary>
 /// <remarks>可达性和发射使用同一范围，JS 字段的排序不能改变用户重写被调用的顺序。</remarks>
@@ -24,6 +25,7 @@ internal static partial class ReachabilityAnalyzer
 {
     internal sealed partial class State
     {
+        private readonly HashSet<TypeInfo> _jsonTypes = [];
         private readonly Dictionary<string, List<JsonGetter>> _jsonGetters = new(StringComparer.Ordinal);
         private readonly HashSet<(string Class, bool ObjectComparison)> _equalityTypes = [];
         private readonly Dictionary<string, TypeInfo> _comparisonPayloads = new(StringComparer.Ordinal);
@@ -119,7 +121,8 @@ internal static partial class ReachabilityAnalyzer
         {
             // 拆箱前执行与 isinst 相同的检查。程序可能只在非泛型接口内观察到这个类型。
             _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
-            if (DefinitionOf(type, module.Assembly.Metadata) is { } tested) ObserveIdentity(tested.Assembly, tested.Handle);
+            if (DefinitionOf(type, module.Assembly.Metadata) is { } tested)
+                CheckShape(tested.Assembly, tested.Handle, observation: operation.ToString());
             if (operation == RuntimeOp.ValueEquals) DiscoverEquality(type, module);
             else DiscoverHash(type, module);
         }
@@ -174,7 +177,7 @@ internal static partial class ReachabilityAnalyzer
             var user = UserType(type);
             if (user is { } owner)
             {
-                if (!_equalityTypes.Add((owner.ClassName, objectComparison))) return;
+                if (!_equalityTypes.Add((owner.ClassKey, objectComparison))) return;
                 if (!objectComparison && MethodDispatch.ImplicitCallback(set, _formatter, owner, typeof(IEquatable<>),
                     nameof(object.Equals), type, virtualDispatch: true) is { } contract)
                 {
@@ -229,17 +232,19 @@ internal static partial class ReachabilityAnalyzer
             return declaration;
         }
 
+        private static string ObjectCallbackSlot(RuntimeOp operation) => operation switch
+        {
+            RuntimeOp.ObjectEquals => "$objectEquals",
+            RuntimeOp.ObjectHash => "$hashCode",
+            RuntimeOp.ObjectString => "$objectString",
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+
         /// <summary>比较器和字段可能通过基类、接口或 object 观察任意派生实现。复用常规的虚槽配对。</summary>
         private void RecordObjectCallback(TypeInfo type, RuntimeOp operation, ModuleRecord module)
         {
             if (ObjectSlot(operation) is not { } slot) return;
-            var bridge = operation switch
-            {
-                RuntimeOp.ObjectEquals => "$objectEquals",
-                RuntimeOp.ObjectHash => "$hashCode",
-                RuntimeOp.ObjectString => "$objectString",
-                _ => throw new ArgumentOutOfRangeException(nameof(operation))
-            };
+            var bridge = ObjectCallbackSlot(operation);
             ReceiverLimit[]? sources = null;
             if (!FrameworkTypeInfo.IsObject(set, module.Assembly, type))
             {
@@ -261,17 +266,18 @@ internal static partial class ReachabilityAnalyzer
         /// <summary>字段相等遵循对象槽。默认散列跳过空引用，但 Nullable 本身是值字段，即使无值也会结束查找。</summary>
         private void DiscoverStructComparison(MethodDispatch.Owner owner, RuntimeOp operation, ModuleRecord module)
         {
-            if (!_structComparisons.TryGetValue(owner.ClassName, out var plan))
+            if (!_structComparisons.TryGetValue(owner.ClassKey, out var plan))
             {
                 plan = new();
-                _structComparisons.Add(owner.ClassName, plan);
+                _structComparisons.Add(owner.ClassKey, plan);
                 var metadata = owner.Assembly.Metadata;
                 foreach (var handle in owner.Definition.GetFields())
                 {
                     var field = metadata.GetFieldDefinition(handle);
                     if ((field.Attributes & System.Reflection.FieldAttributes.Static) != 0) continue;
                     var type = field.DecodeSignature(_formatter, owner.Inst);
-                    plan.Fields.Add(new(metadata.GetString(field.Name), type, TypeFacts.NeedsValueCopy(set, type, _formatter)));
+                    var name = session.MemberNames.Field(owner.Assembly, handle, owner.Inst.TypeArgs);
+                    plan.Fields.Add(new(name, type, TypeFacts.NeedsValueCopy(set, type, _formatter)));
                 }
             }
             // 在递归登记前写入状态，字段引用的类可能再次引出本类型的对象槽。
@@ -291,15 +297,35 @@ internal static partial class ReachabilityAnalyzer
         /// <summary>从派生类向基类收集公开实例属性，保留同名属性中最派生的 getter。</summary>
         private void DiscoverJson(TypeInfo type, ModuleRecord module)
         {
-            if (type.Source == TypeSource.Other && type.Args is [var element])
+            if (!_jsonTypes.Add(type)) return;
+            if (TypeShapeInfo.IsSZArray(type, out var element) ||
+                NullableTypeInfo.TryGetUnderlying(set, type, out element))
             {
                 DiscoverJson(element, module);
                 return;
             }
-            if (UserType(type) is not { } root) return;
+            if (UserType(type) is not { } root)
+            {
+                // 容器本身没有用户 getter。按真实声明展开闭合 IEnumerable<T>，
+                // 字典枚举结果是 KeyValuePair<K,V>，序列化属性来自 V。
+                if (type.Args.IsEmpty || type.Owner == null ||
+                    !TypeFacts.TryResolve(set, type.Owner, type, out var image, out var definition) ||
+                    !FrameworkAssembly.IsFramework(image)) return;
+                if (FrameworkTypeInfo.IsKeyValuePair(set, image, type))
+                {
+                    DiscoverJson(type.Args[1], module);
+                    return;
+                }
+                foreach (var contract in TypeFacts.AssignableTypes(set, image, definition, _formatter, type.Args, interfacesOnly: true))
+                    if (contract.Args is [var item] &&
+                        FrameworkTypeInfo.IsCoreIdentity(set, image, contract, typeof(IEnumerable<>).FullName!))
+                        DiscoverJson(item, module);
+                return;
+            }
+            if (CheckShape(root.Assembly, root.Type)) return;
             // 先登记再递归到属性类型，允许对象图包含自身或相互引用。
             var getters = new List<JsonGetter>();
-            if (!_jsonGetters.TryAdd(root.ClassName, getters)) return;
+            if (!_jsonGetters.TryAdd(root.ClassKey, getters)) return;
             MarkTypeInfo(type, root.Assembly.Metadata, module);
             foreach (var owner in root.Hierarchy(set, _formatter))
             {
@@ -315,7 +341,7 @@ internal static partial class ReachabilityAnalyzer
                     if (!signature.Header.IsInstance || !signature.ParameterTypes.IsEmpty) continue;
                     var name = metadata.GetString(row.Name);
                     if (getters.Any(g => g.Name == name)) continue;
-                    getters.Add(new(name, method.Slot(set, _formatter), signature.ReturnType.Display == "bool"));
+                    getters.Add(new(name, session.MemberNames.Slot(method), MarshallingTable.Storage(signature.ReturnType, _formatter)));
                     EnqueueMethod(ResolvedMethod.From(method), "json", module);
                     DiscoverJson(signature.ReturnType, module);
                 }
@@ -348,9 +374,9 @@ internal static partial class ReachabilityAnalyzer
                 StateMachineDeclaration.Read(item.Assembly, item.Handle, _formatter) is not { } machine ||
                 machine.Kind != kind || machine.CloseIterator(item.Assembly, target.Declaration.Owner) is not { } state) return false;
             // 只沿恢复正文中的调用展开。状态机本身的构造、字段与合成跳转不会进入模块图。
-            if (kind == StateMachineKind.Iterator &&
-                session.Iterator(item.Assembly, item.Handle, machine) is { Regions.Count: > 0 } iterator)
+            if (session.RecoverStateMachine(item.Assembly, item.Handle, machine) is { } iterator)
             {
+                FollowTreeSites(item, iterator.Body.Dependencies);
                 var members = session.Members(item.Assembly, machine.Type, state, _formatter);
                 foreach (var region in iterator.Regions)
                 {

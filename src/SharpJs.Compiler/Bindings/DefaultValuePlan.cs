@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
+using SharpJs.Compiler.Reachability;
 
 namespace SharpJs.Compiler.Bindings;
 
@@ -48,8 +49,13 @@ internal readonly record struct DefaultValuePlan(ImmutableArray<DefaultArgument>
         }
         // 默认分配不运行用户的无参 .ctor。能构造布局的类型需要类声明，即使唯一的使用点是嵌套字段。
         if (type.Owner is { } owner && TypeFacts.NeedsValueCopy(set, type, formatter) &&
-            TypeFacts.TryResolve(set, owner, type, out var assembly, out var definition) && !FrameworkAssembly.IsFramework(assembly))
-            return new([], Layout: new(assembly, definition, new(type.Args, [])));
+            TypeFacts.TryResolve(set, owner, type, out var assembly, out var definition))
+        {
+            var inst = new Instantiation(type.Args, []);
+            if (!FrameworkAssembly.IsFramework(assembly) ||
+                FrameworkBodies.TryDescribeLayout(set, bindings, assembly, definition, inst, formatter, out _))
+                return new([], Layout: new(assembly, definition, inst));
+        }
         return new([]);
     }
 

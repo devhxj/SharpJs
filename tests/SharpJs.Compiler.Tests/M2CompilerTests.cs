@@ -234,7 +234,7 @@ public sealed class M2CompilerTests
             var script = new StringBuilder();
             var url = new Uri(Path.Combine(tempOut, "ops.js")).AbsoluteUri;
             script.Append("import * as M from \"").Append(url).Append("\";\nconst out = [];\n");
-            script.Append("const safe = (fn) => { try { return String(fn()); } catch (e) { return 'ex:' + (e && e.$type ? e.$type : 'Error'); } };\n");
+            script.Append("const safe = (fn) => { try { return String(fn()); } catch (e) { return 'ex:' + (e && e.name ? e.name : 'Error'); } };\n");
 
             foreach (var a in i32Vals)
             foreach (var b in i32Edges)
@@ -260,29 +260,36 @@ public sealed class M2CompilerTests
                 expected.Add((unchecked((uint)a) >> s).ToString(CultureInfo.InvariantCulture));
                 script.Append($"out.push(safe(() => M.U32Shr({unchecked((uint)a)}, {s})));\n");
             }
+            // 宽整数的对外值和算术为 binary64。移位仍对 CLR 整数执行，先把输入舍入到
+            // 实际 JS 调用能传入的整数，检查符号、移位计数、除零及溢出。
+            static string Number(double n) => n.ToString("R", CultureInfo.InvariantCulture);
+            static ulong AsUnsigned(long n) => ulong.CreateSaturating((double)unchecked((ulong)n));
+            int firstWide = expected.Count;
             foreach (var a in i64Vals)
             foreach (var b in i64Edges)
             {
-                expected.Add(unchecked(a + b).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.I64Add({a}n, {b}n)));\n");
-                expected.Add(unchecked(a - b).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.I64Sub({a}n, {b}n)));\n");
-                expected.Add(unchecked(a * b).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.I64Mul({a}n, {b}n)));\n");
-                expected.Add(EvalI64Div(a, b));
-                script.Append($"out.push(safe(() => M.I64Div({a}n, {b}n)));\n");
-                var ua = unchecked((ulong)a);
-                var ub = unchecked((ulong)b);
-                expected.Add(ub == 0 ? "ex:System.DivideByZeroException" : (ua / ub).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.U64Div({ua}n, {ub}n)));\n");
+                double x = a, y = b;
+                expected.Add(Number(x + y));
+                script.Append($"out.push(safe(() => M.I64Add({a}, {b})));\n");
+                expected.Add(Number(x - y));
+                script.Append($"out.push(safe(() => M.I64Sub({a}, {b})));\n");
+                expected.Add(Number(x * y));
+                script.Append($"out.push(safe(() => M.I64Mul({a}, {b})));\n");
+                expected.Add(b == 0 || a == long.MinValue && b == -1 ? EvalI64Div(a, b) : Number(Math.Truncate(x / y)));
+                script.Append($"out.push(safe(() => M.I64Div({a}, {b})));\n");
+                var ua = AsUnsigned(a);
+                var ub = AsUnsigned(b);
+                expected.Add(ub == 0 ? "ex:System.DivideByZeroException" : Number(ua / ub));
+                script.Append($"out.push(safe(() => M.U64Div({unchecked((ulong)a)}, {unchecked((ulong)b)})));\n");
             }
             foreach (var a in i64Edges)
             foreach (var s in shifts)
             {
-                expected.Add((a << s).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.I64Shl({a}n, {s})));\n");
-                expected.Add((unchecked((ulong)a) >> s).ToString(CultureInfo.InvariantCulture));
-                script.Append($"out.push(safe(() => M.U64Shr({unchecked((ulong)a)}n, {s})));\n");
+                long bits = a == long.MaxValue ? long.MinValue : a;
+                expected.Add(Number(bits << s));
+                script.Append($"out.push(safe(() => M.I64Shl({a}, {s})));\n");
+                expected.Add(Number(AsUnsigned(a) >> s));
+                script.Append($"out.push(safe(() => M.U64Shr({unchecked((ulong)a)}, {s})));\n");
             }
 
             script.Append("process.stdout.write(out.join('\\n') + '\\n');\n");
@@ -295,7 +302,13 @@ public sealed class M2CompilerTests
             var actual = run.Stdout.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(expected.Count, actual.Length);
             for (var i = 0; i < expected.Count; i++)
-                Assert.True(expected[i] == actual[i], $"Vector #{i}: expected '{expected[i]}' got '{actual[i]}'");
+            {
+                // JS 和 .NET 的最短十进制格式可以不同，回读后必须是相同的 binary64 数值。
+                if (i >= firstWide && double.TryParse(expected[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var n))
+                    Assert.True(n == double.Parse(actual[i], CultureInfo.InvariantCulture),
+                        $"Vector #{i}: expected '{expected[i]}' got '{actual[i]}'");
+                else Assert.True(expected[i] == actual[i], $"Vector #{i}: expected '{expected[i]}' got '{actual[i]}'");
+            }
         }
         finally
         {

@@ -1,3 +1,4 @@
+using SharpJs.Compiler.Modules;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
@@ -11,6 +12,53 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class ModuleGraphTests
 {
+    [Theory]
+    [InlineData("function read(){ return x; } read();", true)]
+    [InlineData("function read(){ return x; } export { read };", false)]
+    [InlineData("function read(x){ return x; } read(3);", false)]
+    [InlineData("function read(){const x=1;return x;} read();", false)]
+    [InlineData("const cfg = { x: 1 }; const init = cfg.x;", false)]
+    [InlineData("const cfg = { [x]: 1 };", true)]
+    [InlineData("const cfg = { key: x };", true)]
+    [InlineData("const read = () => x; const init = read();", true)]
+    [InlineData("(() => { function inner(){return x;} inner(); })();", true)]
+    [InlineData("function loop(i){return i?loop(i-1):x;} loop(3);", true)]
+    [InlineData("function* gen(){ yield x; } gen();", false)]
+    [InlineData("function read(a=x){return a;} read();", true)]
+    [InlineData("class C { static value = x; }", true)]
+    [InlineData("class C { static { this.v = x; } }", true)]
+    [InlineData("class C { static [x](){} }", true)]
+    [InlineData("class C { v = x; }", false)]
+    [InlineData("class C { v = x; } new C();", true)]
+    [InlineData("class C { constructor(){ this.v=x; } } new C();", true)]
+    [InlineData("class C { static get v(){return x;} } const init = C.v;", true)]
+    [InlineData("class C { static read(){return x;} } C.read();", true)]
+    [InlineData("class C { static read(){return x;} } const fn = C.read;", false)]
+    [InlineData("try { throw 3; } catch (x) { console.log(x); }", false)]
+    [InlineData("inspect();", true)]
+    [InlineData("later(inspect);", false)]
+    public void InitializationFollowsCallsAndReexportsWithoutEnteringDeferredBodies(string source, bool warns)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("entry.js", parser.ParseModule("import { field as x, inspect } from './forward.js'; " + source), false, null),
+            new("forward.js", parser.ParseModule("export { state as field, inspect } from './state.js';"), false, null),
+            new("state.js", parser.ParseModule("import './entry.js'; export let state = 7; export function inspect(){return state;}"), false, null)
+        };
+        var diagnostics = new List<Diagnostic>();
+        var edges = ModuleGraph.Link(documents, diagnostics, Modules.GeneratedModules.Empty);
+        Assert.Equal(3, edges.Length);
+        if (warns)
+        {
+            var warning = Assert.Single(diagnostics);
+            Assert.Equal(DiagnosticIds.SyncCycleCctorTdz, warning.Id);
+            Assert.Contains("entry.js", warning.Message);
+            Assert.Contains("state.js", warning.Message);
+        }
+        else Assert.Empty(diagnostics);
+    }
+
     private const string Entry = "sub/entry#1%.js";
     private const MethodAttributes Cctor = MethodAttributes.Private | MethodAttributes.Static |
         MethodAttributes.SpecialName | MethodAttributes.RTSpecialName;
@@ -27,7 +75,7 @@ public sealed class ModuleGraphTests
             export { forward as old } from "./a.js";
             export class Box { select() { return { name: this.select, pick, [key]: this[key] }; } }
             """);
-        var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
+        var documents = new List<ModuleDocument> { new("app.js", program, false, null) };
         var helpers = new SortedSet<string>(["old", "dead", "live", "unused", "pick", "other", "forward"], StringComparer.Ordinal);
         ModulePruning.Prune(documents, "a.js", helpers);
         Assert.Equal(["forward", "live", "other", "pick"], helpers.ToArray());
@@ -58,8 +106,8 @@ public sealed class ModuleGraphTests
             """ + (includeInitializer ? "\nconst effect = trace();" : ""));
         var documents = new List<ModuleDocument>
         {
-            new("app.js", app, false, null, null), new("module.js", module, false, null, null),
-            new("logger.js", parser.ParseModule("export function log() {} export function trace() {}"), false, null, null)
+            new("app.js", app, false, null), new("module.js", module, false, null),
+            new("logger.js", parser.ParseModule("export function log() {} export function trace() {}"), false, null)
         };
         ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
         var exported = documents[2].Program.Body.OfType<Acornima.Ast.ExportNamedDeclaration>()
@@ -83,11 +131,11 @@ public sealed class ModuleGraphTests
         var parser = new Acornima.Parser();
         var documents = new List<ModuleDocument>
         {
-            new("app.js", parser.ParseModule("import { run } from './impl.js'; run();"), false, null, null),
+            new("app.js", parser.ParseModule("import { run } from './impl.js'; run();"), false, null),
             new("impl.js", parser.ParseModule(initializer + """
                 function read() { return 1; }
                 export function run(x = read()) { return x; }
-                """), false, null, null)
+                """), false, null)
         };
         ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
         var body = documents[1].Program.Body;
@@ -104,16 +152,19 @@ public sealed class ModuleGraphTests
             new("app.js", parser.ParseModule("""
                 import { Target as Local, Left } from './shared.js';
                 export function run() { return Local.run(); }
-                """), false, null, null),
+                """), false, null),
             new("shared.js", parser.ParseModule("""
                 export class Target { static run() { return new Value(); } static unused() {} }
                 class Value { f = Target.run; }
                 export class Left { static a = null; static read() { return Right; } }
                 class Right { static b = -3n; ref = Left; }
-                """), false, null, null)
+                """), false, null)
         };
-        var owners = new[] { "Target", "Value", "Left", "Right" }.ToDictionary(n => n, _ => "shared.js");
-        ModulePruning.PruneTypes(documents, owners, new HashSet<(string, string)> { ("Target", "run"), ("Target", "unused") });
+        var owners = new[] { "Target", "Value", "Left", "Right" }.Select(n => new ModuleSymbol("shared.js", n)).ToHashSet();
+        ModulePruning.PruneTypes(documents, owners, new HashSet<(ModuleSymbol, string)>
+        {
+            (new("shared.js", "Target"), "run"), (new("shared.js", "Target"), "unused")
+        });
         var import = Assert.Single(documents[0].Program.Body.OfType<Acornima.Ast.ImportDeclaration>());
         Assert.Equal("Local", Assert.Single(import.Specifiers).Local.Name);
         var body = documents[1].Program.Body;
@@ -135,11 +186,11 @@ public sealed class ModuleGraphTests
         var parser = new Acornima.Parser();
         var documents = new List<ModuleDocument>
         {
-            new("app.js", parser.ParseModule("import { Dead } from './types.js';"), false, null, null),
-            new("types.js", parser.ParseModule("export class Dead { static field = null; }" + declaration), false, null, null)
+            new("app.js", parser.ParseModule("import { Dead } from './types.js';"), false, null),
+            new("types.js", parser.ParseModule("export class Dead { static field = null; }" + declaration), false, null)
         };
-        var owners = new Dictionary<string, string> { ["Dead"] = "types.js", ["Keep"] = "types.js" };
-        ModulePruning.PruneTypes(documents, owners, new HashSet<(string, string)>());
+        var owners = new HashSet<ModuleSymbol> { new("types.js", "Dead"), new("types.js", "Keep") };
+        ModulePruning.PruneTypes(documents, owners, new HashSet<(ModuleSymbol, string)>());
         Assert.Empty(Assert.IsType<Acornima.Ast.ImportDeclaration>(Assert.Single(documents[0].Program.Body)).Specifiers);
         Assert.Equal("Keep", Assert.IsType<Acornima.Ast.ClassDeclaration>(Assert.Single(documents[1].Program.Body)).Id!.Name);
     }
@@ -150,7 +201,7 @@ public sealed class ModuleGraphTests
     public void NamespaceAccessKeepsTheCompleteExportSet(string source)
     {
         var program = new Acornima.Parser().ParseModule(source);
-        var documents = new List<ModuleDocument> { new("app.js", program, false, null, null) };
+        var documents = new List<ModuleDocument> { new("app.js", program, false, null) };
         var helpers = new SortedSet<string>(["first", "second"], StringComparer.Ordinal);
         ModulePruning.Prune(documents, "a.js", helpers);
         Assert.Equal(["first", "second"], helpers.ToArray());
@@ -184,7 +235,7 @@ public sealed class ModuleGraphTests
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         Assert.Contains("await Promise.resolve()", result.Files.Single(f => f.RelativePath == "upstream.js").Content, StringComparison.Ordinal);
         Assert.Contains("../target.js", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
-        Assert.Contains("_Bridge {", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
+        Assert.Contains("class Bridge {", result.Files.Single(f => f.RelativePath == Entry).Content, StringComparison.Ordinal);
         Assert.Contains("./sub/entry%231%25.js", result.Files.Single(f => f.RelativePath == "target.js").Content, StringComparison.Ordinal);
     }
 
@@ -264,7 +315,7 @@ public sealed class ModuleGraphTests
         Assert.DoesNotContain(result.Diagnostics, d => d.Id == DiagnosticIds.SyncCycleCctorTdz);
         var script = Assert.Single(result.Files, f => f.RelativePath == "entry.js").Content;
         var fieldPosition = script.IndexOf("let Value", StringComparison.Ordinal);
-        var classPosition = script.IndexOf("class $InternalRead_Helper", StringComparison.Ordinal);
+        var classPosition = script.IndexOf("class Helper", StringComparison.Ordinal);
         Assert.True(classPosition >= 0 && classPosition < fieldPosition && fieldPosition < script.LastIndexOf("Value =", StringComparison.Ordinal), script);
         var dir = Path.GetDirectoryName(set.Main.Path)!;
         result.WriteTo(dir);
@@ -337,8 +388,8 @@ public sealed class ModuleGraphTests
     public void RelativeImportResolvesLocalUrlWithoutTreatingPackageNamesAsPaths(string specifier, bool cyclic)
     {
         var parser = new Acornima.Parser();
-        var entry = new ModuleDocument(Entry, parser.ParseModule("import '../peer.js';"), true, null, null);
-        var peer = new ModuleDocument("peer.js", parser.ParseModule($"import '{specifier}';"), false, null, null);
+        var entry = new ModuleDocument(Entry, parser.ParseModule("import '../peer.js';"), true, null);
+        var peer = new ModuleDocument("peer.js", parser.ParseModule($"import '{specifier}';"), false, null);
         var errors = new List<Diagnostic>();
         var edges = ModuleGraph.Link([entry, peer], errors, Modules.GeneratedModules.Empty);
         Assert.Contains(new ModuleDependency(Entry, "peer.js"), edges);
@@ -349,7 +400,7 @@ public sealed class ModuleGraphTests
     [Fact]
     public void MissingPlannedModuleFailsBeforePrinting()
     {
-        var document = new ModuleDocument("entry.js", new Acornima.Parser().ParseModule("import './planned.js';"), false, null, null);
+        var document = new ModuleDocument("entry.js", new Acornima.Parser().ParseModule("import './planned.js';"), false, null);
         var errors = new List<Diagnostic>();
         ModuleGraph.Link([document], errors, new Modules.GeneratedModules(["planned.js"]));
         var error = Assert.Single(errors, d => d.Id == DiagnosticIds.UnmappedApi);

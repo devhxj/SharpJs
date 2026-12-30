@@ -59,6 +59,30 @@ internal static partial class ReachabilityAnalyzer
                         $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} {kind} IL_{instruction.Offset:X4} 解码失败：{exception.Message}"));
                 }
             }
+            FollowTreeSites(item, input.Tree.Dependencies);
+        }
+
+        /// <summary>由工厂恢复的调用没有直接 call 指令。迭代器和普通方法都按闭合后的入口签名追踪它们。</summary>
+        private void FollowTreeSites(MethodItem item, RecoveredDependencies dependencies)
+        {
+            if (dependencies.TreeSiteCount == 0) return;
+            try
+            {
+                foreach (var operation in dependencies.TreeSites(new(set, item.Inst)))
+                {
+                    if (operation.Call is { } call)
+                    {
+                        var site = new CallSite(operation.Code, null, null);
+                        if (ResolveMethod(item, call, site) is { } target) ProcessMethodTarget(item, target, site);
+                    }
+                    else FollowType(item, operation.Type!, operation.Code);
+                }
+            }
+            catch (StructuredMethodPipeline.TranslationFailure error)
+            {
+                diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"{item.Assembly.MethodDisplayName(item.Handle, _formatter, item.Inst)} — {error.Message}"));
+            }
         }
 
         private void FollowReference(MethodItem item, MemberContext members, ILAstSession.MethodInput input, IlInstruction instruction)
@@ -90,11 +114,11 @@ internal static partial class ReachabilityAnalyzer
                     var constrainedType = members.TypeOperand(instruction.Constraint);
                     var call = members.Method(handle);
                     var receiver = input.ReceiverAt(instruction.NextOffset, members);
-                    if (receiver.Identity)
-                    {
-                        if (receiver.Sources == null) _unknownIdentity = true;
-                        else foreach (var source in receiver.Sources) ObserveIdentity(source.Assembly, source.Type);
-                    }
+                    // 值对象没有托管原型。只检查这个调用点能证明的接收者，不能让不相关的
+                    // object 调用改变整个闭包中的布局或阻止其他模块导出值对象。
+                    if (receiver.Sources is { } sources)
+                        foreach (var source in sources)
+                            CheckShape(source.Assembly, source.Type, observation: call.FullSignature);
                     if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn &&
                         MethodDispatch.ResolveKnownOverride(set, item.Assembly, call, receiver,
                             opcode, constrainedType, _formatter) is { } implementation)
@@ -107,13 +131,17 @@ internal static partial class ReachabilityAnalyzer
                     }
                     var site = new CallSite(opcode, constrainedType, receiver.Sources);
                     if (ResolveMethod(item, call, site) is { } target)
+                    {
+                        if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Newobj)
+                            RecordArgumentSources(item, target, call, input.Tree, instruction.NextOffset);
                         ProcessMethodTarget(item, target, site);
+                    }
                     break;
 
                 case HandleKind.TypeDefinition:
                 case HandleKind.TypeReference:
                 case HandleKind.TypeSpecification:
-                    FollowType(item, handle, opcode);
+                    FollowType(item, TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst), opcode);
                     break;
                 case HandleKind.StandaloneSignature:
                     var signature = members.IndirectCall((StandaloneSignatureHandle)handle);
@@ -132,17 +160,14 @@ internal static partial class ReachabilityAnalyzer
             MarkField(assembly, handle, context, module);
         }
 
-        private void FollowType(MethodItem item, EntityHandle handle, ILOpCode opcode)
+        private void FollowType(MethodItem item, TypeInfo type, ILOpCode opcode)
         {
-            var type = TokenResolver.TypeOf(item.Assembly, handle, _formatter, item.Inst);
             if (opcode is ILOpCode.Isinst or ILOpCode.Castclass or ILOpCode.Unbox_any)
             {
                 _testedTypes.TryAdd(TypeFacts.RuntimeTypeTag(type), type);
-                // 字面量没有 CLR 类型标签。数组的元素类型和接口测试也会观察到这一差别。
-                var target = type;
-                while (TypeShapeInfo.IsSZArray(target, out var element)) target = element;
-                if (DefinitionOf(target, item.Assembly.Metadata) is { } tested)
-                    ObserveIdentity(tested.Assembly, tested.Handle);
+                // 数组自身仍有数组类型标签，只有直接检查实例才要求对象携带 CLR 身份。
+                if (DefinitionOf(type, item.Assembly.Metadata) is { } tested)
+                    CheckShape(tested.Assembly, tested.Handle, observation: opcode.ToString());
             }
             if (opcode == ILOpCode.Initobj && RecordConstructedDefault(type, item.Module)) return;
             if (opcode == ILOpCode.Newarr)

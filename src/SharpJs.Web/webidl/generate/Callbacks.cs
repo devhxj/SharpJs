@@ -1,6 +1,191 @@
 namespace SharpJs.Web;
 
 /// <summary>
+/// Note: This feature is available in Web Workers. The addEventListener() method of the EventTarget interface sets up a function that will be called whenever the specified event is delivered to the target. Common targets are Element, or its children, Document, and Window, but the target may be any object that supports events (such as IDBRequest). Note: The addEventListener() method is the recommended way to register an event listener. The benefits are as follows: It allows adding more than one handler for an event. This is particularly useful for libraries, JavaScript modules, or any other kind of code that needs to work well with other libraries or extensions. In contrast to using an onXYZ property, it gives you finer-grained control of the phase when the listener is activated (capturing vs. bubbling). It works on any event target, not just HTML or SVG elements. The method addEventListener() works by adding a function, or an object that implements a handleEvent() function, to the list of event listeners for the specified event type on the EventTarget on which it&apos;s called. If the function or object is already in the list of event listeners for this target, the function or object is not added a second time. Note: If a particular anonymous function is in the list of event listeners registered for a certain target, and then later in the code, an identical anonymous function is given in an addEventListener call, the second function will also be added to the list of event listeners for that target. Indeed, anonymous functions are not identical even if defined using the same unchanging source-code called repeatedly, even if in a loop. Repeatedly defining the same unnamed function in such cases can be problematic. (See Memory issues, below.) If an event listener is added to an EventTarget from inside another listener — that is, during the processing of the event — that event will not trigger the new listener. However, the new listener may be triggered during a later stage of event flow, such as during the bubbling phase.
+/// </summary>
+/// <remarks>
+/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Web Docs: EventListener</see>
+/// </remarks>
+[Shape]
+public sealed class EventListenerLiteral
+{
+    /// <summary>
+    /// Note: This feature is available in Web Workers. The addEventListener() method of the EventTarget interface sets up a function that will be called whenever the specified event is delivered to the target. Common targets are Element, or its children, Document, and Window, but the target may be any object that supports events (such as IDBRequest). Note: The addEventListener() method is the recommended way to register an event listener. The benefits are as follows: It allows adding more than one handler for an event. This is particularly useful for libraries, JavaScript modules, or any other kind of code that needs to work well with other libraries or extensions. In contrast to using an onXYZ property, it gives you finer-grained control of the phase when the listener is activated (capturing vs. bubbling). It works on any event target, not just HTML or SVG elements. The method addEventListener() works by adding a function, or an object that implements a handleEvent() function, to the list of event listeners for the specified event type on the EventTarget on which it&apos;s called. If the function or object is already in the list of event listeners for this target, the function or object is not added a second time. Note: If a particular anonymous function is in the list of event listeners registered for a certain target, and then later in the code, an identical anonymous function is given in an addEventListener call, the second function will also be added to the list of event listeners for that target. Indeed, anonymous functions are not identical even if defined using the same unchanging source-code called repeatedly, even if in a loop. Repeatedly defining the same unnamed function in such cases can be problematic. (See Memory issues, below.) If an event listener is added to an EventTarget from inside another listener — that is, during the processing of the event — that event will not trigger the new listener. However, the new listener may be triggered during a later stage of event flow, such as during the bubbling phase.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Web Docs: EventListener.handleEvent</see>
+    /// </remarks>
+    [Wire("handleEvent")]
+    public HandleEventCallback? HandleEvent { get; set; }
+}
+
+/// <summary>
+/// The Document.createNodeIterator() method returns a new NodeIterator object.
+/// </summary>
+/// <remarks>
+/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter</see>
+/// </remarks>
+[Shape]
+public sealed class NodeFilterLiteral
+{
+    /// <summary>
+    /// NodeFilter 的规范常量 FILTER_ACCEPT，WebIDL 类型为 unsigned short，值为 1。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_accept">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const ushort FILTER_ACCEPT = 1;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 FILTER_REJECT，WebIDL 类型为 unsigned short，值为 2。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_reject">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const ushort FILTER_REJECT = 2;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 FILTER_SKIP，WebIDL 类型为 unsigned short，值为 3。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_skip">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const ushort FILTER_SKIP = 3;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_ALL，WebIDL 类型为 unsigned long，值为 0xFFFFFFFF。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_all">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_ALL = 0xFFFFFFFF;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_ELEMENT，WebIDL 类型为 unsigned long，值为 0x1。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_element">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_ELEMENT = 0x1;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_ATTRIBUTE，WebIDL 类型为 unsigned long，值为 0x2。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_attribute">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_ATTRIBUTE = 0x2;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_TEXT，WebIDL 类型为 unsigned long，值为 0x4。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_text">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_TEXT = 0x4;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_CDATA_SECTION，WebIDL 类型为 unsigned long，值为 0x8。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_cdata_section">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_CDATA_SECTION = 0x8;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_ENTITY_REFERENCE，WebIDL 类型为 unsigned long，值为 0x10。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_entity_reference">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_ENTITY_REFERENCE = 0x10;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_ENTITY，WebIDL 类型为 unsigned long，值为 0x20。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_entity">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_ENTITY = 0x20;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_PROCESSING_INSTRUCTION，WebIDL 类型为 unsigned long，值为 0x40。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_processing_instruction">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_PROCESSING_INSTRUCTION = 0x40;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_COMMENT，WebIDL 类型为 unsigned long，值为 0x80。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_comment">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_COMMENT = 0x80;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT，WebIDL 类型为 unsigned long，值为 0x100。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_DOCUMENT = 0x100;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT_TYPE，WebIDL 类型为 unsigned long，值为 0x200。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_type">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_DOCUMENT_TYPE = 0x200;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_DOCUMENT_FRAGMENT，WebIDL 类型为 unsigned long，值为 0x400。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_fragment">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_DOCUMENT_FRAGMENT = 0x400;
+
+    /// <summary>
+    /// NodeFilter 的规范常量 SHOW_NOTATION，WebIDL 类型为 unsigned long，值为 0x800。
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_notation">DOM Standard: 6.3 Interface NodeFilter</see>
+    /// </remarks>
+    public const uint SHOW_NOTATION = 0x800;
+
+    /// <summary>
+    /// The Document.createNodeIterator() method returns a new NodeIterator object.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter.acceptNode</see>
+    /// </remarks>
+    [Wire("acceptNode")]
+    public AcceptNodeCallback? AcceptNode { get; set; }
+}
+
+/// <summary>
+/// The lookupNamespaceURI() method of the Node interface takes a prefix as parameter and returns the namespace URI associated with it on the given node if found (and null if not). This method&apos;s existence allows Node objects to be passed as a namespace resolver to XPathEvaluator.createExpression() and XPathEvaluator.evaluate().
+/// </summary>
+/// <remarks>
+/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI">MDN Web Docs: XPathNSResolver</see>
+/// </remarks>
+[Shape]
+public sealed class XPathNSResolverLiteral
+{
+    /// <summary>
+    /// The lookupNamespaceURI() method of the Node interface takes a prefix as parameter and returns the namespace URI associated with it on the given node if found (and null if not). This method&apos;s existence allows Node objects to be passed as a namespace resolver to XPathEvaluator.createExpression() and XPathEvaluator.evaluate().
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI">MDN Web Docs: XPathNSResolver.lookupNamespaceURI</see>
+    /// </remarks>
+    [Wire("lookupNamespaceURI")]
+    public LookupNamespaceURICallback? LookupNamespaceURI { get; set; }
+}
+
+/// <summary>
 /// WebIDL callback AudioWorkletProcessorConstructor。定义于 Web Audio API 1.1。
 /// </summary>
 /// <remarks>
@@ -629,185 +814,3 @@ public delegate void WebCodecsErrorCallback(DOMException error);
 /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/XRSession/requestAnimationFrame">MDN Web Docs: XRFrameRequestCallback</see>
 /// </remarks>
 public delegate void XRFrameRequestCallback(double time, XRFrame frame);
-
-/// <summary>
-/// Note: This feature is available in Web Workers. The addEventListener() method of the EventTarget interface sets up a function that will be called whenever the specified event is delivered to the target. Common targets are Element, or its children, Document, and Window, but the target may be any object that supports events (such as IDBRequest). Note: The addEventListener() method is the recommended way to register an event listener. The benefits are as follows: It allows adding more than one handler for an event. This is particularly useful for libraries, JavaScript modules, or any other kind of code that needs to work well with other libraries or extensions. In contrast to using an onXYZ property, it gives you finer-grained control of the phase when the listener is activated (capturing vs. bubbling). It works on any event target, not just HTML or SVG elements. The method addEventListener() works by adding a function, or an object that implements a handleEvent() function, to the list of event listeners for the specified event type on the EventTarget on which it&apos;s called. If the function or object is already in the list of event listeners for this target, the function or object is not added a second time. Note: If a particular anonymous function is in the list of event listeners registered for a certain target, and then later in the code, an identical anonymous function is given in an addEventListener call, the second function will also be added to the list of event listeners for that target. Indeed, anonymous functions are not identical even if defined using the same unchanging source-code called repeatedly, even if in a loop. Repeatedly defining the same unnamed function in such cases can be problematic. (See Memory issues, below.) If an event listener is added to an EventTarget from inside another listener — that is, during the processing of the event — that event will not trigger the new listener. However, the new listener may be triggered during a later stage of event flow, such as during the bubbling phase.
-/// </summary>
-/// <remarks>
-/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Web Docs: EventListener</see>
-/// </remarks>
-public sealed record EventListenerLiteral
-{
-    /// <summary>
-    /// Note: This feature is available in Web Workers. The addEventListener() method of the EventTarget interface sets up a function that will be called whenever the specified event is delivered to the target. Common targets are Element, or its children, Document, and Window, but the target may be any object that supports events (such as IDBRequest). Note: The addEventListener() method is the recommended way to register an event listener. The benefits are as follows: It allows adding more than one handler for an event. This is particularly useful for libraries, JavaScript modules, or any other kind of code that needs to work well with other libraries or extensions. In contrast to using an onXYZ property, it gives you finer-grained control of the phase when the listener is activated (capturing vs. bubbling). It works on any event target, not just HTML or SVG elements. The method addEventListener() works by adding a function, or an object that implements a handleEvent() function, to the list of event listeners for the specified event type on the EventTarget on which it&apos;s called. If the function or object is already in the list of event listeners for this target, the function or object is not added a second time. Note: If a particular anonymous function is in the list of event listeners registered for a certain target, and then later in the code, an identical anonymous function is given in an addEventListener call, the second function will also be added to the list of event listeners for that target. Indeed, anonymous functions are not identical even if defined using the same unchanging source-code called repeatedly, even if in a loop. Repeatedly defining the same unnamed function in such cases can be problematic. (See Memory issues, below.) If an event listener is added to an EventTarget from inside another listener — that is, during the processing of the event — that event will not trigger the new listener. However, the new listener may be triggered during a later stage of event flow, such as during the bubbling phase.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Web Docs: EventListener.handleEvent</see>
-    /// </remarks>
-    [Wire("handleEvent")]
-    public HandleEventCallback? HandleEvent { get; set; }
-}
-
-/// <summary>
-/// The Document.createNodeIterator() method returns a new NodeIterator object.
-/// </summary>
-/// <remarks>
-/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter</see>
-/// </remarks>
-public sealed record NodeFilterLiteral
-{
-    /// <summary>
-    /// NodeFilter 的规范常量 FILTER_ACCEPT，WebIDL 类型为 unsigned short，值为 1。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_accept">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const ushort FILTER_ACCEPT = 1;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 FILTER_REJECT，WebIDL 类型为 unsigned short，值为 2。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_reject">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const ushort FILTER_REJECT = 2;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 FILTER_SKIP，WebIDL 类型为 unsigned short，值为 3。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-filter_skip">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const ushort FILTER_SKIP = 3;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_ALL，WebIDL 类型为 unsigned long，值为 0xFFFFFFFF。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_all">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_ALL = 0xFFFFFFFF;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_ELEMENT，WebIDL 类型为 unsigned long，值为 0x1。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_element">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_ELEMENT = 0x1;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_ATTRIBUTE，WebIDL 类型为 unsigned long，值为 0x2。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_attribute">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_ATTRIBUTE = 0x2;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_TEXT，WebIDL 类型为 unsigned long，值为 0x4。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_text">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_TEXT = 0x4;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_CDATA_SECTION，WebIDL 类型为 unsigned long，值为 0x8。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_cdata_section">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_CDATA_SECTION = 0x8;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_ENTITY_REFERENCE，WebIDL 类型为 unsigned long，值为 0x10。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_entity_reference">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_ENTITY_REFERENCE = 0x10;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_ENTITY，WebIDL 类型为 unsigned long，值为 0x20。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_entity">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_ENTITY = 0x20;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_PROCESSING_INSTRUCTION，WebIDL 类型为 unsigned long，值为 0x40。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_processing_instruction">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_PROCESSING_INSTRUCTION = 0x40;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_COMMENT，WebIDL 类型为 unsigned long，值为 0x80。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_comment">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_COMMENT = 0x80;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_DOCUMENT，WebIDL 类型为 unsigned long，值为 0x100。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_DOCUMENT = 0x100;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_DOCUMENT_TYPE，WebIDL 类型为 unsigned long，值为 0x200。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_type">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_DOCUMENT_TYPE = 0x200;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_DOCUMENT_FRAGMENT，WebIDL 类型为 unsigned long，值为 0x400。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_document_fragment">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_DOCUMENT_FRAGMENT = 0x400;
-
-    /// <summary>
-    /// NodeFilter 的规范常量 SHOW_NOTATION，WebIDL 类型为 unsigned long，值为 0x800。
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://dom.spec.whatwg.org/#dom-nodefilter-show_notation">DOM Standard: 6.3 Interface NodeFilter</see>
-    /// </remarks>
-    public const uint SHOW_NOTATION = 0x800;
-
-    /// <summary>
-    /// The Document.createNodeIterator() method returns a new NodeIterator object.
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createNodeIterator">MDN Web Docs: NodeFilter.acceptNode</see>
-    /// </remarks>
-    [Wire("acceptNode")]
-    public AcceptNodeCallback? AcceptNode { get; set; }
-}
-
-/// <summary>
-/// The lookupNamespaceURI() method of the Node interface takes a prefix as parameter and returns the namespace URI associated with it on the given node if found (and null if not). This method&apos;s existence allows Node objects to be passed as a namespace resolver to XPathEvaluator.createExpression() and XPathEvaluator.evaluate().
-/// </summary>
-/// <remarks>
-/// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI">MDN Web Docs: XPathNSResolver</see>
-/// </remarks>
-public sealed record XPathNSResolverLiteral
-{
-    /// <summary>
-    /// The lookupNamespaceURI() method of the Node interface takes a prefix as parameter and returns the namespace URI associated with it on the given node if found (and null if not). This method&apos;s existence allows Node objects to be passed as a namespace resolver to XPathEvaluator.createExpression() and XPathEvaluator.evaluate().
-    /// </summary>
-    /// <remarks>
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Node/lookupNamespaceURI">MDN Web Docs: XPathNSResolver.lookupNamespaceURI</see>
-    /// </remarks>
-    [Wire("lookupNamespaceURI")]
-    public LookupNamespaceURICallback? LookupNamespaceURI { get; set; }
-}

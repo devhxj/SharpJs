@@ -11,14 +11,24 @@ internal static class TypeShape
         var parent = assembly.Metadata.GetTypeDefinition(handle).BaseType;
         if (parent.IsNil) return null;
         var type = TokenResolver.TypeOf(assembly, parent, formatter, Instantiation.Empty);
-        return type.DefinitionName is "System.MulticastDelegate" or "System.Delegate" && type.Args.IsEmpty ? type : null;
+        return type.Args.IsEmpty && (type.DefinitionName == typeof(MulticastDelegate).FullName ||
+            type.DefinitionName == typeof(Delegate).FullName) ? type : null;
     }
 
     /// <summary>委托的显式参数由 Invoke 定义，不能从泛型实参数量推出。基类没有具体的 Invoke。</summary>
     internal static int? DelegateParameterCount(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
+        => DelegateInvoke(assembly, handle, formatter)?.DecodeSignature(formatter, Instantiation.Empty).ParameterTypes.Length;
+
+    /// <summary>委托调用和类型声明共享唯一的实例 Invoke。只有具体委托定义才会提供该成员。</summary>
+    internal static MethodDefinition? DelegateInvoke(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
+        => DelegateInvoke(assembly, handle, formatter, out _);
+
+    internal static MethodDefinition? DelegateInvoke(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter,
+        out MethodDefinitionHandle invokeHandle)
     {
+        invokeHandle = default;
         var metadata = assembly.Metadata;
-        int? arity = null;
+        MethodDefinition? invoke = null;
         foreach (var method in metadata.GetTypeDefinition(handle).GetMethods())
         {
             var definition = metadata.GetMethodDefinition(method);
@@ -26,10 +36,11 @@ internal static class TypeShape
             var signature = definition.DecodeSignature(formatter, Instantiation.Empty);
             if (signature.Header is not { IsInstance: true, IsGeneric: false, HasExplicitThis: false,
                 CallingConvention: SignatureCallingConvention.Default }) continue;
-            if (arity.HasValue) return null;
-            arity = signature.ParameterTypes.Length;
+            if (invoke.HasValue) return null;
+            invoke = definition;
+            invokeHandle = method;
         }
-        return arity;
+        return invoke;
     }
 
     public static bool IsInlineArray(LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
@@ -56,7 +67,7 @@ internal static class TypeShape
     {
         var attributes = assembly.Metadata.GetTypeDefinition(handle).GetCustomAttributes();
         foreach (var attribute in AttributeDecoder.Decode(assembly, attributes, formatter,
-                     "System.Runtime.CompilerServices.InlineArrayAttribute"))
+                     typeof(System.Runtime.CompilerServices.InlineArrayAttribute).FullName!))
         {
             if (attribute is { ArgumentsComplete: true, Arguments: [int value] } && value > 0)
             {

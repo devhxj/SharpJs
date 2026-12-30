@@ -46,6 +46,9 @@ internal sealed record ILAstMethodResult(MethodDefinitionHandle Method, ILFuncti
 
     internal static IMember? ReferencedMember(ILInstruction node) => node switch
     {
+        // 提升运算符包装了原始方法，包装对象与 CIL 站点的方法不相等。保留闭合替换，
+        // 同一定义的不同泛型实例仍须各自匹配，不能只比较方法名或 TypeDef。
+        Call { IsLifted: true } call => call.Method.MemberDefinition.Specialize(call.Method.Substitution),
         CallInstruction call => call.Method,
         LdFtn pointer => pointer.Method,
         LdVirtFtn pointer => pointer.Method,
@@ -176,7 +179,7 @@ internal sealed partial class ILAstPipeline
     }
 
     public ILAstMethodResult Read(MethodDefinitionHandle method, bool raw = false, CancellationToken cancellationToken = default,
-        bool conservative = false, ILAstSites? sites = null, bool recoverIterator = false)
+        bool conservative = false, ILAstSites? sites = null, bool recoverStateMachine = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completed = ImmutableArray.CreateBuilder<string>();
@@ -215,7 +218,7 @@ internal sealed partial class ILAstPipeline
             // boundaries to recover. Still run the library's inliner and
             // split reused locals. Never shortcut the inspection profile.
             // 迭代器入口常为直线构造函数。恢复出的 MoveNext 可以有任意数量的分支和清理块。
-            bool straight = execution && !conservative && !recoverIterator &&
+            bool straight = execution && !conservative && !recoverStateMachine &&
                 function.Body is BlockContainer { Blocks.Count: 1, EntryPoint.IncomingEdgeCount: 1 };
             Dictionary<ILInstruction, (int, int)> ranges = new(execution ? Math.Clamp(function.CodeSize, 0, 2048) : 0, ReferenceEqualityComparer.Instance);
             Dictionary<int, IMember> members = [];
@@ -260,11 +263,11 @@ internal sealed partial class ILAstPipeline
                 // namespace collection. The execution profile binds by metadata.
                 var context = CreateTransformContext(function, conservative, foreignStorage, cancellationToken);
                 Metrics.RecordMeasurement(stage, start);
-                var plan = GetTransformPlan(conservative, recoverIterator);
+                var plan = GetTransformPlan(conservative, recoverStateMachine);
                 recovery.Current = evidence;
                 try
                 {
-                    function.RunTransforms(Track(plan, straight, evidence?.NeedsDefiniteAssignment == true), context);
+                    function.RunTransforms(Track(plan, straight, evidence, function), context);
                     if (straight && evidence != null)
                     {
                         var block = ((BlockContainer)function.Body).EntryPoint;
@@ -294,8 +297,9 @@ internal sealed partial class ILAstPipeline
             return Fail(ex.GetType().Name + " - " + ex.Message);
         }
 
-        IEnumerable<IILTransform> Track(TransformPlan plan, bool linear, bool definiteAssignment)
+        IEnumerable<IILTransform> Track(TransformPlan plan, bool linear, RecoverySites? evidence, ILFunction function)
         {
+            bool definiteAssignment = evidence?.NeedsDefiniteAssignment == true;
             bool inlined = false;
             foreach (var step in plan.Steps)
             {
@@ -309,7 +313,23 @@ internal sealed partial class ILAstPipeline
                     (inlined || step.Transform is not (SplitVariables or ILInlining))) continue;
                 stage = step.Stage;
                 var start = Metrics.StartMeasurement();
-                yield return step.Transform;
+                // 只核实字符串 switch 消去的调用。选择器或分支内保留的调用（例如 Trim）
+                // 仍按自己的绑定翻译，不能影响整个方法是否可以使用字符串分派。
+                if (step.Transform is SwitchOnStringTransform && evidence != null)
+                {
+                    HashSet<CallInstruction>? consumed = null;
+                    foreach (var node in function.Descendants)
+                        if (node is CallInstruction call && call.Method.DeclaringType.IsKnownType(KnownTypeCode.String))
+                            (consumed ??= new(ReferenceEqualityComparer.Instance)).Add(call);
+                    yield return step.Transform;
+                    if (consumed != null)
+                    {
+                        foreach (var node in function.Descendants)
+                            if (node is CallInstruction call) consumed.Remove(call);
+                        evidence.SwitchCalls = consumed;
+                    }
+                }
+                else yield return step.Transform;
                 if (start != 0) Metrics.RecordMeasurement("ILSpy." + stage, start);
                 completed.Add(stage);
                 if (linear && step.Transform is ILInlining) inlined = true;

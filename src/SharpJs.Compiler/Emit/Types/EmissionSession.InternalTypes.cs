@@ -6,6 +6,8 @@ using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Reachability;
 
+using SharpJs.Compiler.Dispatching;
+
 namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
@@ -15,39 +17,45 @@ public static partial class JsEmitter
         private enum Initialization { None, StaticBlock, AtModuleLoad, OnAccess }
 
         /// <summary>先确定闭合类型的依赖，归属确定后才在目标模块内分配导入别名并生成类。</summary>
-        private sealed record InternalTypePlan(ReachedType Type, string Name, string? BaseName, bool HasLayout,
+        private sealed record InternalTypePlan(ReachedType Type, string Key, string? BaseKey, bool HasLayout,
             bool IsStruct, bool PreciseInitialization, List<string> Tags, ModuleScope Imports,
-            IEnumerable<DispatchBridge> Bridges, List<InternalFieldPlan> InstanceFields, List<InternalFieldPlan> StaticFields)
+            List<BridgePlan> Bridges, List<InternalFieldPlan> InstanceFields, List<InternalFieldPlan> StaticFields)
         {
+            public string Name { get; } = TypePlan.InternalTypeJsName(Type.Assembly, Type.Handle);
+            public bool Exported { get; set; }
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
-            public HashSet<string> InitializerReads { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
             public Initialization Initializer { get; private set; }
+            public bool RegistersInstances => HasLayout &&
+                !Type.Assembly.Metadata.GetTypeDefinition(Type.Handle).Attributes.HasFlag(System.Reflection.TypeAttributes.Abstract);
             public bool RegisterDynamicType { get; private set; }
+            public List<DynamicRegistration>? DynamicMembers { get; set; }
             public StructComparison? Comparison { get; private set; }
+            public (StructProjection.Layout Layout, ImmutableArray<StructProjection.Member> Members)? Boundary { get; set; }
             // beforefieldinit 允许推迟到首次字段访问，即使访问来自委托或其他类型的初始化器。
             // 没有静态存储也没有精确触发点时，才保留模块求值期间的提前执行。
             public bool InitializeAtModuleLoad => !PreciseInitialization && StaticFields.Count == 0;
 
             // 只有实例默认值也独立时，空构造器才足以证明可以在类声明处创建自身实例。
             public bool CanAllocateDuringDeclaration(string factory) =>
-                BaseName == null && InstanceFields.All(static field => !field.RequiresConstruction) &&
+                BaseKey == null && InstanceFields.All(static field => !field.RequiresConstruction) &&
                 Methods.Any(m => m.Factory == factory && VerifiedMethodSemantics.Read(m.Method).IsEmptyConstructor);
 
             /// <summary>合成成员没有对应的调用指令。类方法确定后，在依赖闭包收敛前登记它们的操作。</summary>
             public void PlanGeneratedMembers(ReachabilityResult graph)
             {
+                if (RegistersInstances) Imports.UseHelper(RuntimeOp.RegisterType);
                 if (Methods.FirstOrDefault(static method => method.IsCctor).Method is { } cctor)
                 {
                     Initializer = !PreciseInitialization &&
-                        VerifiedMethodSemantics.Read(cctor).WritesOnlyInitialValues(Name, CanAllocateDuringDeclaration)
+                        VerifiedMethodSemantics.Read(cctor).WritesOnlyInitialValues(Key, CanAllocateDuringDeclaration)
                         ? Initialization.StaticBlock
                         : InitializeAtModuleLoad ? Initialization.AtModuleLoad : Initialization.OnAccess;
-                    if (Initializer == Initialization.OnAccess) Imports.UseHelper(RuntimeOp.TypeInitializationError);
+                    if (Initializer != Initialization.StaticBlock) Imports.UseHelper(RuntimeOp.TypeInitializationError);
                 }
-                RegisterDynamicType = graph.DynamicTypes?.Contains(Type.DisplayName) == true;
+                RegisterDynamicType = graph.DynamicTypes?.Contains(Type.RuntimeTag) == true;
                 if (RegisterDynamicType) Imports.UseHelper(RuntimeOp.DynamicRegisterType);
-                if (!IsStruct || !graph.StructComparisons.TryGetValue(Name, out var comparison)) return;
+                if (!IsStruct || !graph.StructComparisons.TryGetValue(Key, out var comparison)) return;
                 Comparison = comparison;
                 if (comparison.Compare && comparison.Fields.Count != 0) Imports.UseHelper(RuntimeOp.FieldEquals);
                 if (comparison.HashCount == 0) return;
@@ -67,12 +75,11 @@ public static partial class JsEmitter
                 foreach (var field in entry.Fields)
                 {
                     names.Add(field.JsName);
-                    if (field.Writable) names.Add(field.SetterName);
+                    if (field.SetterName != null) names.Add(field.SetterName);
                 }
                 foreach (var (method, _) in entry.Methods) names.Add(method.JsName);
             }
-            var scope = NewScope(names);
-            foreach (var (type, baseName) in OrderInternalTypes())
+            foreach (var (type, baseKey) in OrderInternalTypes())
             {
                 var moduleImports = CreateModuleScope(string.Empty);
                 var asm = type.Assembly;
@@ -80,24 +87,24 @@ public static partial class JsEmitter
                 var def = metadata.GetTypeDefinition(type.Handle);
                 var typeArgs = type.TypeArgs.IsDefault ? ImmutableArray<TypeInfo>.Empty : type.TypeArgs;
                 var typeInst = typeArgs.IsEmpty ? Instantiation.Empty : new Instantiation(typeArgs, ImmutableArray<TypeInfo>.Empty);
-                var jsClass = TypePlan.InternalTypeJsName(asm, type.Handle, typeArgs);
+                var typeKey = TypePlan.InternalTypeKey(asm, type.Handle, typeArgs);
+                // 本类方法可能直接读取静态存储，构造工厂也会在自己的形参范围内引用本类。
+                var name = TypePlan.InternalTypeJsName(asm, type.Handle);
+                var scope = NewScope(new HashSet<string>(names, StringComparer.Ordinal) { name });
                 var framework = FrameworkAssembly.IsFramework(asm);
                 var hasLayout = framework ? reachability.FrameworkBodies.HasLayout(asm, type.Handle, typeInst.Key)
-                    : !WebProjection.IsHost(asm, type.Handle) && frontend.Session.Records.Resolve(asm, type.Handle, formatter) == null;
+                    : !WebProjection.IsHost(asm, type.Handle) && frontend.Session.Shapes.Resolve(asm, type.Handle, formatter) == null;
                 var isStruct = hasLayout && TypeFacts.IsValueTypeDefinition(set, asm, type.Handle, formatter);
                 var typeTags = hasLayout ? TypeFacts.CollectAssignableTypeTags(set, asm, type.Handle, formatter, typeArgs,
                     reachability.TypeTests)
-                    : [Naming.TypeWithArgs(asm.TypeName(type.Handle), typeArgs)];
+                    : [type.RuntimeTag];
                 var (instanceFields, staticFields) = PlanInternalFields(type, typeInst, moduleImports, hasLayout);
 
                 var preciseInitialization = TypeFacts.HasPreciseInitializer(metadata, def);
-                var item = new InternalTypePlan(type, jsClass, baseName, hasLayout, isStruct, preciseInitialization,
-                    typeTags, moduleImports, bridges[jsClass], instanceFields, staticFields);
+                var item = new InternalTypePlan(type, typeKey, baseKey, hasLayout, isStruct, preciseInitialization,
+                    typeTags, moduleImports, PlanBridges(bridges[typeKey], moduleImports), instanceFields, staticFields);
                 result.Add(item);
-                if (baseName != null) moduleImports.ReferencedTypes.Add(baseName);
-                foreach (var bridge in item.Bridges)
-                    if (bridge.DefaultOwner is { } owner) moduleImports.ReferencedTypes.Add(owner);
-                var initializerReads = item.InitializerReads;
+                if (baseKey != null) moduleImports.ReferencedTypes.Add(baseKey);
                 var typeInstKey = typeInst.Key;
                 var emittedMethodKeys = new HashSet<(MethodDefinitionHandle, string)>();
                 foreach (var mh in def.GetMethods())
@@ -120,16 +127,29 @@ public static partial class JsEmitter
                         var ir = Lower(scope, null, asm, mh, mInst);
                         if (ir is null) continue;
 
-                        // 只有提前执行的 .cctor 直接参与 ES 模块求值期间的读边检查。
-                        if (framework) frontend.Bindings.ObserveManaged(ir);
-                        moduleImports.CollectImports(ir, isCctor && item.InitializeAtModuleLoad ? initializerReads : null);
+                        // 所有已验证的托管方法都可提供行为证明。是否适用由白名单的声明范围和闭合签名决定。
+                        frontend.Bindings.ObserveManaged(ir);
+                        moduleImports.CollectImports(ir);
 
                         // 抽象类的实例构造器供派生类调用，不能为它生成独立的分配入口。
                         item.Methods.Add((ir, isCctor, isCtor && (def.Attributes & System.Reflection.TypeAttributes.Abstract) == 0
-                            ? TypePlan.MangledFactoryName(mDef.DecodeSignature(formatter, mInst)) : null));
+                            ? frontend.Session.MemberNames.Factory(asm, mh, mInst) : null));
                     }
                 }
                 item.PlanGeneratedMembers(reachability);
+                if (reachability.DynamicMembers is { } dynamicMembers)
+                    PlanDynamicMembers(item, typeInst, dynamicMembers);
+            }
+            // 任一方法都可能是最后发现的委托边界。全部绑定完成后再登记嵌套转换依赖。
+            foreach (var item in result)
+            {
+                if (!requirements.Structures.TryGetValue(item.Key, out var layout)) continue;
+                // 转换方法归属于结构体的最终模块。入站数组的工厂和类型依赖也应随该模块移动。
+                var boundaries = new IrBuilder.BoundaryContext(set, frontend.Session, layout.Assembly, formatter, bindings, NewScope());
+                var members = layout.Members.Select(field =>
+                    field with { Marshal = boundaries.Inbound(field.Type, field.Marshal) }).ToImmutableArray();
+                item.Boundary = (layout, members);
+                foreach (var field in members) item.Imports.CollectProjection(field.Marshal);
             }
             return result;
         }
@@ -138,13 +158,12 @@ public static partial class JsEmitter
         {
             foreach (var item in types)
             {
-                if (!catalog.TypeOwners.TryGetValue(item.Name, out var path)) continue;
+                if (!catalog.TypeOwners.TryGetValue(item.Key, out var target)) continue;
+                var (path, jsClass) = target;
                 var plan = plans[path];
                 var moduleImports = plan.Imports;
                 var typeStatements = plan.Classes;
-                var jsClass = item.Name;
                 var typeTags = item.Tags;
-                var hasLayout = item.HasLayout;
                 var isStruct = item.IsStruct;
                 var preciseInitialization = item.PreciseInitialization;
                 var instanceFields = item.InstanceFields;
@@ -153,11 +172,22 @@ public static partial class JsEmitter
                 foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports);
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
-                if (hasLayout)
+                if (item.RegistersInstances)
                 {
-                    members.Add(FieldOf("$type", Literal(displayTag), isStatic: false));
-                    members.Add(FieldOf("$types", new ArrayExpression(NodeList.From<Expression?>(
-                        typeTags.Select(static t => (Expression?)Literal(t)).ToArray())), isStatic: false));
+                    // 在原生构造器中登记身份，保证所有分配路径（含 default(T)）都不占用实例键。
+                    // 基类字段和构造器必须先执行。此处只登记布局，不运行 CIL 的 .ctor。
+                    var body = new List<Statement>();
+                    if (item.BaseKey != null)
+                        body.Add(new NonSpecialExpressionStatement(Invoke(new Super())));
+                    var tags = new ArrayExpression(NodeList.From<Expression?>(
+                        typeTags.Select(static t => (Expression?)Literal(t)).ToArray()));
+                    // 外部程序集的标识带限定名，Object.ToString 只展示类型名。
+                    var display = Naming.TypeWithArgs(item.Type.Assembly.TypeName(item.Type.Handle), item.Type.TypeArgs);
+                    Expression[] registration = [new ThisExpression(), tags, Member(new Identifier(jsClass), "prototype"),
+                        isStruct ? Member(new Identifier(jsClass), "$copy") : Null()];
+                    if (display != displayTag) registration = [.. registration, Literal(display)];
+                    body.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration)));
+                    members.Add(MethodOf("constructor", [], BodyOf(body), isStatic: false, PropertyKind.Constructor));
                 }
                 foreach (var sf in staticFields)
                 {
@@ -175,7 +205,11 @@ public static partial class JsEmitter
                     members.Add(FieldOf(inf.JsName, inf.InitExpression, isStatic: false));
 
                 if (isStruct)
+                {
                     AddStructMethods(members, item, moduleImports);
+                    if (item.Boundary is { } boundary)
+                        AddBoundaryMethods(members, boundary.Layout, boundary.Members, moduleImports);
+                }
 
                 foreach (var (ir, isCctor, factory) in item.Methods)
                 {
@@ -187,7 +221,7 @@ public static partial class JsEmitter
                         else if (lazy)
                             AddLazyInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports);
                         else
-                            plan.TypeInitializers.Add(InvokeInitializer(initializer));
+                            plan.TypeInitializers.Add(InvokeInitializer(initializer, moduleImports, displayTag));
                         continue;
                     }
 
@@ -201,14 +235,16 @@ public static partial class JsEmitter
                     members.Add(MethodOf(ir.JsName, jsParamNames, methodBody, isStatic: !ir.IsInstance));
                 }
 
-                AddBridges(members, jsClass, item.Bridges);
-                var declaration = ClassOf(jsClass, item.BaseName, members);
-                typeStatements.Add(item.Users.Count > 1 ? ExportDeclaration(declaration) : declaration);
+                AddBridges(members, item.Key, item.Bridges, moduleImports);
+                var declaration = ClassOf(jsClass, item.BaseKey == null ? null : moduleImports.TypeName(item.BaseKey), members);
+                typeStatements.Add(item.Exported ? ExportDeclaration(declaration) : declaration);
                 if (item.RegisterDynamicType)
                 {
                     typeStatements.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(
                         RuntimeOp.DynamicRegisterType, Literal(typeTags[0]), new Identifier(jsClass))));
                 }
+                if (item.DynamicMembers is { } registrations)
+                    RegisterDynamicMembers(registrations, jsClass, moduleImports, typeStatements);
             }
         }
     }

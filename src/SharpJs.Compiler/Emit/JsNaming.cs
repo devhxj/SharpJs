@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
@@ -13,7 +15,6 @@ public static class JsNaming
     internal const string LambdaNamePrefix = "$lambda$";
     internal const string BackingFieldPrefix = "$backing$";
     internal const string CachedDelegatePrefix = "$cached$";
-    internal const string StaticFieldPrefix = "$s_";
     internal const string ClosureTypeSuffix = "$Closure";
     internal const string LambdaCacheSuffix = "$Lambdas";
     internal const string DelegateCacheSuffix = "$Delegates";
@@ -81,33 +82,44 @@ public static class JsNaming
         return char.ToLowerInvariant(name[0]) + name[1..];
     }
 
-    /// <summary>内部类型名形如 <c>$Assembly_Type</c>；按最后一个下划线取类型段，保持既有变量命名结果。</summary>
-    internal static string TypeStem(string generatedTypeName)
-    {
-        var separator = generatedTypeName.LastIndexOf('_');
-        return separator < 0 ? generatedTypeName : generatedTypeName[(separator + 1)..];
-    }
-
     /// <summary>将元数据名称转为可在 JS 局部作用域中使用的标识符。</summary>
     public static string EscapeIdentifier(string name) => JsIdentifier.Escape(name);
 
-    /// <summary>转义模块成员名，避开编译器生成的绑定名称。</summary>
-    public static string EscapeModuleMember(string name) => JsIdentifier.ModuleMember(name);
-
-    internal static string AllocateParameter(string rawName, HashSet<string> used, IReadOnlySet<string>? moduleNames)
+    /// <summary>接口可由互相不可见的模块分别使用，合成槽的限定名必须能独立还原出程序集、类型和实参边界。</summary>
+    internal static string SlotOwner(MethodDispatch.Owner owner)
     {
-        var stem = EscapeIdentifier(rawName);
-        if (JsIdentifier.IsEmitterName(stem) || rawName.StartsWith('$'))
-            stem = "$arg_" + stem;
-
-        var name = stem;
-        for (var suffix = 1; moduleNames?.Contains(name) == true || !used.Add(name); suffix++)
-            name = stem + "$" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return name;
+        var type = SlotPart(owner.Assembly.TypeName(owner.Type));
+        // 若类型以两个十六进制数码开头，单个下划线会与程序集名的末尾转义混淆。
+        var separator = type.Length >= 2 && char.IsAsciiHexDigit(type[0]) && char.IsAsciiHexDigit(type[1]) ? "$" : "_";
+        var name = "$" + SlotPart(owner.Assembly.Name) + separator + type;
+        return owner.Inst.TypeArgs.IsDefaultOrEmpty ? name : name + "__" + SlotArguments(owner.Inst.TypeArgs);
     }
 
-    /// <summary>Escapes a compiler-generated cross-module setter name for a field.</summary>
-    public static string SetterName(string fieldName) => "__set_" + JsIdentifier.EncodeCharacters(fieldName);
+    internal static string SlotArguments(ImmutableArray<TypeInfo> arguments) =>
+        string.Join("__", arguments.Select(static argument => SlotPart(argument.SignatureIdentity)));
+
+    // 每个非字母数字字节（包括原始下划线）固定占 _XX，双下划线只会出现在实参之间。
+    private static string SlotPart(string value)
+    {
+        if (value.All(char.IsAsciiLetterOrDigit)) return value;
+        var result = new StringBuilder(value.Length);
+        foreach (var b in Encoding.UTF8.GetBytes(value))
+        {
+            if (char.IsAsciiLetterOrDigit((char)b)) result.Append((char)b);
+            else result.Append('_').Append(b.ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return result.ToString();
+    }
+
+    /// <summary>签名顺序固定实参位置。先保留原名，避免前一个参数的后缀抢占后一个参数。</summary>
+    internal static string[] AllocateParameters(string[] names, JsNameScope scope)
+    {
+        if (names.Length == 0) return names;
+        var result = new string[names.Length];
+        foreach (var (index, name) in scope.DeclareNumbered(Enumerable.Range(0, names.Length), i => EscapeIdentifier(names[i])))
+            result[index] = name;
+        return result;
+    }
 
     /// <summary>
     /// Generates a deterministic short JS export name (<c>_</c> + first 8 bytes / 16 lowercase hex chars of SHA-256)

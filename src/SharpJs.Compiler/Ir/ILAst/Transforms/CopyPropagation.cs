@@ -45,7 +45,7 @@ internal static class CopyPropagation
                 if (store.Variable == cell)
                 {
                     if (store.Value is not Instruction { Operation: BoundMakeRef
-                        { Marshal.TextEnum: null, NeedsClone: false } reference }) break;
+                        { Marshal.StoresBoundaryValue: false, NeedsClone: false } reference }) break;
                     location = function.LocalStorage(reference);
                     if (location == null) break;
                     canBorrow = reference.AddressedValue == location.StackType;
@@ -231,7 +231,7 @@ internal static class CopyPropagation
             {
                 if (target.Kind is not (VariableKind.Local or VariableKind.StackSlot) ||
                     target.Kind == VariableKind.Local &&
-                    function.Method.Parameters[source.Index].Type.Display != function.Method.Locals[target.Index].Type.Display)
+                    function.Method.Parameters[source.Index].Type != function.Method.Locals[target.Index].Type)
                     return false;
                 var remaining = target.LoadCount - Count(block.Exit);
                 for (var i = index + 1; remaining > 0 && i < stores.Count; i++) remaining -= Count(stores[i]);
@@ -287,7 +287,8 @@ internal static class CopyPropagation
             if (repeat) stores.Remove(definition);
             else if (storage != null || receiver.ResultType == StackType.ValueType)
             {
-                borrowed = new ILVariable(VariableKind.StackSlot, StackType.ValueType) { SnapshotReason = cell.SnapshotReason };
+                borrowed = new ILVariable(VariableKind.StackSlot, StackType.ValueType)
+                    { SnapshotReason = cell.SnapshotReason ?? "borrowed receiver" };
                 function.Temporaries.Add(borrowed);
                 definition.Variable = borrowed;
                 definition.Children[0] = storage ?? receiver;

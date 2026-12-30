@@ -21,12 +21,24 @@ public static partial class JsEmitter
     }
 
     // .cctor 可能含有 return，移到模块顶层时仍需保留函数边界。
-    private static Statement InvokeInitializer(FunctionBody initializer, bool awaitResult = false)
+    private static Statement InvokeInitializer(FunctionBody initializer, ModuleScope imports, string? typeName,
+        bool awaitResult = false)
     {
+        // ESM 求值失败由加载器缓存。这里保留 CLR 的异常外层和原始 cause，不再添加另一份重试状态。
+        if (typeName != null)
+        {
+            var cause = new Identifier("$initCause");
+            var error = InitializationError(imports, typeName, cause);
+            initializer = BodyOf([new TryStatement(Block([.. initializer.Body]),
+                new CatchClause(cause, Block(new ThrowStatement(error))), null)]);
+        }
         var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), initializer, expression: false, async: awaitResult);
         var call = Invoke(arrow);
         return new NonSpecialExpressionStatement(awaitResult ? new AwaitExpression(call) : call);
     }
+
+    private static Expression InitializationError(ModuleScope imports, string displayTag, Identifier cause) =>
+        imports.RuntimeCall(RuntimeOp.TypeInitializationError, Literal(displayTag.Replace('/', '+')), cause);
 
     private static Statement InitializeType(string jsClass) =>
         new NonSpecialExpressionStatement(Invoke(Member(new Identifier(jsClass), "$ensureInitialized")));
@@ -55,7 +67,7 @@ public static partial class JsEmitter
         var entry = Member(owner, "$ensureInitialized");
         var cause = new Identifier("$initCause");
         var error = new Identifier("$initError");
-        var wrapped = imports.RuntimeCall(RuntimeOp.TypeInitializationError, Literal(displayTag.Replace('/', '+')), cause);
+        var wrapped = InitializationError(imports, displayTag, cause);
         // Struct defaults may require a class declared later in the same module.
         // Allocate them on first access, before the first user instruction.
         var defaults = fields.Where(field => field.RequiresConstruction).Select(field =>

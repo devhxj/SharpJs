@@ -39,10 +39,15 @@ internal sealed class CapturedValue(string name, SourcePosition? origin, StackTy
 }
 
 /// <summary>表达式工厂的参数由独立作用域绑定，不能把函数体内的转换提前到构造时执行。</summary>
-internal sealed class ExpressionFactoryValue(string[] parameters, ILInstruction body, SourcePosition? origin)
+internal sealed class ExpressionFactoryValue(BoundNewDelegate creation, (string Key, string Name)[] parameters,
+    ILInstruction body, SourcePosition? origin)
     : ILInstruction(StackType.Object, origin)
 {
-    public string[] Parameters { get; } = parameters;
+    public BoundNewDelegate Creation { get; } = creation;
+    public (string Key, string Name)[] Parameters { get; } = parameters;
+    /// <summary>嵌套 lambda 和立即 Compile 的字面树直接产生委托。重复使用的树保留工厂。</summary>
+    public bool IsDelegate { get; init; }
+    public List<ILVariable> Locals { get; } = [];
     public override ILInstruction[] Children { get; } = [body];
     public ILInstruction Body => Children[0];
     public override InstructionFlags DirectFlags => InstructionFlags.SideEffect;

@@ -6,44 +6,43 @@ namespace SharpJs.BCL;
 internal static partial class ArrayModule
 {
     [Jazor(Op.Import, RuntimeOp.NewArr)]
-    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory,
-        object? hostConstructor = null, bool nativeValue = false)
+    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory, string? memoryFormat = null,
+        object? hostConstructor = null, bool nativeValue = false, object? primitiveSources = null)
     {
-        if (length < 0) throw new OverflowException();
-        if (ctor is not null)
+        CheckArrayLength(length);
+        var boolean = JsRuntime.Equal(elemTag, "System.Boolean");
+        var array = ctor is not null ? JsRuntime.Construct(ctor, length)
+            : structFactory is not null ? JsRuntime.ArrayFromFactory(length, structFactory)
+            : boolean ? JsRuntime.BooleanArray(length) : JsRuntime.ArrayFilled(length, null);
+        var layout = MetadataModule.Define(array);
+        layout.MemoryFormat = memoryFormat;
+        layout.TypeName = JsRuntime.Concat2(elemTag, "[]");
+        if (ctor is not null || structFactory is not null || boolean)
         {
-            var array = JsRuntime.Construct(ctor, length);
-            JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
-            JsRuntime.Set(array, "$elementBox", elemTag);
-            return array;
+            layout.ElementBox = elemTag;
+            layout.CopyElements = structFactory is not null;
         }
-        if (structFactory is not null)
+        else if (!nativeValue)
         {
-            var array = JsRuntime.ArrayFromFactory(length, structFactory);
-            JsRuntime.Set(array, "$type", JsRuntime.Concat2(elemTag, "[]"));
-            JsRuntime.Set(array, "$elementBox", elemTag);
-            JsRuntime.SetBoolean(array, "$elemIsStruct", true);
-            return array;
+            // 联合值使用原始分支。它们没有托管引用数组的协变写入规则。
+            layout.HostConstructor = hostConstructor;
+            layout.ReferenceType = elemTag;
+            layout.PrimitiveSources = primitiveSources;
         }
-        if (JsRuntime.Equal(elemTag, "System.Boolean"))
-        {
-            var array = JsRuntime.BooleanArray(length);
-            JsRuntime.Set(array, "$type", "System.Boolean[]");
-            JsRuntime.Set(array, "$elementBox", elemTag);
-            return array;
-        }
-        var refArray = JsRuntime.ArrayFilled(length, null);
-        JsRuntime.Set(refArray, "$type", JsRuntime.Concat2(elemTag, "[]"));
-        // 联合值在 JS 中使用原始分支。它们既没有引用协变，也不能像托管结构体一样复制分支对象。
-        if (nativeValue) return refArray;
-        if (JsRuntime.IsNotNullish(hostConstructor)) JsRuntime.Set(refArray, "$elemHost", hostConstructor);
-        JsRuntime.Set(refArray, "$elemType", elemTag);
-        JsRuntime.SetBoolean(refArray, "$isRefArray", true);
-        return refArray;
+        return array;
     }
 
-    [Jazor(Op.Import, RuntimeOp.LdLen)]
-    public static BigInt GetArrayLength(object? arr) => BigInt.From(JsRuntime.Length(RuntimeModule.EnsureNotNull(arr)));
+    /// <summary>TypedArray 对负长度抛 RangeError。保留 newarr 的托管异常，并且只求值一次。</summary>
+    [Jazor(Op.Import, RuntimeOp.CheckArrayLength)]
+    public static int CheckArrayLength(int length)
+    {
+        if (length < 0) throw new OverflowException();
+        return length;
+    }
+
+    /// <summary>仅在原生数值数组读到越界的 undefined 时执行。</summary>
+    [Jazor(Op.Import, RuntimeOp.ArrayBoundsFailure)]
+    public static object? ThrowIndexOutOfRange() => throw new IndexOutOfRangeException();
 
     private static int CheckArrayIndex(object? arr, object? idx)
     {
@@ -72,14 +71,15 @@ internal static partial class ArrayModule
     private static bool AcceptsReference(object? array, object? value)
     {
         if (JsRuntime.IsNullish(value)) return true;
-        var host = JsRuntime.Get(array, "$elemHost");
+        var layout = MetadataModule.Read(array);
+        var host = layout.HostConstructor;
         if (JsRuntime.IsNotNullish(host)) return JsRuntime.MatchesHostElement(value!, host!);
-        return RuntimeModule.IsInstance(value, JsRuntime.GetText(array, "$elemType")) is not null;
+        return RuntimeModule.IsInstance(value, layout.ReferenceType!, layout.PrimitiveSources) is not null;
     }
 
     internal static void StoreElement(object? arr, int i, bool cloneStruct, object? value)
     {
-        if (JsRuntime.GetBoolean(arr, "$isRefArray") && !AcceptsReference(arr, value))
+        if (RuntimeModule.IsReferenceArray(arr) && !AcceptsReference(arr, value))
             throw new ArrayTypeMismatchException();
         WriteElement(arr, i, cloneStruct, value);
     }
@@ -88,7 +88,13 @@ internal static partial class ArrayModule
     /// <remarks>结构体元素可能正作为 this 执行。引用数组中的箱只拥有对象身份，不能作为写回目标。</remarks>
     internal static void WriteElement(object? array, int index, bool copy, object? value)
     {
-        if (copy) value = RuntimeModule.Clone(value, JsRuntime.GetBoolean(array, "$isRefArray") ? null : JsRuntime.GetIndex(array, index));
+        if (JsRuntime.IsDataWindow(array))
+        {
+            var layout = MetadataModule.Read(array);
+            WriteWindow(array, index * layout.ByteStride, layout.ByteStride, layout.MemoryFormat!, value);
+            return;
+        }
+        if (copy) value = RuntimeModule.Clone(value, RuntimeModule.IsReferenceArray(array) ? null : JsRuntime.GetIndex(array, index));
         JsRuntime.SetIndex(array, index, value);
     }
 
@@ -103,15 +109,15 @@ internal static partial class ArrayModule
     // 协变数组可以向上读取。交出可写地址或整个可写窗口时，必须先核对实际元素类型。
     internal static void CheckWritableElement(object? arr, string? expectedElementType)
     {
-        if (JsRuntime.IsNotNullish(expectedElementType) && JsRuntime.GetBoolean(arr, "$isRefArray") &&
-            !JsRuntime.Equal(JsRuntime.GetText(arr, "$elemType"), expectedElementType!))
+        if (JsRuntime.IsNotNullish(expectedElementType) && RuntimeModule.IsReferenceArray(arr) &&
+            !JsRuntime.Equal(MetadataModule.Read(arr).ReferenceType!, expectedElementType!))
             throw new ArrayTypeMismatchException();
     }
 
     internal static unsafe object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
     {
         // Span 与内联数组的取址经过擦除，复制事实仍在底层存储上。元组的每个字段则有自己的标记。
-        if (!cloneStruct && !readOnlyText) cloneStruct = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        if (!cloneStruct && !readOnlyText) cloneStruct = MetadataModule.Read(array).CopyElements;
         var get = JsRuntime.BindElement(JsRuntime.Function(&ReadElement), array, index, readOnlyText);
         var set = readOnlyText
             ? JsRuntime.Function(&RejectTextWrite)
@@ -122,8 +128,25 @@ internal static partial class ArrayModule
         return cell;
     }
 
-    private static object? ReadElement(object? array, int index, bool readOnlyText)
-        => readOnlyText ? JsRuntime.ToI32Object(JsRuntime.CharCodeAt(array, index)) : JsRuntime.GetIndex(array, index);
+    /// <summary>经 ref、Span、矩形数组和指针读取时，CIL 栈要恢复有符号位模式。</summary>
+    /// <remarks>以存储视图为准。枚举数组保留枚举身份，指针创建的视图则没有托管类型标签。
+    /// 普通 ldelem 在编译期已知存储宽度，由 PrimitiveStorage 直接收窄。</remarks>
+    internal static object? ReadElement(object? array, int index, bool readOnlyText)
+    {
+        if (readOnlyText) return JsRuntime.ToI32Object(JsRuntime.CharCodeAt(array, index));
+        if (JsRuntime.IsDataWindow(array))
+        {
+            var layout = MetadataModule.Read(array);
+            return ReadWindow(array, index * layout.ByteStride, layout.ByteStride, layout.MemoryFormat!);
+        }
+        var value = JsRuntime.GetIndex(array, index);
+        if (!JsRuntime.IsBufferView(array)) return value;
+        if (JsRuntime.IsViewOf(array, JsRuntime.Uint32View())) return JsRuntime.ToI32Object(JsRuntime.ToNumber(value));
+        return value;
+    }
+
+    internal static int ViewStride(object? view) =>
+        JsRuntime.IsDataWindow(view) ? MetadataModule.Read(view).ByteStride : JsRuntime.ElementWidth(view);
 
     private static void RejectTextWrite(object? value)
         => throw new NotSupportedException("ReadOnlySpan<char> is read-only.");
@@ -132,14 +155,14 @@ internal static partial class ArrayModule
     public static object? TagArray(object? array, object? tags, object? box = null)
     {
         // 引用数组才有协变别名。值数组可能用不同于声明类型的标签装箱，例如 Nullable<T>。
-        if (JsRuntime.IsNotNullish(tags)) JsRuntime.Set(array, "$types", tags);
+        if (JsRuntime.IsNotNullish(tags)) MetadataModule.Define(array).Types = tags;
         if (JsRuntime.IsNotNullish(box))
         {
             // CreateArray 已登记元素本身。只有 Nullable<T> 的装箱载荷类型与声明不同，
             // 普通枚举换成声明表后类型身份保持不变。多维数组也复用这份信息。
-            if (!JsRuntime.Equal(JsRuntime.GetText(array, "$elementBox"), RuntimeModule.BoxType(box)))
-                JsRuntime.SetBoolean(array, "$nullableElement", true);
-            JsRuntime.Set(array, "$elementBox", box);
+            if (!JsRuntime.StrictEquals(MetadataModule.Read(array).ElementBox, RuntimeModule.BoxType(box)))
+                MetadataModule.Define(array).NullableElement = true;
+            MetadataModule.Define(array).ElementBox = box;
         }
         return array;
     }

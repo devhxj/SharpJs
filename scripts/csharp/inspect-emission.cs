@@ -17,7 +17,8 @@ if (modules.Count == 0 || !modules.SetEquals(Modules(mapped)))
 var parser = new Parser(new ParserOptions { EcmaVersion = EcmaVersion.ES2022 });
 long bytes = 0;
 int clones = 0, nullChecks = 0;
-int dispatchers = 0, exceptionDispatchers = 0, slots = 0, maps = 0;
+// SharpJsLeg checks unresolved slots before writing. A legal source binding can also be named s0.
+int dispatchers = 0, exceptionDispatchers = 0, maps = 0;
 foreach (var path in modules.Order(StringComparer.Ordinal))
 {
     var input = File.ReadAllBytes(Path.Combine(plain, path));
@@ -37,8 +38,6 @@ foreach (var path in modules.Order(StringComparer.Ordinal))
                 int.TryParse(state.AsSpan(3), out _))) dispatchers++;
         if (node is TryStatement { Block.Body: [SwitchStatement { Discriminant: Identifier { Name: "$pc" } }] })
             exceptionDispatchers++;
-        if (node is VariableDeclarator { Id: Identifier id } && id.Name.Length > 1 &&
-            id.Name[0] == 's' && int.TryParse(id.Name.AsSpan(1), out _)) slots++;
         foreach (var child in node.ChildNodes) stack.Push(child);
     }
 
@@ -64,10 +63,10 @@ foreach (var path in modules.Order(StringComparer.Ordinal))
 if (maps == 0 || Directory.GetFiles(mapped, "*.map", SearchOption.AllDirectories).Length != maps)
     throw new InvalidDataException("Missing or unpaired maps.");
 Console.WriteLine($"modules={modules.Count} bytes={bytes} dispatchers={dispatchers} " +
-    $"exceptionDispatchers={exceptionDispatchers} otherDispatchers={dispatchers - exceptionDispatchers} slotDecls={slots} maps={maps} cloneCalls={clones} nullCheckCalls={nullChecks}");
+    $"exceptionDispatchers={exceptionDispatchers} otherDispatchers={dispatchers - exceptionDispatchers} maps={maps} cloneCalls={clones} nullCheckCalls={nullChecks}");
 
-if (dispatchers != 0 || slots != 0)
-    throw new InvalidDataException("Unexpected dispatcher or typed stack variable in the ordinary corpus.");
+if (dispatchers != 0)
+    throw new InvalidDataException("Unexpected dispatcher in the ordinary corpus.");
 
 static HashSet<string> Modules(string root) => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
     .Where(path => Path.GetExtension(path) is ".js" or ".mjs" && Path.GetFileName(path) != "__runner.mjs")

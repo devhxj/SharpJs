@@ -26,8 +26,8 @@ internal static class TypeFacts
         PrimitiveSignature.IsValue(TypeShapeInfo.PrimitiveCode(type));
 
     private static bool IsDecimal(TypeInfo type) =>
-        type.Source == TypeSource.Other ? type.Display is "System.Decimal" or "decimal"
-            : type.Display == "System.Decimal" && FrameworkAssembly.IsCoreScope(type);
+        type.DefinitionName == typeof(decimal).FullName && type.Args.IsEmpty &&
+        (type.Source == TypeSource.Other || FrameworkAssembly.IsCoreScope(type));
 
     /// <summary>有独立字段布局的结构体。内联数组按元素存储，不生成同名 JS 类。</summary>
     internal static bool IsStructType(AssemblySet set, TypeInfo type, TypeNameFormatter formatter) =>
@@ -48,17 +48,17 @@ internal static class TypeFacts
 
     /// <summary>长元组只散列末尾八项。Rest 已经有八项时，本层七个普通字段都不会调用 GetHashCode。</summary>
     internal static int TupleHashStart(TypeInfo tuple) =>
-        tuple.Args.Length == Ir.TupleLayout.Width && FrameworkTypeInfo.IsValueTuple(tuple.Args[^1])
+        tuple.Args.Length == TupleLayout.Width && FrameworkTypeInfo.IsValueTuple(tuple.Args[^1])
             ? Math.Max(0, tuple.Args[^1].Args.Length - 1) : 0;
 
     /// <summary>每层元组分别描述复制、可空载荷和散列范围。第八项的 Rest 持有自己的布局。</summary>
     internal static int TupleLayoutMask(AssemblySet set, TypeInfo tuple, TypeNameFormatter formatter)
     {
-        int mask = TupleHashStart(tuple) << Ir.TupleLayout.HashStartOffset;
+        int mask = TupleHashStart(tuple) << TupleLayout.HashStartOffset;
         for (int i = 0; i < tuple.Args.Length; i++)
         {
             if (NeedsValueCopy(set, tuple.Args[i], formatter)) mask |= 1 << i;
-            if (NullableTypeInfo.IsNullable(tuple.Args[i])) mask |= 1 << (Ir.TupleLayout.NullableOffset + i);
+            if (NullableTypeInfo.IsNullable(tuple.Args[i])) mask |= 1 << (TupleLayout.NullableOffset + i);
         }
         return mask;
     }
@@ -74,9 +74,15 @@ internal static class TypeFacts
 
     /// <summary>从委托定义的 Invoke 签名确定实际参数个数。</summary>
     internal static int? DelegateParameterCount(AssemblySet set, LoadedAssembly owner, TypeInfo type, TypeNameFormatter formatter) =>
+        DelegateSignature(set, owner, type, formatter)?.ParameterTypes.Length;
+
+    /// <summary>构造和调用委托都读取同一个 Invoke 定义，并在声明的类型实参下解码。</summary>
+    internal static MethodSignature<TypeInfo>? DelegateSignature(AssemblySet set, LoadedAssembly owner, TypeInfo type,
+        TypeNameFormatter formatter) =>
         TryResolve(set, owner, type, out var assembly, out var handle) &&
-        IsDelegateDefinition(set, assembly, handle, formatter)
-            ? TypeShape.DelegateParameterCount(assembly, handle, formatter) : null;
+        IsDelegateDefinition(set, assembly, handle, formatter) &&
+        TypeShape.DelegateInvoke(assembly, handle, formatter) is { } invoke
+            ? invoke.DecodeSignature(formatter, new Instantiation(type.Args, [])) : null;
 
     internal static bool IsDelegateDefinition(AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle handle, TypeNameFormatter formatter)
         => TypeShape.DelegateBase(assembly, handle, formatter) is { } parent &&
@@ -133,50 +139,73 @@ internal static class TypeFacts
     internal static string ComparisonTag(TypeInfo type) =>
         RuntimeTypeTag(NullableTypeInfo.TryGetUnderlying(type, out var payload) ? payload : type);
 
-    /// <summary>Canonical runtime type tag stored in <c>$type</c> / <c>$types</c> for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>
+    /// <summary>Canonical runtime type tag stored in the object identity table for boxing, <c>isinst</c>, and <c>castclass</c>.</summary>
     internal static string RuntimeTypeTag(TypeInfo type)
     {
-        // The CLR spelling of a vector must agree with CreateArray even
-        // when the element is another array. Signature aliases are for IL.
-        if (TypeShapeInfo.TryGetArray(type, out var element, out int rank))
-            return RuntimeTypeTag(element) + type.Display[^(rank + 1)..];
-        if (type.IsNamed && !type.Args.IsEmpty)
-            return Naming.TypeWithArgs(type.DefinitionName, type.Args);
-        return PrimitiveSignature.RuntimeTag(type.Display);
+        // ILAsm 别名只用于签名匹配。嵌套泛型、数组和顶层值的运行时身份采用相同的规范名，
+        // 否则擦除后的比较、散列和格式化还需要再解释一次 CIL 别名，且同名用户类型会被误认成基元。
+        if (!type.IsNamed)
+        {
+            if (TypeShapeInfo.TryGetArray(type, out var element, out var rank))
+                return RuntimeTypeTag(element) + type.Display[^(rank + 1)..];
+            if (type.Args is [var target] && (TypeShapeInfo.IsPointer(type) || TypeShapeInfo.HasByReferenceShape(type)))
+                return RuntimeTypeTag(target) + type.Display[^1];
+            return PrimitiveSignature.RuntimeTag(type.Display);
+        }
+        var prefix = type.Owner?.EntryAssemblyName is { } entry && type.DeclaredAssemblyName is { } scope &&
+            scope != entry && !FrameworkAssembly.IsFrameworkScope(type) ? "[" + scope + "]" : "";
+        if (type.Args.IsEmpty) return prefix + type.Display;
+        return prefix + Naming.StripArity(type.DefinitionName) + "<" +
+            string.Join(", ", type.Args.Select(RuntimeTypeTag)) + ">";
     }
 
     /// <summary>按声明顺序展开闭合的自身、接口和基类。类型转换、序列元素与运行时标记使用同一组定义。</summary>
     /// <remarks>当前路径按定义防环。分支之间允许同一接口具有不同实参，不能仅按类型名去重。</remarks>
     internal static IEnumerable<TypeInfo> AssignableTypes(AssemblySet set, LoadedAssembly assembly,
-        TypeDefinitionHandle definition, TypeNameFormatter formatter, ImmutableArray<TypeInfo> arguments)
+        TypeDefinitionHandle definition, TypeNameFormatter formatter, ImmutableArray<TypeInfo> arguments,
+        bool interfacesOnly = false) =>
+        AssignableDeclarations(set, assembly, definition, formatter, arguments, interfacesOnly, preserveParameters: false)
+            .Select(item => item.Type);
+
+    /// <summary>同时保留闭合身份和声明在起点泛型上下文中的写法，供隐式接口实现匹配。</summary>
+    /// <remarks>例如 C&lt;T,U&gt; 实现 I&lt;U&gt;，在 C&lt;int,int&gt; 上仍须用 !1 匹配 I 的形参。
+    /// 仅分派需要这份关系，运行时标记无需重复解码开放实参。</remarks>
+    internal static IEnumerable<(TypeInfo Type, Instantiation Declaration)> AssignableDeclarations(
+        AssemblySet set, LoadedAssembly assembly, TypeDefinitionHandle definition, TypeNameFormatter formatter,
+        ImmutableArray<TypeInfo> arguments, bool interfacesOnly, bool preserveParameters)
     {
         HashSet<(LoadedAssembly, TypeDefinitionHandle)> path = [];
         var seen = new HashSet<(LoadedAssembly, TypeDefinitionHandle, string)>();
-        return Walk(assembly, definition, arguments);
+        return Walk(assembly, definition, arguments, Instantiation.Empty);
 
-        IEnumerable<TypeInfo> Walk(LoadedAssembly image, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> args)
+        IEnumerable<(TypeInfo, Instantiation)> Walk(LoadedAssembly image, TypeDefinitionHandle handle,
+            ImmutableArray<TypeInfo> args, Instantiation declaration)
         {
             var inst = args.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(args, []);
             if (path.Contains((image, handle)) || !seen.Add((image, handle, inst.Key))) yield break;
             path.Add((image, handle));
-            yield return image.DefinitionType(handle) with { GenericArgs = args };
+            yield return (image.DefinitionType(handle) with { GenericArgs = args }, declaration);
             var row = image.Metadata.GetTypeDefinition(handle);
             foreach (var entry in row.GetInterfaceImplementations())
-                foreach (var item in Expand(image, image.Metadata.GetInterfaceImplementation(entry).Interface, inst))
+                foreach (var item in Expand(image, image.Metadata.GetInterfaceImplementation(entry).Interface, inst, declaration))
                     yield return item;
-            if (!row.BaseType.IsNil)
-                foreach (var item in Expand(image, row.BaseType, inst))
+            if (!interfacesOnly && !row.BaseType.IsNil)
+                foreach (var item in Expand(image, row.BaseType, inst, declaration))
                     yield return item;
             path.Remove((image, handle));
         }
 
-        IEnumerable<TypeInfo> Expand(LoadedAssembly image, EntityHandle token, Instantiation inst)
+        IEnumerable<(TypeInfo, Instantiation)> Expand(LoadedAssembly image, EntityHandle token, Instantiation inst,
+            Instantiation declaration)
         {
             var info = TokenResolver.TypeOf(image, token, formatter, inst);
             // Object 的转换对所有引用都成立。完整布局统一在末尾追加，工厂和变体判断无须再次展开。
             if (FrameworkTypeInfo.IsObject(set, image, info)) return [];
+            var signature = preserveParameters && !info.Args.IsEmpty
+                ? new Instantiation(TokenResolver.TypeOf(image, token, formatter, declaration).Args, [])
+                : Instantiation.Empty;
             return TryResolve(set, image, info, out var parent, out var handle)
-                ? Walk(parent, handle, info.Args) : [info];
+                ? Walk(parent, handle, info.Args, signature) : [(info, signature)];
         }
     }
 
@@ -191,6 +220,30 @@ internal static class TypeFacts
             factory.Metadata.GetTypeDefinition(definition).GetGenericParameters().Count != result.Args.Length) return null;
         var graph = AssignableTypes(set, factory, definition, formatter, result.Args).ToArray();
         return graph.Any(type => FrameworkTypeInfo.SameType(set, owner, type, result)) ? graph : null;
+    }
+
+    /// <summary>基元与字符串没有托管原型。把已解析接口图反向索引到实际可达的接口测试。</summary>
+    /// <remarks>同一张表也供协变写入使用，不能只考虑显式 isinst。未使用的接口不进入 JS。</remarks>
+    internal static Dictionary<string, List<string>> PrimitiveInterfaces(AssemblySet set, TypeNameFormatter formatter,
+        IReadOnlyDictionary<string, TypeInfo> tests)
+    {
+        var result = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        if (!tests.Values.Any(test => test.IsNamed && FrameworkAssembly.IsCoreScope(test) &&
+            TryResolve(set, test.Owner ?? set.Main, test, out var owner, out var definition) &&
+            IsInterfaceDefinition(owner, definition))) return result;
+        foreach (var code in Enum.GetValues<PrimitiveTypeCode>())
+        {
+            if (!PrimitiveSignature.IsValue(code) && code != PrimitiveTypeCode.String) continue;
+            var tag = RuntimeTypeTag(PrimitiveSignature.Decode(code));
+            if (!FrameworkTypeInfo.TryFindCoreType(set, tag, out var image, out var handle)) continue;
+            var types = AssignableTypes(set, image, handle, formatter, [], interfacesOnly: true);
+            foreach (var name in ProjectTypeTags(set, formatter, types, tests, false, out _).Skip(1))
+            {
+                if (!result.TryGetValue(name, out var sources)) result.Add(name, sources = []);
+                sources.Add(tag);
+            }
+        }
+        return result;
     }
 
     /// <summary>为托管布局保留完整的声明图。自举载体只保留身份及可达操作实际观察的类型。</summary>
@@ -233,7 +286,7 @@ internal static class TypeFacts
         if (variants != null)
             foreach (var variant in variants)
                 if (seen.Add(variant)) tags.Add(variant);
-        if (includeDeclarations && seen.Add("System.Object")) tags.Add("System.Object");
+        if (includeDeclarations && seen.Add(typeof(object).FullName!)) tags.Add(typeof(object).FullName!);
         return tags;
     }
 
@@ -261,7 +314,6 @@ internal static class TypeFacts
         if (baseHandle.IsNil) return false;
         var inst = typeArgs.IsDefaultOrEmpty ? Instantiation.Empty : new Instantiation(typeArgs, ImmutableArray<TypeInfo>.Empty);
         var baseInfo = TokenResolver.TypeOf(assembly, baseHandle, formatter, inst);
-        if (!includeFramework && baseInfo.Display is "System.Object" or "System.ValueType" or "System.Enum") return false;
         if (!TryResolve(set, assembly, baseInfo, out var resolvedAsm, out var resolvedDef)) return false;
         if (!includeFramework && FrameworkAssembly.IsFramework(resolvedAsm)) return false;
         baseAsm = resolvedAsm;

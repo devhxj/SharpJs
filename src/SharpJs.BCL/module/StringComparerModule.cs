@@ -11,12 +11,12 @@ internal static class StringComparerModule
     private const string Case = "language:collections/OrdinalComparers.cs";
 
     [Jazor(Op.Import, "System.StringComparer System.StringComparer::get_Ordinal()",
-        PassResultType = typeof(StringComparer), DifferentialCase = "Collections.DictOrdinal")]
+        FactoryType = typeof(StringComparer), DifferentialCase = "Collections.DictOrdinal")]
     public static object Ordinal(string types) => StringComparerInstance(types, false);
 
     [Jazor(Op.Import, "System.StringComparer System.StringComparer::get_OrdinalIgnoreCase()",
         Note = "Single-scalar ordinal folding uses the host Unicode version.",
-        PassResultType = typeof(StringComparer), DifferentialCase = "Collections.DictIgnoreCase")]
+        FactoryType = typeof(StringComparer), DifferentialCase = "Collections.DictIgnoreCase")]
     public static object OrdinalIgnoreCase(string types) => StringComparerInstance(types, true);
 
     [Jazor(Op.Import, "instance bool System.StringComparer::Equals(string, string)", DifferentialCase = Case)]
@@ -35,7 +35,7 @@ internal static class StringComparerModule
         var value = ignoreCase ? _ordinalIgnoreCase : _ordinal;
         if (JsRuntime.IsNotNullish(value)) return value!;
         var comparer = JsRuntime.NewObject();
-        CollectionModule.TagResult(comparer, types);
+        MetadataModule.TagResult(comparer, types);
         JsRuntime.SetBoolean(comparer, "$ordinal", true);
         if (ignoreCase)
         {

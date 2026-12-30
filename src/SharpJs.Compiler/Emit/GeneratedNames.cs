@@ -6,11 +6,6 @@ namespace SharpJs.Compiler.Emit;
 // 这里只串联两者，并让未识别的普通名称保持原样。
 internal static class GeneratedNames
 {
-    internal static string Type(string raw) =>
-        CompilerGeneratedName.TryDecodeType(raw, out var generated)
-            ? JsNaming.GeneratedTypeName(generated) ?? raw
-            : raw;
-
     internal static string Method(string raw) =>
         CompilerGeneratedName.TryDecodeMethod(raw, out var generated)
             ? JsNaming.GeneratedMethodName(generated) ?? raw

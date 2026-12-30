@@ -1,5 +1,6 @@
 using Acornima;
 using Acornima.Ast;
+using SharpJs.Compiler.Ir;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -8,25 +9,13 @@ public static partial class JsEmitter
     /// <summary>Builds the default initializer for a typed slot/local/field directly as an AST node.</summary>
     private static Expression DefaultValue(MarshalSpec spec) => spec.Kind switch
     {
-        ValueKind.Void => new Identifier("undefined"),
+        ValueKind.Void => Global("undefined"),
         ValueKind.Other when spec.TextEnum != null => ProjectEnum(Integer(0), spec, inbound: false),
         ValueKind.Boolean => ExprBoolean(false),
+        ValueKind.Char when spec.StoresBoundaryValue => Literal("\0"),
         ValueKind.Int32 or ValueKind.UInt32 or ValueKind.Char or ValueKind.Float32 or ValueKind.Float64 => Integer(0),
-        ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => BigIntegerValue(0),
+        ValueKind.Int64 or ValueKind.UInt64 or ValueKind.NativeInt or ValueKind.NativeUInt => Integer(0),
         _ => Null(),
-    };
-
-    /// <summary>返回导出入口所需的转换。无需转换时返回 null，避免生成多余的参数自赋值。</summary>
-    private static Expression? WrapInboundExpr(Expression value, MarshalSpec spec) => spec.Kind switch
-    {
-        _ when spec.ProjectsEnum => ProjectEnum(value, spec, inbound: true),
-        // Internal callers already hold the UTF-16 code unit, while boundary callers pass a 1-char string.
-        // Making the unwrap idempotent lets exported methods be called from inside the same module.
-        ValueKind.Char => new ConditionalExpression(
-            Binary(Operator.StrictEquality, Unary(Operator.TypeOf, value), Literal("string")),
-            Invoke(Member(value, "charCodeAt"), Integer(0)),
-            value),
-        _ => CoerceNumericInput(value, spec.Kind),
     };
 
     // 参数与字段的 JS 数值都要收窄到 CIL 存储宽度。Char 只在导出入口解包，
@@ -34,7 +23,7 @@ public static partial class JsEmitter
     private static Expression? CoerceNumericInput(Expression value, ValueKind kind) => kind switch
     {
         ValueKind.Int32 or ValueKind.UInt32 => Int32Value(value),
-        ValueKind.Int64 or ValueKind.NativeInt or ValueKind.UInt64 or ValueKind.NativeUInt => BigIntAsIntN(64, value),
+        ValueKind.UInt64 or ValueKind.NativeUInt => SignedWide(value),
         ValueKind.Float32 => MathMethod("fround", value),
         _ => null,
     };
@@ -48,7 +37,7 @@ public static partial class JsEmitter
         NumericLiteral { Value: 1 } => ExprBoolean(true),
         ConditionalExpression { Consequent: NumericLiteral { Value: 1 }, Alternate: NumericLiteral { Value: 0 } } comparison =>
             BooleanValue(comparison.Test),
-        _ => Invoke(new Identifier("Boolean"), value)
+        _ => Invoke(Global("Boolean"), value)
     };
 
     /// <summary>依据最终 JS 运算符判断结果是否必为 boolean，供边界转换与 ESTree 简化共用。</summary>
@@ -62,21 +51,97 @@ public static partial class JsEmitter
         _ => false
     };
 
-    private static Expression WrapOutbound(Expression value, MarshalSpec spec) => spec.Kind switch
+    /// <summary>复合编组只读取一次输入。稳定的标识符和字面量直接展开，其余表达式在局部参数中捕获。</summary>
+    private static Expression ConvertOnce(Expression value, Func<Expression, Expression> convert)
     {
-        _ when spec.ProjectsEnum => ProjectEnum(value, spec, inbound: false),
-        ValueKind.Boolean => BooleanValue(value),
-        ValueKind.Char => Invoke(Member(new Identifier("String"), "fromCharCode"), value),
-        ValueKind.UInt32 => Binary(Operator.UnsignedRightShift, value, Integer(0)),
-        ValueKind.UInt64 or ValueKind.NativeUInt => BigIntMethod("asUintN", Integer(64), value),
-        ValueKind.Float32 => MathMethod("fround", value),
-        _ => value,
-    };
+        if (value is Identifier or Acornima.Ast.Literal) return convert(value);
+        var input = new Identifier("$v");
+        return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(input), convert(input), true, false), value);
+    }
 
-    private static Expression CoerceForField(Expression value, MarshalSpec spec) => spec.Kind switch
+    private sealed partial class ModuleScope
     {
-        _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
-        ValueKind.Boolean => BooleanValue(value),
-        _ => CoerceNumericInput(value, spec.Kind) ?? value,
-    };
+        /// <summary>返回导出入口所需的转换。无需转换时返回 null，避免生成多余的参数自赋值。</summary>
+        public Expression? WrapInboundExpr(Expression value, MarshalSpec spec, Expression? arrays = null) => spec.Kind switch
+        {
+            _ when spec.NullableValue is { } inner => ConvertOnce(value, input =>
+                new ConditionalExpression(NullishTest(input), Null(), WrapInboundExpr(input, inner, arrays) ?? input)),
+            _ when spec.Structure is { } layout => ProjectStruct(value, layout, inbound: true, arrays),
+            _ when spec.InboundArray is { } layout => AdoptArray(value, layout, spec.ArrayElement, arrays),
+            _ when spec.ArrayElement is { } element => ProjectArray(value, element, inbound: true, arrays),
+            _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: true),
+            // Internal callers already hold the UTF-16 code unit, while boundary callers pass a 1-char string.
+            // Making the unwrap idempotent lets exported methods be called from inside the same module.
+            ValueKind.Char => ConvertOnce(value, input => new ConditionalExpression(
+                Binary(Operator.StrictEquality, Unary(Operator.TypeOf, input), Literal("string")),
+                Invoke(Member(input, "charCodeAt"), Integer(0)),
+                input)),
+            _ => CoerceNumericInput(value, spec.Kind),
+        };
+
+        public ArrowFunctionExpression ProjectionCallback(MarshalSpec spec, bool inbound, bool shareArrays = false)
+        {
+            var parameter = new Identifier("$item");
+            var arrays = shareArrays && spec.TracksArrays ? new Identifier("$arrays") : null;
+            var body = inbound ? WrapInboundExpr(parameter, spec, arrays) ?? parameter : WrapOutbound(parameter, spec, arrays);
+            var parameters = arrays == null ? NodeList.From<Node>(parameter) : NodeList.From<Node>(parameter, arrays);
+            return new ArrowFunctionExpression(parameters, body, true, false);
+        }
+
+        public Expression WrapOutbound(Expression value, MarshalSpec spec, Expression? arrays = null) => spec.Kind switch
+        {
+            _ when spec.NullableValue is { } inner => ConvertOnce(value, input =>
+                new ConditionalExpression(NullishTest(input), Null(), WrapOutbound(input, inner, arrays))),
+            _ when spec.Structure is { } layout => ProjectStruct(value, layout, inbound: false, arrays),
+            _ when spec.ArrayElement is { } element => ProjectArray(value, element, inbound: false, arrays),
+            _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
+            ValueKind.Boolean => BooleanValue(value),
+            ValueKind.Char => Invoke(Member(Global("String"), "fromCharCode"), value),
+            ValueKind.UInt32 => Binary(Operator.UnsignedRightShift, value, Integer(0)),
+            ValueKind.UInt64 or ValueKind.NativeUInt => UnsignedWide(value),
+            ValueKind.Float32 => MathMethod("fround", value),
+            _ => value,
+        };
+
+        /// <summary>普通向量只验证并登记类型。元素表示改变时由同一工厂分配实际的托管存储。</summary>
+        private Expression AdoptArray(Expression value, IrArrayLayout layout, MarshalSpec? project, Expression? arrays)
+        {
+            Expression[] arguments = [value, Literal(layout.ElemTypeTag + "[]"), ArrayFactory(layout)];
+            if ((layout.Nested ?? project) is { } element)
+            {
+                arguments = [.. arguments, ProjectionCallback(element, inbound: true, shareArrays: project != null)];
+                if (project != null)
+                {
+                    arguments = [.. arguments, ExprBoolean(true)];
+                    if (arrays != null || element.TracksArrays)
+                        arguments = [.. arguments, arrays ?? NewExpressionOf(Global("WeakMap"))];
+                }
+            }
+            return RuntimeCall(RuntimeOp.AdoptArray, arguments);
+        }
+
+        // TypedArray.map 会强制把文本转回数值。Array.from 保留目标值域，空数组引用原样返回。
+        private Expression ProjectArray(Expression value, MarshalSpec element, bool inbound, Expression? arrays)
+        {
+            if (!inbound && (arrays != null || element.TracksArrays)) return ExportArray(value, element, arrays);
+            return ConvertOnce(value, input => new ConditionalExpression(NullishTest(input), Null(),
+                Invoke(Member(Global("Array"), "from"), input, ProjectionCallback(element, inbound))));
+        }
+
+        public Expression ExportArray(Expression value, MarshalSpec element, Expression? arrays = null)
+        {
+            var callback = ProjectionCallback(element, inbound: false, shareArrays: true);
+            return arrays != null || element.TracksArrays
+                ? RuntimeCall(RuntimeOp.ExportArray, value, callback, arrays ?? NewExpressionOf(Global("WeakMap")))
+                : RuntimeCall(RuntimeOp.ExportArray, value, callback);
+        }
+
+        public Expression CoerceForField(Expression value, MarshalSpec spec) => spec.Kind switch
+        {
+            _ when spec.StoresBoundaryValue => WrapOutbound(value, spec),
+            _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
+            ValueKind.Boolean => BooleanValue(value),
+            _ => CoerceNumericInput(value, spec.Kind) ?? value,
+        };
+    }
 }

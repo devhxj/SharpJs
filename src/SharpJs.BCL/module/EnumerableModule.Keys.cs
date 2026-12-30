@@ -8,7 +8,7 @@ internal static partial class EnumerableModule
 {
     /// <summary>只有未指定比较器的重载可以直接复用集合的 Contains。</summary>
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<T>, T)",
-        PassKeyType = "T", ReferenceArrayEquality = true,
+        ComparisonType = "T", Compare = ComparisonUse.ArrayKey,
         DifferentialCase = "language:linq/LINQContains.cs")]
     public static bool Contains(object? source, object? item, string tag)
     {
@@ -21,7 +21,7 @@ internal static partial class EnumerableModule
 
     /// <summary>显式传入 null 时逐项按 T 比较。即使源是使用其他比较器的集合也不会求散列。</summary>
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Contains(System.Collections.Generic.IEnumerable<T>, T, System.Collections.Generic.IEqualityComparer<T>)",
-        PassEqualityType = "T", PassComparerSlots = "T", DifferentialCase = ComparerCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Equality, Comparer = ComparerUse.Slots, DifferentialCase = ComparerCase)]
     public static bool ContainsWithComparer(object? source, object? item, object? comparer, string tag, string? equals)
     {
         RequireSequence(source);
@@ -97,14 +97,17 @@ internal static partial class EnumerableModule
     }
 
     // 每一步先取键、定位组，再投影元素。选择器异常应立即终止上游。
-    private static unsafe object? ReadGroups(object? query)
+    private static object? ReadGroups(object? query) =>
+        BuildGroups(query, JsRuntime.Get(query, "$source"), QueryIndex(query), false);
+
+    /// <summary>GroupBy 保留空键。Join 和 GroupJoin 共用按内序列建立的索引，跳过空键。</summary>
+    private static object? BuildGroups(object? query, object? source, object index, bool excludeNull)
     {
         var keySelector = JsRuntime.Get(query, "$selector");
         var elementSelector = JsRuntime.Get(query, "$elementSelector");
         var tag = JsRuntime.GetText(query, "$keyType");
-        var index = QueryIndex(query);
         var groups = JsRuntime.NewArray();
-        var inner = CollectionModule.GetIterator(JsRuntime.Get(query, "$source"));
+        var inner = CollectionModule.GetIterator(source);
         try
         {
             while (true)
@@ -113,18 +116,18 @@ internal static partial class EnumerableModule
                 if (JsRuntime.GetBoolean(step, "done")) return groups;
                 var value = RuntimeModule.ValueArgument(JsRuntime.Get(step, "value"));
                 var key = JsRuntime.Invoke1(keySelector, RuntimeModule.ValueArgument(value));
+                if (excludeNull && JsRuntime.IsNullish(key)) continue;
                 var at = KeyCollectionModule.KeySlot(index, key, tag, true, false);
                 if (at < 0)
                 {
                     at = ~at;
                     var group = JsRuntime.NewObject();
                     JsRuntime.Set(group, "$key", key);
-                    JsRuntime.Set(group, "$items", JsRuntime.NewArray());
-                    JsRuntime.SetIterator(group, JsRuntime.BindReceiver(JsRuntime.Function(&CollectionModule.OpenViewCursor), group));
+                    CollectionModule.BindView(group, JsRuntime.NewArray());
                     JsRuntime.SetIndex(groups, at, group);
                 }
                 var element = JsRuntime.IsNotNullish(elementSelector) ? JsRuntime.Invoke1(elementSelector, value) : value;
-                JsRuntime.Push(JsRuntime.Get(JsRuntime.GetIndex(groups, at), "$items"), element);
+                JsRuntime.Push(CollectionModule.ViewSource(JsRuntime.GetIndex(groups, at)), element);
             }
         }
         finally { JsRuntime.CloseIterator(inner); }
@@ -136,7 +139,7 @@ internal static partial class EnumerableModule
 
     /// <summary>字典先算出两个实参再插入。即使键重复或为 null，也要执行本次元素选择器。</summary>
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>, System.Collections.Generic.IEqualityComparer<TKey>)",
-        PassKeyType = "TKey", PassSequenceType = true, PassComparerSlots = "TKey", DifferentialCase = MaterializeCase)]
+        ComparisonType = "TKey", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, Comparer = ComparerUse.Slots, DifferentialCase = MaterializeCase)]
     public static object ToDictionaryWithComparer(object? source, object? keySelector, object? elementSelector,
         object? comparer, string types, object? box, string tag, string? equals, string? hash)
     {
@@ -160,7 +163,7 @@ internal static partial class EnumerableModule
     }
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.HashSet<T> System.Linq.Enumerable::ToHashSet(System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IEqualityComparer<T>)",
-        PassKeyType = "T", PassSequenceType = true, PassComparerSlots = "T", PassComparerDefault = true, DifferentialCase = MaterializeCase)]
+        ComparisonType = "T", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, Comparer = ComparerUse.WithDefault, DifferentialCase = MaterializeCase)]
     public static object ToHashSetWithComparer(object? source, object? comparer, string types, object? box,
         string tag, string? equals, string? hash, string? defaults)
     {

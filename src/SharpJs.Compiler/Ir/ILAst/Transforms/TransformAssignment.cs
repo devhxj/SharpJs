@@ -114,6 +114,6 @@ internal static partial class NullExpressionTransform
 
     // 所有缓存模式都已排除跨模块访问。内部类型不同，即使字段同名也不能合并读写。
     private static bool SameCell(BoundLoadStaticField read, BoundStoreStaticField write) =>
-        read.Projection == null && read.JsName == write.JsName && read.InternalTypeJsName == write.InternalTypeJsName &&
+        read.Projection == null && read.JsName == write.JsName && read.InternalTypeKey == write.InternalTypeKey &&
         read.IsInternalTypeField == write.IsInternalTypeField;
 }

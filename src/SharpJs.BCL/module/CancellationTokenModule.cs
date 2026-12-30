@@ -12,6 +12,7 @@ internal static class CancellationTokenModule
 {
     private const string IdentityCase = "language:async-iterators/TokenIdentity.cs";
     private const string CallbackCase = "language:async-iterators/TokenCallbacks.cs";
+    private const string LinkCase = "language:async-iterators/LinkedTokens.cs";
 
     // 同一来源的所有令牌复用不可变载体。object 重载还需核实装箱类型。
     [Jazor(Op.Import, "bool System.Threading.CancellationToken::op_Equality(System.Threading.CancellationToken, System.Threading.CancellationToken)", DifferentialCase = IdentityCase)]
@@ -172,6 +173,25 @@ internal static class CancellationTokenModule
         return source;
     }
 
+    /// <summary>复用普通注册的同步取消、倒序通知与注销语义。子源有独立令牌，不能反向取消父源。</summary>
+    [Jazor(Op.Import, "System.Threading.CancellationTokenSource System.Threading.CancellationTokenSource::CreateLinkedTokenSource(System.Threading.CancellationToken)",
+        DifferentialCase = LinkCase)]
+    public static unsafe object? LinkToken(object? token)
+    {
+        var linked = CreateSource();
+        JsRuntime.Set(linked, "$firstLink", RegisterState(token, JsRuntime.Function(&Cancel), linked));
+        return linked;
+    }
+
+    [Jazor(Op.Import, "System.Threading.CancellationTokenSource System.Threading.CancellationTokenSource::CreateLinkedTokenSource(System.Threading.CancellationToken, System.Threading.CancellationToken)",
+        DifferentialCase = LinkCase)]
+    public static unsafe object? LinkTokens(object? first, object? second)
+    {
+        var linked = LinkToken(first);
+        JsRuntime.Set(linked, "$secondLink", RegisterState(second, JsRuntime.Function(&Cancel), linked));
+        return linked;
+    }
+
     [Jazor(Op.Import, "instance void System.Threading.CancellationTokenSource::.ctor(int32)",
         DifferentialCase = "language:async-iterators/Cancellation.cs")]
     public static object? CreateSourceDelay(int milliseconds)
@@ -197,9 +217,20 @@ internal static class CancellationTokenModule
     public static void DisposeSource(object? source)
     {
         var s = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(source));
+        // 解除父源对已释放子源的持有。正在进行的取消在调用每一个回调前还会核实注册状态。
+        Unlink(s, "$firstLink");
+        Unlink(s, "$secondLink");
         ClearTimer(s);
         JsRuntime.SetBoolean(s, "$disposed", true);
         JsRuntime.Set(s, "$callbacks", null);
+    }
+
+    private static void Unlink(object? source, string key)
+    {
+        var registration = JsRuntime.Get(source, key);
+        if (JsRuntime.IsNullish(registration)) return;
+        Unregister(registration);
+        JsRuntime.Set(source, key, null);
     }
 
     [Jazor(Op.Import, "instance bool System.Threading.CancellationTokenSource::get_IsCancellationRequested()",

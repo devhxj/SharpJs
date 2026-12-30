@@ -3,7 +3,7 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-[Jazor(Op.Allowed, "System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable")]
+[Jazor(Op.Allowed, "System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable<T>")]
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1/Enumerator")]
 internal static partial class TaskModule
 {
@@ -61,7 +61,7 @@ internal static partial class TaskModule
         {
             var task = JsRuntime.GetIndex(tasks, i);
             if (JsRuntime.IsNullish(task)) throw new ArgumentException("The tasks argument included a null value.", "tasks");
-            if (JsRuntime.IsNullish(first) && JsRuntime.GetBoolean(task, "$settled")) first = task;
+            if (JsRuntime.IsNullish(first) && TaskIsCompleted(task)) first = task;
         }
         var result = CreateTask();
         if (JsRuntime.IsNotNullish(first)) return ResolveWinner(result, first);
@@ -86,13 +86,7 @@ internal static partial class TaskModule
 
     private static object? ResolveWinner(object? outer, object? winner)
     {
-        // Promise resolution adopts thenables. Keep the winning Task as the CLR
-        // result and use the outer Promise solely to resume the continuation.
-        if (JsRuntime.GetBoolean(outer, "$settled")) return outer;
-        JsRuntime.SetBoolean(outer, "$settled", true);
-        JsRuntime.Set(outer, "$status", "fulfilled");
-        JsRuntime.Set(outer, "$result", winner);
-        JsRuntime.Invoke1(JsRuntime.Get(outer, "$resolve"), JsRuntime.Undefined());
+        ResolveTask(outer, winner);
         return outer;
     }
 
@@ -118,10 +112,11 @@ internal static partial class TaskModule
         JsRuntime.InvokeMethod0(RuntimeModule.EnsureNotNull(RuntimeModule.Deref(value)), slot);
 
     [Jazor(Op.Import, RuntimeOp.AsyncIterable)]
-    public static unsafe object? AsyncIterable(object? source, string open, string move, string current, string dispose)
+    public static unsafe object? AsyncIterable(object? source, string open, string move, string current, string dispose, object? restore = null)
     {
         var slots = JsRuntime.NewObject();
         JsRuntime.Set(slots, "$source", source);
+        JsRuntime.Set(slots, "$restore", restore);
         JsRuntime.Set(slots, "$move", move);
         JsRuntime.Set(slots, "$current", current);
         JsRuntime.Set(slots, "$dispose", dispose);
@@ -132,6 +127,7 @@ internal static partial class TaskModule
     private static unsafe object? OpenAsyncCursor(object? slots, object? token)
     {
         var cursor = JsRuntime.AsyncIterator(JsRuntime.Get(slots, "$source"));
+        JsRuntime.Set(cursor, "$restore", JsRuntime.Get(slots, "$restore"));
         JsRuntime.Set(cursor, JsRuntime.GetText(slots, "$move"),
             JsRuntime.BindReceiver(JsRuntime.Function(&MoveAsyncCursor), cursor));
         JsRuntime.Set(cursor, JsRuntime.GetText(slots, "$current"),
@@ -153,7 +149,13 @@ internal static partial class TaskModule
 
     private static object? CompleteAsyncMove(object? task, object? step)
     {
-        JsRuntime.Set(JsRuntime.Get(task, "$cursor"), "$current", JsRuntime.Get(step, "value"));
+        var cursor = JsRuntime.Get(task, "$cursor");
+        if (!JsRuntime.GetBoolean(step, "done"))
+        {
+            var value = JsRuntime.Get(step, "value");
+            var restore = JsRuntime.Get(cursor, "$restore");
+            JsRuntime.Set(cursor, "$current", JsRuntime.IsNullish(restore) ? value : JsRuntime.Invoke1(restore, value));
+        }
         return ResolveTask(task, JsRuntime.LiftBool(!JsRuntime.GetBoolean(step, "done")));
     }
 

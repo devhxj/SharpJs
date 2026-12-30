@@ -65,7 +65,7 @@ public sealed class ContractTests : TranslationTest
                 [SharpJs.Web.Chunk("app.js")]
                 public static class App { public static int Get() => 1; }
                 """);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             var analysis = SharpJsCompiler.Analyze(set);
             Assert.Equal("app.js", Assert.Single(analysis.Modules).OutputPath);
             var result = SharpJsCompiler.Compile(set);
@@ -81,11 +81,9 @@ public sealed class ContractTests : TranslationTest
 
     [Theory]
     [InlineData("")]
-    [InlineData("new")]
     [InlineData("a.b")]
-    [InlineData("__set_value")]
-    [InlineData("Math")]
-    public void InvalidOrReservedExplicitNameIsRejected(string name)
+    [InlineData("a-b")]
+    public void InvalidExplicitNameIsRejected(string name)
     {
         var code = $$"""
             using SharpJs.Web;
@@ -110,7 +108,10 @@ public sealed class ContractTests : TranslationTest
                 public static int value;
             }
             """;
-        AssertDiagnostic(code, "SJS0008");
+        var files = CompileAndEmitAll(code);
+        Assert.Contains("export let value = 0;", files["api.js"]);
+        Assert.Contains("export function Name()", files["api.js"]);
+        Assert.Equal("export let value: number;\nexport function Name(): string;\n", files["api.d.ts"]);
     }
 
     [Fact]
@@ -253,7 +254,7 @@ public sealed class ContractTests : TranslationTest
                     public static double Read(double x) => ExternalMath.Root(x);
                 }
                 """);
-            using var set = AssemblySet.Open(path, [AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
             Assert.True(set.Main.TryFindType("ExternalMath/Nested", out var nested));
             Assert.False(WebProjection.IsHost(set.Main, nested));
             var result = SharpJsCompiler.Compile(set);

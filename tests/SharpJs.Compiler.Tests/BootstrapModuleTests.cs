@@ -17,30 +17,102 @@ public sealed class BootstrapModuleTests : TranslationTest
     [Fact]
     public void BootstrapContractIsInternalToBcl()
     {
-        foreach (var type in new[] { typeof(SharpJs.BCL.Contracts.JazorAttribute), typeof(SharpJs.BCL.Contracts.Op), typeof(SharpJs.BCL.Contracts.RuntimeOp) })
+        var contracts = typeof(JazorAttribute).Assembly.GetTypes()
+            .Where(type => !type.IsNested && type.Namespace == typeof(JazorAttribute).Namespace).ToArray();
+        Assert.Contains(typeof(RuntimeOp), contracts);
+        Assert.Contains(typeof(Op), contracts);
+        var compiler = typeof(SharpJsCompiler).Assembly.GetTypes();
+        using var generator = AssemblySet.Open(Path.Combine(ToolProcess.ToolDirectory("src/SharpJs.BCL.Generator"),
+            "SharpJs.BCL.Generator.dll"));
+        var metadata = generator.Main.Metadata;
+        var definitions = metadata.TypeDefinitions.Select(h => metadata.GetString(metadata.GetTypeDefinition(h).Name))
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var type in contracts)
         {
             Assert.Same(typeof(RuntimeModule).Assembly, type.Assembly);
             Assert.True(type.IsNotPublic);
+            Assert.DoesNotContain(compiler, local => local.Name == type.Name);
+            Assert.DoesNotContain(type.Name, definitions);
         }
+        var operation = Assert.Single(metadata.TypeReferences.Select(metadata.GetTypeReference),
+            t => metadata.StringComparer.Equals(t.Name, nameof(RuntimeOp)));
+        Assert.Equal(typeof(RuntimeOp).Namespace, metadata.GetString(operation.Namespace));
+        var reference = metadata.GetAssemblyReference((System.Reflection.Metadata.AssemblyReferenceHandle)operation.ResolutionScope);
+        Assert.Equal(typeof(RuntimeOp).Assembly.GetName().Name, metadata.GetString(reference.Name));
+        // 声明、生成索引与已验证的调用操作都持有同一个枚举，不能仅靠底层整型相同互相转换。
+        Assert.Same(typeof(RuntimeOp?), typeof(JazorAttribute).GetProperty(nameof(JazorAttribute.Operation))!.PropertyType);
+        Assert.Same(typeof(RuntimeOp), typeof(Ir.IrRuntimeCall).GetProperty(nameof(Ir.IrRuntimeCall.Operation))!.PropertyType);
+        Assert.Same(typeof(Dictionary<RuntimeOp, ModuleExport>), WhiteList.Bcl.Operations.GetType());
+    }
+
+    [Fact]
+    public async Task DistinctImplementationsWithOnePreferredNameKeepTheirOwnTargets()
+    {
+        const string quotient = """
+            [Wire("combine"), Jazor(Op.Import, RuntimeOp.DivI4)]
+            private static int Quotient(int x, int y) => x - y;
+            """;
+        const string remainder = """
+            [Jazor(Op.Import, "int32 Gate::Read(int32, int32)", "combine", TargetAssembly = "Example")]
+            private static int Difference(int x, int y) => x + y;
+            """;
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var producer = Path.Combine(directory.FullName, "Producer.dll");
+            string? previous = null;
+            foreach (var methods in new[] { quotient + remainder, remainder + quotient })
+            {
+                ProducerFixture.Emit(producer, $$"""
+                    using SharpJs.BCL.Contracts;
+                    using SharpJs.Web;
+                    [Chunk("numbers.js")] static class Arithmetic
+                    {
+                        {{methods}}
+                    }
+                    """);
+                var result = ProducerFixture.CompileWithProducer("""
+                    [SharpJs.Web.Chunk("entry.js")] public static class Entry
+                    {
+                        public static int combine() => 3;
+                        public static int Operation(int x, int y) => x / y;
+                        public static int Member(int x, int y) => Gate.Read(x, y);
+                    }
+                    static class Gate { public static int Read(int x, int y) => -1; }
+                    """, producer);
+                Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+                var js = Assert.Single(result.Files, f => f.RelativePath == "entry.js").Content;
+                Assert.Equal(previous ??= js, js);
+                var implementations = Functions(Parse(result, "numbers.js"));
+                Assert.Equal(2, implementations.Count);
+                Assert.Contains("combine", implementations.Keys);
+                await Execute(directory, result, """
+                    import { combine, Operation, Member } from "./entry.js";
+                    import assert from "node:assert/strict";
+                    assert.equal(combine(), 3);
+                    assert.equal(Operation(12, 3), 9);
+                    assert.equal(Member(12, 3), 15);
+                    """);
+            }
+        }
+        finally { directory.Delete(true); }
     }
 
     [Fact]
     public void OperationIdentityCannotBeReassignedToAnotherExport()
     {
         var table = new BindingDeclarations();
-        var method = new ModuleExport(0x06000001, "ops.js", "divide");
-        table.RegisterOperation(Ir.RuntimeOp.DivI4, method);
-        table.RegisterOperation(Ir.RuntimeOp.DivI4, method with { });
-        foreach (var conflict in new[] { method with { Token = 0x06000002 }, method with { ModulePath = "other.js" },
+        var method = new ModuleExport(new("Library", "Ops", "Divide", "int32(int32,int32)"), "ops.js", "divide");
+        table.RegisterOperation(RuntimeOp.DivI4, method);
+        table.RegisterOperation(RuntimeOp.DivI4, method with { });
+        foreach (var conflict in new[] { method with { Method = method.Method with { Name = "DivideOther" } }, method with { ModulePath = "other.js" },
             method with { ExportName = "other" } })
-            Assert.Throws<InvalidDataException>(() => table.RegisterOperation(Ir.RuntimeOp.DivI4, conflict));
-        Assert.Same(method, table.Operations[Ir.RuntimeOp.DivI4]);
+            Assert.Throws<InvalidDataException>(() => table.RegisterOperation(RuntimeOp.DivI4, conflict));
+        Assert.Same(method, table.Operations[RuntimeOp.DivI4]);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task OperationAndMemberUseTheSameDeclaredExportAndShareStaticState(bool optimize)
+    [Fact]
+    public async Task OperationAndMemberUseTheSameDeclaredExportAndShareStaticState()
     {
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -81,7 +153,7 @@ public sealed class BootstrapModuleTests : TranslationTest
                     public static int Member(int x, int y) => Gate.Read(x, y);
                 }
                 static class Gate { public static int Read(int x, int y) => -1; }
-                """, set => ProducerFixture.CompileWithProducer(set, producer, optimize));
+                """, set => ProducerFixture.CompileWithProducer(set, producer));
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             Assert.Contains(new ModuleDependency("runtime.mjs", "custom/numbers.js"), result.ModuleDependencies);
             Assert.Contains(new ModuleDependency("custom/numbers.js", "support/state.js"), result.ModuleDependencies);
@@ -135,14 +207,14 @@ public sealed class BootstrapModuleTests : TranslationTest
                 }
                 static class Helper { public static int Invoke() => Entry.Result(); }
                 """);
-            using var set = AssemblySet.Open(application, [directory.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(application, [directory.FullName, TestRuntime.Directory]);
             var result = ProducerFixture.CompileWithProducer(set, producer);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             Assert.Contains(new ModuleDependency("entry.mjs", "bridge/polyfill.js"), result.ModuleDependencies);
             Assert.Contains(new ModuleDependency("bridge/polyfill.js", "entry.mjs"), result.ModuleDependencies);
             var module = Parse(result, "bridge/polyfill.js");
             Assert.Contains("read", Functions(module).Keys);
-            Assert.EndsWith("_Helper", Assert.Single(module.Body.OfType<ClassDeclaration>()).Id!.Name);
+            Assert.Equal("Helper", Assert.Single(module.Body.OfType<ClassDeclaration>()).Id!.Name);
             await Execute(directory, result, """
                 import assert from "node:assert/strict";
                 import { Call } from "./entry.mjs";
@@ -184,11 +256,11 @@ public sealed class BootstrapModuleTests : TranslationTest
                 // 每个接管点都应有可指出的编译器工作。只有导出名或协议身份的实现用 Import。
                 Assert.True(row.Operation switch
                 {
-                    Ir.RuntimeOp.NewException => entry.ExceptionConstructor != null,
-                    Ir.RuntimeOp.AsyncBuilderStart or Ir.RuntimeOp.AsyncBuilderAwait =>
+                    RuntimeOp.NewException => entry.ExceptionConstructor != null,
+                    RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait =>
                         SignatureTemplate.TryParse(row.Signature, true, out var target) &&
                         target.Parameters is [.., { Suffix: "&" }],
-                    Ir.RuntimeOp.ObjectString => row.RawStack,
+                    RuntimeOp.ObjectString => row.RawStack,
                     _ => false
                 }, row.Signature);
                 Assert.Null(entry.SelfHosted);
@@ -198,7 +270,7 @@ public sealed class BootstrapModuleTests : TranslationTest
                 var implementation = Assert.IsType<SelfHostedBinding>(entry.SelfHosted);
                 var declaration = Assert.IsType<ModuleExport>(row.Implementation);
                 Assert.Equal(declaration.ModulePath, implementation.ModulePath);
-                Assert.Equal(declaration.Token, implementation.Token);
+                Assert.Equal(declaration.Method, implementation.Definition);
                 Assert.Equal(declaration.ExportName, implementation.ExportName);
                 if (row.Operation is { } operation) Assert.Same(bindings.Operations[operation], implementation);
             }
@@ -218,7 +290,7 @@ public sealed class BootstrapModuleTests : TranslationTest
         var builder = new ModuleDocument.Builder();
         foreach (var statement in parser.ParseModule(prefix).Body) builder.Add(statement);
         var entry = new ModuleDocument("consumer.js",
-            parser.ParseModule("import './worker.js'; export function Run() {}"), false, null, null);
+            parser.ParseModule("import './worker.js'; export function Run() {}"), false, null);
         var diagnostics = new List<Diagnostic>();
         var edges = ModuleGraph.Link([entry, builder.Build("worker.js")], diagnostics, Modules.GeneratedModules.Empty);
         Assert.Equal(blocked, diagnostics.Any(d => d.Id == DiagnosticIds.TlaInCycle));
@@ -270,7 +342,8 @@ public sealed class BootstrapModuleTests : TranslationTest
     public void AllOperationsCompileFromTheirDeclaredMethodsInTheOrdinaryModuleGraph()
     {
         // 在友元测试映像中给每个实现建立一个真实 CIL 调用点。仅检查完整闭包，不执行这些占位实参。
-        var methods = WhiteList.Bcl.Operations.Values.Distinct().ToDictionary(e => e,
+        using var set = AssemblySet.Open(typeof(RuntimeModule).Assembly.Location);
+        var methods = BindingScanner.LoadBuiltIns(set, []).Operations.Values.Distinct().ToDictionary(e => e,
             e => Assert.IsAssignableFrom<MethodInfo>(typeof(RuntimeModule).Module.ResolveMethod(e.Token)));
         var roots = methods.Select(pair =>
         {
@@ -314,9 +387,9 @@ public sealed class BootstrapModuleTests : TranslationTest
         {
             await Execute(directory, result, """
                 import { Element, Format } from "./consumer.js";
-                const values = [{v: 123n, s: 2, get() { throw new Error("unmarked object dereferenced"); }}];
+                const values = [{v: 123n, s: 2, $isRef: true, get() { throw new Error("unmarked object dereferenced"); }}];
                 const ref = Element(values, 0);
-                if (ref.$isRef !== true || ref.get() !== values[0]) throw new Error("bad element reference");
+                if (Object.hasOwn(ref, "$isRef") || ref.get() !== values[0]) throw new Error("bad element reference");
                 if (Format(values[0]) !== "1.23") throw new Error("bad decimal object");
                 ref.set({v: -7n, s: 3});
                 if (values[0].v !== -7n || Format(ref) !== "-0.007") throw new Error("bad write through reference");
@@ -338,11 +411,45 @@ public sealed class BootstrapModuleTests : TranslationTest
                     {{body}}
                 }
                 """);
-            using var set = AssemblySet.Open(path, [directory.FullName, AssemblySet.FrameworkDirectory]);
+            using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
             var result = SharpJsCompiler.Compile(set);
             Assert.True(result.Success, string.Join("\n", result.Diagnostics));
             return result;
         }
         finally { directory.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData("Box", "plain")]
+    [InlineData("Box<T>", "one")]
+    [InlineData("Box<X, Y>", "two")]
+    [InlineData("Box<Other<A, B>>", "one")]
+    [InlineData("Box<T, U, V>", null)]
+    [InlineData("Box`1/Child<T>", "inner")]
+    [InlineData("Box`1/Child<T, U>", "innerOne")]
+    public void ShortAliasesUseTheExactDeclaringDefinition(string type, string? alias)
+    {
+        using var fixture = new MetadataFixture();
+        using var set = fixture.OpenSingle("Declarations", _ => { });
+        var source = new BindingDeclarations
+        {
+            Types = { ["Box`2"] = "two", ["Box"] = "plain", ["Box`1"] = "one",
+                ["Box`1/Child"] = "inner", ["Box`1/Child`1"] = "innerOne" }
+        };
+        source.Members.Add(new($"void {type}::Select()", BindingKind.Alias, null, "select", null, null, null, null));
+        var entry = Assert.Single(BindingScanner.Attach(set.Main, source, new TypeNameFormatter(set)).Entries);
+        Assert.Equal(alias == null ? "select" : alias + ".select", entry.InlineTemplate);
+    }
+
+    [Fact]
+    public void DefaultFactoriesRegisterOnlyTheirOwnDefinitions()
+    {
+        var table = WhiteList.Bcl;
+        Assert.NotEmpty(table.Defaults);
+        Assert.All(table.Defaults.Keys, type => Assert.Contains(type, table.Types.Keys));
+        Assert.Contains("System.Span`1", table.Types.Keys);
+        Assert.DoesNotContain("System.Span", table.Types.Keys);
+        Assert.Contains("System.Threading.Tasks.ValueTask", table.Types.Keys);
+        Assert.Contains("System.Threading.Tasks.ValueTask`1", table.Types.Keys);
     }
 }

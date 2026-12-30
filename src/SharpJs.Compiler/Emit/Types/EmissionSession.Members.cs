@@ -11,7 +11,7 @@ namespace SharpJs.Compiler.Emit;
 public static partial class JsEmitter
 {
     /// <summary>内部字段的默认值表达式由普通类字段或延迟初始化器择一使用。</summary>
-    private sealed record InternalFieldPlan(string JsName, Metadata.TypeInfo Type, bool IsStruct, bool HasLayout, bool RequiresConstruction)
+    private sealed record InternalFieldPlan(FieldDefinitionHandle Handle, string JsName, Metadata.TypeInfo Type, bool IsStruct, bool RequiresConstruction)
     {
         // 默认值工厂可能需要导入，必须等模块局部别名确定后再生成表达式。
         public Expression InitExpression { get; private set; } = null!;
@@ -36,14 +36,13 @@ public static partial class JsEmitter
                 var f = metadata.GetFieldDefinition(fh);
                 var isStatic = f.Attributes.HasFlag(FieldAttributes.Static);
                 if (!hasLayout && !isStatic) continue;
-                var name = metadata.GetString(f.Name);
                 var fType = f.DecodeSignature(formatter, typeInst);
                 var isVt = TypeFacts.NeedsValueCopy(set, fType, formatter);
                 var plan = moduleImports.CollectDefault(fType);
-                if (isVt && !isStatic && plan.Layout == null) moduleImports.UseHelper(RuntimeOp.CopyValue);
-                var jsName = isStatic ? TypePlan.MangledStaticFieldName(name) : TypePlan.MangledInstanceFieldName(name);
+                if (isVt && !isStatic) moduleImports.UseHelper(RuntimeOp.CopyValue);
+                var jsName = frontend.Session.MemberNames.Field(asm, fh, typeInst.TypeArgs);
                 var fields = isStatic ? staticFields : instanceFields;
-                fields.Add(new InternalFieldPlan(jsName, fType, isVt, plan.Layout != null, plan.RequiresConstruction));
+                fields.Add(new InternalFieldPlan(fh, jsName, fType, isVt, plan.RequiresConstruction));
             }
 
             instanceFields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
@@ -57,18 +56,16 @@ public static partial class JsEmitter
             // 因此逐层复用值字段的目标，普通引用字段只复制引用。
             var cloneBody = new StatementBuilder();
             cloneBody.Add(new NonSpecialExpressionStatement(new AssignmentExpression(
-                Operator.NullishCoalescingAssignment, new Identifier("$c"), NewExpressionOf(item.Name))));
+                Operator.NullishCoalescingAssignment, new Identifier("$c"), NewExpressionOf(moduleImports.TypeName(item.Key)))));
             foreach (var inf in item.InstanceFields)
             {
-                var source = Member(new ThisExpression(), inf.JsName);
+                var source = Member(new Identifier("$source"), inf.JsName);
                 var target = Member(new Identifier("$c"), inf.JsName);
-                Expression cloneValue = !inf.IsStruct ? source :
-                    inf.HasLayout ? Invoke(Member(source, "$clone"), target)
-                    : moduleImports.RuntimeCall(RuntimeOp.CopyValue, source, target);
+                Expression cloneValue = !inf.IsStruct ? source : moduleImports.RuntimeCall(RuntimeOp.CopyValue, source, target);
                 cloneBody.Add(new NonSpecialExpressionStatement(Assign(target, cloneValue)));
             }
             cloneBody.Add(new ReturnStatement(new Identifier("$c")));
-            members.Add(MethodOf("$clone", ["$c"], BodyOf(cloneBody.Items), isStatic: false));
+            members.Add(MethodOf("$copy", ["$source", "$c"], BodyOf(cloneBody.Items), isStatic: true));
             if (item.Comparison is not { } plan) return;
             if (plan.Compare) AddFieldEquality(members, plan, moduleImports);
             if (plan.HashCount > 0) AddFieldHash(members, plan, moduleImports);
@@ -79,7 +76,7 @@ public static partial class JsEmitter
             var checks = new StatementBuilder();
             foreach (var field in plan.Fields)
             {
-                var name = TypePlan.MangledInstanceFieldName(field.Name);
+                var name = field.Name;
                 var comparison = moduleImports.RuntimeCall(RuntimeOp.FieldEquals,
                     Member(new ThisExpression(), name), Member(new Identifier("$other"), name),
                     Literal(TypeFacts.ComparisonTag(field.Type)));
@@ -97,7 +94,7 @@ public static partial class JsEmitter
             for (int i = 0; i < plan.HashCount; i++)
             {
                 var field = plan.Fields[i];
-                var read = Member(new ThisExpression(), TypePlan.MangledInstanceFieldName(field.Name));
+                var read = Member(new ThisExpression(), field.Name);
                 Expression value = field.Copy ? moduleImports.RuntimeCall(RuntimeOp.CopyValue, read) : read;
                 var hash = new ReturnStatement(moduleImports.RuntimeCall(RuntimeOp.ValueHash, value,
                     Literal(TypeFacts.ComparisonTag(field.Type))));
@@ -106,15 +103,41 @@ public static partial class JsEmitter
             members.Add(MethodOf("$hashCode", [], BodyOf(body.Items), isStatic: false));
         }
 
-        private void AddBridges(List<Node> members, string jsClass, IEnumerable<DispatchBridge> bridges)
+        private sealed record BridgePlan(DispatchBridge Bridge, WebSignature? Callback, bool ProjectObject);
+
+        /// <summary>桥接的依赖须在模块导入分配前确定。托管接口转发不经过 JS 边界。</summary>
+        private List<BridgePlan> PlanBridges(IEnumerable<DispatchBridge> bridges, ModuleScope imports)
         {
-            if (reachability.JsonGetters.TryGetValue(jsClass, out var getters))
+            var plans = new List<BridgePlan>();
+            foreach (var bridge in bridges)
+            {
+                if (bridge.DefaultOwner is { } owner) imports.ReferencedTypes.Add(owner);
+                if (bridge.HostDeclaration is not { } host)
+                {
+                    plans.Add(new(bridge, null, false));
+                    continue;
+                }
+                var signature = host.Definition.DecodeSignature(formatter, host.Owner.Inst);
+                var project = TypeShapeInfo.IsPrimitive(signature.ReturnType, PrimitiveTypeCode.Object);
+                if (project) imports.UseHelper(RuntimeOp.HostValue);
+                var boundaries = new IrBuilder.BoundaryContext(set, frontend.Session, host.Owner.Assembly,
+                    formatter, bindings, NewScope());
+                var callback = boundaries.Callback(signature);
+                imports.CollectProjection(callback);
+                plans.Add(new(bridge, callback, project));
+            }
+            return plans;
+        }
+
+        private void AddBridges(List<Node> members, string typeKey, IEnumerable<BridgePlan> bridges, ModuleScope imports)
+        {
+            if (reachability.JsonGetters.TryGetValue(typeKey, out var getters))
             {
                 var properties = new List<Node>();
                 foreach (var getter in getters)
                 {
                     Expression read = Invoke(Member(new ThisExpression(), getter.Method));
-                    if (getter.Boolean) read = Unary(Operator.LogicalNot, Unary(Operator.LogicalNot, read));
+                    if (getter.Result.ProjectsValue) read = imports.WrapOutbound(read, getter.Result);
                     // 普通对象字面量中的 __proto__ 会设置原型，计算属性才能保留同名数据字段。
                     properties.Add(new ObjectProperty(PropertyKind.Init, Literal(getter.Name), read,
                         computed: getter.Name == "__proto__", shorthand: false, method: false));
@@ -123,13 +146,18 @@ public static partial class JsEmitter
                     new ObjectExpression(NodeList.From<Node>(properties)))]), isStatic: false));
             }
 
-            foreach (var bridge in bridges)
+            foreach (var (bridge, callback, projectObject) in bridges)
             {
                 var parameters = Enumerable.Range(0, bridge.Arity).Select(static i => "$a" + i).ToArray();
                 var args = parameters.Select(static name => (Expression)new Identifier(name)).ToArray();
-                var call = bridge.DefaultOwner is { } owner
-                    ? Invoke(PrototypeCall(owner, bridge.Method), [new ThisExpression(), .. args])
+                if (callback != null)
+                    for (var i = 0; i < args.Length; i++)
+                        args[i] = imports.WrapInboundExpr(args[i], callback.Parameters[i]) ?? args[i];
+                Expression call = bridge.DefaultOwner is { } owner
+                    ? Invoke(PrototypeCall(imports.TypeName(owner), bridge.Method), [new ThisExpression(), .. args])
                     : Invoke(Member(new ThisExpression(), bridge.Method), args);
+                if (callback != null)
+                    call = projectObject ? imports.RuntimeCall(RuntimeOp.HostValue, call) : imports.WrapOutbound(call, callback.Result);
                 members.Add(MethodOf(bridge.Slot, parameters, BodyOf([new ReturnStatement(call)]), isStatic: false));
             }
         }

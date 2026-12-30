@@ -5,7 +5,7 @@
       <DataCollector friendlyName="Code Coverage">
         <Configuration>
           <CodeCoverage>
-            <!-- 测试进程和 CLI 子进程分别加载编译器的副本。混用静态和动态插桩会错配命中位置。 -->
+            <!-- 测试进程、MSBuild 和检查工具分别加载编译器的副本。混用静态和动态插桩会错配命中位置。 -->
             <EnableStaticManagedInstrumentation>False</EnableStaticManagedInstrumentation>
             <EnableDynamicManagedInstrumentation>True</EnableDynamicManagedInstrumentation>
             <ModulePaths>

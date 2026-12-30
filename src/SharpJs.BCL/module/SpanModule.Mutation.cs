@@ -5,6 +5,11 @@ namespace SharpJs.BCL;
 
 internal static partial class SpanModule
 {
+    /// <summary>窗口可能来自普通数组、栈内存或结构体向量。沿用 Fill 的逐元素写入和复制规则。</summary>
+    [Jazor(Op.Import, "instance void System.Span<T>::Clear()", Context = ImportContext.ElementDefault,
+        DifferentialCase = "language:arrays/SpanClear.cs")]
+    public static void ClearSpan(object? span, object? zero) => FillSpan(span, zero);
+
     /// <summary>写入当前窗口。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
     [Jazor(Op.Import, "instance void System.Span<T>::Fill(T)",
         DifferentialCase = "Ranges.FillWindow")]
@@ -15,7 +20,7 @@ internal static partial class SpanModule
         if (length == 0) return;
         var array = JsRuntime.Get(window, "$arr");
         int start = JsRuntime.GetInt32(window, "$start");
-        bool copy = JsRuntime.GetBoolean(array, "$elemIsStruct");
+        bool copy = MetadataModule.Read(array).CopyElements;
         for (int i = 0; i < length; i++)
             ArrayModule.WriteElement(array, start + i, copy, value);
     }
@@ -53,19 +58,19 @@ internal static partial class SpanModule
             for (int i = 0; i < count; i++)
                 JsRuntime.SetIndexInt32(output, target + i, JsRuntime.CharCodeAt(input, start + i));
         }
-        else if (JsRuntime.ElementWidth(input) > 0 && JsRuntime.ElementWidth(output) > 0)
+        else if (JsRuntime.IsBufferView(input) && JsRuntime.IsBufferView(output))
         {
             // 两个 TypedArray 即使身份不同也可能共享底层缓冲区。set 会处理这种重叠。
-            JsRuntime.CopyView(output, target, input, start, start + count);
+            ArrayModule.CopyView(output, target, input, start, count);
         }
         else
         {
             bool backwards = JsRuntime.StrictEquals(input, output) && target > start;
-            bool copy = JsRuntime.GetBoolean(output, "$elemIsStruct");
+            bool copy = MetadataModule.Read(output).CopyElements;
             for (int i = 0; i < count; i++)
             {
                 int offset = backwards ? count - 1 - i : i;
-                var value = JsRuntime.GetIndex(input, start + offset);
+                var value = ArrayModule.ReadElement(input, start + offset, false);
                 ArrayModule.WriteElement(output, target + offset, copy, value);
             }
         }

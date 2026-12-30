@@ -14,8 +14,8 @@ public static class Canonical
         if (value is null) return "null";
         var type = value.GetType();
         if (type.IsEnum) return "enum:" + type.FullName + ":" + Convert.ToInt64(value, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
-        if (type == typeof(nint)) return "int64:" + ((long)(nint)value).ToString(CultureInfo.InvariantCulture);
-        if (type == typeof(nuint)) return "uint64:" + ((ulong)(nuint)value).ToString(CultureInfo.InvariantCulture);
+        if (type == typeof(nint)) return "int64:" + FormatFloat((long)(nint)value);
+        if (type == typeof(nuint)) return "uint64:" + FormatFloat((ulong)(nuint)value);
         return Type.GetTypeCode(type) switch
         {
             TypeCode.Empty => "void",
@@ -27,8 +27,9 @@ public static class Canonical
             TypeCode.UInt16 => "uint16:" + FormatInteger(value),
             TypeCode.Int32 => "int32:" + FormatInteger(value),
             TypeCode.UInt32 => "uint32:" + FormatInteger(value),
-            TypeCode.Int64 => "int64:" + FormatInteger(value),
-            TypeCode.UInt64 => "uint64:" + FormatInteger(value),
+            // 按公开的 number 值逐项比较。中间运算的舍入仍会产生可见的差异。
+            TypeCode.Int64 => "int64:" + FormatFloat((long)value),
+            TypeCode.UInt64 => "uint64:" + FormatFloat((ulong)value),
             TypeCode.Single => "float32:" + FormatFloat((float)value),
             TypeCode.Double => "float64:" + FormatFloat((double)value),
             TypeCode.Decimal => "decimal:" + ((decimal)value).ToString(CultureInfo.InvariantCulture),

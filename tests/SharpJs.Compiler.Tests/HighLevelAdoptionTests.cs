@@ -70,7 +70,8 @@ public sealed class HighLevelAdoptionTests : TranslationTest
     {
         const string path = "high-level.js";
         var actual = Assert.Single(Example.Value.Files, file => file.RelativePath == path).Content;
-        Assert.DoesNotMatch(@"\bs\d+\b|\$pc\b", actual);
+        Assert.DoesNotMatch(@"\$pc\b", actual);
+        Assert.All(Example.Value.MethodTranslations, t => Assert.Equal(0, t.UnresolvedStackSlots));
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", path)), actual);
     }
 }

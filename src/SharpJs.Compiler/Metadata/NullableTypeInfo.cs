@@ -9,14 +9,14 @@ namespace SharpJs.Compiler.Metadata;
 /// </summary>
 public static class NullableTypeInfo
 {
-    private const string FrameworkDefinitionName = "System.Nullable`1";
+    private static readonly string FrameworkDefinitionName = typeof(Nullable<>).FullName!;
 
     internal static bool IsStaticHelper(TypeInfo type) =>
-        type.IsNamed && type.Args.IsEmpty && type.DefinitionName == "System.Nullable" &&
+        type.IsNamed && type.Args.IsEmpty && type.DefinitionName == typeof(Nullable).FullName! &&
         FrameworkAssembly.IsCoreScope(type);
 
     internal static bool IsStaticHelper(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
-        type.Args.IsEmpty && FrameworkTypeInfo.IsCoreIdentity(set, owner, type, "System.Nullable");
+        type.Args.IsEmpty && FrameworkTypeInfo.IsCoreIdentity(set, owner, type, typeof(Nullable).FullName!);
 
     public static bool IsNullable(TypeInfo type) => TryGetUnderlying(type, out _);
 

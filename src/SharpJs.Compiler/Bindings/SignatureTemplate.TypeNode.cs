@@ -18,6 +18,25 @@ internal sealed partial class SignatureTemplate
         public ImmutableArray<TypeNode> Args { get; }
         public string Suffix { get; }
 
+        /// <summary>还原声明元数。嵌套 TypeSpec 的实参包含外层参数，外层名称本身仍带元数。</summary>
+        public string DefinitionName
+        {
+            get
+            {
+                if (Args.IsEmpty) return Base + Suffix;
+                var arity = Args.Length;
+                var start = 0;
+                while (Base.IndexOf('/', start) is var end && end >= 0)
+                {
+                    var tick = Base.LastIndexOf('`', end, end - start + 1);
+                    if (tick > start && int.TryParse(Base.Substring(tick + 1, end - tick - 1), out var outer))
+                        arity -= outer;
+                    start = end + 1;
+                }
+                return (arity > 0 ? Metadata.SignatureSyntax.StripArity(Base) + "`" + arity : Base) + Suffix;
+            }
+        }
+
         public TypeNode WithSuffix(string suffix)
             => string.Equals(Suffix, suffix, StringComparison.Ordinal) ? this : new TypeNode(Base, Args, suffix);
 

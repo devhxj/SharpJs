@@ -69,13 +69,13 @@ public partial class Array<T> : object, IArray<T>
     public extern Array(T item1, T item2, params T[] items);
 
     /// <summary>Projects this JavaScript array as a CLR array for compile-time interop. 将此 JavaScript 数组投影为 CLR 数组，仅用于编译期互操作。</summary>
-    [Snippet("__arg1")] public extern static implicit operator T[](Array<T> x);
+    public static implicit operator T[](Array<T> x) => CopyToArray(x);
 
     /// <summary>Projects this JavaScript array as a CLR list for compile-time interop. 将此 JavaScript 数组投影为 CLR List，仅用于编译期互操作。</summary>
     public static implicit operator List<T>(Array<T> x) => CopyToList(x);
 
     /// <summary>Projects a CLR array to its JavaScript array runtime representation. 将 CLR 数组投影为 JavaScript 数组运行时表示。</summary>
-    [Snippet("__arg1")] public extern static implicit operator Array<T>(T[] array);
+    public static implicit operator Array<T>(T[] array) => CopyFrom(array);
 
     /// <summary>Projects a CLR list to its JavaScript array runtime representation. 将 CLR List 投影为 JavaScript 数组运行时表示。</summary>
     public static implicit operator Array<T>(List<T> array) => CopyFrom(array);
@@ -87,7 +87,7 @@ public partial class Array<T> : object, IArray<T>
     public static implicit operator Array<T>(ReadOnlySet<T> array) => CopyFrom(array);
 
     /// <summary>Projects a non-generic CLR array through the JavaScript array boundary. 将非泛型 CLR 数组投影穿过 JavaScript 数组边界。</summary>
-    [Snippet("__arg1")] public extern static implicit operator Array<T>(Array array);
+    public static implicit operator Array<T>(Array array) => CopyFrom((T[])array);
 
     /// <summary>
     /// Direct JavaScript index access surface.
@@ -133,6 +133,7 @@ public partial class Array<T> : object, IArray<T>
     /// This exists because C# cannot naturally skip the leading locale argument in method calls.
     /// 这是 C# 便利重载，因为 C# 调用不能自然省略位于前面的 <c>locales</c> 参数。
     /// </summary>
+    [Snippet("__arg1.toLocaleString(void 0, __arg2)")]
     [Wire("toLocaleString")]
     public extern string ToLocaleString(object? options);
 
@@ -903,7 +904,7 @@ public partial class Array<T> : object, IArray<T>
 
     /// <summary>Copies items through the CLR collection bridge. 通过 CLR 集合桥接复制元素。</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public void CopyTo(T[] array, int arrayIndex) => System.Array.Copy((T[])this, 0, array, arrayIndex, ((T[])this).Length);
+    public void CopyTo(T[] array, int arrayIndex) => CopyElements(array, arrayIndex);
 
     /// <summary>Removes an item through the CLR collection bridge. 通过 CLR 集合桥接删除元素。</summary>
     [Snippet("(index => index >= 0 && __arg1.splice(index, 1).length === 1)(__arg1.indexOf(__arg2))")]

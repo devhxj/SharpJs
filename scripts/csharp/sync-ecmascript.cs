@@ -87,12 +87,16 @@ foreach (var (path, output) in outputs.OrderBy(static pair => pair.Key, StringCo
 }
 
 sealed record Adaptations(
-    Dictionary<string, Dictionary<string, string>> RecordOptions,
+    Dictionary<string, string> HostInterfaces,
+    HashSet<string> ShapeClasses,
+    Dictionary<string, Dictionary<string, string>> ShapeKeys,
+    HashSet<string> OptionalShapeParameters,
     Dictionary<string, string> ManagedMethods,
     Dictionary<string, string> UnionGuards,
     Dictionary<string, string> ManagedConversions,
     Dictionary<string, string> StaticExtensionOwners,
     HashSet<string> PartialTypes,
+    HashSet<string> PackedMethods,
     Dictionary<string, string> GetterTemplates,
     Dictionary<string, string> MethodTemplates,
     Dictionary<string, string> MethodNames,
@@ -127,6 +131,13 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
             var name = attribute.Name.ToString();
             if (name == "Jazor" && node.Parent is ClassDeclarationSyntax && attribute.ArgumentList is null ||
                 name == "ECMAScriptIgnore") continue;
+            // 由调用方构造并传入的选项类是数据对象。契约清单显式指定，避免按成员形状推断。
+            if (name == "ECMAScript" && node.Parent is ClassDeclarationSyntax type &&
+                adaptations.ShapeClasses.Contains(type.Identifier.Text))
+            {
+                attributes.Add(attribute.WithName(SyntaxFactory.IdentifierName("Shape")));
+                continue;
+            }
             if (name == "Jazor" && node.Parent is MethodDeclarationSyntax method)
             {
                 var key = MethodKey(method);
@@ -159,6 +170,10 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
                 "EditorBrowsable" or "System.ComponentModel.EditorBrowsable" or "System.Diagnostics.CodeAnalysis.NotNullIfNotNull"))
                 throw new InvalidDataException($"Unreviewed annotation {attribute}.");
             attributes.Add((AttributeSyntax)VisitAttribute(attribute)!);
+            // 上游有些原生接口和实现类共用同一个 JS 类型。让声明生成和宿主投影共用这个名字。
+            if (name == "ECMAScript" && node.Parent is InterfaceDeclarationSyntax contract &&
+                adaptations.HostInterfaces.TryGetValue(contract.Identifier.Text, out var path))
+                attributes.Add(Annotation("Wire", path).WithLeadingTrivia(SyntaxFactory.Space));
         }
         return attributes.Count == 0 ? null : node.WithAttributes(SyntaxFactory.SeparatedList(attributes));
     }
@@ -200,7 +215,20 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         var inline = node.AttributeLists.SelectMany(static list => list.Attributes)
             .Where(static attribute => attribute.Name.ToString() == "Jazor")
             .ToArray();
-        if (inline.Length == 0) return base.VisitPropertyDeclaration(node);
+        if (inline.Length == 0)
+        {
+            var result = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node)!;
+            // 宿主类上只有声明的 Wire 访问器必须从原生对象读取。带实现、初始化器以及
+            // 值对象上的自动属性保留 C# 存储语义。接口成员本身已是抽象声明。
+            if (node.Parent is ClassDeclarationSyntax parent && !adaptations.ShapeClasses.Contains(parent.Identifier.Text) &&
+                parent.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString() == "ECMAScript") &&
+                result.AttributeLists.SelectMany(l => l.Attributes).Any(a => a.Name.ToString() == "Wire") &&
+                !result.Modifiers.Any(SyntaxKind.ExternKeyword) && !result.Modifiers.Any(SyntaxKind.AbstractKeyword) &&
+                result.Initializer == null && result.AccessorList?.Accessors.All(a =>
+                    a.Body == null && a.ExpressionBody == null && a.AttributeLists.Count == 0) == true)
+                return result.AddModifiers(SyntaxFactory.Token(SyntaxKind.ExternKeyword).WithTrailingTrivia(SyntaxFactory.Space));
+            return result;
+        }
         if (inline.Length != 1 || inline[0].ArgumentList?.Arguments is not [{ Expression: var expression }])
             throw new InvalidDataException($"Unreviewed property Jazor annotation on {node.Identifier}.");
         if (node.AccessorList is null) throw new InvalidDataException($"Jazor inline property {node.Identifier} has no accessor list.");
@@ -263,15 +291,42 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
 
     static SyntaxToken Partial() => SyntaxFactory.Token(SyntaxKind.PartialKeyword).WithTrailingTrivia(SyntaxFactory.Space);
 
-    // 选项载体在 JS 里是引用对象。同步时给位置参数记录原名，复用普通 record 的投影。
+    // 上游以位置记录或属性列表描述选项。JS 只接收数据，生成带显式键名的普通 Shape 类。
     public override SyntaxNode? VisitRecordDeclaration(RecordDeclarationSyntax node)
     {
         var result = (RecordDeclarationSyntax)base.VisitRecordDeclaration(node)!;
-        if (!adaptations.RecordOptions.TryGetValue(node.Identifier.Text, out var names)) return result;
-        return result.ReplaceNodes(result.ParameterList!.Parameters, (p, _) =>
-            p.AddAttributeLists(List(Annotation("Wire", names[p.Identifier.Text]))
-                .WithTarget(SyntaxFactory.AttributeTargetSpecifier(SyntaxFactory.Token(SyntaxKind.PropertyKeyword))
-                    .WithTrailingTrivia(SyntaxFactory.Space)))).WithClassOrStructKeyword(default);
+        var name = result.Identifier.Text;
+        var indent = node.Parent is TypeDeclarationSyntax ? "    " : "";
+        var text = new System.Text.StringBuilder();
+        text.AppendLine("[Shape]").Append(indent).Append(result.Modifiers).Append(" class ").Append(name);
+        if (result.ParameterList is { } list)
+        {
+            var parameters = new List<string>();
+            var properties = new List<string>();
+            foreach (var parameter in list.Parameters)
+            {
+                var id = parameter.Identifier.Text;
+                var wire = parameter.AttributeLists.SelectMany(l => l.Attributes).SingleOrDefault(a => a.Name.ToString() == "Wire")
+                    ?? Annotation("Wire", adaptations.ShapeKeys[name][id]);
+                var optional = parameter.Default == null && parameter.Type is NullableTypeSyntax &&
+                    adaptations.OptionalShapeParameters.Contains(name);
+                var suffix = optional ? " = null" : parameter.Default == null ? "" : $" = {parameter.Default.Value}";
+                parameters.Add($"{parameter.Type} {id}{suffix}");
+                properties.Add($"[{wire}] public {parameter.Type} {id} {{ get; init; }} = {id};");
+            }
+            var line = "\n" + indent + "    ";
+            text.Append('(').Append(line).AppendJoin("," + line, parameters).AppendLine(")");
+            text.Append(indent).Append('{').Append(line).AppendJoin(line, properties).AppendLine();
+        }
+        else
+        {
+            text.AppendLine().Append(indent).AppendLine("{");
+            foreach (var member in result.Members) text.Append(member.ToFullString());
+        }
+        text.Append(indent).Append('}');
+        if (SyntaxFactory.ParseMemberDeclaration(text.ToString()) is not ClassDeclarationSyntax { ContainsDiagnostics: false } shape)
+            throw new InvalidDataException($"Cannot project shape {name}.");
+        return shape.WithTriviaFrom(node);
     }
 
     // C# union 的合成构造器会包装并装箱 Value。宿主只接收分支值，故与 WebIDL 使用同样的 extern 表面。
@@ -328,7 +383,17 @@ sealed class ProjectionRewriter(Adaptations adaptations, Dictionary<string, stri
         var result = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
         // Date.Equals 使用引用相等。日期值可以变化，散列由弱引用表按对象身份分配。
         // Intl.NumberFormat 不提供 CLR 格式服务，按 IFormatProvider 的约定返回 null。
-        var signature = $"{(node.Parent as TypeDeclarationSyntax)?.Identifier.Text}.{node.Identifier.Text}({string.Join(",", node.ParameterList.Parameters.Select(p => p.Type))})";
+        var owner = node.Parent is ExtensionBlockDeclarationSyntax block
+            ? block.ParameterList!.Parameters.Single().Type!.ToString()
+            : (node.Parent as TypeDeclarationSyntax)?.Identifier.Text;
+        var signature = $"{owner}.{node.Identifier.Text}({string.Join(",", node.ParameterList.Parameters.Select(p => p.Type))})";
+        // 有些 params 是 JS 的单个可迭代参数。按完整声明区分同名的可变参数重载。
+        if (adaptations.PackedMethods.Contains(signature))
+        {
+            var parameter = result.ParameterList.Parameters.Single(p => p.Modifiers.Any(SyntaxKind.ParamsKeyword));
+            result = result.ReplaceNode(parameter, parameter.AddAttributeLists(List(SyntaxFactory.Attribute(
+                SyntaxFactory.IdentifierName("Pack"))).WithTrailingTrivia(SyntaxFactory.Space)));
+        }
         if (adaptations.ManagedMethods.TryGetValue(signature, out var expression))
             return result.WithModifiers(SyntaxFactory.TokenList(result.Modifiers.Where(m => !m.IsKind(SyntaxKind.ExternKeyword))))
                 .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(SyntaxFactory.ParseExpression(expression)

@@ -36,7 +36,7 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     // Recovered writes, including for initializers, steps and conditional stores.
     public List<StLoc>? Definitions;
     public bool IsSingleDefinition => StoreCount == 1 && AddressCount == 0;
-    public bool DeclareAtStore, IsCounter, LoopScoped, IsIterationVariable;
+    public bool DeclareAtStore, IsCounter, LoopScoped, LambdaScoped, IsIterationVariable;
     public string? Name;
     public string? SnapshotReason;
 }

@@ -1,6 +1,5 @@
 using SharpJs.BCL.Contracts;
 using SharpJs.Web;
-using JsArray = SharpJs.Web.Array<object?>;
 
 namespace SharpJs.BCL;
 
@@ -64,12 +63,13 @@ internal static partial class StringModule
     public static object? SplitStringCountOptions(string s, string? separator, int count, int options) =>
         SplitCore(s, -1, null, separator ?? "", count, options);
 
-    private static JsArray SplitCore(string s, int single, object? separators, string? delimiter, int count, int options)
+    private static string[] SplitCore(string s, int single, object? separators, string? delimiter, int count, int options)
     {
         if (s is null) throw new NullReferenceException();
         if (count < 0) throw new ArgumentOutOfRangeException("count");
         CheckOptions(options);
-        var result = new JsArray();
+        // 在交付结果前独占这个缓冲区。由 newarr 建立 string[] 的协变信息，只写入已验证的字符串。
+        var result = new string[0];
         if (count == 0) return result;
         var length = JsRuntime.StringLength(s);
         var width = delimiter == null ? 1 : JsRuntime.StringLength(delimiter);
@@ -92,14 +92,14 @@ internal static partial class StringModule
             var part = PrepareSplitPart(JsRuntime.SliceText(s, start, i - start), options);
             if (part is not null)
             {
-                if (result.Length == count - 1) break;
-                result.Push(part);
+                if (JsRuntime.Length(result) == count - 1) break;
+                JsRuntime.Push(result, part);
             }
             start = i + width;
             i = start - 1;
         }
         var suffix = PrepareSplitPart(JsRuntime.SliceText(s, start, length - start), options);
-        if (suffix is not null) result.Push(suffix);
+        if (suffix is not null) JsRuntime.Push(result, suffix);
         return result;
     }
 }

@@ -11,6 +11,192 @@ namespace SharpJs.Compiler.Tests;
 public sealed class MemoryTranslationTests : TranslationTest
 {
     [Fact]
+    public Task NativeAddressesBecomeTypedReferencesOnlyAtManagedBoundaries() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static unsafe class Probe
+        {
+            private static int Bump(ref int x) => ++x;
+            private static ref T At<T>(T* pointer) where T : unmanaged => ref *pointer;
+            private static void Ignore(ref int x) { }
+
+            public static int Call(int x)
+            {
+                byte* bytes = stackalloc byte[8];
+                int* p = (int*)(bytes + 1);
+                *p = x;
+                int first = Bump(ref *p);
+                int second = Bump(ref At(p));
+                return first + second + *p;
+            }
+            public static int Choose(int x)
+            {
+                int* p = stackalloc int[] { x };
+                ref int cell = ref (x > 0 ? ref *p : ref x);
+                ++cell;
+                return cell + *p;
+            }
+            public static int Unsigned(int x)
+            {
+                ushort* p = stackalloc ushort[] { (ushort)x };
+                ref ushort item = ref At(p);
+                item++;
+                return p[0] + item;
+            }
+            public static int Defer(int x)
+            {
+                int* pointer = null;
+                Ignore(ref *pointer);
+                return x;
+            }
+        }
+        """, [int.MinValue, -1, 0, 3, int.MaxValue], module =>
+        {
+            var functions = Functions(module);
+            Assert.Single(Calls(functions["Call"], "MemoryReference"));
+            Assert.Single(Calls(functions["Choose"], "MemoryReference"));
+            Assert.Empty(Calls(functions["Bump"], "MemoryReference"));
+        });
+
+    [Fact]
+    public async Task UnalignedWindowsAliasPinnedAndStackStorageUntilTheirOwnScopeEnds()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static unsafe class Api
+            {
+                public static int Access(int x)
+                {
+                    byte* bytes = stackalloc byte[32];
+                    *(int*)(bytes + 1) = x;
+                    var ints = new Span<int>(bytes + 1, 3);
+                    ints[1] = ints[0] + 7;
+                    *(ushort*)(bytes + 5) = 45;
+                    return (int)bytes[1] + *(int*)(bytes + 5) + ints[1];
+                }
+                public static int Pin(int x)
+                {
+                    var bytes = new byte[32];
+                    int total = 0;
+                    for (int i = 0; i < x; i++)
+                    {
+                        fixed (byte* p = bytes)
+                        {
+                            *(int*)(p + 1) = i;
+                            if (i % 2 == 0) continue;
+                            total += p[1];
+                        }
+                    }
+                    return total;
+                }
+                public static int Pins(int x)
+                {
+                    var bytes = new byte[32];
+                    fixed (byte* p = bytes)
+                    {
+                        fixed (byte* q = &bytes[1]) { if (q != p + 1) return -1; }
+                        *(int*)(p + 1) = x;
+                        return (int)bytes[1];
+                    }
+                }
+                public static long Wide(long n)
+                {
+                    byte* p = stackalloc byte[32];
+                    *(long*)(p + 3) = n;
+                    var w = new Span<ulong>(p + 3, 3);
+                    w[1] = 0xFFFFFFFFFFFFFFFFUL;
+                    w[2] = 0;
+                    w[..2].CopyTo(w[1..]);
+                    ulong[] data = w.ToArray();
+                    return data[2] == ulong.MaxValue ? (long)w[1] : -2;
+                }
+                public static double Floating(double n)
+                {
+                    byte* p = stackalloc byte[24];
+                    var w = new Span<double>(p + 3, 2);
+                    w[0] = n;
+                    *(double*)(p + 11) = w[0] + 0.5;
+                    return w[1];
+                }
+                public static long PinWide(long x)
+                {
+                    long[] a = [1, 2, 3, 4, 5];
+                    fixed (long* p = a)
+                    fixed (long* q = &a[1])
+                    {
+                        if (p + 1 != q || p[4] != 5) return -1;
+                        a[1] = x;
+                        if (*q != x) return -2;
+                        var bytes = new Span<byte>(p, 40);
+                        bytes[8] = 0x23;
+                        if (a[1] != ((x & ~255L) | 0x23)) return -3;
+                        new Span<long>(p, 2).CopyTo(a.AsSpan(1));
+                        if (a[1] != 1 || p[2] != ((x & ~255L) | 0x23)) return -4;
+                        a.AsSpan(2, 2).CopyTo(new Span<long>(p, 2));
+                        return *p + a[1];
+                    }
+                }
+                public static double PinDouble(double x)
+                {
+                    double[] items = [x];
+                    fixed (double* p = items) *p += 1.25;
+                    return items[0];
+                }
+                public static int Nested(int n)
+                {
+                    int sum = 0;
+                    byte* last = null;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var bytes = new byte[8];
+                        try
+                        {
+                            fixed (byte* p = bytes)
+                            {
+                                byte* slot = stackalloc byte[8];
+                                last = slot;
+                                *last = (byte)i;
+                                p[1] = 3;
+                                if (i == 2) throw new InvalidOperationException();
+                            }
+                        }
+                        catch (InvalidOperationException) { sum++; }
+                        finally { sum += bytes[1]; }
+                        sum += *last;
+                    }
+                    return sum;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        var module = Assert.Single(result.Files, f => f.RelativePath == "bcl/MemoryModule.js").Content;
+        Assert.Contains("new DataView(", module);
+        Assert.Contains("MemoryRelease(", js);
+        Assert.Contains(result.MethodTranslations, m => m.Method.Contains(" Pin(") && m.VisitedNodes.Contains("PinnedRegion"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                assert.deepEqual([p.Access(1), p.Access(65536), p.Access(-7)], [91, 131162, 339]);
+                assert.equal(p.Pins(0x1234), 0x34);
+                assert.equal(p.Pin(1024), 65536);
+                assert.equal(p.Nested(5), 26);
+                assert.equal(p.Wide(-99), -99);
+                assert.equal(p.Wide(Number.MAX_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
+                assert.equal(p.Wide(-(2 ** 63)), -(2 ** 63));
+                assert.equal(p.Floating(1.25), 1.75);
+                assert.equal(p.PinWide(0x1234), 0x1223 + 4);
+                assert.equal(p.PinWide(-7), -256 + 0x23 + 4);
+                assert.equal(p.PinDouble(-1.75), -0.5);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task MemoryBlocksMatchCoreClrAndPreserveIndependentBuffers()
     {
         using var fixture = new MetadataFixture();
@@ -59,7 +245,7 @@ public sealed class MemoryTranslationTests : TranslationTest
         var expected = inputs.Select(copy).ToArray();
         Assert.Equal([42, 0x0101012B, -43, 0x02020228], expected);
         var directory = Path.GetDirectoryName(path)!;
-        using var set = AssemblySet.Open(path, [directory, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [directory, TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var method = Assert.Single(result.MethodTranslations, m => m.Assembly == "MemoryBlocks");
@@ -104,7 +290,7 @@ public sealed class MemoryTranslationTests : TranslationTest
         var run = Assembly.Load(File.ReadAllBytes(path)).GetType("Pin", true)!
             .GetMethod("Run")!.CreateDelegate<Func<int, int>>();
         Assert.Equal(10_301_708, run(2));
-        using var set = AssemblySet.Open(path, [dir, AssemblySet.FrameworkDirectory]);
+        using var set = AssemblySet.Open(path, [dir, TestRuntime.Directory]);
         var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var method = Assert.Single(result.MethodTranslations, m => m.Assembly == "PinLayout");

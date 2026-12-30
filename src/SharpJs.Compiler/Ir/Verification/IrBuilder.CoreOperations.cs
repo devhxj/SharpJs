@@ -1,5 +1,4 @@
 using System.Reflection.Metadata;
-using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir;
@@ -7,7 +6,7 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     /// <summary>解析需要保留栈表示的运行时调用。显式成员绑定和宿主操作已在调用方处理。</summary>
-    private static bool? CoreOperation(ref LowerContext ctx, IlInstruction instruction, RuntimeOp? operation,
+    private static bool? CoreOperation(ref LowerContext ctx, RuntimeOp? operation,
         MethodSignature<TypeInfo> method, bool virtualCall)
     {
         if (operation is not { } op) return null;
@@ -18,16 +17,23 @@ public static partial class IrBuilder
             if (ctx.ConstrainedType is { } receiver)
             {
                 // 闭合接收者绑定已优先处理。原语按实际类型格式化，用户值类型继续解析自己的重写。
+                if (NullableTypeInfo.TryGetUnderlying(ctx.Set, receiver, out var payload))
+                {
+                    var address = ctx.Pop();
+                    AddRuntime(ref ctx, RuntimeOp.ValueToString,
+                        [address, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(payload))], StackType.Object, method.ReturnType);
+                    return true;
+                }
                 if (!TypeFacts.IsPrimitiveValueType(receiver)) return null;
-                if (!ctx.TryPop(instruction, out var value, out var state)) return false;
+                var value = ctx.Pop(out var state);
                 value = ScalarReceiver(ref ctx, value, state, receiver);
                 AddRuntime(ref ctx, RuntimeOp.PrimitiveString, [value, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(receiver))],
                     StackType.Object, method.ReturnType);
                 return true;
             }
         }
-        if (!TryPopArgs(ref ctx, instruction, ArgumentCount(method), out var slots)) return false;
-        StackType? result = method.ReturnType.Display == "void" ? null : StackTypeOf(method.ReturnType);
+        var slots = ctx.PopArguments(ArgumentCount(method));
+        StackType? result = method.ReturnType == TypeInfo.Void ? null : StorageStack(ctx.Formatter, method.ReturnType);
         ctx.Ops.Add(new IrRuntimeCall(result.HasValue ? ctx.Push(result.Value, exactType: method.ReturnType) : null,
             result, op, [.. slots]));
         return true;

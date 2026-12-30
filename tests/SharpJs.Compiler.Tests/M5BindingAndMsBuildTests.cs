@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
@@ -10,13 +9,120 @@ using SharpJs.Compiler.Emit;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Tooling;
 using Xunit;
+using static SharpJs.Compiler.Tests.Infrastructure.ToolProcess;
 
 namespace SharpJs.Compiler.Tests;
 
 public sealed class M5BindingAndMsBuildTests
 {
-    private static string CliDll => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..",
-        "src", "SharpJs.Cli", "bin", "Release", "net11.0", "sharpjs.dll"));
+    [Theory]
+    [InlineData("--ref . --ref", "--ref <dir> requires a value")]
+    [InlineData("--ref . --ref --verbose", "--ref <dir> requires a value")]
+    [InlineData("--assets --out out", "--assets <project.assets.json> requires a value")]
+    [InlineData("--out", "--out <dir> requires a value")]
+    [InlineData("--tfm net11.0", "--tfm and --rid require --assets")]
+    [InlineData("--rid linux-x64", "--tfm and --rid require --assets")]
+    [InlineData("--top-level-await ../bad.js", "Top-level await")]
+    public void CliRejectsIncompleteOptionsBeforeLoadingTheApplication(string args, string message)
+    {
+        var result = RunDotnet($"\"{CliDll}\" emit not-an-assembly --out out {args}");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains(message, result.Stderr);
+    }
+
+    [Fact]
+    public void CliTopLevelAwaitTracksModulesInCacheAndRejectsUnknownEntries()
+    {
+        using var fixture = new MetadataFixture();
+        var main = fixture.WriteAssembly("Acyclic", b =>
+            b.AddStaticClass("", "Entry", [], modulePath: "entry.js"));
+        var dir = Path.Combine(Path.GetDirectoryName(main)!, "output");
+        string args = $"\"{CliDll}\" emit \"{main}\" --incremental --out \"{dir}\"";
+        var file = Path.Combine(dir, "entry.js");
+        Assert.Equal(0, RunDotnet(args).ExitCode);
+        Assert.DoesNotContain("await", File.ReadAllText(file));
+        var marked = RunDotnet(args + " --top-level-await ./entry.js");
+        Assert.True(marked.ExitCode == 0, marked.Stderr);
+        var text = File.ReadAllText(file);
+        Assert.Contains("await Promise.resolve()", text);
+        Assert.Contains("skipped", RunDotnet(args + " --top-level-await entry.js").Stdout);
+        var missing = RunDotnet(args + " --top-level-await missing.js");
+        Assert.Equal(1, missing.ExitCode);
+        Assert.Contains("SJS0001", missing.Stderr);
+        Assert.Equal(text, File.ReadAllText(file));
+    }
+
+    [Fact]
+    public void CliTlaCycleStopsBeforePublishingAnyArtifacts()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var application = Path.Combine(directory.FullName, "Cycle.dll");
+            var output = Path.Combine(directory.FullName, "js");
+            Infrastructure.TranslationTest.EmitAssembly(application, """
+                [SharpJs.Web.Chunk("a.js")] public static class A
+                {
+                    public static int Left() => B.Right();
+                }
+                [SharpJs.Web.Chunk("b.js")] public static class B
+                {
+                    public static int Right() => A.Left();
+                }
+                """);
+            var args = $"\"{CliDll}\" emit \"{application}\" --out \"{output}\" --ref \"{TestRuntime.Directory}\"";
+            var cycle = RunDotnet(args + " --top-level-await a.js --top-level-await b.js");
+            Assert.Equal(1, cycle.ExitCode);
+            Assert.Contains("SJS0013", cycle.Stderr);
+            Assert.False(Directory.Exists(output));
+            Assert.Equal(0, RunDotnet(args).ExitCode);
+            Assert.True(File.Exists(Path.Combine(output, "a.js")));
+            Assert.True(File.Exists(Path.Combine(output, "b.js")));
+        }
+        finally { directory.Delete(true); }
+    }
+
+    private static string CliDll => Path.Combine(ToolDirectory("tests/SharpJs.Cli"), "sharpjs.dll");
+    private static string ManifestDll => Path.Combine(ToolDirectory("scripts/SharpJs.Manifest"), "SharpJs.Manifest.dll");
+
+    [Theory]
+    [InlineData("scan", "--framework")]
+    [InlineData("emit", "--framework")]
+    [InlineData("emit", "--output-list")]
+    [InlineData("emit", "--no-whitelist-optimizations")]
+    [InlineData("manifest", "--framework")]
+    public void RetiredOptionsNeverSelectASecondCompilerMode(string command, string option)
+    {
+        var tool = command == "manifest" ? $"\"{ManifestDll}\"" : $"\"{CliDll}\" {command}";
+        var result = RunDotnet($"{tool} {option}");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains($"unknown option {option}", result.Stderr);
+    }
+
+    [Fact]
+    public void CliInspectsOnlyExplicitlySuppliedImplementations()
+    {
+        using var fixture = new MetadataFixture();
+        var dir = Path.GetDirectoryName(fixture.WriteAssembly("Scratch", _ => { }))!;
+        var file = Path.Combine(dir, "Compare.dll");
+        Infrastructure.TranslationTest.EmitAssembly(file, """
+            [SharpJs.Web.Chunk("app.js")] public static class Compare
+            {
+                public static int Larger(int a, int b) => System.Math.Max(a, b);
+            }
+            """);
+        var command = $"\"{CliDll}\" emit \"{file}\" --out \"{dir}/js\"";
+        var missing = RunDotnet(command);
+        Assert.Equal(1, missing.ExitCode);
+        Assert.Contains("SJS0009", missing.Stderr);
+        Assert.False(Directory.Exists(Path.Combine(dir, "js")));
+        var provided = RunDotnet(command + $" --ref \"{TestRuntime.Directory}\"");
+        Assert.True(provided.ExitCode == 0, provided.Stdout + provided.Stderr);
+        Assert.Contains("a >= b ? a : b", File.ReadAllText(Path.Combine(dir, "js", "app.js")));
+        var usage = RunDotnet($"\"{CliDll}\" manifest");
+        Assert.Equal(2, usage.ExitCode);
+        Assert.DoesNotContain("manifest", usage.Stderr);
+    }
 
     [Fact]
     public void ManifestCli_ExpandsBaseMembersOnlyOnRequestAndWritesStableFiles()
@@ -37,7 +143,7 @@ public sealed class M5BindingAndMsBuildTests
 
             void Run(string flag)
             {
-                var (code, stdout, stderr) = RunDotnet($"\"{CliDll}\" manifest {flag} System.Collections.Generic.List`1 --out \"{dir.FullName}\"");
+                var (code, stdout, stderr) = RunDotnet($"\"{ManifestDll}\" {flag} System.Collections.Generic.List`1 --out \"{dir.FullName}\"");
                 Assert.True(code == 0, stdout + stderr);
             }
         }
@@ -74,7 +180,7 @@ public sealed class M5BindingAndMsBuildTests
         var candidates = new List<OptimizationCandidate>();
         var exclusions = new List<OptimizationExclusion>();
         var rawStackSignatures = new HashSet<string>(StringComparer.Ordinal);
-        var operations = new Dictionary<Ir.RuntimeOp, int>();
+        var operations = new Dictionary<RuntimeOp, int>();
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
         {
@@ -83,7 +189,7 @@ public sealed class M5BindingAndMsBuildTests
             string key;
             if (attr.Arguments is [_, int id, var signature])
             {
-                var operation = (Ir.RuntimeOp)id;
+                var operation = (RuntimeOp)id;
                 var token = MetadataTokens.GetToken(handle);
                 Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
                 if (signature == null)
@@ -100,10 +206,10 @@ public sealed class M5BindingAndMsBuildTests
                 exclusions.Add(new(key, scope, attr.Named.GetValueOrDefault("Note") as string));
                 continue;
             }
-            if (attr.Named.GetValueOrDefault("Optimize") is string expression)
+            if (attr.Named.GetValueOrDefault("Optimize") is int operationCode)
             {
-                candidates.Add(new(key, scope, expression, Assert.IsType<string>(attr.Named["DifferentialCase"]),
-                    BindingDeclarations.ModuleVersionId(assembly), MetadataTokens.GetToken(handle)));
+                candidates.Add(new(key, scope, (ScalarRewrite)operationCode, Assert.IsType<string>(attr.Named["DifferentialCase"]),
+                    ProducerMethod.Read(assembly, assembly.Metadata.GetMethodDefinition(handle), formatter)));
                 if ((SharpJs.BCL.Contracts.Op)op == SharpJs.BCL.Contracts.Op.Inline) continue;
             }
             if (attr.Named.GetValueOrDefault("DefaultValueFor") is string defaultType &&
@@ -112,11 +218,11 @@ public sealed class M5BindingAndMsBuildTests
             if (attr.Named.GetValueOrDefault("RawStack") is true) rawStackSignatures.Add(key);
         }
         Assert.NotEmpty(expected);
-        Assert.Equal(operations.OrderBy(p => p.Key), WhiteList.Bcl.Operations.ToDictionary(p => p.Key, p => p.Value.Token).OrderBy(p => p.Key));
-        Assert.Equal(Enum.GetValues<Ir.RuntimeOp>().Order(), operations.Keys.Order());
+        Assert.Equal(Enum.GetValues<RuntimeOp>().Order(), operations.Keys.Order());
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
         var allBindings = BindingScanner.LoadBuiltIns(bclSet, diagnostics);
+        Assert.Equal(operations.OrderBy(p => p.Key), allBindings.Operations.ToDictionary(p => p.Key, p => p.Value.Token).OrderBy(p => p.Key));
         Assert.Empty(diagnostics);
         var actual = allBindings.Entries.Select(e => (e.TargetAssembly, e.FullSignature));
         Assert.Equal(expected.Order(), actual.Order());
@@ -124,7 +230,7 @@ public sealed class M5BindingAndMsBuildTests
         Assert.Equal(rawStackSignatures.Order(), allBindings.Entries.Where(e => e.RawStack).Select(e => e.FullSignature).Order());
         var optimizations = WhiteList.CreateOptimizations();
         Assert.NotEmpty(candidates);
-        Assert.NotEmpty(exclusions);
+        // 仅要求生成表与声明逐条一致。所有候选都获准时，排除表允许为空。
         Assert.Equal(candidates.OrderBy(c => c.Signature), optimizations.Candidates.OrderBy(c => c.Signature));
         Assert.Equal(exclusions.OrderBy(e => e.Signature), optimizations.Exclusions.OrderBy(e => e.Signature));
         Assert.All(optimizations.Candidates, c => Assert.Contains(c.DifferentialCase, caseSteps));
@@ -308,117 +414,6 @@ public sealed class M5BindingAndMsBuildTests
     }
 
     [Fact]
-    public void MsBuildTargets_AfterBuildEmitsAndSkipsIncrementally()
-    {
-        var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
-        var webProj = Path.Combine(repoRoot, "src", "SharpJs.Web", "SharpJs.Web.csproj");
-        var targetsFile = Path.Combine(repoRoot, "src", "SharpJs.Compiler", "build", "SharpJs.targets");
-        var cliDll = CliDll;
-        Assert.True(File.Exists(cliDll), $"Missing {cliDll}");
-
-        var tempDir = Path.Combine(Path.GetTempPath(), "sharpjs-msbuild-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(tempDir);
-        try
-        {
-            File.WriteAllText(Path.Combine(tempDir, "App.csproj"), $"""
-                <Project Sdk="Microsoft.NET.Sdk">
-                  <PropertyGroup>
-                    <TargetFramework>net11.0</TargetFramework>
-                    <LangVersion>15.0</LangVersion>
-                    <Nullable>enable</Nullable>
-                    <DebugType>embedded</DebugType>
-                    <SharpJsCliDll>{cliDll}</SharpJsCliDll>
-                  </PropertyGroup>
-                  <ItemGroup>
-                    <ProjectReference Include="{webProj}" />
-                  </ItemGroup>
-                  <Target Name="RecordApplicationReferences" BeforeTargets="CoreCompile">
-                    <WriteLinesToFile File="$(IntermediateOutputPath)references.txt"
-                                      Lines="@(ReferencePathWithRefAssemblies->'%(Filename)%(Extension)')" Overwrite="true" />
-                  </Target>
-                  <Import Project="{targetsFile}" />
-                </Project>
-                """, new UTF8Encoding(false));
-            File.WriteAllText(Path.Combine(tempDir, "Sample.cs"), """
-                using SharpJs.Web;
-
-                [Chunk("sample.js")]
-                public static class Sample
-                {
-                    public static int Double(int x) => x * 2;
-                    public static int Pick(int x, int y) => System.Math.Max(x, y);
-                    public static int PickSmall(int x, int y) => System.Math.Max((short)x, (short)y);
-                }
-                """, new UTF8Encoding(false));
-
-            var (exit1, out1, err1) = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --nologo");
-            Assert.True(exit1 == 0, out1 + "\n" + err1);
-
-            // 即使源码未使用工具类型，传给 Csc 的引用和复制到应用目录的依赖也必须隔离。
-            var references = File.ReadLines(Path.Combine(tempDir, "obj", "Release", "net11.0", "references.txt"));
-            Assert.Equal(["SharpJs.Web.dll"], references.Where(name => name.StartsWith("SharpJs.", StringComparison.Ordinal)));
-            var output = Path.Combine(tempDir, "bin", "Release", "net11.0");
-            Assert.Equal(["SharpJs.Web.dll"], Directory.EnumerateFiles(output, "SharpJs.*.dll").Select(Path.GetFileName));
-            var emitDir = Path.Combine(output, "sharpjs");
-            var sampleJs = Path.Combine(emitDir, "sample.js");
-            var sampleDts = Path.Combine(emitDir, "sample.d.ts");
-            var stamp = Path.Combine(emitDir, IncrementalCache.StampFileName);
-            Assert.True(File.Exists(sampleJs));
-            Assert.True(File.Exists(sampleDts));
-            Assert.True(File.Exists(stamp));
-            var firstWrite = File.GetLastWriteTimeUtc(sampleJs);
-
-            Thread.Sleep(50);
-            var (exit2, out2, err2) = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo");
-            Assert.True(exit2 == 0, out2 + "\n" + err2);
-            Assert.Contains("skipped (up-to-date", out2, StringComparison.Ordinal);
-            Assert.Equal(firstWrite, File.GetLastWriteTimeUtc(sampleJs));
-
-            File.Delete(sampleJs);
-            var (exit3, out3, err3) = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo");
-            Assert.True(exit3 == 0, out3 + "\n" + err3);
-            Assert.True(File.Exists(sampleJs));
-
-            var binding = Path.Combine(emitDir, "bcl", "MathModule.js");
-            Assert.False(File.Exists(binding));
-            Assert.DoesNotContain("static Max__int32_int32", File.ReadAllText(sampleJs));
-            Assert.Contains("x >= y ? x : y", File.ReadAllText(sampleJs));
-            var plain = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo -p:SharpJsWhitelistOptimizations=false");
-            Assert.True(plain.ExitCode == 0, plain.Stdout + plain.Stderr);
-            Assert.False(File.Exists(binding));
-            Assert.Contains("static Max__int32_int32", File.ReadAllText(sampleJs));
-
-            var mapped = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo -p:SharpJsSourceMap=true");
-            Assert.True(mapped.ExitCode == 0, mapped.Stdout + mapped.Stderr);
-            Assert.False(File.Exists(binding));
-            Assert.DoesNotContain("static Max__int32_int32", File.ReadAllText(sampleJs));
-            Assert.True(File.Exists(sampleJs + ".map"), mapped.Stdout + mapped.Stderr);
-            Assert.Contains("Sample.cs", File.ReadAllText(sampleJs + ".map"), StringComparison.Ordinal);
-            Assert.Contains("//# sourceMappingURL=sample.js.map", File.ReadAllText(sampleJs), StringComparison.Ordinal);
-
-            // 禁用 Build 后的 CIL 编译，确保诊断来自 SDK 实际加载的分析器（含 Acornima 依赖）。
-            File.WriteAllText(Path.Combine(tempDir, "Blocked.cs"), """
-                using SharpJs.Web;
-                [Chunk("blocked.js")]
-                public static class Blocked
-                {
-                    public static void Wait(System.Threading.Tasks.Task task) => task.Wait();
-                    [Snippet("__arg2")] private static extern int Bad(int x);
-                }
-                """);
-            var check = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --no-restore --nologo -p:SharpJsEnabled=false");
-            var diagnostics = check.Stdout + check.Stderr;
-            Assert.NotEqual(0, check.ExitCode);
-            Assert.Contains("SJS0009", diagnostics);
-            Assert.Contains("SJS0015", diagnostics);
-        }
-        finally
-        {
-            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
-        }
-    }
-
-    [Fact]
     public void IncrementalCache_CleanStaleOutputs_RemovesDeletedFilesAndEmptyDirs()
     {
         var tempDir = Path.Combine(Path.GetTempPath(), "sharpjs-stale-clean-" + Guid.NewGuid().ToString("N"));
@@ -460,7 +455,7 @@ public sealed class M5BindingAndMsBuildTests
         File.Copy(Path.Combine(corpus, "Greetings.dll"), dll);
         var output = Path.Combine(dir, "out");
         var map = Path.Combine(output, "features", "greetings.js.map");
-        var args = $"\"{CliDll}\" emit \"{dll}\" --framework --incremental --out \"{output}\"";
+        var args = $"\"{CliDll}\" emit \"{dll}\" --ref \"{TestRuntime.Directory}\" --incremental --out \"{output}\"";
         void Run(bool enabled, bool skip = false)
         {
             var result = RunDotnet(args + (enabled ? " --source-map" : ""));
@@ -504,7 +499,7 @@ public sealed class M5BindingAndMsBuildTests
         var greetings = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
             "corpus", "greetings", "bin", "Release", "net11.0", "Greetings.dll"));
         var options = incremental ? " --incremental" : "";
-        var emit = RunDotnet($"\"{CliDll}\" emit \"{greetings}\" --out \"{dir}\" --framework --source-map{options}");
+        var emit = RunDotnet($"\"{CliDll}\" emit \"{greetings}\" --out \"{dir}\" --ref \"{TestRuntime.Directory}\" --source-map{options}");
         Assert.True(emit.ExitCode == 0, emit.Stdout + emit.Stderr);
         var stamp = Path.Combine(dir, IncrementalCache.StampFileName);
         var initial = File.ReadAllLines(stamp);
@@ -632,7 +627,7 @@ public sealed class M5BindingAndMsBuildTests
             var assets = Path.Combine(project, "obj", "project.assets.json");
             var report = Path.Combine(directory.FullName, "references.txt");
             var output = Path.Combine(directory.FullName, "modules");
-            var args = $"\"{path}\" --framework --assets \"{assets}\"";
+            var args = $"\"{path}\" --ref \"{TestRuntime.Directory}\" --assets \"{assets}\"";
             var scan = RunDotnet($"\"{CliDll}\" scan {args} --verbose --out \"{report}\"");
             Assert.True(scan.ExitCode == 0, scan.Stdout + scan.Stderr);
             Assert.Contains(File.ReadLines(report), line =>
@@ -651,10 +646,10 @@ public sealed class M5BindingAndMsBuildTests
     {
         var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
             "corpus", "m12-types", "bin", "Release", "net11.0", "m12-types.dll"));
-        var scan = RunDotnet($"\"{CliDll}\" scan \"{path}\" --framework --verbose");
+        var scan = RunDotnet($"\"{CliDll}\" scan \"{path}\" --ref \"{TestRuntime.Directory}\" --verbose");
         Assert.True(scan.ExitCode == 0, scan.Stdout + scan.Stderr);
-        using var set = AssemblySet.Open(path, [Path.GetDirectoryName(path)!, AssemblySet.FrameworkDirectory]);
-        var result = SharpJsCompiler.Compile(set, whitelistOptimizations: false);
+        using var set = AssemblySet.Open(path, TestRuntime.SearchDirectories(path));
+        var result = SharpJsCompiler.Compile(set);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var methods = result.Reachability.Methods;
         Assert.Contains(methods, m => m.Reason == "dynamic" && m.DisplayName.Contains("Counter::instance int32 Add("));
@@ -674,7 +669,8 @@ public sealed class M5BindingAndMsBuildTests
         var dir = Path.Combine(Path.GetDirectoryName(main)!, "out");
         var operand = command == "manifest" ? "System.String" : $"\"{main}\"";
         var output = command == "scan" ? "" : $" --out \"{dir}\"";
-        var (code, _, stderr) = RunDotnet($"\"{CliDll}\" {command} {operand} --binding \"{main}\"{output}");
+        var tool = command == "manifest" ? $"\"{ManifestDll}\"" : $"\"{CliDll}\" {command}";
+        var (code, _, stderr) = RunDotnet($"{tool} {operand} --binding \"{main}\"{output}");
         Assert.NotEqual(0, code);
         Assert.Contains("--binding", stderr, StringComparison.Ordinal);
         Assert.False(Directory.Exists(dir));
@@ -795,23 +791,5 @@ public sealed class M5BindingAndMsBuildTests
         var (code, stdout, stderr) = RunDotnet(args);
         Assert.True(code == 0, stdout + "\n" + stderr);
         Assert.Contains("emitted", stdout, StringComparison.Ordinal);
-    }
-
-    private static (int ExitCode, string Stdout, string Stderr) RunDotnet(string args)
-    {
-        var start = new ProcessStartInfo("dotnet", args.StartsWith("build ", StringComparison.Ordinal) ? args + " -nodeReuse:false" : args)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-        };
-        start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
-        using var proc = Process.Start(start)!;
-        var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-        var stderrTask = proc.StandardError.ReadToEndAsync();
-        proc.WaitForExit();
-        Task.WaitAll(stdoutTask, stderrTask);
-        return (proc.ExitCode, stdoutTask.Result, stderrTask.Result);
     }
 }

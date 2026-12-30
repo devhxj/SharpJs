@@ -76,8 +76,6 @@ public static class ToolingContract
         public static string SourcePath(string caseName, string relativePath) =>
             Path.Combine(CaseDirectory(caseName), relativePath);
 
-        public static string[] SearchDirectories(string assemblyPath, string frameworkDirectory) =>
-            [Path.GetDirectoryName(Path.GetFullPath(assemblyPath))!, frameworkDirectory];
 
         private static string DefaultAssemblyName(string directory) =>
             Path.GetFileName(Path.TrimEndingDirectorySeparator(directory)) + ".dll";

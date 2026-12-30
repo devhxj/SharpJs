@@ -551,6 +551,7 @@ call WideSelection(-9007199254740993L)
 # @scenario readable.wide.zero | Evaluate only the zero arm.
 call WideSelection(0L)
 # @scenario readable.wide.neighbor | A key one below the positive case must reach default.
+# @number int32:817 | int32:615 | The rounded 2^53 + 1 label matches its neighboring integer.
 call WideSelection(9007199254740992L)
 # @scenario readable.wide.positive | Evaluate the positive arm after the left operand.
 call WideSelection(9007199254740993L)

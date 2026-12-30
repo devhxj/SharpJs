@@ -6,7 +6,7 @@ namespace SharpJs.BCL;
 /// <summary>以同宽 DataView 读写实现浮点与整数之间的位重解释。</summary>
 /// <remarks>
 /// 仅匹配两个类型都已确定的 BitCast。CIL 的有符号和无符号整数共用同一栈槽表示，
-/// 因此每个方向只需一个实现。读写使用相同字节序，64 位整数全程保持 BigInt。
+/// 因此每个方向只需一个实现。读写使用相同字节序，BigInt 只用于 DataView 的整数读写。
 /// JS 引擎可归一化 NaN 的载荷，不能用 Number 保存任意二进制数据。
 /// </remarks>
 [Chunk("bcl/UnsafeModule.js")]
@@ -37,25 +37,25 @@ internal static class UnsafeModule
         return Bits.GetFloat32(0);
     }
 
-    /// <summary>读出 binary64 的全部 64 位，避免将整数位模式转换为 Number 时损失精度。</summary>
+    /// <summary>读出 binary64 位模式并映射到 number，超过安全整数范围会舍入。</summary>
     [Jazor(Op.Import, "generic<2> int64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
         DifferentialCase = "MathOps.DoubleBits")]
     [Jazor(Op.Import, "generic<2> uint64 System.Runtime.CompilerServices.Unsafe::BitCast(float64)",
         DifferentialCase = "MathOps.DoubleUnsignedBits")]
-    public static BigInt DoubleBits(double value)
+    public static double DoubleBits(double value)
     {
         Bits.SetFloat64(0, value);
-        return Bits.GetBigInt64(0, false);
+        return BigInt.ToNumber(Bits.GetBigInt64(0, false));
     }
 
-    /// <summary>按 binary64 解释 BigInt 的低 64 位。</summary>
+    /// <summary>按 binary64 解释整数的低 64 位。</summary>
     [Jazor(Op.Import, "generic<2> float64 System.Runtime.CompilerServices.Unsafe::BitCast(int64)",
         DifferentialCase = "MathOps.DoubleFromBits")]
     [Jazor(Op.Import, "generic<2> float64 System.Runtime.CompilerServices.Unsafe::BitCast(uint64)",
         DifferentialCase = "MathOps.DoubleFromUnsignedBits")]
-    public static double DoubleFromBits(BigInt value)
+    public static double DoubleFromBits(double value)
     {
-        Bits.SetBigInt64(0, value, false);
+        Bits.SetBigInt64(0, BigInt.From(value), false);
         return Bits.GetFloat64(0);
     }
 }

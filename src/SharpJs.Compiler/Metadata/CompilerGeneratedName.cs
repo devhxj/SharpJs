@@ -67,12 +67,7 @@ internal static class CompilerGeneratedName
     /// <summary>状态机恢复时忽略 Roslyn 保留的临时名，避免覆盖已有的可读局部名。</summary>
     internal static bool IsTemporary(string name) => name.StartsWith("CS$", StringComparison.Ordinal);
 
-    internal static bool IsDisplayClass(TypeInfo type)
-    {
-        var definition = UnwrapByRef(type);
-        return TryDecodeType(definition.DefinitionName, out var generated) &&
-            generated.Kind == CompilerGeneratedTypeKind.ClosureFrame;
-    }
+    internal static bool IsDisplayClass(TypeInfo type) => TryGetDisplayClassFrame(type, out _);
 
     /// <summary>取出 byref 或值类型形式的闭包帧，并确认它属于 Roslyn 的 DisplayClass。</summary>
     internal static bool TryGetDisplayClassFrame(TypeInfo type, out TypeInfo frame)
@@ -82,13 +77,12 @@ internal static class CompilerGeneratedName
             generated.Kind == CompilerGeneratedTypeKind.ClosureFrame;
     }
 
-    /// <summary>按元数据身份比较两个闭包帧；缺少身份时退回完整显示名比较。</summary>
+    /// <summary>比较同一方法组中捕获参数与局部帧的签名，避免混用同名帧或不同的闭合实例。</summary>
     internal static bool IsSameDisplayClass(TypeInfo left, TypeInfo right)
     {
-        if (!IsDisplayClass(left) || !IsDisplayClass(right)) return false;
-        if (left.Handle is not null && right.Handle is not null &&
-            left.Handle == right.Handle && ReferenceEquals(left.Owner, right.Owner)) return true;
-        return string.Equals(left.Display, right.Display, StringComparison.Ordinal);
+        if (!TryGetDisplayClassFrame(left, out var a) || !TryGetDisplayClassFrame(right, out var b))
+            return false;
+        return TypeShapeInfo.SameSignature(a, b);
     }
 
     internal static bool TryDecodeType(string raw, out CompilerGeneratedType generated)
@@ -185,19 +179,6 @@ internal static class CompilerGeneratedName
             generated = new(CompilerGeneratedFieldKind.CachedDelegate, tail[2..].ToString(), raw[1..end]);
             return true;
         }
-        return false;
-    }
-
-    internal static bool TryLocalFunction(string raw, out string ownerName, out string name, out string discriminator)
-    {
-        if (TryDecodeMethod(raw, out var generated) && generated.Kind == CompilerGeneratedMethodKind.LocalFunction)
-        {
-            ownerName = generated.OwnerName;
-            name = generated.Name;
-            discriminator = generated.Discriminator;
-            return true;
-        }
-        ownerName = name = discriminator = string.Empty;
         return false;
     }
 

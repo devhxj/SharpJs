@@ -8,20 +8,18 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class SuspensionTests : TranslationTest
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task InstanceIteratorsCaptureTheirReceiverAtTheRightTime(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InstanceIteratorsCaptureTheirReceiverAtTheRightTime(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorReceivers", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorReceivers", maps, "async-iterators");
             var module = Parse(result, "probe.js");
             var methods = Nodes(module).OfType<MethodDefinition>().ToArray();
-            var step = Assert.Single(methods, m => m.Key is Identifier { Name: "Step__int32" });
-            var read = Assert.Single(methods, m => m.Key is Identifier { Name: "Read__int32" });
+            var step = Assert.Single(methods, m => m.Key is Identifier { Name: "Step" });
+            var read = Assert.Single(methods, m => m.Key is Identifier { Name: "Read" });
             Assert.True(Assert.Single(MemberCalls(read, "bind")).Arguments is [ThisExpression]);
             Assert.Empty(Calls(read, "Clone"));
             var snapshot = Assert.Single(Nodes(step).OfType<VariableDeclarator>(),
@@ -35,7 +33,9 @@ public sealed class SuspensionTests : TranslationTest
                 { Callee: Identifier { Name: "Clone" }, Arguments: [ThisExpression] }));
             Assert.Empty(Calls(module, "IteratorCursor"));
             var echo = Functions(module)["Echo"];
-            Assert.NotEqual("Symbol", Assert.IsType<Identifier>(Assert.Single(echo.Params)).Name);
+            Assert.Equal("Symbol", Assert.IsType<Identifier>(Assert.Single(echo.Params)).Name);
+            Assert.Single(Nodes(echo).OfType<MemberExpression>(), member =>
+                member is { Object: Identifier { Name: "globalThis" }, Property: Identifier { Name: "Symbol" } });
             Assert.All(result.MethodTranslations.Where(t => t.CompletedStages.Contains("NativeIterator")), t =>
             {
                 Assert.Single(t.CompletedStages, stage => stage == "ILReader");
@@ -48,16 +48,14 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task DirectAndReusableCursorsKeepTheNativeAndManagedProtocols(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DirectAndReusableCursorsKeepTheNativeAndManagedProtocols(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorCursors", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorCursors", maps, "async-iterators");
             var module = Parse(result, "probe.js");
             var functions = Functions(module);
             var attach = ImportedName(module, "./bcl/CollectionModule.js", "IteratorCursor");
@@ -95,16 +93,14 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task EmptyAndIdenticalCleanupBodiesKeepTheirOwnSourceLocations(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EmptyAndIdenticalCleanupBodiesKeepTheirOwnSourceLocations(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorCompletion", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorCompletion", maps, "async-iterators");
             var functions = Functions(Parse(result, "probe.js"));
             var empty = Assert.Single(Nodes(functions["Empty"]).OfType<FunctionExpression>());
             Assert.True(empty.Generator);
@@ -153,16 +149,14 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task MutableStructParametersAndYieldedValuesHaveSeparateStorage(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MutableStructParametersAndYieldedValuesHaveSeparateStorage(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorValues", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorValues", maps, "async-iterators");
             var module = Parse(result, "probe.js");
             var functions = Functions(module);
             var rows = functions["Rows"];
@@ -178,8 +172,8 @@ public sealed class SuspensionTests : TranslationTest
                 { Callee: Identifier { Name: "Clone" }, Arguments: [Identifier { Name: "cell" }] }));
             var replace = Assert.Single(Calls(scope.Block, "Replace"));
             Assert.Single(Calls(replace, "CreateReference"));
-            Assert.Single(MemberCalls(scope.Block, "set_N__int32"));
-            Assert.Single(MemberCalls(scope.Finalizer!, "set_N__int32"));
+            Assert.Single(MemberCalls(scope.Block, "set_N"));
+            Assert.Single(MemberCalls(scope.Finalizer!, "set_N"));
             Assert.Contains(Nodes(scope.Finalizer!).OfType<AssignmentExpression>(),
                 assignment => assignment.Left is Identifier { Name: "closed" });
             Assert.Equal(2, Calls(functions["Boxes"], "Box").Count());
@@ -190,25 +184,24 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task ClosedIteratorUsesTheActualElementTypeAndCapturesReadOnlyArguments(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClosedIteratorUsesTheActualElementTypeAndCapturesReadOnlyArguments(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorClosed", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorClosed", maps, "async-iterators");
             var functions = Functions(Parse(result, "probe.js"));
             Assert.Single(Calls(functions["Run"], "GetCollectionEnumerator"));
             var runtime = Functions(Parse(result, "bcl/CollectionModule.js"));
             Assert.DoesNotContain("IteratorCursor", runtime.Keys);
             Assert.DoesNotContain("RegisterCursor", runtime.Keys);
             Assert.DoesNotContain("OpenIteratorCursor", runtime.Keys);
-            var rows = functions.Where(p => p.Key.StartsWith("Rows__G_", StringComparison.Ordinal)).ToArray();
+            string[] elements = ["[IteratorClosed]Entry/Cell", "[IteratorClosed]Entry/Item", "int32"];
+            var rows = elements.Select(type => functions[ClosedName(result, "Rows", type)]).ToArray();
             Assert.Equal(3, rows.Length);
-            foreach (var (_, function) in rows)
+            foreach (var function in rows)
             {
                 var method = Assert.Single(Nodes(function).OfType<ObjectProperty>());
                 Assert.True(method.Computed && method.Method);
@@ -217,13 +210,13 @@ public sealed class SuspensionTests : TranslationTest
                 Assert.Empty(generator.Params);
                 Assert.Empty(Nodes(function).OfType<ArrowFunctionExpression>());
             }
-            var defaults = rows.Select(p => Nodes(p.Value).OfType<YieldExpression>().Last().Argument).ToArray();
+            var defaults = rows.Select(p => Nodes(p).OfType<YieldExpression>().Last().Argument).ToArray();
             Assert.Single(defaults, n => n is NewExpression);
             Assert.Single(defaults, n => n is NullLiteral);
             Assert.Single(defaults, n => n is NumericLiteral { Value: 0 });
-            Assert.Equal(2, rows.Count(p => !Calls(p.Value, "Clone").Any()));
-            var reads = functions.Where(p => p.Key.StartsWith("Elements__G_", StringComparison.Ordinal))
-                .Select(p => Assert.Single(Calls(p.Value, "GetArrayElement"))).ToArray();
+            Assert.Equal(2, rows.Count(p => !Calls(p, "Clone").Any()));
+            var reads = elements.Select(type => functions[ClosedName(result, "Elements", type)])
+                .Select(p => Assert.Single(Calls(p, "GetArrayElement"))).ToArray();
             Assert.Equal(3, reads.Length);
             Assert.Single(reads, call => call.Arguments[2] is BooleanLiteral { Value: true });
             Assert.Equal(2, reads.Count(call => call.Arguments[2] is BooleanLiteral { Value: false }));
@@ -233,16 +226,14 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task RecoveredStorageUsesVerifiedArrayConversionsAndCheckedOperations(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RecoveredStorageUsesVerifiedArrayConversionsAndCheckedOperations(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorStorage", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorStorage", maps, "async-iterators");
             var functions = Functions(Parse(result, "probe.js"));
             var checkedBody = functions["Checked"];
             var scopes = Nodes(checkedBody).OfType<TryStatement>().ToArray();
@@ -252,25 +243,25 @@ public sealed class SuspensionTests : TranslationTest
             Assert.Empty(Nodes(checkedBody).OfType<NewExpression>());
             var items = functions["Items"];
             Assert.Equal(2, Calls(items, "SetArrayElement").Count());
-            var length = Assert.Single(Calls(items, "Number"));
-            Assert.Single(Calls(length, "GetArrayLength"));
-            Assert.Single(MemberCalls(functions["Numbers"], "asIntN"));
+            Assert.Single(Nodes(items).OfType<MemberExpression>(), member =>
+                member is { Computed: false, Property: Identifier { Name: "length" } });
+            Assert.Empty(Calls(items, "Number"));
+            Assert.Empty(MemberCalls(functions["Numbers"], "asIntN"));
+            Assert.Equal(2, Nodes(functions["Numbers"]).OfType<YieldExpression>().Count());
             await Expect(dir, result, 105);
         }
         finally { dir.Delete(true); }
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task IteratorCleanupUsesTheOriginalMethodForEachFinally(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task IteratorCleanupUsesTheOriginalMethodForEachFinally(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var result = CompileCase(dir, "IteratorCleanup", optimize, maps, "async-iterators");
+            var result = CompileCase(dir, "IteratorCleanup", maps, "async-iterators");
             var module = Parse(result, "probe.js");
             Assert.Empty(Nodes(module).OfType<ClassDeclaration>());
             var functions = Functions(module);
@@ -311,17 +302,15 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task CancellationRetainsTokenIdentityAndReleasesTimersAndCallbacks(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CancellationRetainsTokenIdentityAndReleasesTimersAndCallbacks(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            await Expect(dir, CompileCase(dir, "Cancellation", optimize, maps, "async-iterators"), 40);
-            var identity = CompileCase(dir, "TokenIdentity", optimize, maps, "async-iterators");
+            await Expect(dir, CompileCase(dir, "Cancellation", maps, "async-iterators"), 40);
+            var identity = CompileCase(dir, "TokenIdentity", maps, "async-iterators");
             await Expect(dir, identity, 36, """
                 import { GetNone, CreateToken, CreateSourceDelay, GetSourceToken, TokenEqualsObject,
                          TokenHash, ThrowIfCancellationRequested, ExceptionToken } from "./bcl/CancellationTokenModule.js";
@@ -333,7 +322,7 @@ public sealed class SuspensionTests : TranslationTest
                 assert.ok(!TokenEqualsObject(token, { value: token, $type: "System.Threading.CancellationToken" }));
                 assert.throws(() => ThrowIfCancellationRequested(token), e => ExceptionToken(e) === token);
                 """);
-            var callbacks = CompileCase(dir, "TokenCallbacks", optimize, maps, "async-iterators");
+            var callbacks = CompileCase(dir, "TokenCallbacks", maps, "async-iterators");
             var runtime = Functions(Parse(callbacks, "bcl/TaskModule.js"));
             Assert.Single(Calls(runtime["DelayTaskWithCancellation"], "Deref"));
             Assert.Single(Calls(runtime["DelayTaskWithCancellation"], "AddTokenCallback"));
@@ -389,16 +378,14 @@ public sealed class SuspensionTests : TranslationTest
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task TaskWrappersReadOnceAndIteratorCallsRemainLazy(bool optimize, bool maps)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TaskWrappersReadOnceAndIteratorCallsRemainLazy(bool maps)
     {
         var dir = Directory.CreateTempSubdirectory();
         try
         {
-            var states = CompileCase(dir, "ValueTaskStates", optimize, maps, "async-iterators");
+            var states = CompileCase(dir, "ValueTaskStates", maps, "async-iterators");
             var runtime = Functions(Parse(states, "bcl/TaskModule.js"));
             var preserved = runtime["PreserveTask"];
             Assert.Single(Calls(preserved, "Deref"));
@@ -418,13 +405,13 @@ public sealed class SuspensionTests : TranslationTest
                 assert.equal(ValueTaskResult(ref), 7);
                 assert.equal(reads, 2);
                 """);
-            var args = CompileCase(dir, "TaskArguments", optimize, maps, "async-iterators");
+            var args = CompileCase(dir, "TaskArguments", maps, "async-iterators");
             var activities = Functions(Parse(args, "probe.js"))["TwoTasks"];
             Assert.True(Nodes(activities).OfType<YieldExpression>().ToArray() is
                 [{ Argument: CallExpression { Callee: Identifier { Name: "CreateCompletedTask" } } },
                  { Argument: NullLiteral }]);
             await Expect(dir, args, 31);
-            var sequence = CompileCase(dir, "IteratorCalls", optimize, maps, "async-iterators");
+            var sequence = CompileCase(dir, "IteratorCalls", maps, "async-iterators");
             var functions = Functions(Parse(sequence, "probe.js"));
             var rows = functions["Rows"];
             var yields = Nodes(rows).OfType<YieldExpression>().ToArray();

@@ -15,7 +15,7 @@ internal static partial class RuntimeModule
     public static object CreateObject()
     {
         var value = JsRuntime.NewObject();
-        JsRuntime.Set(value, "$type", "System.Object");
+        MetadataModule.Define(value).TypeName = "System.Object";
         return value;
     }
 
@@ -24,9 +24,8 @@ internal static partial class RuntimeModule
         var target = Deref(value);
         if (JsRuntime.IsNullish(target)) throw new NullReferenceException();
         if (JsRuntime.Equal(JsRuntime.TypeOf(target), "string")) return "System.String";
-        var tag = JsRuntime.GetText(target, "$type");
+        var tag = MetadataModule.Read(target).TypeName;
         if (JsRuntime.IsNotNullish(tag)) return tag;
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(target, "$status"))) return "System.Threading.Tasks.Task";
         return "System.Object";
     }
 
@@ -53,7 +52,7 @@ internal static partial class RuntimeModule
     {
         if (JsRuntime.IsNullish(receiver)) throw new NullReferenceException();
         if (IsBox(receiver))
-            return HashCodeModule.ValueHash(ReadBox(receiver), JsRuntime.GetText(receiver, "$type"));
+            return HashCodeModule.ValueHash(ReadBox(receiver), MetadataModule.Read(receiver).TypeName);
         return JsRuntime.Equal(JsRuntime.TypeOf(receiver), "object") ? IdentityHash(receiver!) : HashCodeModule.ValueHash(receiver, "");
     }
 
@@ -72,19 +71,20 @@ internal static partial class RuntimeModule
         var value = Deref(receiver);
         if (JsRuntime.IsNullish(value)) throw new NullReferenceException();
         if (JsRuntime.Equal(JsRuntime.TypeOf(value), "string")) return JsRuntime.ObjectText(value);
-        if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "ToString__")))
-            return JsRuntime.ObjectText(JsRuntime.InvokeMethod0(value, "ToString__"));
+        // 与泛型格式化共享 Object 根槽。new ToString() 和同名字段均不能接管该回调。
+        if (MetadataModule.Method(value, "$objectString") is { } format)
+            return JsRuntime.ObjectText(JsRuntime.Apply0(format, value));
         // 普通对象可以有名为 value 的属性。只有装箱基元才按载荷和 CLR 类型格式化。
         if (IsBox(value))
         {
-            if (JsRuntime.IsTuple(value)) return ValueToString(value, JsRuntime.GetText(value, "$type"));
-            if (JsRuntime.IsNotNullish(JsRuntime.Get(value, "$clone"))) return TypeNameOf(value);
+            if (MetadataModule.Read(value).Tuple) return ValueToString(value, MetadataModule.Read(value).TypeName);
+            if (JsRuntime.IsNotNullish(MetadataModule.Read(value).Copy)) return MetadataModule.Read(value).DisplayName ?? TypeNameOf(value);
             var item = JsRuntime.Get(value, "value");
             if (CollectionModule.IsKeyValuePair(item)) return ValueToString(item, TypeNameOf(value));
-            var map = JsRuntime.Get(value, "$enum");
+            var map = MetadataModule.Read(value).EnumMap;
             return map is null ? PrimitiveText(item, TypeNameOf(value)) : JsRuntime.FormatEnum(map, item);
         }
-        return TypeNameOf(value);
+        return MetadataModule.Read(value).DisplayName ?? TypeNameOf(value);
     }
 
     [Jazor(Op.Import, RuntimeOp.PrimitiveString)]
@@ -93,14 +93,19 @@ internal static partial class RuntimeModule
     /// <summary>装箱、受约束调用和元组元素共用同一套符号解释。传入的值已经解引用。</summary>
     private static string PrimitiveText(object? item, string tag)
     {
+        if (JsRuntime.Equal(tag, "System.Index")) return IndexModule.Format(item);
+        if (JsRuntime.Equal(tag, "System.Range")) return RangeModule.Format(item);
         if (JsRuntime.Equal(tag, "bool") || JsRuntime.Equal(tag, "System.Boolean")) return JsRuntime.Truthy(item) ? "True" : "False";
         if (JsRuntime.Equal(tag, "char") || JsRuntime.Equal(tag, "System.Char")) return CharacterString(item);
         if (JsRuntime.Equal(tag, "uint32") || JsRuntime.Equal(tag, "System.UInt32")) return JsRuntime.ObjectText(JsRuntime.UnsignedNumber(item));
-        if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "native uint") || NumericModule.IsUnsignedWide(tag)) return JsRuntime.ObjectText(NumericModule.UnsignedWide(item));
+        if (JsRuntime.Equal(tag, "uint64") || JsRuntime.Equal(tag, "native uint") || NumericModule.IsUnsignedWide(tag))
+            return JsRuntime.ObjectText(NumericModule.UnsignedBits(JsRuntime.ToNumber(item)));
+        if (JsRuntime.Equal(tag, "int64") || JsRuntime.Equal(tag, "native int") || NumericModule.IsSignedWide(tag))
+            return JsRuntime.ObjectText(NumericModule.SignedBits(JsRuntime.ToNumber(item)));
         return JsRuntime.ObjectText(item);
     }
 
-    // 基元模板接收按值读取的整数。窄整数在存储时已截断，Int64 和 IntPtr 的 BigInt 不经 Number。
+    // 基元模板接收按值读取的整数。窄整数在存储时已截断。
     // uint 和 ulong 的栈值可能是同一位模式的负数，输出前要按原位宽恢复无符号值。
     private const string IntegerTextCase = "language:bcl/IntegerText.cs";
 
@@ -109,17 +114,22 @@ internal static partial class RuntimeModule
     [Jazor(Op.Inline, "instance string System.Int16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.UInt16::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.Int32::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.Int64::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.IntPtr::ToString()", "String(__arg1)", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.Int64::ToString()", SignedText, DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.IntPtr::ToString()", SignedText, DifferentialCase = IntegerTextCase)]
     [Jazor(Op.Inline, "instance string System.UInt32::ToString()", "String(__arg1 >>> 0)", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
-    [Jazor(Op.Inline, "instance string System.UIntPtr::ToString()", "String(BigInt.asUintN(64, __arg1))", DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UInt64::ToString()", UnsignedText, DifferentialCase = IntegerTextCase)]
+    [Jazor(Op.Inline, "instance string System.UIntPtr::ToString()", UnsignedText, DifferentialCase = IntegerTextCase)]
     private static void IntegerString() { }
+
+    // Number.toString 给出能回读成同一 double 的最短文本，可能省略精确整数的末尾数位。
+    private const string IntegerBits = "__arg1 === 2 ** 63 ? 9223372036854775807n : BigInt(__arg1)";
+    private const string SignedText = "String(" + IntegerBits + ")";
+    private const string UnsignedText = "String(BigInt.asUintN(64, " + IntegerBits + "))";
 
     [Jazor(Op.Import, "instance string System.Char::ToString()", DifferentialCase = "language:audit/types/BoxedChar.cs")]
     public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
 
-    private static object? _runtimeTypes;
+    private static Map<string, object>? _runtimeTypes;
 
     // Exception.GetType 是隐藏 Object.GetType 的转发方法，两个声明都返回同一运行时类型句柄。
     [Jazor(Op.Import, "instance System.Type System.Exception::GetType()", DifferentialCase = "Exceptions.ExceptionType")]
@@ -129,13 +139,14 @@ internal static partial class RuntimeModule
     [Jazor(Op.Import, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
     public static object TypeHandle(string token)
     {
-        if (_runtimeTypes is null) _runtimeTypes = JsRuntime.NewMonitorTable();
-        var cached = JsRuntime.LookupIdentity(_runtimeTypes, token);
+        if (_runtimeTypes is null) _runtimeTypes = new Map<string, object>();
+        var cached = _runtimeTypes.Get(token);
         if (JsRuntime.IsNotNullish(cached)) return cached!;
         var type = JsRuntime.NewObject();
-        JsRuntime.Set(type, "$type", "System.RuntimeType");
-        JsRuntime.Set(type, "$typeName", token);
-        JsRuntime.RecordIdentity(_runtimeTypes, token, type);
+        var layout = MetadataModule.Define(type);
+        layout.TypeName = "System.RuntimeType";
+        layout.TypeToken = token;
+        _runtimeTypes.Set(token, type);
         return type;
     }
 
@@ -143,13 +154,13 @@ internal static partial class RuntimeModule
     public static string RuntimeTypeToken(object? type)
     {
         if (JsRuntime.IsNullish(type)) throw new NullReferenceException();
-        return JsRuntime.GetText(type, "$typeName");
+        return MetadataModule.Read(type).TypeToken!;
     }
 
     // RuntimeTypeHandle operators compare a token with an object. A string
     // containing the same spelling as a token is never a boxed handle.
     private static bool MatchesHandle(object? boxed, object? token) =>
-        JsRuntime.IsNotNullish(boxed) && JsRuntime.Equal(JsRuntime.GetText(boxed, "$type"), "System.RuntimeTypeHandle")
+        JsRuntime.IsNotNullish(boxed) && JsRuntime.Equal(MetadataModule.Read(boxed).TypeName, "System.RuntimeTypeHandle")
         && JsRuntime.StrictEquals(JsRuntime.Get(boxed, "value"), token);
 
     [Jazor(Op.Import, "bool System.RuntimeTypeHandle::op_Equality(System.RuntimeTypeHandle, object)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]

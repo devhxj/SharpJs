@@ -11,8 +11,7 @@ internal sealed class OutputDirectory
 {
     private readonly string root;
     private readonly string prefix;
-    private static readonly StringComparison Comparison = OperatingSystem.IsWindows()
-        ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    private static readonly StringComparison Comparison = ModuleOutputPath.Comparison;
 
     internal OutputDirectory(string path)
     {

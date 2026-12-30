@@ -56,8 +56,31 @@ internal static class SemanticHelper
         return (writes & InstructionFlags.SideEffect) != 0 && ReadsAddressTaken(reader);
     }
 
+    // ContainerValue 的主体是独立的词法流，不在 Children 中。复用词法访问器枚举其中
+    // 真正执行的读写，避免把同一块的出口和接管出口的结构化节点计算两次。
+    private sealed class RegionQuery(Func<ILInstruction, bool> matches, ILInstruction? reader) : LexicalFlowVisitor
+    {
+        private bool found;
+
+        internal bool Any(ContainerValue region)
+        {
+            Visit(region.Body, Root);
+            return found;
+        }
+
+        protected override void Read(ILInstruction instruction, Scope scope) => found = found || matches(instruction);
+
+        protected override void DefineIterationVariable(ILVariable item) =>
+            found = found || reader?.Reads(item) == true;
+    }
+
+    internal static bool Reads(ContainerValue region, ILVariable variable) =>
+        new RegionQuery(instruction => instruction.Reads(variable), null).Any(region);
+
     private static bool WritesReadVariable(ILInstruction node, ILInstruction reader)
     {
+        if (node is ContainerValue region)
+            return new RegionQuery(child => WritesReadVariable(child, reader), reader).Any(region);
         if (node is StLoc { Variable: { } written } && reader.Reads(written)) return true;
         foreach (var child in node.Children)
             if (WritesReadVariable(child, reader)) return true;
@@ -65,5 +88,6 @@ internal static class SemanticHelper
     }
 
     private static bool ReadsAddressTaken(ILInstruction inst) => inst is LdLoc { Variable.AddressCount: > 0 } ||
-        inst.Children.Any(ReadsAddressTaken);
+        (inst is ContainerValue region ? new RegionQuery(ReadsAddressTaken, null).Any(region) :
+            inst.Children.Any(ReadsAddressTaken));
 }

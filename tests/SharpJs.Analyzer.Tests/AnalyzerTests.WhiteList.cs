@@ -125,6 +125,16 @@ public sealed partial class AnalyzerTests
         Assert.Contains("blocking-over-async", error.GetMessage());
     }
 
+    [Theory]
+    [MemberData(nameof(SharpJs.Tests.SynchronousWaitCases.Calls), MemberType = typeof(SharpJs.Tests.SynchronousWaitCases))]
+    public async Task WhiteList_AllSynchronousWaitSignaturesUseTheModuleGate(string call)
+    {
+        var errors = await RunAsync(SharpJs.Tests.SynchronousWaitCases.Source(call), new ModuleContractAnalyzer());
+        var error = Assert.Single(errors);
+        Assert.Equal("SJS0009", error.Id);
+        Assert.Contains("blocking-over-async", error.GetMessage());
+    }
+
     [Fact]
     public async Task WhiteList_SynchronousWaitAndTaskResultsAreRejectedOnlyInModules()
     {
@@ -147,7 +157,8 @@ public sealed partial class AnalyzerTests
                 public static int ValueResult => ValueTask.FromResult(7).Result;
             }
             """, new ModuleContractAnalyzer());
-        Assert.Equal(5, diagnostics.Count(d => d.Id == "SJS0009"));
+        Assert.Equal(4, diagnostics.Count(d => d.Id == "SJS0009"));
+        Assert.DoesNotContain(diagnostics, d => d.GetMessage().Contains("ValueTask"));
     }
 
     [Fact]

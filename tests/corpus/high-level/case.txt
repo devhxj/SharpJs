@@ -125,12 +125,14 @@ call CompareFloating(2, 0)
 # @scenario highlevel.comparefloating.5 | Check ordering and equality of two nullable values.
 call CompareFloating(1, 2)
 # @scenario highlevel.comparewide.0 | Check ordering and equality of two nullable values.
+# @number int32:10 | int32:1 | 2^53 and 2^53 + 1 have the same binary64 representation.
 call CompareWide(9007199254740993, 9007199254740992)
 # @scenario highlevel.comparewide.1 | Check ordering and equality of two nullable values.
 call CompareWide(-1, -1)
 # @scenario highlevel.initializers | Object and array writes and out-of-order named arguments evaluate once.
 call Initializers(9)
 # @scenario highlevel.capture.wide | Internal captured operands retain their 64-bit representation.
+# @number int64:18014398509482000 | int64:18014398509481996 | The capture and each addition round independently.
 call CaptureLong(9007199254740993L)
 # @scenario highlevel.capture.mixed | The captured integer and double use distinct stack types.
 call CaptureMixed(1.5, 3)

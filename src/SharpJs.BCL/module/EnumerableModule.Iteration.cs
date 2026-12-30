@@ -55,16 +55,24 @@ internal static partial class EnumerableModule
 
     private static object? CloseQueryCursor(object? cursor)
     {
-        // SelectMany 的 Dispose 依次关闭子游标和上游。前者抛错时，外层仍归本游标所有，
-        // 再次 Dispose 才能继续释放。每个 return() 前先摘除对应引用，避免重复执行用户清理。
+        // 单选择器 SelectMany 在子游标释放失败时允许再次 Dispose。Zip 和双选择器
+        // SelectMany 使用嵌套的 finally，内层异常不能阻止外层在同一次释放中清理。
+        var query = JsRuntime.Get(cursor, "query");
         JsRuntime.Set(cursor, "query", null);
         JsRuntime.Set(cursor, "$buffer", null);
+        JsRuntime.Set(cursor, "$outer", null);
+        JsRuntime.Set(cursor, "$matches", null);
         var child = JsRuntime.Get(cursor, "$child");
         JsRuntime.Set(cursor, "$child", null);
-        if (JsRuntime.IsNotNullish(child)) JsRuntime.CloseIterator(child);
+        if (JsRuntime.IsNotNullish(child) && CollectionModule.CanResumeDispose(query))
+        {
+            JsRuntime.CloseIterator(child);
+            child = null;
+        }
         var inner = JsRuntime.Get(cursor, "inner");
         JsRuntime.Set(cursor, "inner", null);
-        if (JsRuntime.IsNotNullish(inner)) JsRuntime.CloseIterator(inner);
+        try { if (JsRuntime.IsNotNullish(child)) JsRuntime.CloseIterator(child); }
+        finally { if (JsRuntime.IsNotNullish(inner)) JsRuntime.CloseIterator(inner); }
         return CursorResult(true, JsRuntime.Undefined());
     }
 
@@ -77,15 +85,38 @@ internal static partial class EnumerableModule
         return result;
     }
 
+    private const string IndexedCase = "language:linq/IndexedProjection.cs";
+
+    [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, bool>)",
+        DifferentialCase = IndexedCase)]
+    public static object WhereIndexed(object? source, object? predicate) => CreateProjection(source, predicate, true, true);
+
+    [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<R> System.Linq.Enumerable::Select(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, R>)",
+        DifferentialCase = IndexedCase)]
+    public static object SelectIndexed(object? source, object? selector) => CreateProjection(source, selector, false, true);
+
     /// <summary>Where 保留原元素，Select 返回回调的结果。两者对每项只调用一次回调。</summary>
-    private static unsafe object CreateProjection(object? source, object? callback, bool filter)
+    private static unsafe object CreateProjection(object? source, object? callback, bool filter, bool indexed = false)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(callback)) throw new ArgumentNullException(filter ? "predicate" : "selector");
         var query = CreateQuery(source, JsRuntime.Function(&NextProjection));
         JsRuntime.Set(query, "$selector", callback);
         JsRuntime.SetBoolean(query, "$filter", filter);
+        JsRuntime.SetBoolean(query, "$indexed", indexed);
         return query;
+    }
+
+    /// <summary>索引属于本次枚举的输入。过滤掉的元素也占一个位置，非索引重载无需维护计数。</summary>
+    private static object? InvokeSelector(object? query, object? cursor, object? value)
+    {
+        var selector = JsRuntime.Get(query, "$selector");
+        var argument = RuntimeModule.ValueArgument(value);
+        if (!JsRuntime.GetBoolean(query, "$indexed")) return JsRuntime.Invoke1(selector, argument);
+        int index = JsRuntime.GetInt32(cursor, "$index");
+        if (index < 0) throw new OverflowException();
+        JsRuntime.SetInt32(cursor, "$index", index + 1);
+        return JsRuntime.Invoke2(selector, argument, JsRuntime.ToI32Object(index));
     }
 
     private static object? NextProjection(object? cursor)
@@ -97,7 +128,7 @@ internal static partial class EnumerableModule
             var step = JsRuntime.Next(inner);
             if (JsRuntime.GetBoolean(step, "done")) return null;
             var value = JsRuntime.Get(step, "value");
-            var mapped = JsRuntime.Invoke1(JsRuntime.Get(query, "$selector"), RuntimeModule.ValueArgument(value));
+            var mapped = InvokeSelector(query, cursor, value);
             if (!JsRuntime.GetBoolean(query, "$filter")) return CursorResult(false, mapped);
             if (JsRuntime.Truthy(mapped)) return CursorResult(false, value);
         }

@@ -2,6 +2,7 @@ using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -12,9 +13,24 @@ public static partial class JsEmitter
     private sealed partial class MethodWriter(StructuredMethodIr function, ModuleScope imports, bool isExport)
     {
         public StructuredMethodIr Function => function;
+        public MarshalSpec? YieldMarshal { get; init; }
         public bool NonNullThis { get; init; }
         public bool NeedsMemoryScope { get; set; }
         private readonly HashSet<ILVariable> _declared = [];
+        private readonly List<Identifier> activeHandlers = [];
+        private readonly JsNameScope scope = new(imports.Reserved);
+        private Dictionary<string, string>? synthetic;
+
+        /// <summary>按协议中的变量角色复用名称。声明与使用可能分别由控制流和表达式发射器产生。</summary>
+        public Identifier Temporary(string role)
+        {
+            synthetic ??= new(StringComparer.Ordinal);
+            if (!synthetic.TryGetValue(role, out var name))
+                synthetic.Add(role, name = scope.AllocateNumbered(role));
+            return new Identifier(name);
+        }
+
+        public JsNameScope ChildScope() => new(scope.Contains);
         private StructuredExpressionLowerer? _expressions;
         private StructuredExpressionLowerer Expressions => _expressions ??= new(function, imports, isExport, this);
         public FunctionBody ValueRegion(MethodStructurer.Flow body)
@@ -24,48 +40,34 @@ public static partial class JsEmitter
             return BodyOf(statements.Items);
         }
         private static Identifier Name(ILVariable variable) => new(variable.Name!);
-        private static VariableDeclaration Declare(ILVariable variable, Expression? value, bool constant = false) =>
+        internal static VariableDeclaration Declare(ILVariable variable, Expression? value, bool constant = false) =>
             new(constant ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
                 NodeList.From(new VariableDeclarator(Name(variable), value)));
 
-        public void DeclareVariables(StatementBuilder output)
+        public void DeclareVariables(StatementBuilder output, IrMethod declaration)
         {
             var method = function.Method;
-            var used = new HashSet<string>(method.Parameters.Select(p => p.Name), StringComparer.Ordinal);
-            if (imports.NestedFunctions != null)
-                foreach (var capture in imports.NestedFunctions.Projections.Values)
-                    used.UnionWith(capture.Captures.Values);
-            string Allocate(ILVariable variable)
+            foreach (var parameter in method.Parameters) scope.Reserve(parameter.Name);
+            imports.NestedFunctions?.ReserveVisible(declaration, scope);
+            var locals = function.Locals.Where(variable => variable.Index != function.CapturedLocal &&
+                variable.LoadCount + variable.StoreCount + variable.AddressCount != 0);
+            var variables = locals.Concat(function.Merges).Concat(function.Temporaries.AsEnumerable().Reverse());
+            foreach (var (variable, name) in scope.DeclareNumbered(variables, static variable =>
+                variable.Name is { } stem && JsIdentifier.CanBind(stem) ? stem : "value", "", 2))
+                variable.Name = name;
+            foreach (var variable in locals)
             {
-                var stem = variable.Name!;
-                if (!JsIdentifier.CanBindImport(stem) || stem.StartsWith('$') || stem is "s" or "l") stem = "value";
-                var name = stem;
-                for (var n = 2; imports.Reserved(name) || JsIdentifier.IsEmitterName(name) || !used.Add(name); n++) name = stem + n;
-                return name;
-            }
-            foreach (var variable in function.Locals)
-            {
-                if (variable.Index == function.CapturedLocal) continue;
                 var local = method.Locals[variable.Index];
-                // VariableAnalysis 也统计 BoundMakeRef。连地址都不使用的局部无需分配零值。
-                if (variable.LoadCount + variable.StoreCount + variable.AddressCount == 0) continue;
-                variable.Name = Allocate(variable);
                 if (variable.DeclareAtStore) continue;
                 // 结构体 .ctor 可直接把局部存储当作 this，需先分配实例。其他表示在 ILSpy 证明
                 // 首次读取前必有写入时，不执行无用的默认值工厂（例如 ValueTask<T>）。
-                var initial = local.StructInitJsType is { } type ? NewExpressionOf(type)
+                var initial = local.StructInitTypeKey is { } type ? NewExpressionOf(imports.TypeName(type))
                     : variable.UsesInitialValue == false ? null : imports.Initializer(local.Type, local.Marshal);
                 output.Add(Declare(variable, initial));
             }
-            foreach (var variable in function.Merges)
+            foreach (var variable in function.Merges.Concat(function.Temporaries.AsEnumerable().Reverse()))
             {
-                variable.Name = Allocate(variable);
-                if (!variable.DeclareAtStore) output.Add(Declare(variable, null));
-            }
-            foreach (var variable in function.Temporaries.AsEnumerable().Reverse())
-            {
-                variable.Name = Allocate(variable);
-                if (!variable.DeclareAtStore) output.Add(Declare(variable, null));
+                if (!variable.DeclareAtStore && !variable.LambdaScoped) output.Add(Declare(variable, null));
             }
         }
 
@@ -77,15 +79,14 @@ public static partial class JsEmitter
                 switch (store.Value)
                 {
                     case Instruction { Operation: BoundSuspend suspend } pause:
-                        output.Add(new NonSpecialExpressionStatement(suspend.Yield
-                            ? new YieldExpression(Value(pause.Children[0]), false)
-                            : new AwaitExpression(Integer(0))));
+                        Suspend(output, suspend.Yield ? YieldMarshal == null ? Value(pause.Children[0]) :
+                            imports.WrapOutbound(Value(pause.Children[0]), YieldMarshal) : null);
                         break;
                     case Instruction { Operation: BoundThrow } t:
                         output.Add(new ThrowStatement(Value(t.Children[0])));
                         break;
                     case Instruction { Operation: BoundRethrow }:
-                        output.Add(new ThrowStatement(new Identifier(CaughtException)));
+                        output.Add(new ThrowStatement(Temporary(CaughtException)));
                         break;
                     default:
                         WriteStore(output, store);
@@ -93,6 +94,34 @@ public static partial class JsEmitter
                 }
             }
             output.Origin = block.Exit.Origin ?? block.Exit.Children.FirstOrDefault()?.Origin;
+        }
+
+        /// <summary>处理器链只描述同步调用栈。等待微任务或下一次 MoveNext 时，其他调用不能搜索到本次过滤器。</summary>
+        private void Suspend(StatementBuilder output, Expression? item)
+        {
+            static Statement Pause(Expression? value) => new NonSpecialExpressionStatement(
+                value == null ? new AwaitExpression(Integer(0)) : new YieldExpression(value, false));
+            if (activeHandlers.Count == 0)
+            {
+                output.Add(Pause(item));
+                return;
+            }
+            var first = activeHandlers[0];
+            var leave = new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.HandlerLeave, first));
+            var resume = new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.HandlerResume, first, activeHandlers[^1]));
+            if (item == null)
+            {
+                // 原生恢复只接受 Task.Yield，await 0 必定正常恢复。会拒绝的 Promise 必须在 finally 里接回。
+                output.Add(leave);
+                output.Add(Pause(null));
+                output.Add(resume);
+                return;
+            }
+            // yield 的实参在原作用域内求值。消费方调用 throw/return 时也要先还原处理器再展开清理。
+            var value = Temporary("$yielded");
+            output.Add(Block(new VariableDeclaration(VariableDeclarationKind.Const,
+                NodeList.From(new VariableDeclarator(value, item))), leave,
+                new TryStatement(Block(Pause(value)), null, Block(resume))));
         }
 
         private void WriteStore(StatementBuilder output, StLoc store)
@@ -121,9 +150,12 @@ public static partial class JsEmitter
             if (function.Method.ReturnMarshal.Kind == ValueKind.Boolean) return Expressions.LowerBoolean(expression);
             if (function.Method.ReturnMarshal.Kind == ValueKind.Float32 && expression is Instruction
                 { Operation: BoundBinary { Type: StackType.Float64, IsFloat32: true } or
-                    BoundUnary { Type: StackType.Float64, IsFloat32: true, Op: IrUnaryOp.Neg } or BoundConv { Kind: IrConvKind.R4 } })
+                    BoundUnary { Type: StackType.Float64, IsFloat32: true, Op: IrUnaryOp.Neg } or BoundConv { RoundToSingle: true } })
                 return Value(expression);
-            return WrapOutbound(Value(expression), function.Method.ReturnMarshal);
+            var value = Value(expression);
+            if (function.Suspension != StateMachineKind.Async && function.Method.ReturnMarshal.ArrayElement is { } element)
+                return imports.ExportArray(value, element);
+            return imports.WrapOutbound(value, function.Method.ReturnMarshal);
         }
 
     }

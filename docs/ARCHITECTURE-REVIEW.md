@@ -36,7 +36,7 @@
 
 ### SharpJs 的签名与绑定
 
-[BindingManifestGenerator](../src/SharpJs.Compiler/Bindings/BindingManifestGenerator.cs) 从元数据生成候选方法和非常量字段读取签名。[StringModule](../src/SharpJs.BCL/module/StringModule.cs) 声明 `ldsfld string System.String::Empty` 的内联表达式。[FieldBindings](../src/SharpJs.Compiler/Bindings/FieldBindings.cs) 让可达性分析与 IR 构建按同一键查询，读、写、取地址分别匹配。[源码参照](../tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 和 `Strings.Empty` 差分覆盖该读取。
+[BindingManifestGenerator](../scripts/SharpJs.Manifest/Bindings/BindingManifestGenerator.cs) 从元数据生成候选方法和非常量字段读取签名。[StringModule](../src/SharpJs.BCL/module/StringModule.cs) 声明 `ldsfld string System.String::Empty` 的内联表达式。[FieldBindings](../src/SharpJs.Compiler/Bindings/FieldBindings.cs) 让可达性分析与 IR 构建按同一键查询，读、写、取地址分别匹配。[源码参照](../tests/SharpJs.Compiler.Tests/Translation/ModuleTests.cs) 和 `Strings.Empty` 差分覆盖该读取。
 
 审查时重点关注编译器和分析器的规则一致性。后续编译器与分析器从同源声明生成各自所需的索引。
 
@@ -77,7 +77,7 @@ flowchart TD
     K --> L
 ```
 
-- [构建入口](../src/SharpJs.Compiler/build/SharpJs.targets) 在 Build 后调用 [CLI](../src/SharpJs.Cli/Program.cs)。`il` 反汇编，`scan` 输出闭包，`emit` 生成文件，`manifest` 生成绑定骨架。IDE 分析器单独注册，不向编译核心引入 Roslyn。
+- [构建入口](../src/SharpJs.Sdk/build/SharpJs.targets) 在 MSBuild 中直接运行[编译任务](../src/SharpJs.Sdk/CompileModules.cs)，并单独注册 Roslyn 分析器。[测试工具](../tests/SharpJs.Cli/Program.cs)负责反汇编、依赖报告和发射复现，[SharpJs.Manifest](../scripts/SharpJs.Manifest/)负责生成绑定骨架。
 - [SharpJsCompiler](../src/SharpJs.Compiler/Compiler.cs) 的 `Analyze` 和 `Compile` 共用声明加载、模块目录和可达性分析。`Compile` 继续生成文件，出现错误时返回空文件集。读取结果中的元数据时，调用方仍需保持 `AssemblySet` 打开。
 - [可达性](../src/SharpJs.Compiler/Reachability/ReachabilityAnalyzer.cs) 从导出和静态构造器展开 ILSpy 可达块内的引用，登记字段与类型，解析必要适配和虚调用。闭包去重用程序集索引、方法令牌和实例化键。调用边保留调用方信息，多个调用方可以共享一个方法体。
 - [IrBuilder](../src/SharpJs.Compiler/Ir/Verification/IrBuilder.Verification.cs) 根据 ILSpy 的基本块和跨块值绑定闭合类型、地址和调用目标。一个栈槽可在不同指令间复用。闭包捕获、引用取址和异常入口都必须考虑值何时会被覆写。
@@ -101,7 +101,7 @@ flowchart TD
 | BCL 与宿主 | [BindingScanner](../src/SharpJs.Compiler/Bindings/BindingScanner.cs) 连接生成表与实现映像，精确签名优先，开放泛型再做结构匹配。BCL 和指令操作按所属模块用 C# 自举 | `WhiteListLookup.cs` 查符号和泛型等价映射，`Jazor.CLR.Generator/Program.cs` 与 `Jazor.CLR/module/` 组织 Alias、Inline、Import、Discard | 借鉴映射生成与边界分层。不能按模块文件数判断 API 等价，新增行必须经过逐 API 差分 |
 | 内联与导入 | [InlineTemplate](../src/SharpJs.Compiler/Bindings/InlineTemplate.cs) 用 AST 验证和替换，闭包捕获保留参数。模块导入基名是 `_<16位十六进制>`，冲突才加后缀 | `SemanticWalker.cs.InlineTemplate.cs` 缓存并重写模板，`ImportDeclarationFactory.cs` 规范化、去重并排序不同种类的导入 | 采用模块级缓存。保留对实参数量、别名模式和捕获时机的独立检查 |
 | 命名 | [JsIdentifier](../src/SharpJs.Compiler/Emit/JsIdentifier.cs) 在编译器和分析器间共享，参数、内部栈槽和模块导入有不同作用域 | `UniqueNameSession.cs` 用版本、所有者、操作身份和作用域产生稳定名字，`LoweringNameOwner.cs` 保存身份 | SharpJs 可用方法身份、IL 偏移和用途标识合成位置。没有必要给每个栈槽都加长哈希 |
-| 构建产物 | [IncrementalCache](../src/SharpJs.Compiler/Artifacts/IncrementalCache.cs) 管理输入摘要、输出清单和过期清理。CLI 直接物化 JS 和声明 | `ESGenerator.cs` 生成 ModuleCatalog，`Jazor.Emit/EmitPipeline.cs`、`ModuleCollector.cs`、`ModuleWriter.cs` 验证身份与哈希，`LibraryMaterializer.cs` 处理库资源 | 采用产物校验。当前整批重发射，后续可按文件跳过未变化的写入，并给并发写入增加目录级协调 |
+| 构建产物 | [IncrementalCache](../src/SharpJs.Compiler/Artifacts/IncrementalCache.cs) 管理输入摘要、输出清单和过期清理。SDK 与测试工具共用发布逻辑 | `ESGenerator.cs` 生成 ModuleCatalog，`Jazor.Emit/EmitPipeline.cs`、`ModuleCollector.cs`、`ModuleWriter.cs` 验证身份与哈希，`LibraryMaterializer.cs` 处理库资源 | 采用产物校验。当前整批重发射，后续可按文件跳过未变化的写入，并给并发写入增加目录级协调 |
 | 诊断和调试 | [Analyzer](../src/SharpJs.Analyzer/ModuleContractAnalyzer.cs) 做 IDE 预检，编译器依赖元数据签名、IL 偏移与 SJS 诊断，JS 侧提供声明 | `Jazor.Analyzer/Analyzer.cs` 注册编译、符号和操作级检查，生成器与 `Jazor.Compiler/SourceMap/` 关联源码位置，Emit 验证 map | SharpJs 可选用 Portable PDB 序列点连接 IL 和 ESTree，缺少符号时保留 IL 定位 |
 | 宿主和应用工具 | [NodeHostClient](../src/SharpJs.NodeHost/NodeHostClient.cs) 进程内运行模块，WebIDL 生成器支持清单离线重建与 WebRef 采集 | `Jazor.NodeHost/NodeEnvironment.cs` 同样内嵌 Node，另有 NodeViteServer、pnpm、Vite、SSR 和 Vue 等集成 | 共享宿主经验。将前端工程工具放在编译核心外，避免把包安装和开发服务器引入日常编译 |
 | 验证 | [场景清单](../tests/differential/README.md) 按 ID 比较 CoreCLR、Node 和产物契约，[IL 对照](../tests/conformance/il-reader/IlReaderConformance) 使用两套独立读取器 | `Jazor.CompilerTest/AstConverterRefOutProtocolScenarioTests.cs` 组合源码语义、AST 和 Node 执行，另有 CLR、Emit 专项测试 | 吸收按语言特性组织的最小样例，保留 SharpJs 的 IL 级构造与双运行时验证。没有横向比较两个项目的测试总数 |
@@ -114,7 +114,7 @@ flowchart TD
 | 非受检浮点转整数发生回绕，正无穷转 int 得到 0，NaN 转 long 得到最小值 | 自举数值模块按目标位宽饱和，NaN 归零。64 位先处理上界再生成 BigInt，避免双精度上界舍入 | [float64.unchecked](../tests/corpus/scenario-float64/case.txt)，覆盖 8、16、32、64 位有符号与无符号目标 |
 | 公开常量使用类型默认值，负数、引号字符串、字符、布尔、NaN、无符号值均出现实测差异 | 从元数据 Constant 行读取值，构建对应字面量节点。缺行或非法值报告 SJS0004 | [B.cs](../tests/corpus/two-modules/B.cs) 和 [字段读取清单](../tests/corpus/two-modules/case.txt)，含 null 对照 |
 | 合法参数 s0 与栈槽重复声明。参数还可能遮蔽同模块方法、内建函数或运行时导入 | 按作用域预留名字，冲突后继续登记新名字。用户模块中的栈槽形名字和已知内建名字加 `$`，参数按需改名。运行时自己的导出名保留 | [A.Shadow、WriteShadowed](../tests/corpus/two-modules/A.cs) 以及对应 B 模块的导出和跨模块 setter |
-| 私有重载可能得到同名函数，字段和方法编码后也可能同名 | 私有重载按签名与实例化键生成短哈希，直接调用、委托和定义走同一规则。剩余声明冲突走 SJS0008 | `ViaOverloads`、[M1CompilerTests](../tests/SharpJs.Compiler.Tests/M1CompilerTests.cs)、[AnalyzerTests](../tests/SharpJs.Analyzer.Tests/AnalyzerTests.cs) 中 λ 和 _3BB 的碰撞 |
+| 私有重载可能得到同名函数，字段和方法编码后也可能同名 | [ModuleNamePlan](../src/SharpJs.Compiler/Modules/ModuleNamePlan.cs) 按开放声明签名和作用域分配唯一名，直接调用、字段、委托和定义查同一成员句柄。最终名直接导出，SJS0008 已退役 | [ModuleNamingTests](../tests/SharpJs.Compiler.Tests/Translation/ModuleNamingTests.cs) 核对重排、同名导入、变量作用域、重复生成和 JS 实际执行 |
 | 导出先入队导致其他调用来源丢失，两个调用方的成员边实测为空 | 先登记调用来源，再判断是否需要访问方法体 | [ReachabilityAnalyzerTests](../tests/SharpJs.Compiler.Tests/ReachabilityAnalyzerTests.cs) 断言 B、C 各有一条指向 A.Run 的边且方法体只有一个 |
 | 类型转发超过八层即查找失败，Linux 上仅大小写不同的路径被合并，打开无效镜像后可能遗留文件占用 | 转发按已访问镜像判环，成功解析才缓存，路径比较与平台规则对齐，失败构造立即释放资源 | [AssemblySetTests](../tests/SharpJs.Compiler.Tests/AssemblySetTests.cs) 的十跳链、循环、后加载、同名路径和独占重开，以及资产路径测试 |
 | 修改已有输出后，输入摘要仍能命中 | `.sharpjs.hash` 首行包含输入与输出摘要，后续行保留清理清单。旧格式首次重建，等长、同时间戳的改写也会重发射 | [增量测试](../tests/SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs) 检查重发射、无改动跳过、过期清理和布局变化 |

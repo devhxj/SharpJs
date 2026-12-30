@@ -1,4 +1,5 @@
 #!/usr/bin/env dotnet
+#:include ../../tests/Infrastructure/TestRuntime.cs
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:include ToolingContract.cs
 using System.Diagnostics;
@@ -32,7 +33,7 @@ var dll = Path.GetFullPath(args.Length > 1
     ? args[1]
     : ToolingContract.Corpus.LocateCaseAssembly("readable-structures")
         ?? throw new FileNotFoundException("readable-structures: build the corpus first; no assembly under bin/Release."));
-using var set = AssemblySet.Open(dll, ToolingContract.Corpus.SearchDirectories(dll, AssemblySet.FrameworkDirectory));
+using var set = AssemblySet.Open(dll, SharpJs.Tests.TestRuntime.SearchDirectories(dll));
 for (int i = -2; i < rounds; i++)
 {
     stages.Clear();
