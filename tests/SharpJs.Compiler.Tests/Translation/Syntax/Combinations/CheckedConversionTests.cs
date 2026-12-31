@@ -249,7 +249,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x << 24 >> 24;
           try {
             const value2 = value;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -287,7 +287,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x << 24 >> 24;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -541,7 +541,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x & 255;
           try {
             const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -578,7 +578,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x & 255;
           try {
             const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -836,7 +836,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x << 16 >> 16;
           try {
             const value2 = value;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -874,7 +874,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x << 16 >> 16;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1130,7 +1130,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x & 65535;
           try {
             const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1167,7 +1167,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x & 65535;
           try {
             const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1423,7 +1423,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const ch = x & 65535;
           try {
             const value = ch >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1460,7 +1460,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const ch = x & 65535;
           try {
             const value = ch >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1712,7 +1712,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           try {
             const value = x;
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1749,7 +1749,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           try {
             const value = ConvertChecked(x, 0, 1.8446744073709552E+19, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2001,7 +2001,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           try {
             const value = x >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asIntN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2037,7 +2037,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           x |= 0;
           try {
             const value = x >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
+            return value ^ Number(BigInt.asUintN(64, BigInt(value)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2334,7 +2334,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2631,7 +2631,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x;
           try {
             const value2 = ConvertChecked(value, 0, 9.223372036854776E+18, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2928,7 +2928,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = Math.fround(Math.fround(x) / 2);
           try {
             const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2966,7 +2966,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = Math.fround(Math.fround(x) / 2);
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3263,7 +3263,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x / 2;
           try {
             const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3301,7 +3301,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = x / 2;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asUintN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -3376,7 +3376,7 @@ public sealed class CheckedConversionTests : SyntaxTest
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
             const value2 = _64bfd71b3ca51c19(value);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            return value2 ^ Number(BigInt.asIntN(64, BigInt(value2)) >> 32n);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;

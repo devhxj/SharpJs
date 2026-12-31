@@ -1,18 +1,27 @@
-# 验证目录
+# SharpJs 测试
 
-遵循 YAGNI：按里程碑需要建立子目录与测试，不提前创建空目录。最新全量验收记录见 [HANDOFF.md](../HANDOFF.md) 与 [M16 规则清单](../docs/M16-CONTRACTS.md)。
+[运行命令](../docs/ROADMAP.md#复现与验证命令) · [验证要求](../docs/GOAL.md#10-验证体系) · [CI](../.github/workflows/ci.yml)
 
-[ProducerFixture](SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs) 以测试友元身份单独编译内部自举模块，引用 SharpJs.BCL 的内部契约并使用生成器的声明读取器。业务项目的 SharpJs 引用只有 `SharpJs.Web`。编译器与分析器的 Roslyn 测试、语言样本和源码预览共用[业务引用集合](Infrastructure/ApplicationReferences.cs)。[隔离反例](Infrastructure/LookalikeMetadata.cs)自行定义同名特性，验证这些声明对映射和诊断无效。差分运行器可以调用编译器，语料项目只调用正常的业务 API。
+## 从问题找到测试
 
-当前目录结构：
+| 要检查什么 | 测试入口 |
+| --- | --- |
+| 编辑器能否提前发现错误 | [Roslyn 分析器](SharpJs.Analyzer.Tests/) |
+| 编译器如何处理某条规则 | [编译器测试](SharpJs.Compiler.Tests/)，按下表选目录 |
+| 一段 C# 会生成什么 JavaScript | [翻译测试](SharpJs.Compiler.Tests/Translation/)中的表达式、方法、分派、模块和[语法用例](SharpJs.Compiler.Tests/Translation/Syntax/) |
+| 同一程序在 CoreCLR 和 Node.js 上的结果是否一致 | [完整项目](corpus/) → [差分运行器](differential/README.md) → [按场景运行](SharpJs.Compiler.Tests/Differential/ScenarioTests.cs) |
+| 能否处理独立样本和真实项目 | [IL 读取](conformance/il-reader/README.md) · [语言样本](conformance/language/README.md) · [大型应用](conformance/large-app/README.md) · [第三方库](conformance/real-library/README.md) |
 
-- [`SharpJs.Analyzer.Tests/`](SharpJs.Analyzer.Tests/)：Roslyn 测试，含[框架白名单与业务隔离](SharpJs.Analyzer.Tests/AnalyzerTests.WhiteList.cs)，覆盖开放泛型、相邻重载、第三方程序集身份与内联表达式；
-- [`SharpJs.Compiler.Tests/`](SharpJs.Compiler.Tests/)：编译器测试，涵盖回归、源码参照 `Translation/`、逐场景差分、ILAst 节点矩阵、CI 硬规则、[绑定骨架生成与回编译](SharpJs.Compiler.Tests/BindingManifestTests.cs)、[CLI、MSBuild 增量及分析器加载](SharpJs.Compiler.Tests/M5BindingAndMsBuildTests.cs)；
-- [`corpus/`](corpus/)：27 套完整源码差分语料（15 套主题/阶段语料 + 11 套 `scenario-*` 专项语料 + `bcl-interfaces` 接口专项语料，含 8 份 `golden/` 完整模块快照）；
-- [`differential/`](differential/README.md)：二方差分运行器 `Differential`（CoreCLR vs 进程内 `LibNode 26.3.28` / Node.js `26.15.0`，分别验证普通输出和带 Source Map 的输出，同步断言模块图同构、`.d.ts` 一致性与逐字节确定性）；
-- [`conformance/il-reader/`](conformance/il-reader/README.md)：`IlReaderConformance`（独立 `ildasm` 对照、原始字节回写和 ILSpy 结构检查，CI 覆盖 36 个程序集）与 `corpus/`（三个 C# 语料项目）；
-- [`conformance/language/`](conformance/language/README.md)：独立 C# 语言样本和输入清单（涵盖 M12 基线、M13 审查/组合、M15 边界与 M16 契约样本）；
-- [`conformance/large-app/`](conformance/large-app/README.md)：源自 ILSpy 算法子系统的 `LargeApp` 与独立比较器 `Compare`；
-- [`conformance/real-library/`](conformance/real-library/README.md)：直接编译未修改第三方 NuGet 程序集（`ICSharpCode.Decompiler` 与 `Fastenshtein`）的 `RealLibrary` 与比较器 `RealLibraryCompare`。
+## 编译器测试
 
-`bin/`、`obj/` 与差分输出 `out/` 已在 `.gitignore` 中忽略。
+| 关注点 | 目录 |
+| --- | --- |
+| 解析程序集和签名，追踪依赖与调用目标 | [Metadata](SharpJs.Compiler.Tests/Metadata/) · [Analysis](SharpJs.Compiler.Tests/Analysis/) |
+| 还原方法结构，检查节点和变换 | [ILAst](SharpJs.Compiler.Tests/ILAst/) · [控制流](SharpJs.Compiler.Tests/ILAst/ControlFlow/) · [结构恢复](SharpJs.Compiler.Tests/ILAst/Recovery/) · [改写](SharpJs.Compiler.Tests/ILAst/Transforms/) |
+| 基础类库绑定、白名单优化和宿主映射 | [Bindings](SharpJs.Compiler.Tests/Bindings/) · [Interop](SharpJs.Compiler.Tests/Interop/) |
+| 类型、引用身份和内存访问 | [Semantics](SharpJs.Compiler.Tests/Semantics/) |
+| 模块依赖、导出、产物和源码映射 | [Modules](SharpJs.Compiler.Tests/Modules/) · [Emit](SharpJs.Compiler.Tests/Emit/) |
+| 项目构建、增量发布和 SDK | [Integration](SharpJs.Compiler.Tests/Integration/) |
+| 对照运行结果与语言样本 | [Differential](SharpJs.Compiler.Tests/Differential/) |
+
+跨项目复用的[测试工具](Infrastructure/)统一提供运行环境和业务引用。仅编译器测试使用的[辅助代码](SharpJs.Compiler.Tests/Infrastructure/)负责准备输入、运行工具和比对输出。业务样本只引用 `SharpJs.Web`，内部绑定由 [ProducerFixture](SharpJs.Compiler.Tests/Infrastructure/ProducerFixture.cs) 单独编译。

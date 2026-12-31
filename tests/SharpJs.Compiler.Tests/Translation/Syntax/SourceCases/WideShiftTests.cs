@@ -26,7 +26,7 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt(-5) << BigInt(x & 63)));
+          const value = Number(BigInt.asIntN(64, -5n << BigInt(x & 63)));
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
         }
 
@@ -46,7 +46,7 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt.asIntN(64, BigInt(-5)) >> BigInt(x & 63)));
+          const value = Number(BigInt.asIntN(64, -5n) >> BigInt(x & 63));
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
         }
 
@@ -66,7 +66,7 @@ public sealed class WideShiftTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          const value = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(-5)) >> BigInt(x & 63)));
+          const value = Number(BigInt.asIntN(64, BigInt.asUintN(64, -5n) >> BigInt(x & 63)));
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
         }
 
@@ -87,7 +87,7 @@ public sealed class WideShiftTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = -5;
-          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt((64 - x | 0) & 63)));
+          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt(64 - x & 63)));
           return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
         }
 
@@ -168,7 +168,7 @@ public sealed class WideShiftTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = -9.223372036854776E+18;
-          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt((64 - x | 0) & 63)));
+          const value2 = Number(BigInt.asIntN(64, BigInt(value) << BigInt(x & 63) | BigInt.asUintN(64, BigInt(value)) >> BigInt(64 - x & 63)));
           return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
         }
 

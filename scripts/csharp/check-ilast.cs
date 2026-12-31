@@ -14,7 +14,7 @@ var valid = typeof(ILInstruction).Assembly.GetTypes()
     .Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
 if (!valid.Remove(nameof(InvalidExpression)) || !valid.Remove(nameof(InvalidBranch)) ||
     valid.Count != ToolingContract.Gates.ILSpyInstructionCount)
-    throw new InvalidDataException("Review the ILSpy surface and docs/M9-NODES.md.");
+    throw new InvalidDataException("Review the ILSpy surface and the baselines in tests/SharpJs.Compiler.Tests/ILAst/*.tsv.");
 var examples = new SortedDictionary<string, string>(StringComparer.Ordinal);
 int count = 0;
 var tests = args is [.., "--tests", _] ? args[^1] : null;

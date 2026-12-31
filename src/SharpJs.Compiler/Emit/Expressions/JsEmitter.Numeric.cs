@@ -221,12 +221,86 @@ public static partial class JsEmitter
                     Op: IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn }
         };
 
-        /// <summary>JS 位运算对 number 只保留 32 位。连续位运算内部以 BigInt 计算，最后一次性转回目标宽度的 number。</summary>
+        /// <summary>按消费方实际读取的位数发射位运算。按位逻辑的每个输出位只依赖输入的同一位。</summary>
+        /// <remarks>收窄或非负 i4 掩码允许直接使用 JS 位运算。右移可以引入高位，左移量也可能
+        /// 超出 JS 的五位计数范围。无法证明可用 32 位时，整段宽位运算只在出口转回 number。</remarks>
+        private Expression WideBitResult(ILInstruction value, int width, bool bitwiseConsumer = false)
+        {
+            var operation = ((Instruction)value).Operation;
+            if (width == 32 && operation is BoundUnary)
+                return Unary(Operator.BitwiseNot, LowWord(value.Children[0]));
+            if (operation is BoundBinary binary)
+            {
+                var left = value.Children[0];
+                var right = value.Children[1];
+                if (binary.Op is IrBinaryOp.And or IrBinaryOp.Or or IrBinaryOp.Xor &&
+                    (width == 32 || binary.Op == IrBinaryOp.And && (IsMask(left) || IsMask(right))))
+                    return Binary(BitOperator(binary.Op), LowWord(left), LowWord(right));
+
+                if (binary.Op is IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn)
+                {
+                    int? count = WideConstant(ShiftCount(binary, right)) is { } n ? (int)(n & 63) : null;
+                    if (width == 32 && binary.Op == IrBinaryOp.Shl && count is < 32)
+                        return Binary(Operator.LeftShift, LowWord(left), Integer(count.Value));
+                    if (binary.Op == IrBinaryOp.Shr && count is > 0 && left is Instruction
+                        { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I8 or IrConvKind.I or
+                            IrConvKind.U8 or IrConvKind.U } extension, Children: [var source] })
+                    {
+                        // 符号扩展后再右移至多留下符号位。零扩展时移满 32 位仍要执行原操作数。
+                        var operand = LowInt32Bits(source);
+                        if (extension.Kind is IrConvKind.I or IrConvKind.I8)
+                            return Binary(Operator.RightShift, operand, Integer(Math.Min(count.Value, 31)));
+                        return count >= 32 ? Binary(Operator.BitwiseAnd, operand, Integer(0))
+                            : Binary(Operator.UnsignedRightShift, operand, Integer(count.Value));
+                    }
+                    // 逻辑右移恰好留下 32 位时，直接返回需要恢复符号位，外层按位运算则会自行截断。
+                    // 动态计数可能为零，按移位后仍有 64 位处理。
+                    var remaining = 64 - count.GetValueOrDefault();
+                    if (binary.Op == IrBinaryOp.Shr && remaining <= width ||
+                        binary.Op == IrBinaryOp.ShrUn && (remaining < width || bitwiseConsumer && remaining == width))
+                        return NumberCall(TranslateWideBits(value));
+                }
+            }
+            return NumberCall(BigIntMethod("asIntN", Integer(width), TranslateWideBits(value)));
+
+            static bool IsMask(ILInstruction operand) => WideConstant(operand) is >= 0 and <= int.MaxValue;
+        }
+
+        // 仅供接下来必定读取低 32 位的 JS 运算使用。保留直接 CIL 常量的低位，
+        // 经过算术、调用或存储的 number 则按其已发生的舍入读取。
+        private Expression LowWord(ILInstruction value)
+        {
+            if (WideConstant(value) is { } n) return Integer(unchecked((int)n));
+            if (IsWideBitOperation(value)) return WideBitResult(value, 32, bitwiseConsumer: true);
+            return value is Instruction { Operation: BoundConv { SourceType: StackType.Int32,
+                Kind: IrConvKind.I8 or IrConvKind.U8 or IrConvKind.I or IrConvKind.U }, Children: [var source] }
+                ? LowInt32Bits(source) : Lower(value);
+        }
+
+        private static long? WideConstant(ILInstruction value) => value switch
+        {
+            Instruction { Operation: BoundLoadConst { Value: long n } } => n,
+            Instruction { Operation: BoundLoadConst { Value: int n } } => n,
+            Instruction { Operation: BoundConv { Kind: IrConvKind.I8 or IrConvKind.I or IrConvKind.U8 or IrConvKind.U } c,
+                Children: [Instruction { Operation: BoundLoadConst { Value: int n } }] } =>
+                c.Kind is IrConvKind.U8 or IrConvKind.U ? (uint)n : n,
+            _ => null
+        };
+
+        private static Operator BitOperator(IrBinaryOp op) => op switch
+        {
+            IrBinaryOp.And => Operator.BitwiseAnd,
+            IrBinaryOp.Or => Operator.BitwiseOr,
+            IrBinaryOp.Xor => Operator.BitwiseXor,
+            _ => throw new InvalidOperationException($"Unexpected bitwise operation {op}.")
+        };
+
+        /// <summary>需要高位时，连续位运算内部使用 BigInt。</summary>
         /// <remarks>右移会观察高位，必须在移位前解释 64 位符号。其余操作只影响输出宽度内的位。
         /// 不跨过局部存储、调用和算术操作，避免改变求值次序和已发生的舍入。</remarks>
         private Expression TranslateWideBits(ILInstruction value)
         {
-            if (value is Instruction { Operation: BoundLoadConst { Value: long bits } })
+            if (WideConstant(value) is { } bits)
                 return BigIntegerValue(bits);
             if (!IsWideBitOperation(value)) return Invoke(Global("BigInt"), Lower(value));
             var left = TranslateWideBits(value.Children[0]);
@@ -238,18 +312,12 @@ public static partial class JsEmitter
                 if (binary.Op != IrBinaryOp.Shl)
                     left = BigIntMethod(binary.Op == IrBinaryOp.ShrUn ? "asUintN" : "asIntN", Integer(64), left);
                 right = ShiftCount(binary, right);
-                var amount = right is Instruction { Operation: BoundLoadConst { Value: int n } }
+                var amount = WideConstant(right) is { } n
                     ? BigIntegerValue(n & 63)
-                    : Invoke(Global("BigInt"), Binary(Operator.BitwiseAnd, Lower(right), Integer(63)));
+                    : Invoke(Global("BigInt"), Binary(Operator.BitwiseAnd, LowInt32Bits(right), Integer(63)));
                 return Binary(binary.Op == IrBinaryOp.Shl ? Operator.LeftShift : Operator.RightShift, left, amount);
             }
-            return Binary(binary.Op switch
-            {
-                IrBinaryOp.And => Operator.BitwiseAnd,
-                IrBinaryOp.Or => Operator.BitwiseOr,
-                IrBinaryOp.Xor => Operator.BitwiseXor,
-                _ => throw new InvalidOperationException($"Unexpected bitwise operation {binary.Op}.")
-            }, left, TranslateWideBits(right));
+            return Binary(BitOperator(binary.Op), left, TranslateWideBits(right));
         }
     }
 

@@ -19,7 +19,7 @@
 // Adapted from ILSpy's ExpressionBuilder.TranslateCondition, ConvertVariable,
 // VisitIfInstruction and TranslatedExpression conversion contracts for ESTree.
 // Upstream revision and the JavaScript-specific differences are documented in
-// docs/ILAST-INTEGRATION.md. CIL copy and address operations remain explicit.
+// docs/GOAL.md §12. CIL copy and address operations remain explicit.
 using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
@@ -188,11 +188,11 @@ public static partial class JsEmitter
                 IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I1 or IrConvKind.U1 } narrow, Children: [var bits] } &&
                 IsWideBitOperation(bits))
             {
-                var low = NumberCall(BigIntMethod("asIntN", Integer(32), TranslateWideBits(bits)));
+                var low = WideBitResult(bits, 32);
                 return new(narrow.Kind is IrConvKind.I4 or IrConvKind.U4 ? low : RenderConv(imports, narrow, low), instruction);
             }
             if (IsWideBitOperation(instruction))
-                return new(NumberCall(BigIntMethod("asIntN", Integer(64), TranslateWideBits(instruction))), instruction);
+                return new(WideBitResult(instruction, 64), instruction);
             if (NullableFacts.Unboxed(instruction) is { } original)
                 return new(Lower(original), instruction);
             if (instruction.Operation is BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.And } &&

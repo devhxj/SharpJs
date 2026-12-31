@@ -1,6 +1,6 @@
 # C# 语言覆盖语料
 
-[清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
+[清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。
 
 当前共 382 个独立样本。宽整数使用 JS `number`，其中 6 个文件的 12 个具体输入在[数值预期](number-results.json)中分别记录 CoreCLR 结果、JS 结果和原因。两端各自逐值核对，其他输入仍须相等。
 
@@ -24,7 +24,7 @@
 
 以 [cases.txt](cases.txt) 为完整输入清单。每个文件独立编译为一个程序集，驱动检查文件缺失、额外输入和重名。新增用例时按路径序号排序并同步更新清单。
 
-[audit](audit/) 保留 M13 的 96 个审查输入，并按领域增加后续回归。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单。两种模式共用 [输入配置](inputs.json) 和 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
+[audit](audit/) 保留 M13 的 96 个审查输入，并按领域增加后续回归。`m13-*` 各目录保存额外的组合和边界用例。[M13LanguageTests](../../SharpJs.Compiler.Tests/Differential/M13LanguageTests.cs) 使用便携 PDB 和 Source Map 运行清单。两种模式共用 [输入配置](inputs.json) 和 [JS 比较入口](compare.mjs)，对照同一顺序下的返回值、任务结果和枚举序列。
 
 ## M16 契约样本
 
@@ -49,7 +49,7 @@
 每个 `.cs` 文件都是可单独编译的完整样本，保留 `[Chunk("probe.js")]`、`Entry`、`Run(int x)` 以及样本内的全部辅助类型，不按片段拆分。
 目录名表示语义领域；`scripts/csharp/check-language.cs` 按领域汇总编译通过率、运行或链接失败、静默错译和诊断分类。
 
-执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language` 运行完整清单。脚本逐个编译程序集，按输入配置对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。早期验收范围见 [M12](../../../docs/M12-ILAST.md)。
+执行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --out artifacts/language` 运行完整清单。脚本逐个编译程序集，按输入配置对照 CoreCLR 与 LibNode 返回值，展开序列并等待任务完成。每个输入独立编译两次并比较全部文件。`results.json` 逐项记录失败阶段和差异。
 
 | 领域 | 样本数 | 原审计分组 |
 | --- | ---: | --- |

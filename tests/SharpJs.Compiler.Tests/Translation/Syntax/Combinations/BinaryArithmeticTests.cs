@@ -1599,7 +1599,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1)));
+          return x & (x & 2) + 1;
         }
 
         """u8,
@@ -1618,7 +1618,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1)));
+          return x | (x & 2) + 1;
         }
 
         """u8,
@@ -1637,7 +1637,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1)));
+          return x ^ (x & 2) + 1;
         }
 
         """u8,
@@ -1812,7 +1812,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1)));
+          return x & (x & 2) + 1;
         }
 
         """u8,
@@ -1831,7 +1831,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1)));
+          return x | (x & 2) + 1;
         }
 
         """u8,
@@ -1850,7 +1850,7 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1)));
+          return x ^ (x & 2) + 1;
         }
 
         """u8,

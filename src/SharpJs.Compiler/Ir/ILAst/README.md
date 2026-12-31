@@ -20,4 +20,4 @@
 3. **保持求值与存储语义。** [重排判断](Analysis/SemanticHelper.cs) 考虑异常、写入和取址别名。短路右侧只能在原分支执行。改变定义、读点或取址后，在依赖计数的下一阶段前重算。[副本合并](Transforms/CopyFacts.cs) 只能使用本次重算的字段接收者证据。
 4. **保留异常和恢复顺序。** [异常计划](Analysis/ExceptionRegions.cs) 区分过滤器搜索和清理展开。`ProtocolSite` 使用验证图块编号和 IL 偏移。多个 await 可以复用同一字段，必须同时匹配挂起分支和唯一返回当前 GetResult 的恢复块。
 
-改编自 ILSpy 的文件保留上游版权头和 [MIT 许可](LICENSE)。版本及接入记录见 [ILAST-INTEGRATION](../../../../docs/ILAST-INTEGRATION.md)。
+改编自 ILSpy 的文件保留上游版权头和 [MIT 许可](LICENSE)。上游版本见[第三方许可](../../../../docs/GOAL.md#第三方许可)。

@@ -33,7 +33,6 @@
     <Compile Include="../../src/SharpJs.BCL.Generator/BindingDeclarationReader*.cs" Link="Infrastructure/%(Filename)%(Extension)" />
     <Compile Include="../../scripts/SharpJs.Manifest/Bindings/*.cs" LinkBase="Infrastructure/Manifest" />
     <ProjectReference Include="../../scripts/SharpJs.Manifest/SharpJs.Manifest.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="../SharpJs.Cli/SharpJs.Cli.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/SharpJs.Sdk/SharpJs.Sdk.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/SharpJs.Compiler/SharpJs.Compiler.csproj" />
     <ProjectReference Include="../../src/SharpJs.NodeHost/SharpJs.NodeHost.csproj" />

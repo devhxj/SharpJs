@@ -13,7 +13,6 @@
     <Project Path="scripts/SharpJs.Manifest/SharpJs.Manifest.csproj" />
   </Folder>
   <Folder Name="/Verification/">
-    <Project Path="tests/SharpJs.Cli/SharpJs.Cli.csproj" />
     <Project Path="tests/SharpJs.Analyzer.Tests/SharpJs.Analyzer.Tests.csproj" />
     <Project Path="tests/SharpJs.Compiler.Tests/SharpJs.Compiler.Tests.csproj" />
     <Project Path="tests/conformance/il-reader/IlReaderConformance/IlReaderConformance.csproj" />

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="468" viewBox="0 0 840 468" role="img" aria-labelledby="title desc">
+  <title id="title">从 Greetings.cs 到 JavaScript 调用</title>
+  <desc id="desc">项目用 SharpJs.Sdk 构建，C# 代码引用 SharpJs.Web。构建后，从 sharpjs 目录导入 features/greetings.js。部署时保留模块和依赖的相对路径。</desc>
+  <style>
+    text {font:16px system-ui,sans-serif;fill:#263650}
+    .heading {font-weight:650;font-size:18px;fill:#56449d}
+    .code {font:15px monospace}
+    .name {font-weight:650;fill:#096960}
+    .note {font-size:15px;fill:#415368}
+  </style>
+  <rect width="840" height="468" fill="#f7f8fc"/>
+  <path d="M40 35V412" stroke="#b8b1da" stroke-width="2"/>
+  <g fill="#6352ad">
+    <circle cx="40" cy="35" r="7"/><circle cx="40" cy="144" r="7"/>
+    <circle cx="40" cy="301" r="7"/><circle cx="40" cy="412" r="7"/>
+  </g>
+  <text class="heading" x="65" y="41">配置项目</text>
+  <text class="name" x="190" y="41">SharpJs.Sdk</text>
+  <text x="190" y="69">把编译任务接入 MSBuild</text>
+  <text class="name" x="484" y="41">SharpJs.Web</text>
+  <text x="484" y="69">在 Greetings.cs 中指定入口</text>
+  <text class="code" x="484" y="95">[Chunk("features/greetings.js")]</text>
+  <text class="heading" x="65" y="150">构建</text>
+  <text class="code" x="190" y="150">dotnet build -c Release</text>
+  <rect x="190" y="166" width="620" height="100" rx="6" fill="#e9edf6"/>
+  <text class="code" x="208" y="191">bin/Release/net11.0/sharpjs/</text>
+  <path d="M219 200V246H241 M219 218H241" fill="none" stroke="#7b87a0" stroke-width="1.5"/>
+  <text class="code" x="250" y="223">features/greetings.js</text>
+  <text class="code" x="250" y="251">features/greetings.d.ts</text>
+  <text class="note" x="532" y="223">浏览器或 Node.js 加载模块</text>
+  <text class="note" x="532" y="251">编辑器读取函数签名</text>
+  <text class="heading" x="65" y="307">调用</text>
+  <text x="190" y="307">以 sharpjs 目录下的脚本为例</text>
+  <text class="code" x="190" y="335">import { Create } from "./features/greetings.js";</text>
+  <text class="code" x="190" y="363">Create("Ada")</text>
+  <text class="name" x="350" y="363">→　Hello, Ada</text>
+  <text class="heading" x="65" y="418">部署</text>
+  <text x="190" y="418">一起发布入口模块和它依赖的脚本，保留相对路径。</text>
+  <text class="note" x="190" y="445">启用源码映射后，发布前检查 .js.map 中的本地路径。</text>
+</svg>

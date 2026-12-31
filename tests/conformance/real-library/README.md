@@ -48,6 +48,6 @@ dotnet run --project tests/conformance/real-library/RealLibraryCompare -c Releas
 
 ## 已知限制
 
-- 两个工程均已注册到 `SharpJs.slnx`。2026-12-25 本地对照通过，详见 [M13 验收记录](../../../docs/M13-ILAST.md)；最新 M16 多引擎复验见 [M16 规则清单](../../../docs/M16-CONTRACTS.md) 与 [HANDOFF.md](../../../HANDOFF.md)。
+- 两个项目均已加入 [SharpJs.slnx](../../../SharpJs.slnx)。
 - `LongSet` 依赖 `ImmutableArray` 和 LINQ 迭代器，仍在此验证范围外。
 - 当前入口可达 46 个第三方方法和 7 个类型。完整反编译器与桌面 UI 未作为 JS 应用运行。

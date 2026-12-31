@@ -116,7 +116,7 @@ public sealed class ConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x >>> 0)) >> 24n));
+          return x >>> 24;
         }
 
         """u8,
@@ -130,7 +130,7 @@ public sealed class ConversionTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x)) >> 33n));
+          return x >> 31;
         }
 
         """u8,

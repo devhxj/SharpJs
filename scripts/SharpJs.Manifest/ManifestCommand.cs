@@ -3,8 +3,6 @@ using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Diagnostics;
 using SharpJs.Compiler.Metadata;
 
-using SharpJs.Cli;
-
 namespace SharpJs.Manifest;
 
 /// <summary>为指定的 CLR 类型生成绑定清单和脚手架，错误诊断阻止写入。</summary>
@@ -45,7 +43,8 @@ internal static class ManifestCommand
         var bindings = BindingScanner.LoadBuiltIns(set, diagnostics);
         var files = BindingManifestGenerator.Generate(set, typeNames, formatter, bindings, diagnostics,
             includeInherited: options.Flag(Option.IncludeInherited));
-        CommandOutput.WriteDiagnostics(Console.Error, diagnostics);
+        foreach (var diagnostic in diagnostics)
+            Console.Error.WriteLine("  " + diagnostic);
         if (diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error))
             return 1;
 
@@ -53,7 +52,7 @@ internal static class ManifestCommand
         {
             var fullPath = Path.Combine(outDir, file.RelativePath.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-            File.WriteAllText(fullPath, file.Content, CommandOutput.Utf8);
+            File.WriteAllText(fullPath, file.Content);
         }
         Console.Out.WriteLine($"generated {files.Length.ToString(CultureInfo.InvariantCulture)} manifest/scaffold file(s) to {Path.GetFullPath(outDir)}");
         return 0;

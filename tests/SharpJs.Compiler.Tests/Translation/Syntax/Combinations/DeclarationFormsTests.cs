@@ -839,7 +839,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(1 & 63)));
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> 1n));
         }
 
         """u8,

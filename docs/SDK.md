@@ -1,5 +1,7 @@
 # SharpJs SDK
 
+[查看 Greetings 接入流程图](https://github.com/devhxj/SharpJs/blob/main/docs/assets/application.svg)
+
 使用 .NET 11 构建。项目的包源需要同时提供 `SharpJs.Sdk` 和 `SharpJs.Web`。前者提供 MSBuild 编译任务和 Roslyn 分析器，后者是业务代码引用的契约与宿主声明。
 
 ```xml
@@ -40,7 +42,43 @@ console.log(Create("Ada")); // Hello, Ada
 
 同一命名空间、同一源文档中的多个无参入口共享文件。不同类的同名方法各自保留自己的重载组。显式指定相同输出路径，或不同文档映射到同一输出路径，会触发 `SJS0003`。
 
-普通宽整数使用 `number`，超过安全整数范围时可能丢失低位。例如 `2 ** 53 + 1` 与 `2 ** 53` 相等。需要精确计数时，在 C# 中使用 `System.Numerics.BigInteger`，在 JavaScript 中传入 `bigint`。已验证的构造与运算见[大整数样本](../tests/conformance/language/arithmetic/ExactInteger.cs)。
+普通宽整数使用 `number`，超过安全整数范围时可能丢失低位。例如 `2 ** 53 + 1` 与 `2 ** 53` 相等。需要精确计数时，在 C# 中使用 `System.Numerics.BigInteger`，在 JavaScript 中传入 `bigint`。
+
+## 值对象
+
+把坐标传给 JavaScript 时，可以直接指定属性名。
+
+```csharp
+using SharpJs.Web;
+
+[Shape]
+public class Position(int x, int y)
+{
+    [Wire("x")] public int X { get; } = x;
+    [Wire("y")] public int Y { get; } = y;
+}
+
+public class Options : IShapeObject
+{
+    [Wire("enabled")] public bool Enabled { get; set; }
+}
+```
+
+`Position` 对应 `{ x, y }`，新建的 `Options` 默认带有 `enabled: false`。两种声明共用同一套布局规则，类型声明也使用相同的键。
+
+- 构造参数按原顺序各计算一次。`[Spread]` 展开自有且可枚举的属性，后写入的值覆盖同名键。
+- 仅使用 `[Wire]` 或 `[Spread]` 不会把普通类变成值对象。普通 `record` 保留托管语义。
+- 展开后无法还原原属性对象。读取该属性或依赖额外的构造逻辑时，编译器会报告 `SJS0014`。
+
+## 枚举
+
+枚举默认传数值。标记 `[String]` 后传文本，默认使用成员名。`[Wire("")]` 明确指定空字符串。作为值对象的默认值时，文本枚举需要能表示零值。
+
+## 源码调试
+
+在项目目录运行 `dotnet build -c Release -p:SharpJsSourceMap=true`。打开浏览器开发者工具，加载生成的模块，在源文件列表中找到 `Greetings.cs`。在 `Create` 里设好断点，再调用一次这个函数。
+
+如果看不到源码，先检查脚本旁是否有 `.map` 文件，再确认浏览器能访问映射指向的 C# 文件。映射只记录位置，不含源码。发布前检查其中的本地路径。
 
 ## 构建约定
 

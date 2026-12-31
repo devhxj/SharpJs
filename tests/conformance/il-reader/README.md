@@ -1,6 +1,6 @@
 # CIL 读取与验证
 
-[GOAL §10.2](../../../GOAL.md#102-cil-读取与验证) 要求逐方法核对原始指令和异常区域。[IlReaderConformance](IlReaderConformance/ConformanceRun.cs) 对每个有方法体的定义执行以下检查。
+[GOAL §10.2](../../../docs/GOAL.md#102-cil-读取与验证) 要求逐方法核对原始指令和异常区域。[IlReaderConformance](IlReaderConformance/ConformanceRun.cs) 对每个有方法体的定义执行以下检查。
 
 - [Microsoft ildasm](IlReaderConformance/MethodComparer.cs) 独立核对方法头、操作码、偏移、操作数和异常表。无法核对的操作数计入 `unverified`。
 - [字节回写](IlReaderConformance/IlSpyOracle.cs) 用 `InstructionEncoder` 和 `BlobBuilder` 将站点重新编码，逐字节与 PE 中的方法指令流比较。浮点常量保留原始位，分支和 `switch` 的绝对目标还原为相对偏移。
@@ -20,7 +20,7 @@
 
 ## 构建与运行
 
-在仓库根目录运行以下单程序集示例。项目按 RID 还原 `Microsoft.NETCore.ILDAsm`，也可传 `--ildasm=<path>` 或设置 `ILDASM`。与 CI 一致的完整输入和命令见[路线图](../../../ROADMAP.md#复现与验证命令)，实际结果见[交接记录](../../../HANDOFF.md)。
+在仓库根目录运行以下单程序集示例。项目按 RID 还原 `Microsoft.NETCore.ILDAsm`，也可传 `--ildasm=<path>` 或设置 `ILDASM`。完整输入和命令见 [CI 工作流](../../../.github/workflows/ci.yml)。
 
 ```sh
 dotnet build SharpJs.slnx -c Release
@@ -29,4 +29,4 @@ dotnet run --project tests/conformance/il-reader/IlReaderConformance -c Release 
   tests/conformance/il-reader/corpus/SyntaxCases/bin/Release/net11.0/SyntaxCases.dll
 ```
 
-验收要求 `problems=0 unverified=0 ilspyProblems=0`。语料自检只验证 CoreCLR 上的行为。带 `[Chunk]` 的执行差分另见 [tests/corpus](../../corpus/)。畸形方法体与原始诊断位置由 [M1CompilerTests](../../SharpJs.Compiler.Tests/M1CompilerTests.cs) 覆盖。
+验收要求 `problems=0 unverified=0 ilspyProblems=0`。语料自检只验证 CoreCLR 上的行为。带 `[Chunk]` 的执行差分另见 [tests/corpus](../../corpus/)。畸形方法体与原始诊断位置由 [M1CompilerTests](../../SharpJs.Compiler.Tests/Integration/M1CompilerTests.cs) 覆盖。

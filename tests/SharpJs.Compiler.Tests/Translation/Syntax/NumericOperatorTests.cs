@@ -208,7 +208,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(1) << BigInt(x & 63)) >> 32n));
+          return Number(BigInt.asIntN(64, 1n << BigInt(x & 63)) >> 32n);
         }
 
         """u8,
@@ -222,7 +222,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x * 1000000001)) >> 32n));
+          return Number(BigInt.asIntN(64, BigInt(x * 1000000001)) >> 32n);
         }
 
         """u8,
@@ -236,7 +236,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> 61n));
+          return Number(BigInt.asUintN(64, BigInt(x)) >> 61n);
         }
 
         """u8,

@@ -3,13 +3,13 @@
 [![今日诗词](https://v2.jinrishici.com/one.svg?font-size=20&spacing=2&color=Chocolate)](https://www.jinrishici.com/)
 
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
-[![JavaScript ES2022](https://img.shields.io/badge/ES2022-323330?logo=javascript&logoColor=F7DF1E)](GOAL.md#55-es2022-特性与运行基线)
+[![JavaScript ES2022](https://img.shields.io/badge/ES2022-323330?logo=javascript&logoColor=F7DF1E)](docs/GOAL.md#55-es2022-特性与运行基线)
 [![持续集成](https://img.shields.io/github/actions/workflow/status/devhxj/SharpJs/ci.yml?branch=main&label=CI)](https://github.com/devhxj/SharpJs/actions/workflows/ci.yml)
 [![MITNC-1.1 许可证](https://img.shields.io/badge/license-MITNC--1.1-red)](LICENSE)
 
 **SharpJs 将 .NET 程序集编译为 ES2022 模块，并生成 TypeScript 声明。** 用 `dotnet build` 构建项目后，就能在浏览器或 Node.js 中直接导入 C# 方法，无需在运行环境中安装 .NET。
 
-**简体中文** · [English](README.en.md)　|　**[快速开始](#快速开始)** · [示例](tests/corpus/) · [SDK 指南](docs/SDK.md) · [文档](docs/README.md)
+**简体中文** · [English](README.en.md)　|　**[快速开始](#快速开始)** · [示例](tests/corpus/) · [SDK 指南](docs/SDK.md) · [设计](docs/GOAL.md) · [版本日志](CHANGELOG.md)
 
 ## 在 JavaScript 中调用 C#
 
@@ -57,10 +57,12 @@ C# 字符串插值将 `null` 视为空字符串。生成的 `name ?? ""` 保留�
 - 📦 **模块导出** — 用 `[Chunk]` 指定路径或按源文件组织模块。[跨模块调用](tests/corpus/two-modules/A.cs)自动生成 `import`。
 - 🧩 **JavaScript 互操作** — 用 `[Wire]` 指定[导入或导出名](#在-c-中调用-javascript)，用 `[Snippet]` 为 `extern` 成员提供 JS 表达式。
 - 📝 **TypeScript 声明** — 为 `.js` 生成 `.d.ts`，为 `.mjs` 生成 `.d.mts`，方便编辑器提示参数和返回类型。
-- 🔍 **源码调试** — 生成 Source Map 后，可以在浏览器开发者工具中[为 C# 源码设置断点](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流)。
+- 🔍 **源码调试** — 生成 Source Map 后，可以在浏览器开发者工具中[为 C# 源码设置断点](docs/SDK.md#源码调试)。
 - ⚙️ **构建集成** — [SharpJs.Sdk](docs/SDK.md#构建约定) 提供 Roslyn 分析器和 MSBuild 任务，支持增量构建、发布和清理。
 
 ## 快速开始
+
+![从配置 SharpJs.Sdk 和 SharpJs.Web 到构建、调用和部署 Greetings 模块](docs/assets/application.svg)
 
 使用 [`global.json`](global.json) 指定的 .NET 11 SDK 构建项目，使用 Node.js 运行示例。在仓库根目录执行以下命令，先生成两个本地 NuGet 包，再构建并运行 [Greetings](samples/Greetings/)。
 
@@ -126,26 +128,26 @@ export function Name(path) {
 }
 ```
 
-默认导入使用 `[Wire("default")]`。包名由宿主解析。像 `./vendor/math.js` 这样的相对路径以输出根目录为基准，请将对应的[外部文件](tests/SharpJs.Compiler.Tests/ExternalModuleTests.cs)随应用一起部署。
+默认导入使用 `[Wire("default")]`。包名由宿主解析。像 `./vendor/math.js` 这样的相对路径以输出根目录为基准，请将对应的[外部文件](tests/SharpJs.Compiler.Tests/Modules/ExternalModuleTests.cs)随应用一起部署。
 
 ## 支持范围与限制
 
-**当前版本在 C# 基础类型和对应 JavaScript 类型共同可表示的范围内，尽量保持语义和执行行为一致。** 这也包括计算中的中间值。SharpJs 优先生成简洁、可读的原生 JS，超出这个范围时不额外生成辅助方法来模拟 C# 的精度或取值范围。详见[类型映射与示例](GOAL.md#43-编组表边界默认值o3-已关闭)。
+**当前版本在 C# 基础类型和对应 JavaScript 类型共同可表示的范围内，尽量保持语义和执行行为一致。** 这也包括计算中的中间值。SharpJs 优先生成简洁、可读的原生 JS，超出这个范围时不额外生成辅助方法来模拟 C# 的精度或取值范围。详见[类型映射与示例](docs/GOAL.md#43-编组表边界默认值o3-已关闭)。
 
-SharpJs 从入口方法出发，编译可达的应用代码、引用库和 .NET 基础类库方法。部分 .NET API 尚未支持，具体范围见[框架支持说明](docs/CIL-FIRST.md#框架-il-的当前边界)和[测试报告](HANDOFF.md)。
+SharpJs 从入口方法出发，编译可达的应用代码、引用库和 .NET 基础类库方法。部分 .NET API 尚未支持，具体范围见[框架支持说明](docs/GOAL.md#54-可达性截断与虚派发m1m2)和[已知限制](docs/HANDOFF.md)。
 
 | 主题 | 使用约定 |
 | --- | --- |
 | [路径](docs/SDK.md#模块布局和调用) | 无参 `[Chunk]` 需要匹配的 Portable PDB。命名空间 `Shop.Catalog` 下的 `A.cs` 生成 `Shop/Catalog/A.js`。 |
-| [重载](tests/SharpJs.Compiler.Tests/Translation/ExportOverloadTests.cs) | 导出名以声明文件为准。若重载映射到多组 JS 参数类型，调用公共入口时需将声明中的签名字符串作为首个参数。C# 调用直达已选定的实现。 |
-| [对象](docs/JAZOR-ECMASCRIPT-REUSE.md#值对象投影) | 用 `[Shape]` 或 `IShapeObject` 显式声明 JS 值对象。`[Wire]` 指定键名，`[Spread]` 展开属性。普通 `record` 保留托管语义。 |
-| [枚举](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影) | 默认使用数值。`[String]` 让枚举在 JavaScript 边界使用文本。 |
+| [重载](tests/SharpJs.Compiler.Tests/Translation/Modules/ExportOverloadTests.cs) | 导出名以声明文件为准。若重载映射到多组 JS 参数类型，调用公共入口时需将声明中的签名字符串作为首个参数。C# 调用直达已选定的实现。 |
+| [对象](docs/SDK.md#值对象) | 用 `[Shape]` 或 `IShapeObject` 显式声明 JS 值对象。`[Wire]` 指定键名，`[Spread]` 展开属性。普通 `record` 保留托管语义。 |
+| [枚举](docs/SDK.md#枚举) | 默认使用数值。`[String]` 让枚举在 JavaScript 边界使用文本。 |
 | [整数](tests/conformance/language/arithmetic/ExactInteger.cs) | 普通整数（含 `long`、`ulong`、原生整数和 128 位整数）在内部和导出时均使用 `number`。超出安全整数范围可能丢失精度，算术运算也不保证定宽回绕。需要精确大整数时，可用 `System.Numerics.BigInteger` 或 `SharpJs.Web.BigInt`，两者均映射为 `bigint`。 |
-| [`decimal`](GOAL.md#43-编组表边界默认值o3-已关闭) | `decimal` 与 `double` 在重载选择时同属 `Number` 组。`decimal` 的实际参数和返回值保留尾数与小数位数。 |
+| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | `decimal` 与 `double` 在重载选择时同属 `Number` 组。`decimal` 的实际参数和返回值保留尾数与小数位数。 |
 
 ## 参与开发
 
-请先阅读[开发指南](AGENTS.md)和[路线图](ROADMAP.md)。以下命令依次构建解决方案、运行回归测试，并对比 CoreCLR 和内置 LibNode 的执行结果。
+请先阅读[开发指南](AGENTS.md)和[路线图](docs/ROADMAP.md)。以下命令依次构建解决方案、运行回归测试，并对比 CoreCLR 和内置 LibNode 的执行结果。
 
 ```sh
 dotnet build SharpJs.slnx -c Release
@@ -153,7 +155,7 @@ dotnet test --solution SharpJs.slnx -c Release --no-build
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 ```
 
-[编译管线](docs/CIL-FIRST.md)介绍了从 CIL 到 ILAst 再到 ESTree 的转换与优化。欢迎在 [GitHub Issues](https://github.com/devhxj/SharpJs/issues) 提交问题和最小复现示例。
+[编译管线](docs/GOAL.md#51-管线)介绍了从 CIL 到 ILAst 再到 ESTree 的转换与优化。欢迎在 [GitHub Issues](https://github.com/devhxj/SharpJs/issues) 提交问题和最小复现示例。
 
 ## 相关项目
 
@@ -163,4 +165,4 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- ru
 
 ## 许可证
 
-SharpJs 采用 [MIT + No Capture License 1.1](LICENSE)（`LicenseRef-MITNC-1.1`）。这是源码可用许可，未获 OSI 开源认证。第 2 条列明了授权排除范围，再分发时须保留版权声明、许可全文和标识符。[第三方组件](docs/README.md#第三方许可)沿用各自的许可。
+SharpJs 采用 [MIT + No Capture License 1.1](LICENSE)（`LicenseRef-MITNC-1.1`）。这是源码可用许可，未获 OSI 开源认证。第 2 条列明了授权排除范围，再分发时须保留版权声明、许可全文和标识符。[第三方组件](docs/GOAL.md#第三方许可)沿用各自的许可。

@@ -2022,7 +2022,7 @@ public sealed class CompoundStorageTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const array = Float64Array.of(x);
-          array[0] = Number(BigInt.asIntN(64, BigInt.asIntN(64, BigInt(array[0])) >> BigInt(x & 63)));
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0])) >> BigInt(x & 63));
           return array[0] | 0;
         }
 

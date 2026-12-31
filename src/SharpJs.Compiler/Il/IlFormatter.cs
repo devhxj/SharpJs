@@ -7,7 +7,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Il;
 
-/// <summary>Text rendering of decoded method bodies for inspection (<c>sharpjs il</c>). Comparison against disassemblers never uses this text.</summary>
+/// <summary>Renders decoded method bodies for inspection. Disassembler comparisons use the decoded instructions directly.</summary>
 public static class IlFormatter
 {
     public static string FormatBody(LoadedAssembly assembly, IlMethodBody body, TypeNameFormatter formatter)

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="984" viewBox="0 0 840 984" role="img" aria-labelledby="title desc">
+  <title id="title">SharpJs 编译器架构</title>
+  <desc id="desc">从程序集入口沿实线向下读。ILSpy 恢复方法结构，SharpJs 分析依赖，验证调用和类型，再优化 ILAst 并生成 ES 模块。右侧虚线标出宿主声明、基础绑定、白名单和导出规则各自的作用位置。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path fill="#6352ad" d="M0 0L8 4 0 8Z"/></marker>
+    <style>
+      text {font: 15px system-ui, sans-serif; fill: #374459}
+      .h {font-size:18px; font-weight:650; fill:#19253b}
+      .section {font-size:16px; font-weight:650; fill:#56449d}
+      .rule {fill:#096960; font-weight:650; font-size:16px}
+      .flow {fill:none; stroke:#6352ad; stroke-width:2; marker-end:url(#arr)}
+      .link {fill:none; stroke:#32877c; stroke-width:1.8; stroke-dasharray:5 4}
+      .stage {fill:white; stroke:#c9c5df}
+    </style>
+  </defs>
+  <rect width="840" height="984" fill="#f7f8fc"/>
+  <text class="section" x="26" y="33">Analyze 与 Compile 共用的前端</text>
+  <text class="rule" x="505" y="33">规则与约束</text>
+  <path class="link" d="M453 93H490 M453 206H490 M453 319H490 M453 432H490 M453 545H490 M453 658H490 M453 771H490"/>
+  <path stroke="#58a49b" stroke-width="3" d="M490 60v66 M490 173v66 M490 286v66 M490 399v66 M490 512v66 M490 625v66 M490 738v66"/>
+  <g class="stage">
+    <rect x="26" y="51" width="427" height="84" rx="6"/>
+    <rect x="26" y="164" width="427" height="84" rx="6"/>
+    <rect x="26" y="277" width="427" height="84" rx="6"/>
+    <rect x="26" y="390" width="427" height="84" rx="6"/>
+    <rect x="26" y="503" width="427" height="84" rx="6" fill="#efecff" stroke="#8876c6"/>
+    <rect x="26" y="616" width="427" height="84" rx="6"/>
+    <rect x="26" y="729" width="427" height="84" rx="6"/>
+  </g>
+  <path class="flow" d="M240 135v25"/>
+  <path class="flow" d="M240 248v25"/>
+  <path class="flow" d="M240 361v25"/>
+  <path class="flow" d="M240 474v25"/>
+  <path class="flow" d="M240 587v25"/>
+  <path class="flow" d="M240 700v25"/>
+  <path stroke="#6352ad" stroke-width="2" d="M240 813v26"/>
+  <text class="h" x="46" y="85">01　CompilationSession 读取程序集</text>
+  <text x="46" y="112">AssemblySet → BindingTable 与 ModuleCatalog</text>
+  <text class="rule" x="510" y="77">[Chunk] 与 Portable PDB</text>
+  <text x="510" y="102">入口指定模块路径，省略路径时</text>
+  <text x="510" y="123">按程序集、命名空间和源文件组织。</text>
+  <text class="h" x="46" y="198">02　ILSpy 还原方法结构</text>
+  <text x="46" y="225">合并求值栈，还原分支、循环和异常处理</text>
+  <text class="rule" x="510" y="190">ILFunction 与原始 IL 偏移</text>
+  <text x="510" y="215">保留可达块里的指令位置，供后续</text>
+  <text x="510" y="236">绑定调用、定位诊断和映射源码。</text>
+  <text class="h" x="46" y="311">03　ReachabilityAnalyzer 追踪依赖</text>
+  <text x="46" y="338">解析虚调用和接口调用，返回 ReachabilityResult</text>
+  <text class="rule" x="510" y="303">BCL 基础绑定</text>
+  <text x="510" y="328">托管方法体沿用同一编译流程。</text>
+  <text x="510" y="349">按签名查找必要的适配和显式禁项。</text>
+  <text class="section" x="263" y="381">仅 Compile 继续</text>
+  <text class="h" x="46" y="424">04　StructuredMethodPipeline</text>
+  <text x="46" y="451">验证类型和地址，绑定重载，生成 StructuredMethodIr</text>
+  <text class="rule" x="510" y="416">Native 映射 · SharpJs.Web</text>
+  <text x="510" y="441">宿主声明指定原生对象、成员和参数。</text>
+  <text x="510" y="462">[Shape] 和 [Wire] 决定对象布局与键名。</text>
+  <text class="h" x="46" y="537">05　ILAst 通用变换 → 白名单优化</text>
+  <text x="46" y="564">改写已验证的操作，保留求值顺序、次数和异常</text>
+  <text class="rule" x="510" y="529">BCL 生成器提供优化索引</text>
+  <text x="510" y="554">索引只在此处使用。没有匹配的规则</text>
+  <text x="510" y="575">就保留原实现，可达范围不变。</text>
+  <text class="h" x="46" y="650">06　JsEmitter 生成 ESTree 与模块导出</text>
+  <text x="46" y="677">分配唯一名称，让 JS 和类型声明共用导出名</text>
+  <text class="rule" x="510" y="642">JS 入口的重载分派</text>
+  <text x="510" y="667">按映射后的参数序列分组。只有多组时</text>
+  <text x="510" y="688">才生成分派函数，首参传入签名哈希。</text>
+  <text class="h" x="46" y="763">07　检查模块依赖和初始化顺序</text>
+  <text x="46" y="790">从静态导入和再导出生成 ModuleDependencies</text>
+  <text class="rule" x="510" y="755">循环依赖诊断</text>
+  <text x="510" y="780">提前读取未初始化的绑定报 SJS0012。</text>
+  <text x="510" y="801">环内含顶层 await 报 SJS0013。</text>
+  <path stroke="#6352ad" stroke-width="2" d="M148 839H692"/>
+  <path class="flow" d="M148 838v36"/>
+  <path class="flow" d="M420 838v36"/>
+  <path class="flow" d="M692 838v36"/>
+  <rect x="26" y="878" width="788" height="84" rx="6" fill="#e1f2ef"/>
+  <path stroke="#9acbc3" d="M284 893v54 M556 893v54"/>
+  <g text-anchor="middle">
+    <text class="h" x="148" y="911">ES2022 模块</text>
+    <text x="148" y="938">浏览器或 Node.js 执行</text>
+    <text class="h" x="420" y="911">类型声明 .d.ts</text>
+    <text x="420" y="938">编辑器提示参数和返回值</text>
+    <text class="h" x="692" y="911">Source Map（可选）</text>
+    <text x="692" y="938">调试时回到 C# 源码</text>
+  </g>
+</svg>

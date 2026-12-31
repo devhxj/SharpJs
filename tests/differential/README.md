@@ -12,7 +12,7 @@
 
 未捕获异常按类型比较。需要核对完整消息时，由[被测代码](../corpus/bcl-bindings/BclBindings.cs)捕获指定类型并返回 `Message`，运行器逐字比较。整数 `Abs` 和 `Clamp` 用例覆盖最小负数、颠倒的上下界和超出 JS 安全整数范围的 64 位值。`ClampMessage` 依次记录三个实参的求值，紧接着的 `ArgumentOrder` 在正常返回和抛出异常时都应读到 `123`。
 
-当前[框架资源](../../docs/CIL-FIRST.md#整数异常与框架资源)只支持中性文本及固定数字格式。[CoreCLR 参考执行](Differential/CoreClrLeg.cs)在当前执行上下文内将数字和 UI 文化都设为 `InvariantCulture`，退出时恢复。这样在瑞典语环境运行时，负数的符号也遵循同一基线。运行器不替换消息中的任何字符。此验证不覆盖本地化消息。
+当前框架资源只支持中性文本及固定数字格式。[CoreCLR 参考执行](Differential/CoreClrLeg.cs)在当前执行上下文内将数字和 UI 文化都设为 `InvariantCulture`，退出时恢复。这样在瑞典语环境运行时，负数的符号也遵循同一基线。运行器不替换消息中的任何字符。此验证不覆盖本地化消息。
 
 浮点返回值必须是 JS `number`。运行器单独保留 `-0`，其余数值使用可往返的十进制文本传递。两端共用同一个格式化函数，避免指数大小写和科学计数法阈值影响结果。比较时不设容差，也不将 JS 结果重新舍入为 `float32`。NaN 按类别比较，需要核对位模式时由语料返回整数。
 
@@ -53,7 +53,7 @@ dotnet run --file scripts/csharp/check-source-map-browser.cs -c Release -- "$CHR
 
 两端共用选定的输入签名。[StepBinding](Differential/StepBinding.cs) 从反射元数据独立读取字段、方法和属性的 `Wire`，显式访问器名称优先。传入 Node 的 `__steps.json` 只包含调用计划，不含 CoreCLR 结果。固定的 `runner.mjs` 依次检查导出是否存在、目标是否可调用，再转换实参并执行。缺失导出与参数转换失败直接终止运行，避免被计为被测方法抛出的异常。两端的输出行数必须分别等于声明的步骤数。
 
-`SharpJs.Compiler.Tests/ScenarioTests.cs` 还会将每个场景注册为独立的 xUnit 测试，显示 ID 和意图。为保留静态字段和副作用，筛选单个场景时也会按顺序执行所属项目的清单。全量运行要求场景 ID 唯一、意图非空，且总数至少为 2000。指定目录运行时可以只验证该项目。
+`SharpJs.Compiler.Tests/Differential/ScenarioTests.cs` 还会将每个场景注册为独立的 xUnit 测试，显示 ID 和意图。为保留静态字段和副作用，筛选单个场景时也会按顺序执行所属项目的清单。全量运行要求场景 ID 唯一、意图非空，且总数至少为 2000。指定目录运行时可以只验证该项目。
 
 ## 构建与运行
 

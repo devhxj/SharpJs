@@ -3,13 +3,13 @@
 [![Today's Verse](https://v2.jinrishici.com/one.svg?font-size=20&spacing=2&color=Chocolate)](https://www.jinrishici.com/)
 
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
-[![JavaScript ES2022](https://img.shields.io/badge/ES2022-323330?logo=javascript&logoColor=F7DF1E)](GOAL.md#55-es2022-特性与运行基线)
+[![JavaScript ES2022](https://img.shields.io/badge/ES2022-323330?logo=javascript&logoColor=F7DF1E)](docs/GOAL.md#55-es2022-特性与运行基线)
 [![Continuous integration](https://img.shields.io/github/actions/workflow/status/devhxj/SharpJs/ci.yml?branch=main&label=CI)](https://github.com/devhxj/SharpJs/actions/workflows/ci.yml)
 [![MITNC-1.1 license](https://img.shields.io/badge/license-MITNC--1.1-red)](LICENSE)
 
 **SharpJs compiles .NET assemblies to ES2022 modules and generates TypeScript declarations.** Build your project with `dotnet build`, then import your C# methods in a browser or Node.js. The generated modules run without a .NET runtime.
 
-[简体中文](README.md) · **English**　|　**[Quick start](#quick-start)** · [Examples](tests/corpus/) · [SDK guide](docs/SDK.md) · [Docs](docs/README.md)
+[简体中文](README.md) · **English**　|　**[Quick start](#quick-start)** · [Examples](tests/corpus/) · [SDK guide](docs/SDK.md) · [Design](docs/GOAL.md) · [Changelog](CHANGELOG.md)
 
 ## Call C# from JavaScript
 
@@ -57,10 +57,12 @@ C# string interpolation treats `null` as an empty string. The generated expressi
 - 📦 **Modules** — Set the path with `[Chunk]` or group exports by source file. SharpJs generates imports for [cross-module calls](tests/corpus/two-modules/A.cs).
 - 🧩 **JavaScript interop** — Use `[Wire]` to [name imports and exports](#call-javascript-from-c) and `[Snippet]` to supply a JavaScript expression for an `extern` member.
 - 📝 **TypeScript declarations** — SharpJs pairs `.js` with `.d.ts` and `.mjs` with `.d.mts` so editors can show parameter and return types.
-- 🔍 **Source maps** — [Set breakpoints in C#](docs/ARCHITECTURE-REVIEW.md#源码调试和控制流) from your browser's developer tools.
+- 🔍 **Source maps** — [Set breakpoints in C#](docs/SDK.md#源码调试) from your browser's developer tools.
 - ⚙️ **Build integration** — [SharpJs.Sdk](docs/SDK.md#构建约定) includes a Roslyn analyzer and an MSBuild task for incremental builds, publishing and cleanup.
 
 ## Quick start
+
+[Application setup diagram (Chinese)](docs/assets/application.svg)
 
 Use the .NET 11 SDK specified in [`global.json`](global.json) to build the project and Node.js to run the sample. From the repository root, create both local NuGet packages, then build and run [Greetings](samples/Greetings/).
 
@@ -126,26 +128,26 @@ export function Name(path) {
 }
 ```
 
-Use `[Wire("default")]` for a default import. The host resolves package names. Paths such as `./vendor/math.js` are relative to the output root. Deploy those [external files](tests/SharpJs.Compiler.Tests/ExternalModuleTests.cs) with your application.
+Use `[Wire("default")]` for a default import. The host resolves package names. Paths such as `./vendor/math.js` are relative to the output root. Deploy those [external files](tests/SharpJs.Compiler.Tests/Modules/ExternalModuleTests.cs) with your application.
 
 ## Support and limitations
 
-**SharpJs aims to preserve C# semantics and runtime behavior where both the C# type and its JavaScript representation can express the same values.** This includes intermediate results. The current version favors concise, readable JavaScript and does not generate extra helpers to emulate C# precision or range beyond that overlap. See [type mappings and an example](GOAL.md#43-编组表边界默认值o3-已关闭).
+**SharpJs aims to preserve C# semantics and runtime behavior where both the C# type and its JavaScript representation can express the same values.** This includes intermediate results. The current version favors concise, readable JavaScript and does not generate extra helpers to emulate C# precision or range beyond that overlap. See [type mappings and an example](docs/GOAL.md#43-编组表边界默认值o3-已关闭).
 
-SharpJs starts at the entry points and compiles reachable methods in your application, its dependencies and the .NET base class library. Some .NET APIs are still unsupported. See [framework support](docs/CIL-FIRST.md#框架-il-的当前边界) and [test results](HANDOFF.md) for details.
+SharpJs starts at the entry points and compiles reachable methods in your application, its dependencies and the .NET base class library. Some .NET APIs are still unsupported. See [framework support](docs/GOAL.md#54-可达性截断与虚派发m1m2) and [known limitations](docs/HANDOFF.md) for details.
 
 | Topic | Behavior |
 | --- | --- |
 | [Paths](docs/SDK.md#模块布局和调用) | Using `[Chunk]` without a path requires a matching Portable PDB. A file named `A.cs` in the `Shop.Catalog` namespace produces `Shop/Catalog/A.js`. |
-| [Overloads](tests/SharpJs.Compiler.Tests/Translation/ExportOverloadTests.cs) | Use the export names in the declaration file. If overloads map to distinct JS parameter type sequences, pass the declared signature string as the first argument to the shared entry point. C# calls target the selected implementation directly. |
-| [Objects](docs/JAZOR-ECMASCRIPT-REUSE.md#值对象投影) | Mark JS value objects with `[Shape]` or implement `IShapeObject`. Use `[Wire]` for keys and `[Spread]` to spread properties. Ordinary records keep managed semantics. |
-| [Enums](docs/JAZOR-ECMASCRIPT-REUSE.md#枚举投影) | Enums use numbers by default. Use `[String]` for text at the JavaScript boundary. |
+| [Overloads](tests/SharpJs.Compiler.Tests/Translation/Modules/ExportOverloadTests.cs) | Use the export names in the declaration file. If overloads map to distinct JS parameter type sequences, pass the declared signature string as the first argument to the shared entry point. C# calls target the selected implementation directly. |
+| [Objects](docs/SDK.md#值对象) | Mark JS value objects with `[Shape]` or implement `IShapeObject`. Use `[Wire]` for keys and `[Spread]` to spread properties. Ordinary records keep managed semantics. |
+| [Enums](docs/SDK.md#枚举) | Enums use numbers by default. Use `[String]` for text at the JavaScript boundary. |
 | [Integers](tests/conformance/language/arithmetic/ExactInteger.cs) | Ordinary integers, including `long`, `ulong`, native integers and 128-bit integers, use `number` internally and in exports. Values outside the safe integer range can lose precision. Arithmetic does not guarantee fixed-width wraparound. For exact integers, use `System.Numerics.BigInteger` or `SharpJs.Web.BigInt`. Both map to JS `bigint`. |
-| [`decimal`](GOAL.md#43-编组表边界默认值o3-已关闭) | Overload resolution groups `decimal` and `double` together as `Number`. Actual `decimal` arguments and return values retain their significand and scale. |
+| [`decimal`](docs/GOAL.md#43-编组表边界默认值o3-已关闭) | Overload resolution groups `decimal` and `double` together as `Number`. Actual `decimal` arguments and return values retain their significand and scale. |
 
 ## Contributing
 
-Start with the [contributor guide](AGENTS.md) and [roadmap](ROADMAP.md). The following commands build the solution, run regression tests and compare results from CoreCLR and the bundled LibNode runtime.
+Start with the [contributor guide](AGENTS.md) and [roadmap](docs/ROADMAP.md). The following commands build the solution, run regression tests and compare results from CoreCLR and the bundled LibNode runtime.
 
 ```sh
 dotnet build SharpJs.slnx -c Release
@@ -153,7 +155,7 @@ dotnet test --solution SharpJs.slnx -c Release --no-build
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build
 ```
 
-The [compiler guide](docs/CIL-FIRST.md) covers translation and optimization from CIL through ILAst to ESTree. Report bugs on [GitHub Issues](https://github.com/devhxj/SharpJs/issues) with a minimal example.
+The [compiler guide](docs/GOAL.md#51-管线) covers translation and optimization from CIL through ILAst to ESTree. Report bugs on [GitHub Issues](https://github.com/devhxj/SharpJs/issues) with a minimal example.
 
 ## Related projects
 
@@ -163,4 +165,4 @@ The [compiler guide](docs/CIL-FIRST.md) covers translation and optimization from
 
 ## License
 
-SharpJs uses the [MIT + No Capture License 1.1](LICENSE) (`LicenseRef-MITNC-1.1`). This source-available license has no OSI approval. Section 2 lists the parties excluded from the grant. Retain the copyright notice, full license and identifier when redistributing. [Third-party components](docs/README.md#第三方许可) retain their own licenses.
+SharpJs uses the [MIT + No Capture License 1.1](LICENSE) (`LicenseRef-MITNC-1.1`). This source-available license has no OSI approval. Section 2 lists the parties excluded from the grant. Retain the copyright notice, full license and identifier when redistributing. [Third-party components](docs/GOAL.md#第三方许可) retain their own licenses.
