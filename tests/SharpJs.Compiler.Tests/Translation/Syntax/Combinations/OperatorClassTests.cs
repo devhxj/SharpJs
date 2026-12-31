@@ -236,7 +236,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -261,13 +260,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_Addition(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_Addition(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -678,7 +673,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -703,13 +697,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_Subtraction(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_Subtraction(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -1120,7 +1110,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1145,13 +1134,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_Multiply(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_Multiply(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -1566,7 +1551,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -1592,13 +1576,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_Division(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_Division(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2016,7 +1996,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -2042,13 +2021,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_Modulus(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_Modulus(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2462,7 +2437,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2487,13 +2461,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_BitwiseAnd(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_BitwiseAnd(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2904,7 +2874,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2929,13 +2898,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_BitwiseOr(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_BitwiseOr(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -3346,7 +3311,6 @@ public sealed class OperatorClassTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3371,13 +3335,9 @@ public sealed class OperatorClassTests : SyntaxTest
           x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
-          const array = CreateArray(null, 2, "Probe/V", null);
-          SetArrayElement(array, 0, value, false);
-          SetArrayElement(array, 1, value2, false);
-          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
-          const value3 = reference.get();
-          reference.set(V.op_ExclusiveOr(value3, value2));
-          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
+          const array = [value, value2];
+          array[0] = V.op_ExclusiveOr(array[0], value2);
+          return EnsureNotNull(array[0]).get_N() * 7 + 1 | 0;
         }
 
         """u8,

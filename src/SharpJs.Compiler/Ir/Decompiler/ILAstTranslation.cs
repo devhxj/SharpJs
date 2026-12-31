@@ -32,13 +32,18 @@ internal sealed partial class ILAstTranslation
         throw new StructuredMethodPipeline.TranslationFailure($"{Method.DisplayName} 没有闭合的元数据上下文。");
 
     internal ILAstTranslation(ILAstMethodResult source, BoundMethod projection, BindingFacts bindings,
-        MethodStructurer.ExceptionPlan? plan, Emit.TypeMemberNames? memberNames = null)
+        MethodStructurer.ExceptionPlan? plan, Emit.TypeMemberNames? memberNames = null, bool? managedAsync = null)
     {
         this.memberNames = memberNames;
         this.plan = plan;
         this.source = source;
         this.projection = projection;
-        target = new StructuredMethodIr(projection.Signature) { Bindings = bindings, CapturedLocal = projection.RemovedLocal };
+        target = new StructuredMethodIr(projection.Signature)
+        {
+            Bindings = bindings, CapturedLocal = projection.RemovedLocal,
+            Suspension = managedAsync.HasValue ? StateMachineKind.Async : null,
+            ManagedAsync = managedAsync == true
+        };
         expressions = new Expressions(this);
         statements = new Statements(this);
     }

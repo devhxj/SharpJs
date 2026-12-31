@@ -1,0 +1,45 @@
+name: Threading runtime
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  threads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install Binaryen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binaryen
+      - name: Check freestanding runtime
+        working-directory: src/SharpJs.Threading.Wasm
+        run: |
+          rustup show active-toolchain
+          cargo fmt --check
+          cargo clippy --locked --release -Zbuild-std=core -- -D warnings
+      - name: Measure compressed WASM and test ABI
+        run: |
+          dotnet run --file scripts/csharp/build-threading.cs -c Release
+          node tests/conformance/threading/abi.mjs
+      - name: Compare SDK output and CoreCLR in Node Workers
+        run: |
+          dotnet build src/SharpJs.Sdk -c Release
+          dotnet build tests/conformance/threading --disable-build-servers -c Release
+          timeout 60 dotnet run --project tests/conformance/threading -c Release --no-build
+          timeout 120 node tests/conformance/threading/node.mjs
+      - name: Check origin isolation and real module Workers
+        run: |
+          dotnet run --file scripts/csharp/check-threading-browser.cs -c Release -- --install chromium firefox webkit
+          for engine in chromium firefox webkit; do
+            dotnet run --file scripts/csharp/check-threading-browser.cs -c Release -- "$engine"
+          done

@@ -1,18 +1,21 @@
+using System.Threading.Tasks.Sources;
 using SharpJs.BCL.Contracts;
 using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
 /// <summary>任务结果和 Promise 的通知值可以不同。同步状态和继续执行共用一份私有记录。</summary>
-internal sealed class TaskCompletion : IShapeObject
+internal sealed class TaskCompletion(object? resolve, object? reject) : IShapeObject
 {
-    public string Status { get; set; } = null!;
+    public ValueTaskSourceStatus Status { get; set; }
     public object? Result { get; set; }
     public object? Error { get; set; }
-    public object? Resolve { get; set; }
-    public object? Reject { get; set; }
-    public object? Values { get; set; }
-    public object? Projection { get; set; }
+    public object? Resolve { get; } = resolve;
+    public object? Reject { get; } = reject;
+    public object? Errors { get; set; }
+    public object? Observers { get; set; }
+    public object? AsyncState { get; set; }
+    public bool RunAsynchronously { get; set; }
 }
 
 /// <summary>用 Promise 传递任务完成通知，支持同步完成及延迟继续执行。</summary>
@@ -48,12 +51,7 @@ internal static partial class TaskModule
         var task = JsRuntime.PromiseNew(JsRuntime.BindReceiver(executor, callbacks));
         var layout = MetadataModule.Define(task);
         layout.TypeName = "System.Threading.Tasks.Task";
-        layout.Task = new TaskCompletion
-        {
-            Status = "pending",
-            Resolve = JsRuntime.Get(callbacks, "resolve"),
-            Reject = JsRuntime.Get(callbacks, "reject")
-        };
+        layout.Task = new TaskCompletion(JsRuntime.Get(callbacks, "resolve"), JsRuntime.Get(callbacks, "reject"));
         return task;
     }
 
@@ -61,13 +59,30 @@ internal static partial class TaskModule
         MetadataModule.Read(RuntimeModule.EnsureNotNull(task)).Task ?? throw new InvalidOperationException();
 
     // 宿主 Promise 只能通过 then 获知完成。查询状态不能读取业务对象的同名属性。
-    private static string? Status(object? task) =>
-        MetadataModule.Read(RuntimeModule.EnsureNotNull(task)).Task?.Status;
+    private static ValueTaskSourceStatus Status(object? task)
+    {
+        var layout = MetadataModule.Read(RuntimeModule.EnsureNotNull(task));
+        if (layout.Task is { } completion) return completion.Status;
+        // 用户源可以复用令牌。每次查询调用原接口一次，不能缓存上次的状态。
+        return layout.TaskSource is { } source ? SourceStatus(source) : ValueTaskSourceStatus.Pending;
+    }
 
     private static void SavePromiseCallbacks(object? callbacks, object? resolve, object? reject)
     {
         JsRuntime.Set(callbacks, "resolve", resolve);
         JsRuntime.Set(callbacks, "reject", reject);
+    }
+
+    /// <summary>给外部 Promise 关联完成记录，同时保留传入对象的引用身份。
+    /// 后续 await、状态查询及 ContinueWith 必须看到同一次通知。</summary>
+    private static object TrackTask(object task)
+    {
+        var layout = MetadataModule.Define(task);
+        if (layout.Task != null) return task;
+        var wrapper = CreateTask();
+        layout.Task = Completion(wrapper);
+        ForwardPromise(JsRuntime.PromiseResolve(task), wrapper);
+        return wrapper;
     }
 
     private static unsafe void ForwardPromise(object? promise, object? task)
@@ -85,11 +100,12 @@ internal static partial class TaskModule
     private static object? CompleteTask(object? task, object? value, object? projection)
     {
         var completion = Completion(task);
-        if (!JsRuntime.Equal(completion.Status, "pending")) return JsRuntime.Undefined();
-        completion.Status = "fulfilled";
+        if (completion.Status != ValueTaskSourceStatus.Pending) return JsRuntime.Undefined();
+        completion.Status = ValueTaskSourceStatus.Succeeded;
         completion.Result = value;
         var result = JsRuntime.IsNullish(projection) ? value : JsRuntime.Invoke1(projection, value);
         JsRuntime.Invoke1(completion.Resolve, MetadataModule.Read(result).Task != null ? JsRuntime.Undefined() : result);
+        NotifyObservers(task, completion);
         return JsRuntime.Undefined();
     }
 
@@ -110,35 +126,75 @@ internal static partial class TaskModule
 
     // Promise 只有一种拒绝状态。CLR 的取消由完成路径决定，FromException 即使
     // 收到 OperationCanceledException 也必须保持 Faulted，不能只按异常类型推断。
-    private static unsafe object? FailTask(object? task, object? error, bool canceled)
+    private static unsafe object? FailTask(object? task, object? error, bool canceled, object? errors = null)
     {
         var completion = Completion(task);
-        if (!JsRuntime.Equal(completion.Status, "pending")) return JsRuntime.Undefined();
-        completion.Status = canceled ? "canceled" : "rejected";
+        if (completion.Status != ValueTaskSourceStatus.Pending) return JsRuntime.Undefined();
+        completion.Status = canceled ? ValueTaskSourceStatus.Canceled : ValueTaskSourceStatus.Faulted;
         if (_emptyReasons != null && JsRuntime.HasKey(_emptyReasons, error))
             error = JsRuntime.GetIdentity(_emptyReasons, error);
         completion.Error = error;
+        completion.Errors = errors;
         // 已完成任务可能只被读取状态，或在稍后的 WhenAny 中落选。防止宿主
         // 将它当作未处理的 Promise 拒绝，原任务仍保存同一异常供 await 重抛。
         JsRuntime.ObserveRejection(task, JsRuntime.Function(&ObservedRejection));
         JsRuntime.Invoke1(completion.Reject, error);
+        NotifyObservers(task, completion);
         return JsRuntime.Undefined();
     }
 
-    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCompleted()", DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskIsCompleted(object? task) => Status(task) is { } status && !JsRuntime.Equal(status, "pending");
+    // Promise.then 总要推迟到微任务。仅当调用方必须在 SetResult 返回前观察到终态时，
+    // 才登记同步通知。先摘下整张表再回调，防止重入时二次执行或保活已完成的组合任务。
+    private static void ObserveCompletion(object? task, object callback)
+    {
+        var completion = Completion(task);
+        if (completion.Status == ValueTaskSourceStatus.Pending)
+            JsRuntime.Push(completion.Observers ??= JsRuntime.NewArray(), callback);
+        else
+            JsRuntime.Invoke1(callback, task);
+    }
 
-    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCanceled()", DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskIsCanceled(object? task) => JsRuntime.Equal(Status(task), "canceled");
+    private static void NotifyObservers(object? task, TaskCompletion completion)
+    {
+        var observers = completion.Observers;
+        if (observers is null) return;
+        completion.Observers = null;
+        for (int i = 0; i < JsRuntime.Length(observers); i++)
+            JsRuntime.Invoke1(JsRuntime.GetIndex(observers, i), task);
+    }
 
-    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsFaulted()", DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskIsFaulted(object? task) => JsRuntime.Equal(Status(task), "rejected");
+    [Jazor(Op.Import, "instance System.Threading.Tasks.TaskStatus System.Threading.Tasks.Task::get_Status()", DifferentialCase = FailureCase)]
+    public static TaskStatus GetTaskStatus(object? task) => Status(task) switch
+    {
+        ValueTaskSourceStatus.Succeeded => TaskStatus.RanToCompletion,
+        ValueTaskSourceStatus.Canceled => TaskStatus.Canceled,
+        ValueTaskSourceStatus.Faulted => TaskStatus.Faulted,
+        _ => TaskStatus.WaitingForActivation
+    };
 
-    [Jazor(Op.Import, "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()", DifferentialCase = "AsyncExt.TaskStates")]
-    public static bool TaskSucceeded(object? task) => JsRuntime.Equal(Status(task), "fulfilled");
+    [Jazor(Op.Import, "instance System.AggregateException System.Threading.Tasks.Task::get_Exception()", DifferentialCase = FailureCase)]
+    public static object? GetTaskException(object? task) => TaskIsFaulted(task) ? Aggregate(Completion(task)) : null;
 
-    // ValueTask 和 Task 共享完成状态。结构体实例调用传入的可能是托管地址，
-    // 只在这里读取一次，不能从 Promise 是否排入微任务队列推断完成状态。
+    private static System.Exception Aggregate(TaskCompletion completion)
+    {
+        if (completion.Errors is { } errors) return ExceptionModule.Aggregate(errors);
+        var single = JsRuntime.NewArray();
+        JsRuntime.Push(single, Rejection(completion.Error));
+        return ExceptionModule.Aggregate(single);
+    }
+
+    [Jazor(Op.Import, RuntimeOp.TaskIsCompleted, "instance bool System.Threading.Tasks.Task::get_IsCompleted()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsCompleted(object? task) => Status(task) != ValueTaskSourceStatus.Pending;
+
+    [Jazor(Op.Import, RuntimeOp.TaskIsCanceled, "instance bool System.Threading.Tasks.Task::get_IsCanceled()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsCanceled(object? task) => Status(task) == ValueTaskSourceStatus.Canceled;
+
+    [Jazor(Op.Import, RuntimeOp.TaskIsFaulted, "instance bool System.Threading.Tasks.Task::get_IsFaulted()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskIsFaulted(object? task) => Status(task) == ValueTaskSourceStatus.Faulted;
+
+    [Jazor(Op.Import, RuntimeOp.TaskIsCompletedSuccessfully, "instance bool System.Threading.Tasks.Task::get_IsCompletedSuccessfully()", DifferentialCase = "AsyncExt.TaskStates")]
+    public static bool TaskSucceeded(object? task) => Status(task) == ValueTaskSourceStatus.Succeeded;
+
     [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask::get_IsCompleted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsCompleted()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     public static bool ValueTaskIsCompleted(object? task) => TaskIsCompleted(RuntimeModule.Deref(task));
@@ -155,17 +211,33 @@ internal static partial class TaskModule
     [Jazor(Op.Import, "instance bool System.Threading.Tasks.ValueTask<TResult>::get_IsCompletedSuccessfully()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     public static bool ValueTaskSucceeded(object? task) => TaskSucceeded(RuntimeModule.Deref(task));
 
-    /// <summary>Result 和 await 共用取结果逻辑。失败和取消时重抛原异常，调用点负责值类型副本。</summary>
+    /// <summary>只有可证明已完成的调用才进入这里。未完成时绝不阻塞事件循环。
+    /// Task.Result 在失败和取消时抛出聚合异常，await 和 ValueTask.Result 则重抛原异常。</summary>
+    [Jazor(Op.Import, RuntimeOp.TaskResult, "instance TResult System.Threading.Tasks.Task<TResult>::get_Result()",
+        DifferentialCase = "language:audit/async/CompletedResult.cs")]
+    public static object? TaskResult(object? task)
+    {
+        var completion = MetadataModule.Read(RuntimeModule.EnsureNotNull(task)).Task;
+        if (completion is { Status: ValueTaskSourceStatus.Faulted or ValueTaskSourceStatus.Canceled })
+            throw Aggregate(completion);
+        return CompletedResult(task);
+    }
+
+    /// <summary>ValueTask.Result 和 await 共用取结果逻辑，调用点负责值类型副本。</summary>
     [Jazor(Op.Import, "instance TResult System.Threading.Tasks.ValueTask<TResult>::get_Result()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     public static object? ValueTaskResult(object? task) => CompletedResult(RuntimeModule.Deref(task));
 
-    /// <summary>当前支持的直接结果和 Task 都有可重复读取的完成状态，包装已有任务时必须保留其身份。</summary>
-    /// <remarks>如果接入 IValueTaskSource，需在此将一次性消费转换为可复用任务，不能直接返回源。</remarks>
+    /// <summary>普通任务保留原身份。任务源在这里转换为可重复读取的完成记录。</summary>
+    [Jazor(Op.Import, RuntimeOp.ValueTaskPromise)]
     [Jazor(Op.Import, "instance System.Threading.Tasks.Task System.Threading.Tasks.ValueTask::AsTask()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "instance System.Threading.Tasks.Task<TResult> System.Threading.Tasks.ValueTask<TResult>::AsTask()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::Preserve()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "instance System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask<TResult>::Preserve()", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
-    public static object? PreserveTask(object? task) => RuntimeModule.Deref(task);
+    public static object? PreserveTask(object? task)
+    {
+        var value = RuntimeModule.Deref(task);
+        return MetadataModule.Read(value).TaskSource is { } source ? PreserveSource(source) : value;
+    }
 
     [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.Task System.Threading.Tasks.Task::get_CompletedTask()", DifferentialCase = "AsyncCases.VoidCompleted")]
     [Jazor(Op.Import, RuntimeOp.TaskCompleted, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::get_CompletedTask()", DifferentialCase = "AsyncCases.ValueTaskCompleted")]
@@ -238,7 +310,7 @@ internal static partial class TaskModule
     public static object? StartAsyncBuilder(object? builder, object? stateMachine, Action<object?> moveNext)
     {
         var sm = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(stateMachine));
-        moveNext(sm);
+        JsRuntime.Invoke1(ContextModule.CaptureCallback(moveNext, CallbackDispatch.Caller), sm);
         return JsRuntime.Undefined();
     }
 
@@ -285,29 +357,38 @@ internal static partial class TaskModule
     }
 
     /// <summary>用注册时的状态机实例和编译器提供的接口回调恢复执行。任务成功和失败都由同一入口处理。</summary>
-    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
-    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
+    [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwaitSafe, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "TaskProbes.ManualResume")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncCases.VoidCompleted")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncCases.YieldAndResume")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskVoid")]
     [Jazor(Op.Compile, RuntimeOp.AsyncBuilderAwait, "generic<2> instance void System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder<TResult>::AwaitUnsafeOnCompleted(TAwaiter&, TStateMachine&)", DifferentialCase = "AsyncExt.ValueTaskYield")]
-    public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine, Action<object?> moveNext)
+    public static object? AwaitAsync(object? builder, object? awaiter, object? stateMachine, Action<object?> moveNext,
+        string? notify = null)
     {
         var aw = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(awaiter));
         var sm = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(stateMachine));
         // 注册时固定实例，不能等微任务执行时再读可能已改写的 ref。编译器传入的回调只消费第一个参数，
         // 因而 Promise 传入的完成值或异常不会替代状态机，也不会变成 MoveNext 的参数。
         var resume = JsRuntime.BindReceiver(moveNext, sm);
-        if (JsRuntime.StrictEquals(aw, _yield))
-        {
-            JsRuntime.QueueMicrotask(resume);
-            return JsRuntime.Undefined();
-        }
-
-        JsRuntime.PromiseThen(JsRuntime.PromiseResolve(AwaiterPromise(aw)), resume, resume);
+        if (notify == null) RegisterAwaiter(aw, resume);
+        else JsRuntime.InvokeMethod1(aw, notify, ContextModule.CaptureCallback(resume, CallbackDispatch.Caller));
         return JsRuntime.Undefined();
+    }
+
+    /// <summary>两种 CIL 异步协议只在恢复入口上有差异。等待器决定通知来源和上下文捕获。</summary>
+    private static void RegisterAwaiter(object? aw, object resumeCallback)
+    {
+        var layout = MetadataModule.Read(aw);
+        var resume = ContextModule.CaptureCallback(resumeCallback, CallbackDispatch.Awaiter, layout);
+        if (JsRuntime.StrictEquals(aw, _yield))
+            JsRuntime.QueueMicrotask(resume);
+        else if (layout.TaskSource is { } source)
+            RegisterSource(source, resume, null, source.Flags);
+        else
+            JsRuntime.PromiseThen(JsRuntime.PromiseResolve(AwaiterPromise(aw)), resume, resume);
     }
 
     [Jazor(Op.Import, RuntimeOp.TaskGetAwaiter, "instance System.Runtime.CompilerServices.TaskAwaiter System.Threading.Tasks.Task::GetAwaiter()", DifferentialCase = "AsyncCases.DelayAndResume")]
@@ -323,12 +404,11 @@ internal static partial class TaskModule
     {
         var t = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(task));
         if (JsRuntime.StrictEquals(t, _yield)) return t;
-        if (MetadataModule.Read(t).Task != null)
-            return Awaiter(t);
+        var layout = MetadataModule.Read(t);
+        if (layout.Task != null) return Awaiter(t);
+        if (layout.TaskSource != null || layout.SkipContext) return t;
 
-        var wrapper = CreateTask();
-        ForwardPromise(JsRuntime.PromiseResolve(t), wrapper);
-        return Awaiter(wrapper);
+        return Awaiter(TrackTask(t!));
     }
 
     [Jazor(Op.Import, RuntimeOp.AwaiterIsCompleted, "instance bool System.Runtime.CompilerServices.TaskAwaiter::get_IsCompleted()", DifferentialCase = "AsyncCases.DelayAndResume")]
@@ -344,6 +424,8 @@ internal static partial class TaskModule
     {
         var a = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(awaiter));
         if (JsRuntime.StrictEquals(a, _yield)) return false;
+        if (MetadataModule.Read(a).TaskSource is { } source)
+            return SourceStatus(source) != ValueTaskSourceStatus.Pending;
         var task = RuntimeModule.EnsureNotNull(AwaiterPromise(a));
         return TaskIsCompleted(task);
     }
@@ -357,20 +439,33 @@ internal static partial class TaskModule
     [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.ValueTaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncExt.ValueTaskSync")]
     [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance TResult System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1/ConfiguredValueTaskAwaiter<TResult>::GetResult()", DifferentialCase = "AsyncExt.ConfigureValueTask")]
     [Jazor(Op.Import, RuntimeOp.AwaiterGetResult, "instance void System.Runtime.CompilerServices.YieldAwaitable/YieldAwaiter::GetResult()", DifferentialCase = "AsyncCases.YieldAndResume")]
+    // runtime-async 将创建等待器、条件挂起和取值合为一条调用。编译器在原站点展开前两步，
+    // 取值仍使用此方法，以便保留原异常、值复制以及嵌套任务身份。
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "void System.Runtime.CompilerServices.AsyncHelpers::Await(System.Threading.Tasks.Task)", DifferentialCase = "RuntimeAsync.Wait")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "void System.Runtime.CompilerServices.AsyncHelpers::Await(System.Threading.Tasks.ValueTask)", DifferentialCase = "RuntimeAsync.Wait")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "void System.Runtime.CompilerServices.AsyncHelpers::Await(System.Runtime.CompilerServices.ConfiguredTaskAwaitable)", DifferentialCase = "RuntimeAsync.Wait")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "void System.Runtime.CompilerServices.AsyncHelpers::Await(System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable)", DifferentialCase = "RuntimeAsync.Wait")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "generic<1> T System.Runtime.CompilerServices.AsyncHelpers::Await(System.Threading.Tasks.Task<T>)", DifferentialCase = "RuntimeAsync.Results")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "generic<1> T System.Runtime.CompilerServices.AsyncHelpers::Await(System.Threading.Tasks.ValueTask<T>)", DifferentialCase = "RuntimeAsync.Results")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "generic<1> T System.Runtime.CompilerServices.AsyncHelpers::Await(System.Runtime.CompilerServices.ConfiguredTaskAwaitable<T>)", DifferentialCase = "RuntimeAsync.Results")]
+    [Jazor(Op.Compile, RuntimeOp.AwaitTask, "generic<1> T System.Runtime.CompilerServices.AsyncHelpers::Await(System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<T>)", DifferentialCase = "RuntimeAsync.Results")]
     public static object? GetAwaiterResult(object? awaiter)
     {
         var a = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(awaiter));
         if (JsRuntime.StrictEquals(a, _yield)) return JsRuntime.Undefined();
+        if (MetadataModule.Read(a).TaskSource is { } source) return SourceResult(source);
         return CompletedResult(AwaiterPromise(a));
     }
 
     private static object? CompletedResult(object? task)
     {
-        var status = Status(task);
-        if (JsRuntime.Equal(status, "rejected") || JsRuntime.Equal(status, "canceled"))
-            throw Rejection(Completion(task).Error);
-        if (JsRuntime.Equal(status, "fulfilled"))
-            return Completion(task).Result;
+        var layout = MetadataModule.Read(RuntimeModule.EnsureNotNull(task));
+        if (layout.TaskSource is { } source) return SourceResult(source);
+        if (layout.Task is { } completion)
+        {
+            if (completion.Status == ValueTaskSourceStatus.Succeeded) return completion.Result;
+            if (completion.Status != ValueTaskSourceStatus.Pending) throw Rejection(completion.Error);
+        }
         throw new InvalidOperationException("Task is not yet completed (blocking-over-async is not supported).");
     }
 
@@ -383,77 +478,28 @@ internal static partial class TaskModule
     public static object? WhenAllResults(IPromise[] tasks, string type, object factory, BoundaryProjection? projection = null) =>
         WhenAllCore(tasks, factory, projection);
 
-    private static unsafe object? WhenAllCore(object? tasks, object? factory, BoundaryProjection? projection)
+    [Jazor(Op.Import, RuntimeOp.TaskConfigureAwait, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    [Jazor(Op.Import, RuntimeOp.TaskConfigureAwait, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult> System.Threading.Tasks.Task<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
+    public static object? ConfigureAwait(object? task, bool continueOnCapturedContext)
     {
-        if (JsRuntime.IsNullish(tasks)) throw new ArgumentNullException("tasks");
-        var count = JsRuntime.Length(tasks);
-        bool completed = true;
-        for (int i = 0; i < count; i++)
-        {
-            var item = JsRuntime.GetIndex(tasks, i);
-            if (JsRuntime.IsNullish(item)) throw new ArgumentException("The tasks argument included a null value.", "tasks");
-            if (!TaskIsCompleted(item)) completed = false;
-        }
-
-        var task = CreateTask();
-        // 无结果重载不分配数组。带结果重载即使没有输入也要使用闭合 T[] 的真实布局。
-        Completion(task).Values = factory == null ? JsRuntime.Undefined() : JsRuntime.AllocateVector(factory, count);
-        Completion(task).Projection = projection;
-        if (completed)
-        {
-            // 包括失败与取消，所有输入都已完成时不插入 Promise 微任务边界。
-            SettleAll(task, tasks, null);
-            return task;
-        }
-
-        // 保存调用时的任务身份。调用方可以立即覆写传入数组，不能在恢复时重读该数组。
-        var state = JsRuntime.NewObject();
-        JsRuntime.Set(state, "$task", task);
-        var snapshot = JsRuntime.ArraySlice(tasks, 0, count);
-        JsRuntime.Set(state, "$inputs", snapshot);
-        var finish = JsRuntime.Function(&CompleteWhenAll);
-        var reject = JsRuntime.Function(&RejectTask);
-        JsRuntime.PromiseThen(JsRuntime.PromiseAllSettled(snapshot), JsRuntime.BindReceiver(finish, state), JsRuntime.BindReceiver(reject, task));
-        return task;
+        var value = RuntimeModule.EnsureNotNull(task);
+        if (continueOnCapturedContext) return value;
+        // 同一个 Task 可由多个等待者同时使用，不允许在原任务上记录某一个等待者的选择。
+        var configured = Awaiter(TrackTask(value!));
+        MetadataModule.Define(configured).SkipContext = true;
+        return configured;
     }
 
-    private static object? CompleteWhenAll(object? state, object? outcomes) =>
-        SettleAll(JsRuntime.Get(state, "$task"), JsRuntime.Get(state, "$inputs"), outcomes);
-
-    private static object? SettleAll(object? task, object? inputs, object? outcomes)
+    [Jazor(Op.Import, RuntimeOp.ValueTaskConfigureAwait, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable System.Threading.Tasks.ValueTask::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    [Jazor(Op.Import, RuntimeOp.ValueTaskConfigureAwait, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult> System.Threading.Tasks.ValueTask<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
+    public static object? ConfigureValueAwait(object? task, bool continueOnCapturedContext)
     {
-        object? cancellation = null;
-        var values = Completion(task).Values;
-        for (int i = 0; i < JsRuntime.Length(inputs); i++)
-        {
-            var input = JsRuntime.GetIndex(inputs, i);
-            // 普通宿主 Promise 没有 CLR 状态，只有这时才从 allSettled 读取结果。
-            // WhenAny 的 Promise 只负责恢复执行，实际获胜任务保存在私有完成记录中。
-            if (!TaskIsCompleted(input))
-            {
-                var outcome = JsRuntime.GetIndex(outcomes, i);
-                if (JsRuntime.Equal(JsRuntime.GetText(outcome, "status"), "rejected"))
-                    return RejectTask(task, JsRuntime.Get(outcome, "reason"));
-                if (JsRuntime.IsNotNullish(values)) JsRuntime.SetIndex(values, i, JsRuntime.Get(outcome, "value"));
-            }
-            else if (TaskIsFaulted(input))
-                return RejectTask(task, Completion(input).Error);
-            else if (TaskIsCanceled(input))
-                cancellation ??= Completion(input).Error;
-            else if (JsRuntime.IsNotNullish(values))
-                JsRuntime.SetIndex(values, i, Completion(input).Result);
-        }
-        var projection = Completion(task).Projection;
-        Completion(task).Projection = null;
-        Completion(task).Values = null;
-        return cancellation is null ? CompleteTask(task, values, projection) : FailTask(task, cancellation, true);
+        var value = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(task));
+        if (continueOnCapturedContext) return value;
+        if (MetadataModule.Read(value).TaskSource is not { } source) return ConfigureAwait(value, false);
+        return BindSource(source.Instance, source.Token, source.Status, source.Register, source.Result,
+            (int)ValueTaskSourceOnCompletedFlags.None, source.Projection);
     }
-
-    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable System.Threading.Tasks.Task::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredTaskAwaitable<TResult> System.Threading.Tasks.Task<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureAwaitFalse")]
-    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable System.Threading.Tasks.ValueTask::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    [Jazor(Op.Import, "instance System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<TResult> System.Threading.Tasks.ValueTask<TResult>::ConfigureAwait(bool)", DifferentialCase = "AsyncExt.ConfigureValueTask")]
-    public static object? ConfigureAwait(object? task, bool continueOnCapturedContext) => RuntimeModule.EnsureNotNull(RuntimeModule.Deref(task));
 
     [Jazor(Op.Import, RuntimeOp.ValueTaskWrap, "instance void System.Threading.Tasks.ValueTask<TResult>::.ctor(System.Threading.Tasks.Task<TResult>)", DifferentialCase = "AsyncExt.ValueTaskFromTask")]
     [Jazor(Op.Import, RuntimeOp.ValueTaskWrap, "instance void System.Threading.Tasks.ValueTask::.ctor(System.Threading.Tasks.Task)", DifferentialCase = "AsyncExt.ConfigureValueTask")]

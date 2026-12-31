@@ -10,6 +10,7 @@ internal static class FrameworkWhiteList
     private const string BlockingReason = "blocking-over-async is not supported in JS runtimes";
     private static readonly ScopedSignatureIndex<WhiteList.DiagnosticRule> Rejections = new(WhiteList.RejectedMembers);
     private static readonly ScopedSignatureIndex<WhiteList.DiagnosticRule> ModuleRestrictions = new(WhiteList.ModuleRestrictions);
+    private static readonly ScopedSignatureIndex<WhiteList.TaskRule> Tasks = new(WhiteList.TaskRules);
     private static readonly HashSet<string> Targets = new(WhiteList.RejectedMembers.Concat(WhiteList.ModuleRestrictions)
         .Select(r => r.TargetAssembly).OfType<string>(), StringComparer.OrdinalIgnoreCase);
     /// <summary>框架身份取决于程序集简单名及公钥标记。类型转发可能使 IDE 看到引用程序集或实现程序集。</summary>
@@ -20,6 +21,14 @@ internal static class FrameworkWhiteList
         var identity = assembly.Identity;
         return WhiteList.FrameworkAssemblies.TryGetValue(identity.Name, out var token) &&
             identity.PublicKeyToken.SequenceEqual(token);
+    }
+
+    /// <summary>只使用与 CIL 端同一次生成的成员作用，禁止以短名称识别用户工厂或扩展方法。</summary>
+    internal static TaskEffect CompletionEffect(Compilation compilation, IMethodSymbol? method)
+    {
+        if (method?.ContainingType == null) return TaskEffect.None;
+        var scope = Scope(compilation, method.ContainingType);
+        return Applies(scope) ? Tasks.Find(scope, CilSignature.Method(method))?.Effect ?? TaskEffect.None : TaskEffect.None;
     }
 
     /// <summary>显式禁项在模块内外都生效。阻塞调用仅在可由模块到达时报告。</summary>

@@ -230,13 +230,20 @@ public static partial class IrBuilder
                     $"{ctx.Display} 在 IL_{insn.Offset:X4} 无法解析状态机的 IAsyncStateMachine.MoveNext：{lookup.Signature}。");
             callbackSlot = ctx.Session.MemberNames.Slot(target);
         }
+        string? notification = null;
+        if (MethodDispatch.ResolveAwaiterCallback(ctx.Set, ctx.Formatter, binding.RuntimeOperation, signature) is { } notify)
+        {
+            if (notify.Target is not { } registration)
+                return ctx.CallError(insn, lookup.Signature, DiagnosticIds.UnmappedApi, "无法解析等待器的续体注册接口");
+            notification = ctx.Session.MemberNames.Slot(registration);
+        }
         var comparison = binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
             MethodDispatch.DefaultComparerElement(ctx.Set, ctx.OwnerAssembly, owner, name, signature) is { } elementType
             ? TypeShapeInfo.PrimitiveCode(elementType) : default;
         return LowerBindingCall(ref ctx, insn, binding, lookup.Signature, signature.ParameterTypes, signature.ReturnType,
             hasReceiver: signature.Header.IsInstance, callbackSlot: callbackSlot, declaringType: lookup.BindingOwner ?? owner,
             defaultComparison: comparison, declaration: definition.IsNil ? null : owner.Owner!.Metadata.GetMethodDefinition(definition),
-            reference: reference);
+            reference: reference, notification: notification);
     }
 
     private static bool LowerCall(ref LowerContext ctx, IlInstruction insn, ResolvedMethod method,

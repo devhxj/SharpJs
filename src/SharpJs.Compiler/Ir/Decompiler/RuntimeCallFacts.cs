@@ -13,6 +13,12 @@ internal sealed class RuntimeCallFacts(BindingTable? bindings)
     private readonly Forwarders reads = new(bindings, RuntimeOp.Dereference);
     private readonly Forwarders queries = new(bindings, RuntimeOp.CreateQuery);
     private readonly Dictionary<Method, (Method Factory, Projection Shape)> projections = [];
+    private Method? captureCallback;
+    // 单独预览方法时没有整个应用的可达闭包，保守保留环境捕获。
+    internal bool RequiresContext { get; set; } = true;
+    internal bool IsIdentityCapture(BoundOperation operation) => !RequiresContext && captureCallback is { } capture &&
+        operation is BoundCall { DispatchSlot: null, SpreadLast: false, CloneReturn: false,
+            Target: IrModuleCallTarget target } && capture == new Method(target.Assembly, target.Handle);
     internal readonly record struct Projection(bool Filter, bool Indexed);
 
     /// <summary>自举模块中的私有辅助方法也可能位于转发链上。等所有方法登记完再解析目标，避免依赖声明顺序。</summary>
@@ -20,6 +26,9 @@ internal sealed class RuntimeCallFacts(BindingTable? bindings)
     {
         if (bindings?.Sources.GetValueOrDefault(assembly)?.IsBuiltIn != true) return;
         var method = new Method(assembly, handle);
+        if (bindings.Operations.GetValueOrDefault(RuntimeOp.CaptureCallback) is { } capture &&
+            capture.Assembly == assembly && capture.Handle == handle)
+            captureCallback = method;
         if (ImmediateRead(assembly, tree) is { } target) reads.Add(method, target);
         if (ReturnedFactory(assembly, tree) is { } factory) queries.Add(method, factory);
         // 只有直接原样转发源与回调的入口才能复用工厂协议。带参数校验、预取、

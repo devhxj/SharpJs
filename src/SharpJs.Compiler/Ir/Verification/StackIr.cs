@@ -100,6 +100,8 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     internal SignatureScope DeclaringScope { get; init; }
     /// <summary>闭合默认比较器的原语表示。只有直接读取工厂时才有此事实，不能从擦除后的字符串还原。</summary>
     internal PrimitiveTypeCode DefaultComparison { get; init; }
+    /// <summary>只读实例适配器已经按此类型读出值。格式化规则使用实际声明，不能从数值或字符串猜测位宽。</summary>
+    internal PrimitiveTypeCode PrimitiveReceiver { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
     internal IrArrayLayout? ArrayFactory { get; init; }
     /// <summary>完成异步操作时交给 JS 的值。托管等待器保留同一任务中的原始载荷。</summary>
@@ -284,6 +286,8 @@ internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, Run
 
     /// <summary>由验证器解析的无参实例回调槽。发射器在原操作数后追加接收实例的函数，不改变 CIL 栈形状。</summary>
     internal string? CallbackSlot { get; init; }
+    /// <summary>自定义等待器的续体注册槽。内建等待器由任务模块登记，不读取宿主对象的属性。</summary>
+    internal string? NotificationSlot { get; init; }
 
     /// <inheritdoc cref="IrCall.DispatchSlot"/>
     internal string? DispatchSlot { get; init; }
@@ -336,6 +340,8 @@ public sealed record IrArrayLayout(TypeInfo Element, TypeInfo? ElementDefault)
     /// <summary>基元、枚举及可空基元不具有协变写入和结构体复制语义。bool 与可空值使用普通 JS 数组。</summary>
     internal bool HasScalarElements => Storage.IsPrimitive ||
         NullableTypeInfo.TryGetUnderlying(Element, out var underlying) && PrimitiveStorage.FromType(underlying).IsPrimitive;
+    /// <summary>普通托管引用。子向量、宿主投影及有值复制语义的元素各自保留其布局协议。</summary>
+    internal bool HasReferenceElements { get; init; }
     internal string ElemTypeTag => TypeFacts.RuntimeTypeTag(Element);
     internal NativeArrayElement? NativeElement { get; init; }
     /// <summary>只在交错数组的入站边界登记子向量，普通 newarr 不遍历元素。</summary>
@@ -352,12 +358,17 @@ public sealed record IrArrayLength(int Slot, int ArraySlot) : IrOp;
 
 public sealed record IrLoadElem(int Slot, StackType Type, int ArraySlot, int IndexSlot, bool CloneStruct, string CoerceKind) : IrOp;
 
-public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp;
+public sealed record IrStoreElem(int ArraySlot, int IndexSlot, int ValueSlot, bool CloneStruct, MarshalSpec Marshal) : IrOp
+{
+    /// <summary>写入值的静态类型。数组表达式可能已经向上转换，不能用它推断真实元素类型。</summary>
+    internal TypeInfo? ValueType { get; init; }
+}
 
 public sealed record IrArrayElemRef(int Slot, int ArraySlot, int IndexSlot, bool CloneStruct) : IrStorageAddress
 {
     internal string LoadCoercion { get; init; } = "";
-    internal string? ExpectedElementType { get; init; }
+    /// <summary>可写引用必须精确匹配实际元素，跨映像比较保留完整的闭合元数据身份。</summary>
+    internal TypeInfo? ExpectedElementType { get; init; }
 }
 
 public sealed record IrExceptionRegion(
@@ -418,6 +429,8 @@ public sealed partial class IrMethod
     internal LoadedAssembly? Assembly { get; init; }
     internal MethodDefinitionHandle MethodHandle { get; init; }
     internal StateMachineDeclaration? StateMachine { get; init; }
+    /// <summary>只有带 MethodImplAttributes.Async 的 CIL 方法才在 ret 处交付解包后的值。</summary>
+    internal TypeInfo? AsyncResult { get; init; }
     internal IteratorLayout? Iterator { get; init; }
     internal Instantiation Instantiation { get; init; } = Instantiation.Empty;
     public required string DisplayName { get; init; }

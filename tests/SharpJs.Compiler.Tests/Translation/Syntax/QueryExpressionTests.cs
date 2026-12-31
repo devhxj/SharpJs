@@ -149,7 +149,7 @@ public sealed class QueryExpressionTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_square() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_square() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_n() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_square() + _3C_3Eh__TransparentIdentifier0.get_n() | 0;
           }
         }
 

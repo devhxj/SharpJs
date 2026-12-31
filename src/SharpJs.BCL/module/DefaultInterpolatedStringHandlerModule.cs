@@ -30,30 +30,6 @@ internal static class DefaultInterpolatedStringHandlerModule
     public static void AppendFormattedSpanAlignedFormat(object? receiver, object? value, int alignment, string? format)
         => AppendAligned(receiver, SpanModule.SpanToString(value), alignment);
 
-    // 栈上的整数可能使用有符号位模式。先恢复声明位宽，宽整数和十六进制不经过 Number。
-    private static string FormatInteger(object? item, string tag, int digits, int code, int upper, object? map)
-    {
-        int width = map != null ? JsRuntime.GetInt32(map, "width") : NumericModule.IntegerWidth(tag);
-        var number = JsRuntime.ToBigInt(item);
-        string text;
-        if (upper == 'X' || upper == 'B')
-        {
-            text = BigInt.AsUintN(width, number).ToString(upper == 'X' ? 16 : 2);
-            if (code == 'X') text = JsRuntime.ToUpperCase(text);
-        }
-        else
-        {
-            var unsigned = map != null ? JsRuntime.GetBoolean(map, "unsigned") : NumericModule.IsUnsignedInteger(tag);
-            text = JsRuntime.ObjectText(unsigned ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number));
-        }
-        if (map != null && upper == 'X') digits = width / 4;
-        bool negative = JsRuntime.StringCharCodeAt(text, 0) == '-';
-        if (negative) text = JsRuntime.SliceText(text, 1, JsRuntime.StringLength(text) - 1);
-        int pad = digits - JsRuntime.StringLength(text);
-        if (pad > 0) text = JsRuntime.Concat2(JsRuntime.RepeatText("0", pad), text);
-        return negative ? JsRuntime.Concat2("-", text) : text;
-    }
-
     // JS toFixed rounds an exact midpoint away from zero. For binary
     // floating point a decimal tie at d places is equivalent to x*2^(d+1)
     // being an odd integer. Scaling by 10^d would create false ties.
@@ -107,34 +83,21 @@ internal static class DefaultInterpolatedStringHandlerModule
         var layout = MetadataModule.Read(value);
         var tag = layout.TypeName;
         var item = RuntimeModule.Payload(value);
-        var map = layout.EnumMap;
+        if (layout.EnumMap is { } map) return EnumModule.Format(item, map, format);
         if (format is not null && JsRuntime.StringLength(format) > 0)
         {
+            if (NumericModule.IntegerWidth(tag) != 0) return NumericModule.FormatInteger(item, format, tag);
             int code = JsRuntime.StringCharCodeAt(format, 0);
             int upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
-            int precision = 0;
-            for (int i = 1; i < JsRuntime.StringLength(format); i++)
+            if ((upper == 'F' || upper == 'E') &&
+                (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single")))
             {
-                int digit = JsRuntime.StringCharCodeAt(format, i) - '0';
-                if (digit < 0 || digit > 9)
-                    return RuntimeModule.ValueToString(item, tag);
-                if (precision > 99999999) ExceptionModule.ThrowFormat("Format specifier was invalid.");
-                precision = precision * 10 + digit;
-            }
-            if ((upper == 'D' || upper == 'X' || upper == 'B') &&
-                (map != null || NumericModule.IntegerWidth(tag) != 0))
-                return FormatInteger(item, tag, precision, code, upper, map);
-            bool specified = JsRuntime.StringLength(format) > 1;
-            if (map == null && (upper == 'F' || upper == 'E') &&
-                (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single") ||
-                 NumericModule.IntegerWidth(tag) != 0))
-            {
+                int precision = NumericModule.Precision(format);
                 double input = JsRuntime.ToNumber(RuntimeModule.HostValue(value));
-                if (upper == 'F') return FormatFixed(input, specified ? precision : 2);
-                return JsRuntime.ToExponential(input, specified ? precision : 6);
+                if (upper == 'F') return FormatFixed(input, precision < 0 ? 2 : precision);
+                return JsRuntime.ToExponential(input, precision < 0 ? 6 : precision);
             }
         }
-        if (map != null) return EnumModule.EnumToString(item, map);
         return RuntimeModule.ValueToString(item, tag);
     }
 

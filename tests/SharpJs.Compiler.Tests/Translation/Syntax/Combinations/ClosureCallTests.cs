@@ -180,7 +180,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -292,7 +292,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -550,7 +550,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -669,7 +669,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -937,7 +937,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -1055,7 +1055,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value4 = EnsureNotNull(value2)(value3);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value4 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value4 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -1318,7 +1318,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -1435,7 +1435,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -1730,7 +1730,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -1870,7 +1870,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -2187,7 +2187,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -2324,7 +2324,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -2668,7 +2668,6 @@ public sealed class ClosureCallTests : SyntaxTest
                 const value2 = EnsureNotNull(this.CS$_3C_3E8__locals1).x - 1 | 0;
                 EnsureNotNull(this.CS$_3C_3E8__locals1).x = value2;
                 result = value2;
-                break;
               }
             }
             return k + result | 0;
@@ -2685,7 +2684,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -2773,7 +2772,6 @@ public sealed class ClosureCallTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;
@@ -2851,7 +2849,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -2896,7 +2894,6 @@ public sealed class ClosureCallTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;
@@ -3137,7 +3134,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -3249,7 +3246,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -3496,7 +3493,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -3608,7 +3605,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -3878,7 +3875,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -3997,7 +3994,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -4252,7 +4249,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -4364,7 +4361,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -4611,7 +4608,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -4723,7 +4720,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -4995,7 +4992,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -5120,7 +5117,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -5388,7 +5385,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,
@@ -5505,7 +5502,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return value3 * 100 + EnsureNotNull(value2)(2) * 10 + value.x | 0;
+          return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
         """u8,

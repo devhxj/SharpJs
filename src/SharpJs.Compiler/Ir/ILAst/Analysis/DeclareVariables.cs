@@ -33,6 +33,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     private readonly HashSet<ILVariable> defined = [];
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
     private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
+    private HashSet<ILVariable>? checkedReceivers;
 
     internal void Run(Flow body)
     {
@@ -63,6 +64,17 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     protected override Scope Child(Scope parent) => new(parent);
 
+    // 解引用只有正常返回时才证明接收者非空。证明限于当前直线代码，
+    // 不能穿过可能绕过它的控制流边，也不能带到 catch、finally 或下一次迭代中。
+    protected override void Visit(Flow? flow, Scope scope)
+    {
+        checkedReceivers?.Clear();
+        base.Visit(flow, scope);
+        checkedReceivers?.Clear();
+    }
+
+    protected override void LoopJoin() => checkedReceivers?.Clear();
+
     private void Use(ILVariable variable, Scope scope, StLoc? initializer = null)
     {
         if (variable.Kind == VariableKind.Parameter) return;
@@ -73,6 +85,13 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     }
 
     protected override void WithFact(Transfer test, bool positive, Action visit)
+    {
+        checkedReceivers?.Clear();
+        VisitGuarded(test, positive, visit);
+        checkedReceivers?.Clear();
+    }
+
+    private void VisitGuarded(Transfer test, bool positive, Action visit)
     {
         if (test.End is Predicate branch &&
             branch.BranchWhenTrue == positive && test.Children is [var expression])
@@ -114,9 +133,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     {
         if (instruction is ExpressionFactoryValue lambda)
         {
+            checkedReceivers?.Clear();
             var body = Child(scope);
             (lambdas ??= []).Add(body, lambda);
             Read(lambda.Body, body);
+            checkedReceivers?.Clear();
             return;
         }
         if (instruction is ContainerValue container)
@@ -127,7 +148,8 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         if (instruction is LdLoc load)
         {
             Use(load.Variable, scope);
-            load.NonNull = facts.TryGetValue(load.Variable, out var tag);
+            load.NonNull = facts.TryGetValue(load.Variable, out var tag) ||
+                checkedReceivers?.Contains(load.Variable) == true;
             load.TestedType = tag;
             return;
         }
@@ -138,9 +160,30 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             return;
         }
         if (ReadConditional(instruction, scope)) return;
+        // 空条件链、合并右值和内联模板可能跳过部分子表达式。每个可选操作数独立分析。
+        if (instruction is OptionalAccess or NullableRegion or NullCoalescingValue or NullCoalescingStore or
+            Instruction { Operation: BoundCall { Target: IrInlineCallTarget } })
+        {
+            foreach (var child in instruction.Children)
+            {
+                checkedReceivers?.Clear();
+                Read(child, scope);
+            }
+            checkedReceivers?.Clear();
+            return;
+        }
         if (instruction is Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget target } })
             Use(function.Locals[target.Index], scope);
         foreach (var child in instruction.Children) Read(child, scope);
+        // 必须在参数全部求值后登记。call 可把 null 传进方法体，只有要求判空的操作提供证据。
+        if (instruction is Instruction { Operation: BoundArrayLength or BoundInvokeDelegate or
+                BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+                BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+                BoundCall { DispatchSlot: null, Target: IrHostCallTarget { RequiresNullCheck: true } or
+                    IrInstanceCallTarget { RequiresNullCheck: true, ReceiverIsByRef: false, ReceiverIsValueType: false } },
+                Children: [LdLoc { IsAddress: false, Variable: { AddressCount: 0, StackType: StackType.Object } receiver }, ..] } &&
+            (receiver.Kind == VariableKind.Parameter ? receiver.StoreCount == 0 : receiver.IsSingleDefinition))
+            (checkedReceivers ??= []).Add(receiver);
     }
 
     protected override void Store(StLoc store, Scope scope)

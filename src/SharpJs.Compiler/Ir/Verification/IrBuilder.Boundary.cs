@@ -14,7 +14,7 @@ public static partial class IrBuilder
         MethodSignature<TypeInfo> signature, TypeNameFormatter formatter, StructProjection structures, bool producer, bool cross)
     {
         var method = module.Assembly.Metadata.GetMethodDefinition(handle);
-        var name = module.Symbols.Method(handle, instance.MethodArgs);
+        var name = module.Symbols.ManagedEntry(handle) ?? module.Symbols.Method(handle, instance.MethodArgs);
         var exported = !producer && ModuleRecord.IsExport(method);
         // 擦除的泛型导出只有一个 JS 入口。闭合调用方不能为这个入口凭空增加结构体转换。
         var structs = exported && method.GetGenericParameters().Count == 0 ? structures : null;

@@ -318,22 +318,9 @@ internal sealed partial class LocalSpanAccess(StructuredMethodIr function, Local
         return call;
     }
 
-    // 循环变量只在通过测试后的循环体内满足区间。步进位于循环体之外，且不能另有写入或取址。
     protected override void VisitForBody(For loop, Scope scope)
     {
-        if (loop.Start.Variable is { StoreCount: 2, AddressCount: 0, StackType: StackType.Int32 } counter &&
-            loop.Step.Variable == counter && loop.Step.Value is Instruction
-                { Operation: BoundBinary { Type: StackType.Int32 } step,
-                  Children: [LdLoc current, Instruction { Operation: BoundLoadConst { Value: 1 } }] } &&
-            current.Variable == counter && loop.Condition.Test is
-                { End: Comparison { OperandType: StackType.Int32 } test, Children: [LdLoc index, var limit] } &&
-            index.Variable == counter && Range(loop.Start.Value) is { } start && Range(limit) is { } bound)
-        {
-            if (step.Op == IrBinaryOp.Add && test.Kind == (loop.Condition.Positive ? IrCmpKind.Lt : IrCmpKind.Ge) &&
-                start.Min < bound.Max) counters[counter] = new(start.Min, bound.Max - 1);
-            if (step.Op == IrBinaryOp.Sub && test.Kind == (loop.Condition.Positive ? IrCmpKind.Gt : IrCmpKind.Le) &&
-                start.Max > bound.Min) counters[counter] = new(bound.Min + 1, start.Max);
-        }
+        if (Int32Range.Iterations(loop, counters, Result) is { } range) counters[loop.Start.Variable!] = range;
         base.VisitForBody(loop, scope);
         counters.Remove(loop.Start.Variable!);
     }

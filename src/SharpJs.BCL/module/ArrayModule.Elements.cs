@@ -5,15 +5,18 @@ namespace SharpJs.BCL;
 
 internal static partial class ArrayModule
 {
-    /// <summary>分配需要托管身份的向量。数值视图的初值是完整元素序列，结构体则为逐项默认值工厂。</summary>
+    /// <summary>分配需要托管身份的向量。数值视图和引用数组的初值是完整元素序列，结构体则为逐项默认值工厂。</summary>
     [Jazor(Op.Import, RuntimeOp.NewArr)]
     public static object? CreateArray(object? ctor, int length, string elemTag, object? initializer, string? memoryFormat = null,
         object? hostConstructor = null, bool nativeValue = false, object? primitiveSources = null)
     {
         CheckArrayLength(length);
         var boolean = JsRuntime.Equal(elemTag, "System.Boolean");
+        // 已验证的引用初始化器就是新数组本身，只登记布局。把它当作默认值工厂会丢失引用身份和协变检查。
+        bool factory = ctor is null && initializer is not null && !JsRuntime.IsArray(initializer);
         var array = ctor is not null ? JsRuntime.Construct(ctor, length, initializer)
-            : initializer is not null ? JsRuntime.ArrayFromFactory(length, initializer)
+            : factory ? JsRuntime.ArrayFromFactory(length, initializer)
+            : initializer is not null ? initializer
             : boolean ? JsRuntime.BooleanArray(length) : JsRuntime.ArrayFilled(length, null);
         var layout = MetadataModule.Define(array);
         layout.TypeName = JsRuntime.Concat2(elemTag, "[]");
@@ -22,7 +25,7 @@ internal static partial class ArrayModule
             layout.MemoryFormat = memoryFormat;
             layout.ElementBox = elemTag;
         }
-        else if (initializer is not null)
+        else if (factory)
         {
             layout.ElementBox = elemTag;
             layout.CopyElements = true;

@@ -312,21 +312,12 @@ public sealed class ArrayTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, GetSubArray } from "./bcl/ArrayModule.js";
-        import { All } from "./bcl/RangeModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
-          const array = GetSubArray(array2, All(), "System.Int32[]", $array$int32);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(value + 5 | 0);
-          return array2[0] * 10 + (GetArrayElement(array, 0, false) | 0) | 0;
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          const array2 = Int32Array.of(x, 2);
+          const array = array2.slice();
+          array[0] += 5;
+          return array2[0] * 10 + array[0] | 0;
         }
 
         """u8,

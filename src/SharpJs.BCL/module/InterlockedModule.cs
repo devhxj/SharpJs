@@ -1,8 +1,9 @@
 using SharpJs.BCL.Contracts;
+using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>System.Threading.Interlocked 单线程 JS 原子等价绑定。</summary>
+/// <summary>共享 Int32 地址交给 WASM 原子操作。普通托管地址只能在当前 JS 执行环境被访问。</summary>
 /// <remarks>显式列出核心库的泛型及各基元特化重载，无需生成器反射展开特化表。</remarks>
 [Jazor(Op.Allowed, "System.Threading.Interlocked")]
 [SharpJs.Web.Chunk("bcl/InterlockedModule.js")]
@@ -24,6 +25,9 @@ internal static class InterlockedModule
     [Jazor(Op.Import, "object System.Threading.Interlocked::CompareExchange(object&, object, object)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
     public static object? CompareExchange(object? cell, object? value, object? comparand)
     {
+        var host = ThreadingRuntime.Current;
+        int slot = JsRuntime.SharedIndex(host, cell);
+        if (slot >= 0) return JsRuntime.AtomicCompareExchange(host!, slot, value, comparand);
         var previous = JsRuntime.GetRef(cell);
         if (JsRuntime.SameValue(previous, comparand)) JsRuntime.SetRef(cell, value);
         return previous;
@@ -45,24 +49,39 @@ internal static class InterlockedModule
     [Jazor(Op.Import, "object System.Threading.Interlocked::Exchange(object&, object)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
     public static object? Exchange(object? cell, object? value)
     {
+        var host = ThreadingRuntime.Current;
+        int slot = JsRuntime.SharedIndex(host, cell);
+        if (slot >= 0) return JsRuntime.AtomicExchange(host!, slot, value);
         var previous = JsRuntime.GetRef(cell);
         JsRuntime.SetRef(cell, value);
         return previous;
     }
 
     [Jazor(Op.Import, "int32 System.Threading.Interlocked::Increment(int32&)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
-    public static int Increment(object? cell)
+    public static int Increment(object? cell) => Add(cell, 1);
+
+    [Jazor(Op.Import, "int32 System.Threading.Interlocked::Decrement(int32&)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
+    public static int Decrement(object? cell) => Add(cell, -1);
+
+    [Jazor(Op.Import, "int32 System.Threading.Interlocked::Add(int32&, int32)", DifferentialCase = ThreadModule.Probe)]
+    public static int Add(object? cell, int delta)
     {
-        int result = JsRuntime.IntegerValue(JsRuntime.GetRef(cell)) + 1;
+        var host = ThreadingRuntime.Current;
+        int slot = JsRuntime.SharedIndex(host, cell);
+        if (slot >= 0) return JsRuntime.AtomicAdd(host!, slot, delta);
+        int result = JsRuntime.IntegerValue(JsRuntime.GetRef(cell)) + delta;
         JsRuntime.SetRef(cell, JsRuntime.ToI32Object(result));
         return result;
     }
 
-    [Jazor(Op.Import, "int32 System.Threading.Interlocked::Decrement(int32&)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
-    public static int Decrement(object? cell)
+    [Jazor(Op.Import, "int32 System.Threading.Volatile::Read(int32&)", DifferentialCase = ThreadModule.Probe)]
+    public static int VolatileRead(object? cell)
     {
-        int result = JsRuntime.IntegerValue(JsRuntime.GetRef(cell)) - 1;
-        JsRuntime.SetRef(cell, JsRuntime.ToI32Object(result));
-        return result;
+        var host = ThreadingRuntime.Current;
+        int slot = JsRuntime.SharedIndex(host, cell);
+        return slot >= 0 ? JsRuntime.AtomicRead(host!, slot) : JsRuntime.IntegerValue(JsRuntime.GetRef(cell));
     }
+
+    [Jazor(Op.Import, "void System.Threading.Volatile::Write(int32&, int32)", DifferentialCase = ThreadModule.Probe)]
+    public static void VolatileWrite(object? cell, int value) => Exchange(cell, JsRuntime.ToI32Object(value));
 }

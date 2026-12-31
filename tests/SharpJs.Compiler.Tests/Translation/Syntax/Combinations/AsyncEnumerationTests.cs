@@ -3441,9 +3441,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3525,9 +3522,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3611,9 +3605,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3697,9 +3688,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3789,9 +3777,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3879,9 +3864,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -3978,9 +3960,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };
@@ -4062,9 +4041,6 @@ public sealed class AsyncEnumerationTests : SyntaxTest
                 return;
               case 1:
                 yield 3;
-                break;
-              default:
-                break;
             }
             yield x;
           } };

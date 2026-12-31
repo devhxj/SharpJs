@@ -164,7 +164,7 @@ public sealed class MemberAccessTests : SyntaxTest
           const value = x;
           x = x + 1 | 0;
           const item = EnsureNotNull(box).get_Item(value);
-          EnsureNotNull(box).set_Item(value, item + x | 0);
+          box.set_Item(value, item + x | 0);
           return value2.get_Item(0) * 10 + x | 0;
         }
 
@@ -238,7 +238,7 @@ public sealed class MemberAccessTests : SyntaxTest
           n = 0;
           $local$Run$Add$0(y) {
             const n = EnsureNotNull(this).n;
-            EnsureNotNull(this).n = n + y | 0;
+            this.n = n + y | 0;
           }
         }
 

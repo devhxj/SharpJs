@@ -564,7 +564,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             const box = new Box;
             const value3 = value4.x + y | 0;
             EnsureNotNull(box).set_N(value3);
-            return EnsureNotNull(box).get_N();
+            return box.get_N();
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
           const x2 = value4.x;
@@ -633,7 +633,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             const box = new Box;
             const value2 = value3.x + y | 0;
             EnsureNotNull(box).set_N(value2);
-            return EnsureNotNull(box).get_N();
+            return box.get_N();
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           let total = 0;
           const array = Int32Array.of(-1, 0, 1);

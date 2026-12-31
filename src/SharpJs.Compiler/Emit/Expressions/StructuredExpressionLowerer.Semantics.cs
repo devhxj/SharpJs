@@ -137,7 +137,8 @@ public static partial class JsEmitter
                         StoredValue(Child(2), e.Marshal, instruction.Children[2]), ExprBoolean(e.CloneStruct));
                 case BoundArrayElemRef a:
                     return a.ExpectedElementType is { } expected
-                        ? imports.RuntimeCall(RuntimeOp.LdElemA, Child(0), Child(1), ExprBoolean(a.CloneStruct), Literal(expected))
+                        ? imports.RuntimeCall(RuntimeOp.LdElemA, Child(0), Child(1), ExprBoolean(a.CloneStruct),
+                            Literal(Metadata.TypeFacts.RuntimeTypeTag(expected)))
                         : imports.RuntimeCall(RuntimeOp.LdElemA, Child(0), Child(1), ExprBoolean(a.CloneStruct));
                 default: throw new InvalidOperationException($"Unknown instruction {operation.GetType().Name}");
             }

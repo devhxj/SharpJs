@@ -56,7 +56,10 @@ internal sealed class BoundMethod
     internal BoundMethod(IrMethod input, LocalFunctions.Projection? projection, IReadOnlySet<int>? includedSites = null)
     {
         if (input.Context is { } set) Types = new(set, input.Instantiation);
-        Signature = new(input.DisplayName, input.IsInstance, input.ReturnType, input.ReturnMarshal,
+        var result = input.AsyncResult ?? input.ReturnType;
+        var marshal = input.AsyncResult == null ? input.ReturnMarshal :
+            input.ReturnMarshal.PromiseResult ?? MarshallingTable.For(result);
+        Signature = new(input.DisplayName, input.IsInstance, result, marshal,
             input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols, input.OwnerModule);
         RemovedLocal = projection?.RemovedLocal;
         Sites.EnsureCapacity(includedSites?.Count ?? input.Blocks.Sum(block => block.Ops.Length));

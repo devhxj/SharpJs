@@ -136,7 +136,7 @@ public sealed partial class AnalyzerTests
     }
 
     [Fact]
-    public async Task WhiteList_SynchronousWaitAndTaskResultsAreRejectedOnlyInModules()
+    public async Task WhiteList_SynchronousWaitIsRejectedInModulesAndCompletedResultsAreAllowed()
     {
         var diagnostics = await RunAsync("""
             using System.Threading.Tasks;
@@ -157,7 +157,8 @@ public sealed partial class AnalyzerTests
                 public static int ValueResult => ValueTask.FromResult(7).Result;
             }
             """, new ModuleContractAnalyzer());
-        Assert.Equal(4, diagnostics.Count(d => d.Id == "SJS0009"));
+        Assert.Equal(3, diagnostics.Count(d => d.Id == "SJS0009"));
+        Assert.All(diagnostics, d => Assert.Contains("Wait", d.GetMessage()));
         Assert.DoesNotContain(diagnostics, d => d.GetMessage().Contains("ValueTask"));
     }
 

@@ -337,7 +337,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -1085,7 +1085,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -1201,7 +1201,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -1319,7 +1319,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap2 = 0;
                 try {
                   const x2 = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x2 + 1 | 0;
+                  value2.x = x2 + 1 | 0;
                   const value7 = x2 + this.y | 0;
                   this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
@@ -1344,7 +1344,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -1499,7 +1499,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
+                value2.x = x + 1 | 0;
                 result = x + this.y | 0;
               }
             } catch ($caught) {
@@ -1617,7 +1617,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -1718,7 +1718,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break $join0;
                   }
                   const x = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x + 1 | 0;
+                  value2.x = x + 1 | 0;
                   result2 = GetAwaiter(TagTask(TaskFromResult(x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
@@ -1811,7 +1811,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + arg1.get().y | 0;
           }
         }
@@ -1969,7 +1969,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
+                value2.x = x + 1 | 0;
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
@@ -2102,7 +2102,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -2219,7 +2219,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -2338,7 +2338,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap2 = 0;
                 try {
                   const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-                  EnsureNotNull(value2).x = value7;
+                  value2.x = value7;
                   this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
@@ -2362,7 +2362,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -2518,7 +2518,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-                EnsureNotNull(value2).x = value5;
+                value2.x = value5;
                 result = value5;
               }
             } catch ($caught) {
@@ -2637,7 +2637,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -2739,7 +2739,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break $join0;
                   }
                   const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   result2 = GetAwaiter(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
@@ -2833,7 +2833,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             const value = Math.imul(EnsureNotNull(this).x, arg1.get().y);
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -2992,7 +2992,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             try {
               if (value) {
                 const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
-                EnsureNotNull(value2).x = value5;
+                value2.x = value5;
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
@@ -3126,7 +3126,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -3242,7 +3242,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -3360,7 +3360,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap2 = 0;
                 try {
                   const value7 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-                  EnsureNotNull(value2).x = value7;
+                  value2.x = value7;
                   this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
@@ -3384,7 +3384,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -3539,7 +3539,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-                EnsureNotNull(value2).x = value5;
+                value2.x = value5;
                 result = value5;
               }
             } catch ($caught) {
@@ -3657,7 +3657,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = value5;
               value3 = value5;
             } catch ($caught) {
               const value4 = $caught;
@@ -3758,7 +3758,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break $join0;
                   }
                   const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   result2 = GetAwaiter(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
@@ -3851,7 +3851,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             const value = EnsureNotNull(this).x + (arg1.get().y + 1) | 0;
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -4009,7 +4009,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             try {
               if (value) {
                 const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
-                EnsureNotNull(value2).x = value5;
+                value2.x = value5;
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
@@ -4145,7 +4145,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 GetAwaiterResult(result);
                 if ((EnsureNotNull(value2).x | 0) > 0) {
                   const value5 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   if (value5 > 1) {
                     merged = this.y;
                     break $join0;
@@ -4271,7 +4271,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 GetAwaiterResult(result);
                 if ((EnsureNotNull(value2).x | 0) > 0) {
                   const value5 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   if (value5 > 1) {
                     merged = this.y;
                     break $join0;
@@ -4403,7 +4403,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     });
                     if ((EnsureNotNull(value2).x | 0) > 0) {
                       const value7 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value7;
+                      value2.x = value7;
                       if (value7 > 1) {
                         merged = this.y;
                         break $join0;
@@ -4434,7 +4434,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -4592,7 +4592,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   GetAwaiterResult(result2);
                   if ((EnsureNotNull(value2).x | 0) > 0) {
                     const value5 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value5;
+                    value2.x = value5;
                     if (value5 > 1) {
                       merged = this.y;
                       break $join2;
@@ -4720,7 +4720,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 GetAwaiterResult(result);
                 if ((EnsureNotNull(value2).x | 0) > 0) {
                   const value5 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   if (value5 > 1) {
                     merged = this.y;
                     break $join0;
@@ -4829,7 +4829,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                       if (!this.y) {
                         if ((EnsureNotNull(value2).x | 0) > 0) {
                           const value5 = EnsureNotNull(value2).x + 1 | 0;
-                          EnsureNotNull(value2).x = value5;
+                          value2.x = value5;
                           if (value5 > 1) {
                             merged = this.y;
                             break $join0;
@@ -4935,7 +4935,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           $local$Run$G$1(arg1) {
             if ((EnsureNotNull(this).x | 0) > 0) {
               const value = EnsureNotNull(this).x + 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               if (value > 1) {
                 return arg1.get().y;
               }
@@ -5101,7 +5101,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   if (value) {
                     if ((EnsureNotNull(value2).x | 0) > 0) {
                       const value5 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value5;
+                      value2.x = value5;
                       if (value5 > 1) {
                         merged = this.y;
                         break $join0;
@@ -5219,48 +5219,46 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
-            let merged;
+            let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               if ((this.y | 0) <= 0) {
-                const value5 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value5;
-                merged = value5;
+                const value4 = EnsureNotNull(value2).x - 1 | 0;
+                value2.x = value4;
+                result = value4;
               } else {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
-                merged = x;
+                value2.x = x + 1 | 0;
+                result = x;
               }
-              value3 = merged;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -5343,48 +5341,46 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
-            let merged;
+            let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               if ((this.y | 0) <= 0) {
-                const value5 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value5;
-                merged = value5;
+                const value4 = EnsureNotNull(value2).x - 1 | 0;
+                value2.x = value4;
+                result = value4;
               } else {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
-                merged = x;
+                value2.x = x + 1 | 0;
+                result = x;
               }
-              value3 = merged;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -5498,11 +5494,11 @@ public sealed class AsyncClosureTests : SyntaxTest
                   });
                   if ((this.y | 0) <= 0) {
                     const value7 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value7;
+                    value2.x = value7;
                     merged = value7;
                   } else {
                     const x2 = EnsureNotNull(value2).x;
-                    EnsureNotNull(value2).x = x2 + 1 | 0;
+                    value2.x = x2 + 1 | 0;
                     merged = x2;
                   }
                   reference.get()._3C_3E7__wrap3 = merged | 0;
@@ -5528,7 +5524,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -5685,11 +5681,11 @@ public sealed class AsyncClosureTests : SyntaxTest
                 GetAwaiterResult(result2);
                 if ((this.y | 0) <= 0) {
                   const value5 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   merged = value5;
                 } else {
                   const x = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x + 1 | 0;
+                  value2.x = x + 1 | 0;
                   merged = x;
                 }
                 result = merged;
@@ -5785,48 +5781,46 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
-            let merged;
+            let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               if ((this.y | 0) <= 0) {
-                const value5 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value5;
-                merged = value5;
+                const value4 = EnsureNotNull(value2).x - 1 | 0;
+                value2.x = value4;
+                result = value4;
               } else {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
-                merged = x;
+                value2.x = x + 1 | 0;
+                result = x;
               }
-              value3 = merged;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -5920,11 +5914,11 @@ public sealed class AsyncClosureTests : SyntaxTest
                   }
                   if ((this.y | 0) <= 0) {
                     const value5 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value5;
+                    value2.x = value5;
                     merged = value5;
                   } else {
                     const x = EnsureNotNull(value2).x;
-                    EnsureNotNull(value2).x = x + 1 | 0;
+                    value2.x = x + 1 | 0;
                     merged = x;
                   }
                   result2 = GetAwaiter(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"));
@@ -6020,11 +6014,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           $local$Run$G$1(arg1) {
             if ((arg1.get().y | 0) <= 0) {
               const value = EnsureNotNull(this).x - 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               return value;
             } else {
               const x = EnsureNotNull(this).x;
-              EnsureNotNull(this).x = x + 1 | 0;
+              this.x = x + 1 | 0;
               return x;
             }
           }
@@ -6185,11 +6179,11 @@ public sealed class AsyncClosureTests : SyntaxTest
               if (value) {
                 if ((this.y | 0) <= 0) {
                   const value5 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = value5;
                   merged = value5;
                 } else {
                   const x = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x + 1 | 0;
+                  value2.x = x + 1 | 0;
                   merged = x;
                 }
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"), 0));
@@ -6305,56 +6299,53 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               switch (this.y | 0) {
                 case 0:
-                  result2 = EnsureNotNull(value2).x;
+                  result = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  value2.x = value5;
+                  result = value5;
                   break;
                 }
                 default: {
-                  const value5 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value5;
-                  result2 = value5;
-                  break;
+                  const value4 = EnsureNotNull(value2).x - 1 | 0;
+                  value2.x = value4;
+                  result = value4;
                 }
               }
-              value3 = result2;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -6442,56 +6433,53 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               switch (this.y | 0) {
                 case 0:
-                  result2 = EnsureNotNull(value2).x;
+                  result = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  value2.x = value5;
+                  result = value5;
                   break;
                 }
                 default: {
-                  const value5 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value5;
-                  result2 = value5;
-                  break;
+                  const value4 = EnsureNotNull(value2).x - 1 | 0;
+                  value2.x = value4;
+                  result = value4;
                 }
               }
-              value3 = result2;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -6611,15 +6599,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                       break;
                     case 1: {
                       const value8 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value8;
+                      value2.x = value8;
                       result = value8;
                       break;
                     }
                     default: {
                       const value7 = EnsureNotNull(value2).x - 1 | 0;
-                      EnsureNotNull(value2).x = value7;
+                      value2.x = value7;
                       result = value7;
-                      break;
                     }
                   }
                   this._3C_3E7__wrap3 = result | 0;
@@ -6645,7 +6632,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result2);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -6811,15 +6798,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break;
                   case 1: {
                     const value6 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value6;
+                    value2.x = value6;
                     result3 = value6;
                     break;
                   }
                   default: {
                     const value5 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value5;
+                    value2.x = value5;
                     result3 = value5;
-                    break;
                   }
                 }
                 result = result3;
@@ -6920,56 +6906,53 @@ public sealed class AsyncClosureTests : SyntaxTest
             return $c;
           }
           MoveNext() {
-            let value3;
             let result;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(Yield());
-                if (!IsAwaiterCompleted(result)) {
+                result2 = GetAwaiter(Yield());
+                if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
-                  this.$awaiter1 = result;
+                  this.$awaiter1 = result2;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
+                  }), CreateReference(() => result2, $v => {
+                    result2 = $v;
                   }), this, $sm => $sm.MoveNext());
                   return;
                 }
               } else {
-                result = this.$awaiter1;
+                result2 = this.$awaiter1;
                 this.$awaiter1 = null;
                 this.$state = -1;
               }
-              GetAwaiterResult(result);
+              GetAwaiterResult(result2);
               switch (this.y | 0) {
                 case 0:
-                  result2 = EnsureNotNull(value2).x;
+                  result = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  value2.x = value5;
+                  result = value5;
                   break;
                 }
                 default: {
-                  const value5 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value5;
-                  result2 = value5;
-                  break;
+                  const value4 = EnsureNotNull(value2).x - 1 | 0;
+                  value2.x = value4;
+                  result = value4;
                 }
               }
-              value3 = result2;
             } catch ($caught) {
-              const value4 = $caught;
+              const value3 = $caught;
               this.$state = -2;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
             this.$state = -2;
-            SetAsyncResult(this.$builder, value3);
+            SetAsyncResult(this.$builder, result);
           }
         }
 
@@ -7072,15 +7055,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                       break;
                     case 1: {
                       const value6 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value6;
+                      value2.x = value6;
                       result2 = value6;
                       break;
                     }
                     default: {
                       const value5 = EnsureNotNull(value2).x - 1 | 0;
-                      EnsureNotNull(value2).x = value5;
+                      value2.x = value5;
                       result2 = value5;
-                      break;
                     }
                   }
                   result3 = GetAwaiter(TagTask(TaskFromResult(result2), "System.Threading.Tasks.Task<System.Int32>"));
@@ -7184,12 +7166,12 @@ public sealed class AsyncClosureTests : SyntaxTest
                 return EnsureNotNull(this).x;
               case 1: {
                 const value2 = EnsureNotNull(this).x + 1 | 0;
-                EnsureNotNull(this).x = value2;
+                this.x = value2;
                 return value2;
               }
               default: {
                 const value = EnsureNotNull(this).x - 1 | 0;
-                EnsureNotNull(this).x = value;
+                this.x = value;
                 return value;
               }
             }
@@ -7360,15 +7342,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break;
                   case 1: {
                     const value6 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value6;
+                    value2.x = value6;
                     result = value6;
                     break;
                   }
                   default: {
                     const value5 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value5;
+                    value2.x = value5;
                     result = value5;
-                    break;
                   }
                 }
                 result2 = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(result), "System.Threading.Tasks.Task<System.Int32>"), 0));
@@ -7502,7 +7483,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y);
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -7616,7 +7597,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y);
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -7732,7 +7713,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap1 = null;
                 this._3C_3E7__wrap2 = 0;
                 try {
-                  this._3C_3E7__wrap3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
+                  this._3C_3E7__wrap3 = Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y);
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
@@ -7755,7 +7736,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -7909,7 +7890,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                result = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
+                result = Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y);
               }
             } catch ($caught) {
               const value3 = $caught;
@@ -8025,7 +8006,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y);
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -8124,7 +8105,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  result2 = GetAwaiter(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y)), "System.Threading.Tasks.Task<System.Int32>"));
+                  result2 = GetAwaiter(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y)), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -8215,7 +8196,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            return Math.imul(EnsureNotNull(this).x + arg1.get().y, EnsureNotNull(this).x - arg1.get().y);
+            return Math.imul(EnsureNotNull(this).x + arg1.get().y, this.x - arg1.get().y);
           }
         }
 
@@ -8371,7 +8352,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y)), "System.Threading.Tasks.Task<System.Int32>"), 0));
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, value2.x - this.y)), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8789,7 +8770,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result2);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -9579,7 +9560,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -9696,7 +9677,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -9815,7 +9796,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap2 = 0;
                 try {
                   const x2 = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x2 + 1 | 0;
+                  value2.x = x2 + 1 | 0;
                   const value7 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x2, this.y]), 1) + this.y | 0;
                   this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
@@ -9840,7 +9821,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -9996,7 +9977,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
+                value2.x = x + 1 | 0;
                 result = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
               }
             } catch ($caught) {
@@ -10115,7 +10096,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -10217,7 +10198,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break $join0;
                   }
                   const x = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x + 1 | 0;
+                  value2.x = x + 1 | 0;
                   result2 = GetAwaiter(TagTask(TaskFromResult(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
@@ -10311,7 +10292,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, arg1.get().y]), 1) + arg1.get().y | 0;
           }
         }
@@ -10470,7 +10451,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
+                value2.x = x + 1 | 0;
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
@@ -10602,7 +10583,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
+              value3 = EnsureNotNull(value2).x << this.y ^ value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -10716,7 +10697,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
+              value3 = EnsureNotNull(value2).x << this.y ^ value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -10832,7 +10813,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap1 = null;
                 this._3C_3E7__wrap2 = 0;
                 try {
-                  this._3C_3E7__wrap3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
+                  this._3C_3E7__wrap3 = EnsureNotNull(value2).x << this.y ^ value2.x;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
@@ -10855,7 +10836,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -11009,7 +10990,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                result = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
+                result = EnsureNotNull(value2).x << this.y ^ value2.x;
               }
             } catch ($caught) {
               const value3 = $caught;
@@ -11125,7 +11106,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
+              value3 = EnsureNotNull(value2).x << this.y ^ value2.x;
             } catch ($caught) {
               const value4 = $caught;
               this.$state = -2;
@@ -11224,7 +11205,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  result2 = GetAwaiter(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"));
+                  result2 = GetAwaiter(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ value2.x), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -11315,7 +11296,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            return EnsureNotNull(this).x << arg1.get().y ^ EnsureNotNull(this).x;
+            return EnsureNotNull(this).x << arg1.get().y ^ this.x;
           }
         }
 
@@ -11471,7 +11452,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             const value2 = this.$receiver;
             try {
               if (value) {
-                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0));
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ value2.x), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -11859,7 +11840,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -12607,9 +12588,9 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
-              const value5 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = x + 1 | 0;
+              const value5 = value2.x + this.y | 0;
+              value2.x = value5;
               value3 = x * 10 + value5 | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -12725,9 +12706,9 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
-              const value5 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = x + 1 | 0;
+              const value5 = value2.x + this.y | 0;
+              value2.x = value5;
               value3 = x * 10 + value5 | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -12845,9 +12826,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap2 = 0;
                 try {
                   const x2 = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x2 + 1 | 0;
-                  const value8 = EnsureNotNull(value2).x + this.y | 0;
-                  EnsureNotNull(value2).x = value8;
+                  value2.x = x2 + 1 | 0;
+                  const value8 = value2.x + this.y | 0;
+                  value2.x = value8;
                   const value7 = x2 * 10 + value8 | 0;
                   this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
@@ -12872,7 +12853,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
@@ -13027,9 +13008,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
-                const value5 = EnsureNotNull(value2).x + this.y | 0;
-                EnsureNotNull(value2).x = value5;
+                value2.x = x + 1 | 0;
+                const value5 = value2.x + this.y | 0;
+                value2.x = value5;
                 result = x * 10 + value5 | 0;
               }
             } catch ($caught) {
@@ -13147,9 +13128,9 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
-              const value5 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value5;
+              value2.x = x + 1 | 0;
+              const value5 = value2.x + this.y | 0;
+              value2.x = value5;
               value3 = x * 10 + value5 | 0;
             } catch ($caught) {
               const value4 = $caught;
@@ -13250,9 +13231,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                     break $join0;
                   }
                   const x = EnsureNotNull(value2).x;
-                  EnsureNotNull(value2).x = x + 1 | 0;
-                  const value5 = EnsureNotNull(value2).x + this.y | 0;
-                  EnsureNotNull(value2).x = value5;
+                  value2.x = x + 1 | 0;
+                  const value5 = value2.x + this.y | 0;
+                  value2.x = value5;
                   result2 = GetAwaiter(TagTask(TaskFromResult(x * 10 + value5 | 0), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
@@ -13345,9 +13326,9 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
           $local$Run$G$1(arg1) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
-            const value = EnsureNotNull(this).x + arg1.get().y | 0;
-            EnsureNotNull(this).x = value;
+            this.x = x + 1 | 0;
+            const value = this.x + arg1.get().y | 0;
+            this.x = value;
             return x * 10 + value | 0;
           }
         }
@@ -13505,9 +13486,9 @@ public sealed class AsyncClosureTests : SyntaxTest
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
-                EnsureNotNull(value2).x = x + 1 | 0;
-                const value5 = EnsureNotNull(value2).x + this.y | 0;
-                EnsureNotNull(value2).x = value5;
+                value2.x = x + 1 | 0;
+                const value5 = value2.x + this.y | 0;
+                value2.x = value5;
                 result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(x * 10 + value5 | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
@@ -13899,7 +13880,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
-              EnsureNotNull(value2).x = x + 1 | 0;
+              value2.x = x + 1 | 0;
               const value5 = this._3C_3E7__wrap1;
               if ((value5 ?? null) !== null) {
                 ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {

@@ -72,6 +72,19 @@ public static partial class IrBuilder
         var erasedExport = ownerModule is not null && genericCount > 0 && inst.MethodArgs.IsDefaultOrEmpty;
 
         var signature = method.DecodeSignature(formatter, inst);
+        // 调用方仍看到 Task / ValueTask。只有方法体的 ret 消费 T 或空栈，普通的
+        // Task 工厂即使返回同一类型也必须在 ret 处返回任务对象本身。
+        TypeInfo? asyncResult = null;
+        if ((method.ImplAttributes & System.Reflection.MethodImplAttributes.Async) != 0)
+        {
+            if (SuspensionShape.Classify(signature.ReturnType).Kind != StateMachineKind.Async)
+            {
+                diagnostics.Add(new(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error,
+                    $"{display} 的 runtime-async 返回类型不支持任务完成协议。"));
+                return null;
+            }
+            asyncResult = signature.ReturnType.Args is [var value] ? value : TypeInfo.Void;
+        }
         var isInstance = signature.Header.IsInstance;
         var structs = ownerModule != null && ModuleRecord.IsExport(method) && !erasedExport && !bindings.IsProducer(ownerAssembly)
             ? frontend.Session.Structs : null;
@@ -156,7 +169,8 @@ public static partial class IrBuilder
         LowerContext Context() => new(set, ownerModule, members, scope,
             display, isInstance, paramList, localList, [], ImmutableArray.CreateBuilder<IrOp>(), blockIdByOffset,
             maxStackSlots) { Session = frontend.Session, IsConstructor = isConstructor,
-                StateMachine = machine, ReturnsValue = signature.ReturnType != TypeInfo.Void };
+                StateMachine = machine, RuntimeAsync = asyncResult != null,
+                ReturnsValue = (asyncResult ?? signature.ReturnType) != TypeInfo.Void };
 
         foreach (var (start, end) in sites.Blocks)
         {
@@ -185,6 +199,7 @@ public static partial class IrBuilder
             Symbols = points,
             MethodHandle = handle,
             StateMachine = machine,
+            AsyncResult = asyncResult,
             Iterator = IteratorResult(set, ownerAssembly, formatter, scope, machine, signature.ReturnType),
             Instantiation = inst,
             DisplayName = display,
@@ -194,7 +209,8 @@ public static partial class IrBuilder
             IsConstructor = isConstructor,
             GenericParameterCount = genericCount,
             ReturnType = signature.ReturnType,
-            ReturnMarshal = ownerModule == null ? MarshallingTable.For(signature.ReturnType) : MarshallingTable.Boundary(signature.ReturnType, formatter, structs),
+            ReturnMarshal = ownerModule == null && asyncResult == null ? MarshallingTable.For(signature.ReturnType)
+                : MarshallingTable.Boundary(signature.ReturnType, formatter, structs),
             Parameters = paramList,
             Locals = localList,
             MaxStackSlots = maxStackSlots,

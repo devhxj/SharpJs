@@ -1,6 +1,3 @@
-using SharpJs.Compiler.Emit;
-using SharpJs.Compiler.Metadata;
-
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>把只按固定位置读取的局部元组和引用数组拆为按构造顺序求值的独立分量。</summary>
@@ -42,11 +39,12 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
             Read(store, scope);
             // 直到最后一次初始化写入才允许替换读取。任何提前读、重复写或其他块中的写入
             // 都会使引用计数不匹配。子数组可在这些写入之间独立初始化，不能移动它的副作用。
-            if (store is { Variable: null, Value: Instruction { Operation: BoundStoreElem { CloneStruct: false },
+            if (store is { Variable: null, Value: Instruction { Operation: BoundStoreElem write,
                     Children: [LdLoc receiver, Instruction { Operation: BoundLoadConst { Value: int offset } },
-                        { ResultType: StackType.Object } value] } } &&
+                        var value] } } &&
                 candidates.TryGetValue(receiver.Variable, out var array) && array.Block == stores &&
-                !array.Complete && offset == array.Writes.Count && ExactElement(array.Array!, value))
+                !array.Complete && offset == array.Writes.Count &&
+                ReferenceFacts.AcceptsElement(function, array.Array!, write, value))
                 array.Writes.Add(store);
             if (store.Variable is not { IsSingleDefinition: true, DeclareAtStore: true, LoadCount: > 0 } slot) continue;
             var input = store.Value is CopyValue { Children: [var source] } ? source : store.Value;
@@ -62,18 +60,6 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
             candidates.Add(slot, candidate);
             definitions.Add(candidate);
         }
-    }
-
-    private bool ExactElement(IrArrayLayout layout, ILInstruction value)
-    {
-        if (function.Bindings?.Assemblies is not { } set) return false;
-        // 只有每个赋值都与实际分配的元素类型相同，才可省略协变检查。
-        // 特别是从 object[] 视角给 string[] 写入元素时，必须保留 ArrayTypeMismatchException。
-        var owner = layout.Element.Owner ?? set.Main;
-        if (TypeShapeInfo.IsSZArray(layout.Element, out var element))
-            return ReferenceFacts.Source(value) is Instruction { Operation: BoundNewArray { Rank: 1 } child } &&
-                FrameworkTypeInfo.SameType(set, owner, element, child.Layout.Element);
-        return ReferenceFacts.ConstructedType(value) is { } key && TypePlan.ClosedTypeKey(set, owner, layout.Element) == key;
     }
 
     protected override void Read(ILInstruction parent, Scope scope)
@@ -120,7 +106,7 @@ internal sealed partial class ComponentProjection(StructuredMethodIr function) :
                 && candidates.TryGetValue(vector.Variable, out var array) && array.Complete && array.Array != null
                 && (uint)offset < (uint)array.Count
                 && (access == child || access is Instruction { Operation: BoundArrayElemRef addressOp } &&
-                    addressOp.ExpectedElementType == array.Array.ElemTypeTag))
+                    ReferenceFacts.ExactAddress(function, array.Array, addressOp)))
                 array.Reads.Add(new(parent, i, offset));
             Read(child, scope);
         }

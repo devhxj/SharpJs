@@ -62,7 +62,8 @@ public sealed partial class AnalyzerTests
                 public static int Other => Task.FromResult(42).Result;
             }
             """, new ModuleContractAnalyzer());
-        Assert.Equal(3, diagnostics.Length);
+        Assert.Equal(2, diagnostics.Length);
+        Assert.All(diagnostics, d => Assert.Contains("Wait", d.GetMessage()));
         Assert.All(diagnostics, d => Assert.Equal("SJS0009", d.Id));
     }
 

@@ -6417,14 +6417,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() + 1 | 0;
           reference.set(value);
@@ -6448,14 +6448,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get();
           reference.set(value + 1 | 0);
@@ -6479,14 +6479,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() - 1 | 0;
           reference.set(value);
@@ -6510,14 +6510,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get();
           reference.set(value - 1 | 0);
@@ -6541,14 +6541,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = x + 1 | 0;
           reference.set(value);
@@ -6572,14 +6572,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() + (x + 2) | 0;
           reference.set(value);
@@ -6603,14 +6603,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value3 = reference.get();
           const value2 = x + 1 | 0;
@@ -6636,14 +6636,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = Math.imul(reference.get(), x);
           reference.set(value);
@@ -6667,14 +6667,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = (reference.get() | 0) / 3 | 0;
           reference.set(value);
@@ -6698,14 +6698,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = (reference.get() | 0) % 3 | 0;
           reference.set(value);
@@ -6736,7 +6736,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -6746,7 +6746,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           try {
             const value2 = AddCheckedInt32(value, 1);
             const reference = At(array, value);
@@ -6778,7 +6778,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
@@ -6786,7 +6786,7 @@ public sealed class MutationTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let merged;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const value = 1;
           const reference = At(array, 0);
           const value3 = reference.get();
@@ -6819,14 +6819,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value2 = reference.get();
           array[0] = 4;

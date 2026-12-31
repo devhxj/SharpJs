@@ -15,7 +15,7 @@ internal static class JsonSerializerModule
         return Write(value, 0);
     }
 
-    // ES2022 的 JSON.stringify 会拒绝 BigInt。逐值写出数字，字符串仍交给原生转义。
+    // ES2022 的 JSON.stringify 会拒绝 BigInt，把非有限数写成 null，且不转义 HTML 敏感字符。
     // 每层只读取一次投影和属性，保持 getter 的求值顺序。与默认选项相同，最大嵌套深度为 64。
     private static string Write(object? item, int depth)
     {
@@ -29,7 +29,10 @@ internal static class JsonSerializerModule
         var value = RuntimeModule.HostScalar(item);
         if (value == null) return "null";
         var kind = JsRuntime.TypeOf(value);
+        if (JsRuntime.Equal(kind, "string")) return Quote(JsRuntime.ObjectText(value));
         if (JsRuntime.Equal(kind, "bigint")) return JsRuntime.ObjectText(value);
+        if (JsRuntime.Equal(kind, "number") && !JsRuntime.IsFiniteObject(value))
+            throw new ArgumentException("Non-finite numbers cannot be written as JSON.");
         if (!JsRuntime.Equal(kind, "object")) return JsRuntime.JsonStringify(value) ?? "null";
         if (depth >= 64) throw new NotSupportedException("JSON depth exceeded.");
 
@@ -63,10 +66,38 @@ internal static class JsonSerializerModule
         {
             if (i > 0) result += ",";
             var key = keys[i];
-            result += JsRuntime.JsonStringify(key) + ":" + Write(JsRuntime.Get(value, key), depth + 1);
+            result += Quote(key) + ":" + Write(JsRuntime.Get(value, key), depth + 1);
         }
         return result + "}";
     }
+
+    /// <summary>默认编码器对属性名和字符串值使用同一套转义。普通 ASCII 由宿主直接复制。</summary>
+    private static unsafe string Quote(string text) => EscapeString(text, JsRuntime.Function(&EscapeScalar));
+
+    // Unicode 模式一次匹配整个标量。这样能区分合法代理对和需要替换为 U+FFFD 的孤立码元。
+    [Snippet("""'"' + __arg1.replace(/[^\x20-\x7E]|["&'+<>\\\x60]/gu, __arg2) + '"'""")]
+    private static extern string EscapeString(string text, object escape);
+
+    private static object EscapeScalar(object? match)
+    {
+        string text = JsRuntime.ObjectText(match);
+        int code = JsRuntime.StringCharCodeAt(text, 0);
+        if (JsRuntime.StringLength(text) == 2)
+            return JsRuntime.Concat2(EscapeUnit(code), EscapeUnit(JsRuntime.StringCharCodeAt(text, 1)));
+        return code switch
+        {
+            '\b' => "\\b",
+            '\t' => "\\t",
+            '\n' => "\\n",
+            '\f' => "\\f",
+            '\r' => "\\r",
+            '\\' => "\\\\",
+            _ => EscapeUnit(code is >= 0xd800 and <= 0xdfff ? 0xfffd : code)
+        };
+    }
+
+    [Snippet(@"'\\u' + __arg1.toString(16).toUpperCase().padStart(4, '0')")]
+    private static extern string EscapeUnit(int code);
 
     /// <summary>System.Text.Json 把 byte[] 写为 Base64 字符串，sbyte[] 仍逐元素写入。</summary>
     private static string ByteString(object? bytes)

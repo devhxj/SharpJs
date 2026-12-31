@@ -4,7 +4,7 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
-/// <summary>组合数值向量的连续写入和 RVA 数据，让后续内联与条件恢复看到完整初始化器。</summary>
+/// <summary>组合向量的连续写入和数值 RVA 数据，让后续内联与条件恢复看到完整初始化器。</summary>
 /// <remarks>字段令牌在调用投影时已去除身份前缀，分隔符后的 Latin-1 字符逐个对应 PE 字节。
 /// 只转换可以保留位模式的元素。NaN 的载荷及无法精确表示的整数交由原始内存路径处理。</remarks>
 internal static class VectorInitializer
@@ -18,7 +18,7 @@ internal static class VectorInitializer
         return changed;
     }
 
-    /// <summary>条件表达式恢复后，只在活动语句中合并已经证明不逃逸的分配。</summary>
+    /// <summary>条件表达式恢复后在活动语句中合并初始化。需要保留身份的引用向量仍由分配器登记布局。</summary>
     internal static bool Complete(StructuredMethodIr function, bool local = true) => new LocalInitializers(function, local).Run();
 
     private sealed class LocalInitializers(StructuredMethodIr function, bool local) : LexicalFlowVisitor
@@ -43,8 +43,8 @@ internal static class VectorInitializer
         }
     }
 
-    // TypedArray.of 的实参在向量发布前求值。只收紧邻分配、按序写入、不读目标且不抛异常的
-    // 元素。限制实参数量，避免大表占用过多语法树内存或超过 JS 调用实参上限。
+    // 只收紧邻分配、按序写入且不读目标的元素。限制实参数量，避免大表占用过多语法树内存
+    // 或超过 JS 调用实参上限。确定声明位置之前，只能移动不会抛异常的求值。
     private static bool Fold(StructuredMethodIr function, List<StLoc> stores, bool local = false)
     {
         bool changed = false;
@@ -52,15 +52,14 @@ internal static class VectorInitializer
         {
             if (stores[start] is not { Variable: { IsSingleDefinition: true } target, Value: Instruction
                 { Operation: BoundNewArray { Rank: 1 } allocation } array } ||
-                (local ? allocation.Access != ArrayAccess.Direct : allocation.Layout.TypedArrayCtor == null)) continue;
+                (local ? !allocation.Layout.HasScalarElements && !allocation.Layout.HasReferenceElements
+                       : allocation.Layout.TypedArrayCtor == null)) continue;
 
-            // 词法捕获恢复之后可能又有写入可以并入原来的 RVA 常量表。
-            // 已经含有其他求值的初始化器不能重新排列或覆盖其中的表达式。
+            // 词法捕获恢复之后可能又有写入可以并入原来的常量表。
             bool existing = allocation.InitializerCount > 0;
             int length = existing ? allocation.InitializerCount :
                 array.Children is [Instruction { Operation: BoundLoadConst { Value: int size } }] ? size : 0;
-            if (length is <= 0 or > MaxElements ||
-                existing && !array.Children.All(static c => c is Instruction { Operation: BoundLoadConst })) continue;
+            if (length is <= 0 or > MaxElements) continue;
 
             // Roslyn 对混合初始化器可以先写整块 RVA 数据，再单独写入非常量值。
             // 消掉初始化调用后，该次读取不再构成数组逃逸。异常、不可表示的位模式保留原调用。
@@ -76,20 +75,37 @@ internal static class VectorInitializer
                 next++;
             }
             var hasData = existing || next > start + 1;
-            int last = -1;
+            // 声明支配全部读取时，即使某项抛出异常，处理器也观察不到写了一半的数组。
+            // 仅合并实际元素类型允许的赋值。向量以后可能传出，此时布局仍在分配处登记。
+            bool orderedLiteral = local && target.DeclareAtStore;
+            if (local && !orderedLiteral && allocation.Access != ArrayAccess.Direct) continue;
+            if (allocation.Layout.HasReferenceElements && !orderedLiteral) continue;
+            // 先前合并的前缀可能有副作用。只允许在最后一个非常量之后填充，既不覆盖
+            // 已经使用的表达式，也不把新求值移动到旧的表达式之前。
+            int last = existing ? Array.FindLastIndex(array.Children, static c =>
+                c is not Instruction { Operation: BoundLoadConst }) : -1;
             while (next < stores.Count && stores[next] is { Variable: null, Value: Instruction
-                { Operation: BoundStoreElem { CloneStruct: false }, Children: [LdLoc receiver,
-                    Instruction { Operation: BoundLoadConst { Value: int offset } }, var value] } } &&
+                { Operation: BoundStoreElem { CloneStruct: false } write, Children: [LdLoc receiver,
+                    Instruction { Operation: BoundLoadConst { Value: int offset } }, var value] } site } &&
                 receiver.Variable == target && offset > last && offset < length &&
-                !value.Reads(target) && InitializerValue(value))
+                !value.Reads(target) && (orderedLiteral || InitializerValue(value)) &&
+                (!allocation.Layout.HasReferenceElements || ReferenceFacts.AcceptsElement(function, allocation.Layout, write, value)))
             {
+                // 稀疏表或仍需逐项默认值工厂的向量不能合并。但在首次传出之前，连续写入的
+                // 下标和类型已经验证，可单独省去每项的写入检查。
+                if (orderedLiteral && write.DirectStorage == null)
+                {
+                    site.Rewrite(write with { DirectStorage = storage });
+                    function.Rewrites++;
+                }
                 elements[offset] = value;
                 last = offset;
                 next++;
             }
             var count = next - start - 1;
             // 零值写入可被 C# 编译器省略。稀疏赋值保留按长度分配，避免展开大段默认值。
-            if (count == 0 || !hasData && count * 2 < length) continue;
+            if (count == 0 || !hasData && count * 2 < length ||
+                allocation.Access != ArrayAccess.Direct && allocation.Layout.ElementDefault != null) continue;
             if (!hasData && count < length) FillDefaults(storage, elements, array.Origin);
             array.Rewrite(allocation with { InitializerCount = length }, elements);
             stores.RemoveRange(start + 1, count);

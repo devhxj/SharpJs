@@ -14,8 +14,6 @@ internal static partial class TaskModule
         RejectScope = RejectScope.Module, Note = BlockingWait)]
     [Jazor(Op.Reject, "bool System.Threading.Tasks.Task::WaitAll(System.Threading.Tasks.Task[], int32, System.Threading.CancellationToken)",
         RejectScope = RejectScope.Module, Note = BlockingWait)]
-    [Jazor(Op.Reject, "instance TResult System.Threading.Tasks.Task<TResult>::get_Result()",
-        RejectScope = RejectScope.Module, Note = BlockingWait)]
     [Jazor(Op.Reject, "instance bool System.Threading.Tasks.Task::Wait(System.TimeSpan)",
         RejectScope = RejectScope.Module, Note = BlockingWait)]
     [Jazor(Op.Reject, "instance bool System.Threading.Tasks.Task::Wait(System.TimeSpan, System.Threading.CancellationToken)",

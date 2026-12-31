@@ -1604,7 +1604,6 @@ public sealed class NestedValueTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1657,9 +1656,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          const array = CreateArray(null, 1, "Probe/Box", null);
-          SetArrayElement(array, 0, value, false);
-          return EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1709,7 +1706,6 @@ public sealed class NestedValueTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -1762,11 +1758,10 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          const array = CreateArray(null, 1, "Probe/Box", null);
-          SetArrayElement(array, 0, value, false);
-          const child = EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child;
-          SetArrayElement(array, 0, Make(7), false);
-          return (child.Next() + EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.N * 10) * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          const array = [value];
+          const child = EnsureNotNull(array[0]).Item.Child;
+          array[0] = Make(7);
+          return (child.Next() + EnsureNotNull(array[0]).Item.Child.N * 10) * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,

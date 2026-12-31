@@ -7,6 +7,13 @@ namespace SharpJs.Compiler.Ir;
 /// 不能仅凭 ILSpy 的 Await 节点取得内建任务的完成与异常协议。</summary>
 internal sealed record TaskAwaitProtocol(BoundDispatchCall Acquire, BoundDispatchCall Completed, BoundDispatchCall Result)
 {
+    /// <summary>runtime-async 将完整等待编码为一个已验证站点。保留该站点闭合后的返回类型、
+    /// 任务标签和复制规则，和恢复出的状态机共用条件挂起及读结果的实现。</summary>
+    internal static TaskAwaitProtocol Direct(BoundRuntimeCall call) => new(
+        new BoundRuntimeCall(StackType.Object, RuntimeOp.TaskGetAwaiter, 1, false),
+        new BoundRuntimeCall(StackType.Int32, RuntimeOp.AwaiterIsCompleted, 1, false),
+        call with { Operation = RuntimeOp.AwaiterGetResult });
+
     /// <remarks>ILSpy 移除的调用不在恢复树的原始范围内。用闭合方法身份与原站点逐项配对，
     /// 由 GetResult 保留值复制和栈表示。多余的手动等待、不同挂起协议和歧义均保留显式状态机。</remarks>
     internal static bool Bind(StateMachineBindings body, IrMethod moveNext, ILAstMethodResult original)

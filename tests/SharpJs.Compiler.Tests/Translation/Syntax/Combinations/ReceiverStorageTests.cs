@@ -248,9 +248,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -269,11 +267,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.N = x;
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.N | 0;
         }
@@ -1781,9 +1777,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1808,11 +1802,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.set_N(x);
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.get_N() | 0;
         }
@@ -3463,9 +3455,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3490,11 +3480,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.set_N(x);
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.get_N() | 0;
         }
@@ -5149,9 +5137,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5176,11 +5162,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.set_N(x);
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.get_N() | 0;
         }
@@ -5915,9 +5899,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -5937,11 +5919,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C(2);
           c.N = x;
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.N | 0;
         }
@@ -6653,9 +6633,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -6680,11 +6658,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.set_N(x);
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.get_N() | 0;
         }
@@ -7415,9 +7391,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7437,11 +7411,9 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const c = new C;
           c.N = x;
           let total = 0;
-          const array = CreateArray(null, 2, "Probe/C<System.Int32>", null);
-          SetArrayElement(array, 0, c, false);
-          SetArrayElement(array, 1, c, false);
+          const array = [c, c];
           for (let i = 0; i < array.length; i++) {
-            total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
+            total = total + array[i].Next(1) | 0;
           }
           return total * 10 + c.N | 0;
         }

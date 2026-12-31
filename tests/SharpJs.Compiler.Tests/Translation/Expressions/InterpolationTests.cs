@@ -42,7 +42,8 @@ public sealed class InterpolationTests : TranslationTest
         Assert.Empty(Nodes(functions["Hex"]).OfType<TemplateLiteral>());
         Assert.Equal(3, Calls(functions["Ordered"], "Read").Count());
         var fallback = Functions(Parse(result, "handler.js"));
-        Assert.Single(Calls(fallback["Decimal"], "AppendFormattedFormat"));
+        Assert.Empty(Calls(fallback["Decimal"], "AppendFormattedFormat"));
+        Assert.Single(MemberCalls(fallback["Decimal"], "padStart"));
         Assert.Single(Calls(fallback["Custom"], "AppendFormattedFormat"));
         var dir = Directory.CreateTempSubdirectory();
         try

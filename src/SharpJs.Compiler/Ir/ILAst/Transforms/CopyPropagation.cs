@@ -368,11 +368,12 @@ internal static class CopyPropagation
     }
 
     /// <summary>调用方已经证明下标有效。仍须证明同一词法块中的解引用覆盖了全部读取。</summary>
-    internal static Action? BorrowElement(List<StLoc> stores, StLoc definition, Action<Instruction>? onAccess = null)
+    internal static Action? BorrowElement(List<StLoc> stores, StLoc definition, Action<Instruction>? onAccess = null,
+        bool exactReference = false)
     {
         if (definition is not { Variable: { StackType: StackType.ManagedRef, IsSingleDefinition: true } cell,
             Value: Instruction { Operation: BoundArrayElemRef } address } ||
-            StoredAddress.TryCreate(definition, address) is not { } candidate) return null;
+            StoredAddress.TryCreate(definition, address, exactReference) is not { } candidate) return null;
         for (int i = stores.IndexOf(definition) + 1; i < stores.Count; i++) Observe(stores[i].Value);
         return candidate.BorrowElement(stores, cell, onAccess);
 
@@ -391,13 +392,14 @@ internal static class CopyPropagation
     {
         private readonly List<(Instruction Access, BoundOperation Direct)> uses = [];
 
-        internal static StoredAddress? TryCreate(StLoc store, Instruction address) => address switch
+        internal static StoredAddress? TryCreate(StLoc store, Instruction address, bool exactReference = false) => address switch
         {
             { Operation: BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: false } member,
                 Children: [{ ResultType: StackType.ManagedRef }] } => new(store, member),
-            { Operation: BoundArrayElemRef { CloneStruct: false, ExpectedElementType: null } item,
-                Children: [LdLoc { IsAddress: false }, Instruction { Operation: BoundLoadConst { Value: int } }] } =>
-                new(store, null, item),
+            { Operation: BoundArrayElemRef { CloneStruct: false } item,
+                Children: [LdLoc { IsAddress: false }, Instruction { Operation: BoundLoadConst { Value: int } }] }
+                when item.ExpectedElementType == null || exactReference =>
+                new(store, null, item with { ExpectedElementType = null }),
             { Operation.AddressedValue: StackType.ValueType } => new(store, null),
             _ => null
         };

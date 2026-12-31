@@ -57,23 +57,23 @@ internal static partial class StringModule
     /// <summary>instance string System.String::ToUpperInvariant()</summary>
     [Jazor(Op.Import,
         "instance string System.String::ToUpperInvariant()",
-        Note = "Uses JS Unicode uppercasing; matches invariant for standard text.",
+        Note = "Invariant casing maps each scalar independently without length expansion.",
         DifferentialCase = "Strings.UpperLower")]
     public static string _f3b7f76a23265027(string s)
     {
         if (s is null) throw new NullReferenceException();
-        return JsRuntime.ToUpperCase(s);
+        return ChangeCase(s, upper: true, ordinal: false);
     }
 
     /// <summary>instance string System.String::ToLowerInvariant()</summary>
     [Jazor(Op.Import,
         "instance string System.String::ToLowerInvariant()",
-        Note = "Uses JS Unicode lowercasing; matches invariant for standard text.",
+        Note = "Invariant casing excludes contextual final sigma and length expansion.",
         DifferentialCase = "Strings.UpperLower")]
     public static string _9b0fa46f488792e9(string s)
     {
         if (s is null) throw new NullReferenceException();
-        return JsRuntime.ToLowerCase(s);
+        return ChangeCase(s, upper: false, ordinal: false);
     }
 
     /// <summary>instance string System.String::Trim()</summary>

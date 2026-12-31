@@ -1360,26 +1360,25 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let text;
           let merged;
-          let merged2;
           if (x >= 0) {
-            merged = x ? "hi" : "";
+            result = x ? "hi" : "";
           } else {
-            merged = null;
+            result = null;
           }
-          const value = merged;
           {
             const $frame = EnterHandler($caught => {
               try {
                 if ((() => {
                   if (IsInstance($caught, "System.Exception") === null) {
-                    merged2 = 0;
+                    merged = 0;
                   } else {
-                    const string = IsInstance(value, "System.String");
-                    merged2 = (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? 1 : 0) !== 0 ? 1 : 0;
+                    const string = IsInstance(result, "System.String");
+                    merged = (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? 1 : 0) !== 0 ? 1 : 0;
                   }
-                  return merged2;
+                  return merged;
                 })()) {
                   return 0;
                 }
@@ -1476,17 +1475,16 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let text;
-          let merged;
           if (x >= 0) {
-            merged = x ? "hi" : "";
+            result = x ? "hi" : "";
           } else {
-            merged = null;
+            result = null;
           }
-          const value = merged;
           let total = 0;
           for (let i = 0; i < 3; i++) {
-            const string = IsInstance(value, "System.String");
+            const string = IsInstance(result, "System.String");
             total = string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? total + (i + x) | 0 : total - 1 | 0;
           }
           return total;
@@ -1563,19 +1561,18 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let text;
-          let merged;
           if (x >= 0) {
-            merged = x ? "hi" : "";
+            result = x ? "hi" : "";
           } else {
-            merged = null;
+            result = null;
           }
-          const value = merged;
           let total = x;
           try {
             total = total * 2 | 0;
           } finally {
-            const string = IsInstance(value, "System.String");
+            const string = IsInstance(result, "System.String");
             if (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0) {
               total = total + 1 | 0;
             }
@@ -2948,24 +2945,23 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let array;
           let merged;
-          let merged2;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           {
             const $frame = EnterHandler($caught => {
               try {
                 if ((() => {
                   if (IsInstance($caught, "System.Exception") === null) {
-                    merged2 = 0;
+                    merged = 0;
                   } else {
-                    merged2 = (array ?? null) !== null && array.length === 1 ? 1 : 0;
+                    merged = (array ?? null) !== null && array.length === 1 ? 1 : 0;
                   }
-                  return merged2;
+                  return merged;
                 })()) {
                   return 0;
                 }
@@ -3067,13 +3063,12 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           let total = 0;
           for (let i = 0; i < 3; i++) {
             total = (array ?? null) !== null && array.length === 1 ? total + (i + x) | 0 : total - 1 | 0;
@@ -3107,14 +3102,13 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let array;
           let result;
-          let merged;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           if ((array ?? null) !== null && array.length === 1) {
             result = x;
             x = x + 1 | 0;
@@ -3157,13 +3151,12 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           let total = x;
           try {
             total = total * 2 | 0;
@@ -3570,16 +3563,15 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let c;
+          let result;
           let merged;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            const c = new C;
+            c.N = x;
+            result = c;
           } else {
-            c = null;
+            result = null;
           }
-          const value = c;
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -3587,7 +3579,7 @@ public sealed class PatternScopeTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    merged = (value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1 ? 1 : 0;
+                    merged = (result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1 ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -3717,21 +3709,20 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            const c = new C;
+            c.N = x;
+            result = c;
           } else {
-            c = null;
+            result = null;
           }
-          const value = c;
           let total = 0;
           let total2 = 0;
           while (total2 < 3) {
             $join0: {
-              if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+              if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
                 flag = 1;
                 break $join0;
               }
@@ -3782,32 +3773,31 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let flag;
           let result;
-          let c;
+          let flag;
+          let result2;
           $join0: {
             if (x >= 0) {
-              const c2 = new C;
-              c2.N = x;
-              c = c2;
+              const c = new C;
+              c.N = x;
+              result = c;
             } else {
-              c = null;
+              result = null;
             }
-            const value = c;
-            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
             flag = 0;
           }
           if (flag) {
-            result = x;
+            result2 = x;
             x = x + 1 | 0;
           } else {
             x = x - 1 | 0;
-            result = x;
+            result2 = x;
           }
-          return result * 10 + x | 0;
+          return result2 * 10 + x | 0;
         }
 
         """u8,
@@ -3853,22 +3843,21 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            const c = new C;
+            c.N = x;
+            result = c;
           } else {
-            c = null;
+            result = null;
           }
-          const value = c;
           let total = x;
           try {
             total = total * 2 | 0;
           } finally {
             $join0: {
-              if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+              if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
                 flag = 1;
                 break $join0;
               }
@@ -5110,24 +5099,23 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let text;
           let merged;
-          let merged2;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           {
             const $frame = EnterHandler($caught => {
               try {
                 if ((() => {
                   if (IsInstance($caught, "System.Exception") === null) {
-                    merged2 = 0;
+                    merged = 0;
                   } else {
-                    merged2 = (text ?? null) !== null && (text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97 ? 1 : 0;
+                    merged = (text ?? null) !== null && (text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97 ? 1 : 0;
                   }
-                  return merged2;
+                  return merged;
                 })()) {
                   return 0;
                 }
@@ -5221,13 +5209,12 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           let total = 0;
           for (let i = 0; i < 3; i++) {
             total = (text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97) ? total + (i + x) | 0 : total - 1 | 0;
@@ -5257,14 +5244,13 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let text;
           let result;
-          let merged;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
             result = x;
             x = x + 1 | 0;
@@ -5303,13 +5289,12 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           let total = x;
           try {
             total = total * 2 | 0;
@@ -5339,13 +5324,12 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export async function Run(x) {
           x |= 0;
-          let merged;
+          let a;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            a = x ? "ab" : "";
           } else {
-            merged = null;
+            a = null;
           }
-          const a = merged;
           await 0;
           return (a ?? null) !== null && ((a.length | 0) >= 1 && (_c1eba4adc0194ef4(a, 0) | 0) === 97) ? x + 1 | 0 : -1;
         }

@@ -133,12 +133,11 @@ public sealed class QueryPatternTests : SyntaxTest
           GroupJoin(other, left, right, result) {
             let merged;
             const value4 = EnsureNotNull(this)._3Cn_3EP;
-            const value3 = EnsureNotNull(this)._3Cn_3EP;
+            const value3 = this._3Cn_3EP;
             const value = EnsureNotNull(left)(value3);
             const value2 = EnsureNotNull(other).get_Value();
             if ((value | 0) === (EnsureNotNull(right)(value2) | 0)) {
-              const array = CreateArray(Int32Array, 1, "System.Int32", null);
-              array[0] = EnsureNotNull(other).get_Value();
+              const array = CreateArray(Int32Array, 1, "System.Int32", [EnsureNotNull(other).get_Value()]);
               merged = array;
             } else {
               merged = Empty("System.Int32[]", $array$int32);
@@ -211,7 +210,7 @@ public sealed class QueryPatternTests : SyntaxTest
           }
           SelectMany(get, result) {
             const value3 = EnsureNotNull(this)._3Cn_3EP;
-            const value2 = EnsureNotNull(this)._3Cn_3EP;
+            const value2 = this._3Cn_3EP;
             const value = EnsureNotNull(EnsureNotNull(get)(value2)).get_Value();
             return EnsureNotNull(result)(value3, value);
           }

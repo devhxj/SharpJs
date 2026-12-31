@@ -23,6 +23,8 @@
     <Compile Include="..\SharpJs.Compiler\Bindings\ShapeContract.cs" Link="ShapeContract.cs" />
     <Compile Include="..\SharpJs.Compiler\Bindings\SignatureTemplate*.cs" LinkBase="Bindings" />
     <Compile Include="..\SharpJs.Compiler\Bindings\SignatureIndex.cs" Link="SignatureIndex.cs" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\TaskEffect.cs" Link="TaskEffect.cs" />
+    <Compile Include="..\SharpJs.Compiler\Bindings\TaskFacts.cs" Link="TaskFacts.cs" />
     <Compile Include="..\SharpJs.Compiler\Metadata\SignatureSyntax.cs" Link="SignatureSyntax.cs" />
     <PackageReference Include="Acornima" Version="$(AcornimaVersion)" PrivateAssets="all" GeneratePathProperty="true" />
     <!-- SDK 单独把分析器依赖发布到 analyzers/，禁止它经 ProjectReference 覆盖宿主目录的目标框架版本。 -->

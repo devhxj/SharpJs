@@ -28,7 +28,6 @@ public sealed class CancellationTests : SyntaxTest
         """
         import { Cancel, CreateSource, DisposeSource, ExceptionToken, GetSourceToken, ThrowIfCancellationRequested, TokenEquals } from "./bcl/CancellationTokenModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
         export async function Run(x) {
           x |= 0;
@@ -41,13 +40,7 @@ public sealed class CancellationTests : SyntaxTest
                 Cancel(cts);
               }
               ThrowIfCancellationRequested(token);
-              const awaiter = GetAwaiter(TagTask(TaskFromResult(x), "System.Threading.Tasks.Task<System.Int32>"));
-              if (!IsAwaiterCompleted(awaiter)) {
-                try {
-                  await awaiter.$task;
-                } catch { }
-              }
-              return GetAwaiterResult(awaiter);
+              return x;
             } catch ($caught) {
               if (IsInstance($caught, "System.OperationCanceledException") !== null) {
                 return TokenEquals(ExceptionToken($caught), token) ? trace + 11 : -1;
@@ -413,7 +406,7 @@ public sealed class CancellationTests : SyntaxTest
           trace = 0;
           $lambda$Run$0() {
             const trace = EnsureNotNull(this).trace;
-            EnsureNotNull(this).trace = trace + 7 | 0;
+            this.trace = trace + 7 | 0;
           }
         }
 
@@ -490,7 +483,7 @@ public sealed class CancellationTests : SyntaxTest
           trace = 0;
           $lambda$Run$0() {
             const trace = EnsureNotNull(this).trace;
-            EnsureNotNull(this).trace = trace + 1 | 0;
+            this.trace = trace + 1 | 0;
           }
         }
 

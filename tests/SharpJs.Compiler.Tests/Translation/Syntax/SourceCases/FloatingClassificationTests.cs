@@ -55,7 +55,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Number.isNaN(result));
         }
@@ -116,7 +115,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Normal(result));
         }
@@ -175,7 +173,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Number.isFinite(result));
         }
@@ -236,7 +233,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Subnormal(result));
         }
@@ -309,7 +305,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Double.IsNegative(result));
         }
@@ -368,7 +363,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Math.abs(result) === Infinity;
         }
@@ -427,7 +421,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return result === 0;
         }
@@ -486,7 +479,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return result >= 0;
         }
@@ -545,7 +537,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return !(result < 0);
         }
@@ -606,7 +597,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(EqualFloat(result, -NaN));
         }
@@ -667,7 +657,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return (CompareFloat(result, 0) | 0) < 0;
         }
@@ -726,7 +715,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Number.isNaN(result));
         }
@@ -817,7 +805,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Single.IsNormal(result));
         }
@@ -890,7 +877,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Single.IsFinite(result));
         }
@@ -981,7 +967,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Single.IsSubnormal(result));
         }
@@ -1054,7 +1039,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Single.IsNegative(result));
         }
@@ -1145,7 +1129,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(Single.IsInfinity(result));
         }
@@ -1204,7 +1187,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return result === 0;
         }
@@ -1263,7 +1245,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return result >= 0;
         }
@@ -1322,7 +1303,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return !(result < 0);
         }
@@ -1383,7 +1363,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return Boolean(EqualFloat(result, -NaN));
         }
@@ -1444,7 +1423,6 @@ public sealed class FloatingClassificationTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           return (CompareFloat(result, 0) | 0) < 0;
         }

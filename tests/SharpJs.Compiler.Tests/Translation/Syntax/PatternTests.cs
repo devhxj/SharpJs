@@ -143,17 +143,16 @@ public sealed class PatternTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let box;
+          let result;
           if (x >= 0) {
-            const box2 = new Box;
-            box2.set_N(x);
-            box = box2;
+            const box = new Box;
+            box.set_N(x);
+            result = box;
           } else {
-            box = null;
+            result = null;
           }
-          const value = box;
-          if ((value ?? null) !== null) {
-            const n = value.get_N();
+          if ((result ?? null) !== null) {
+            const n = result.get_N();
             if ((n | 0) > 0) {
               return n;
             }
@@ -287,27 +286,21 @@ public sealed class PatternTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetSubArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { Create } from "./bcl/IndexModule.js";
-        import { Create as Create$1 } from "./bcl/RangeModule.js";
+        import { ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", [1, x, x + 1, 4]);
+          const array = Int32Array.of(1, x, x + 1, 4);
           if (array !== null) {
             const value = array.length;
             if (value >= 2 && array[0] === 1) {
-              const array2 = GetSubArray(array, Create$1(Create(1, 0), Create(1, 1)), "System.Int32[]", $array$int32);
+              const array2 = array.slice(1, 3);
               if ((array[value - 1 | 0] ?? ThrowIndexOutOfRange()) === 4) {
-                return GetArrayElement(array2, 1, false) | 0;
+                return array2[1];
               }
             }
           }
           return 0;
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
         }
 
         """u8,

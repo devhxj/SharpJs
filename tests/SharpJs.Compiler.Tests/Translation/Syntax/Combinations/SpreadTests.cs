@@ -908,8 +908,7 @@ public sealed class SpreadTests : SyntaxTest
             SetArrayElement(merged, 0, x, false);
           }
           const array = merged;
-          const array3 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array3[0] = x;
+          const array3 = CreateArray(Int32Array, 1, "System.Int32", [x]);
           const array2 = CreateArray(Int32Array, 1 + (array3.length + EnsureNotNull(array).length) | 0, "System.Int32", null);
           value = SpanFromArray(array3);
           CopySpanTo(CreateReference(() => value, $v => {

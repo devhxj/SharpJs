@@ -82,7 +82,10 @@ internal sealed class ManagedLayout : IShapeObject
     public object? Types { get; set; }
     public object? Copy { get; set; }
     public TaskCompletion? Task { get; set; }
+    public ValueTaskSourceBinding? TaskSource { get; set; }
+    public bool SkipContext { get; set; }
     public object? ProducedTask { get; set; }
+    public object? InnerExceptions { get; set; }
     public object? EnumMap { get; set; }
     public object? Prototype { get; set; }
     public bool Tuple { get; set; }

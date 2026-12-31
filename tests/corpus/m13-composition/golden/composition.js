@@ -1,4 +1,4 @@
-import { CreateArray, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 import { AppendFormattedAligned, AppendFormattedFormat, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
 import { CreateDelegate } from "./bcl/DelegateModule.js";
 import { Create as Create$1, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
@@ -16,7 +16,7 @@ class Composition$Closure11_0 {
   count = 0;
   $lambda$OrderedFold$1(i) {
     const value = EnsureNotNull(this).count + 1 | 0;
-    EnsureNotNull(this).count = value;
+    this.count = value;
     return i;
   }
 }
@@ -175,16 +175,13 @@ function CheckedAdd(left, right) {
 }
 export function Dispatch(derived) {
   const value = (derived ? new Derived : Base.$new()).Get();
-  const array = TagArray(CreateArray(null, 1, "System.String", null), ["System.Collections.Generic.IReadOnlyList<System.Object>"]);
-  SetArrayElement(array, 0, "item", false);
+  const array = TagArray(CreateArray(null, 1, "System.String", ["item"]), ["System.Collections.Generic.IReadOnlyList<System.Object>"]);
   return (IsInstance(value, "System.String") !== null) + (IsInstance(array, "System.Collections.Generic.IReadOnlyList<System.Object>") === null ? 0 : 2) + (IsInstance(array, "System.Collections.Generic.IEnumerable<System.Int32>") === null ? 0 : 4) | 0;
 }
 export async function FirstCompleted(n) {
   n |= 0;
   const value2 = n >= 0 ? TagTask(TaskFromResult(n), "System.Threading.Tasks.Task<System.Int32>") : TagTask(TaskFromException(CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null)), "System.Threading.Tasks.Task<System.Int32>");
-  const array = TagArray(CreateArray(null, 2, "System.Threading.Tasks.Task<System.Int32>", null), ["System.Collections.Generic.IReadOnlyList<System.Object>"]);
-  SetArrayElement(array, 0, value2, false);
-  SetArrayElement(array, 1, TagTask(TaskFromResult(99), "System.Threading.Tasks.Task<System.Int32>"), false);
+  const array = TagArray(CreateArray(null, 2, "System.Threading.Tasks.Task<System.Int32>", [value2, TagTask(TaskFromResult(99), "System.Threading.Tasks.Task<System.Int32>")]), ["System.Collections.Generic.IReadOnlyList<System.Object>"]);
   const awaiter2 = GetAwaiter(TagTask(WhenAny(array), "System.Threading.Tasks.Task<System.Threading.Tasks.Task<System.Int32>>"));
   if (!IsAwaiterCompleted(awaiter2)) {
     try {

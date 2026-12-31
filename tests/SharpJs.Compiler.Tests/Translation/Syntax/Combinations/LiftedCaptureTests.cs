@@ -3672,7 +3672,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             const c = arg0.get().c;
             const n = EnsureNotNull(c).get_N();
-            EnsureNotNull(c).set_N((n ?? null) === null ? null : n + 1 | 0);
+            c.set_N((n ?? null) === null ? null : n + 1 | 0);
             return n;
           }
           let value = new Probe$Closure1_0;
@@ -6111,7 +6111,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             const c = arg0.get().c;
             const n2 = EnsureNotNull(c).get_N();
-            EnsureNotNull(c).set_N((n2 ?? null) === null ? null : n2 + 1 | 0);
+            c.set_N((n2 ?? null) === null ? null : n2 + 1 | 0);
             const n = arg0.get().n;
             return (n2 ?? null) === null || (n ?? null) === null ? null : n2 + n | 0;
           }

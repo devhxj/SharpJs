@@ -122,9 +122,8 @@ internal static partial class RuntimeModule
     private static void IntegerString() { }
 
     // Number.toString 给出能回读成同一 double 的最短文本，可能省略精确整数的末尾数位。
-    private const string IntegerBits = "__arg1 === 2 ** 63 ? 9223372036854775807n : BigInt(__arg1)";
-    private const string SignedText = "String(" + IntegerBits + ")";
-    private const string UnsignedText = "String(BigInt.asUintN(64, " + IntegerBits + "))";
+    private const string SignedText = "String(" + StringExpressions.IntegerBits + ")";
+    private const string UnsignedText = "String(BigInt.asUintN(64, " + StringExpressions.IntegerBits + "))";
 
     // 已解析的实例接收者是单个 UTF-16 码元，包含未配对的代理项。擦除的装箱路径仍要先解引用。
     [Jazor(Op.Inline, "instance string System.Char::ToString()", "String.fromCharCode(__arg1)", DifferentialCase = "language:audit/types/BoxedChar.cs")]

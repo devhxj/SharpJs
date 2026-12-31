@@ -151,7 +151,6 @@ public sealed class SwitchTests : SyntaxTest
               break;
             default:
               result = x - 1 | 0;
-              break;
           }
           return result * 2 | 0;
         }
@@ -261,23 +260,21 @@ public sealed class SwitchTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
             switch (x) {
               case 1:
-                merged = "one";
+                text = "one";
                 break;
               case 0:
-                merged = "";
+                text = "";
                 break;
               default:
-                merged = "two";
-                break;
+                text = "two";
             }
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if ((text ?? null) === null) {
             return 1;
           }
@@ -410,7 +407,6 @@ public sealed class SwitchTests : SyntaxTest
               break;
             default:
               result = 3;
-              break;
           }
           return result * 10 + x | 0;
         }

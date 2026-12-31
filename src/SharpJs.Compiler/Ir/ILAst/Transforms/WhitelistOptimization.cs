@@ -46,7 +46,7 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 [ScalarRewrite.Equal] = InlineTemplate.Required("__arg1 === __arg2", 2),
                 [ScalarRewrite.HashInt32] = InlineTemplate.Required("__arg1 | 0", 1),
                 [ScalarRewrite.StringEquality] = InlineTemplate.Required(StringExpressions.Equal, 2),
-                [ScalarRewrite.Concatenate] = InlineTemplate.Required(StringExpressions.Concat, 2),
+                [ScalarRewrite.Concatenate] = InlineTemplate.Required("__arg1 + __arg2", 2),
                 [ScalarRewrite.StringLength] = InlineTemplate.Required("(__arg1).length", 1)
             };
     }
@@ -74,6 +74,11 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
             switch (call.Target)
             {
                 case IrBoundCallTarget { Binding: { Kind: BindingKind.Import, SelfHosted: not null } } bound:
+                    if (bound.Binding.ExtraArguments.Payload == ImportPayload.PrimitiveReceiver)
+                    {
+                        TryIntegerText(node, call, bound);
+                        return;
+                    }
                     if (bound.Binding.ExtraArguments is { Payload: ImportPayload.None,
                         Comparison: ComparisonUse.Hash or ComparisonUse.Equality, Comparer: ComparerUse.None })
                     {
@@ -119,14 +124,19 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
 
             if (!index.Permits(owner, signature, proof.Rewrite, source)) return;
             var expression = Expressions.ByOperation[proof.Rewrite];
-            if (proof.Rewrite == ScalarRewrite.Concatenate && node.Children.Length > 2)
+            if (proof.Rewrite == ScalarRewrite.Concatenate)
             {
-                // 逐项复用二元空值规则。各操作数保持原顺序，不引入转发函数或额外数组。
+                // 空字符串只补到可能为空的操作数。中间拼接结果一定有值，不能反复判空。
+                // 按原顺序消费每个参数一次，不引入转发函数或额外数组。
                 var add = call with { Arity = 2, Target = new IrInlineCallTarget(expression) };
-                var result = node.Children[0];
+                var result = Text(node.Children[0]);
                 for (int i = 1; i < node.Children.Length - 1; i++)
-                    result = new Instruction(add, StackType.Object, [result, node.Children[i]], node.Origin) { NonNullResult = true };
-                node.Rewrite(add, [result, node.Children[^1]]);
+                    result = new Instruction(add, StackType.Object, [result, Text(node.Children[i])], node.Origin) { NonNullResult = true };
+                node.Rewrite(add, [result, Text(node.Children[^1])]);
+
+                static ILInstruction Text(ILInstruction value) => ReferenceFacts.NonNull(value) ? value :
+                    new NullCoalescingValue(value,
+                        new Instruction(new BoundLoadConst(StackType.Object, ""), StackType.Object, [], value.Origin), value.Origin);
             }
             else node.InlineCall(expression);
             node.NonNullResult = proof.Rewrite == ScalarRewrite.Concatenate;
@@ -134,6 +144,23 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 index.rewrittenMethods.Add((managed.TypeKey, managed.MethodJsName));
             function.Rewrites++;
             function.Decisions.Add($"ILAst whitelist: {signature}");
+        }
+
+        /// <summary>接收者已按声明类型读取。只丢弃确认为常量的格式和标签，保留所有动态实参的求值。</summary>
+        private void TryIntegerText(Instruction node, BoundCall call, IrBoundCallTarget target)
+        {
+            if (node.ResultType != StackType.Object || call.SpreadLast ||
+                target.Binding.SelfHosted?.IsBuiltIn != true || target.PrimitiveReceiver == default ||
+                node.Children is not [var value, Instruction { Operation: BoundLoadConst { Value: var spec } },
+                    Instruction { Operation: BoundLoadConst { Value: string tag } }] ||
+                spec is not (null or string) || PrimitiveSignature.TagCode(tag) != target.PrimitiveReceiver ||
+                InterpolationFormat.Parse(target.PrimitiveReceiver, 0, (string?)spec) is not { Radix: > 0 } format ||
+                !index.Permits(target.DeclaringScope, target.Signature, ScalarRewrite.IntegerText, target.Binding))
+                return;
+            node.Rewrite(call with { Arity = 1, Target = new IntegerTextTarget(format) }, [value]);
+            node.NonNullResult = true;
+            function.Rewrites++;
+            function.Decisions.Add($"ILAst whitelist: {target.Signature}");
         }
 
         /// <summary>只消去在同一表达式内创建并立即消费的默认比较器。读取实例身份仍走原工厂。</summary>

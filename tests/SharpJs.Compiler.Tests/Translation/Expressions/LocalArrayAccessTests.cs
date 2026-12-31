@@ -8,6 +8,337 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class LocalArrayAccessTests : TranslationTest
 {
     [Fact]
+    public Task LocalSliceCopiesRetainIdentityChecksAndRejectInvalidRanges() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static object Publish(object value) => value;
+            public static int Whole(int x)
+            {
+                int[] a = [1, x, 3];
+                var b = a[..];
+                b[1]++;
+                return b[1] * 5 + a[1];
+            }
+            public static int Middle(int x)
+            {
+                int[] a = [1, x, 3, 4];
+                var b = a[1..^1];
+                var c = a[2..4];
+                b[1] += x;
+                return b[0] + c[0] * 10 + b[1];
+            }
+            public static int Empty(int x)
+            {
+                string[] a = ["a", "b"];
+                return ReferenceEquals(a[1..1], Array.Empty<string>()) ? x : 19;
+            }
+            public static int Escaped(int x)
+            {
+                int[] a = [x, 2];
+                var b = a[..];
+                return Publish(b) is int[] ? b[1] : -1;
+            }
+            public static int Siblings(int x)
+            {
+                int[] a = [x, 2];
+                var first = a[0..1];
+                var second = a[..];
+                return Publish(second) is int[] ? first[0] : -1;
+            }
+            public static int Invalid(int x)
+            {
+                int[] a = [x, 2];
+                try
+                {
+                    var b = a[2..1];
+                    return b.Length;
+                }
+                catch (ArgumentOutOfRangeException) { return x; }
+            }
+            public static int Variable(int x)
+            {
+                int[] a = [x, 2];
+                try
+                {
+                    var b = a[x..2];
+                    return b.Length;
+                }
+                catch (ArgumentOutOfRangeException) { return 41; }
+            }
+        }
+        """, [-1, 0, 1, 2, 3, 15], module =>
+        {
+            var methods = Functions(module);
+            Assert.Single(MemberCalls(methods["Whole"], "slice"));
+            Assert.Equal(2, MemberCalls(methods["Middle"], "slice").Count());
+            foreach (var name in new[] { "Whole", "Middle" })
+                foreach (var helper in new[] { "GetSubArray", "CreateArray", "GetArrayElement", "SetArrayElement" })
+                    Assert.Empty(Calls(methods[name], helper));
+            foreach (var name in new[] { "Empty", "Escaped", "Invalid", "Variable" })
+                Assert.Single(Calls(methods[name], "GetSubArray"));
+            Assert.Equal(2, Calls(methods["Siblings"], "GetSubArray").Count());
+        });
+
+    [Fact]
+    public Task OnlyStrictUnitStepLoopsMayUseConstantBounds() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Forward(int x)
+            {
+                string[] items = new string[4];
+                for (int i = 0; i < 4; i++) items[i] = i < x ? "aa" : "b";
+                int n = 0;
+                for (int i = 3; i > -1; i--) n += items[i].Length;
+                return n;
+            }
+            public static int Short(int x)
+            {
+                int[] a = new int[2];
+                try { for (int i = 0; i < 3; i++) a[i] = x; }
+                catch (IndexOutOfRangeException) { return a[1]; }
+                return -1;
+            }
+            public static int Changed(int x)
+            {
+                int[] a = [1, x, 3];
+                try
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        i += x;
+                        a[i] = x;
+                    }
+                    return a[2];
+                }
+                catch (IndexOutOfRangeException) { return -2; }
+            }
+        }
+        """, [0, 1, 2, 3, 7], module =>
+        {
+            var methods = Functions(module);
+            Assert.Empty(Calls(methods["Forward"], "SetArrayElement"));
+            Assert.Empty(Calls(methods["Forward"], "GetArrayElement"));
+            Assert.Single(Calls(methods["Short"], "SetArrayElement"));
+            Assert.Single(Calls(methods["Changed"], "SetArrayElement"));
+        });
+
+    [Fact]
+    public async Task EscapedVectorsCheckTheCurrentLengthAfterHostCalls()
+    {
+        var result = Compile("""
+            using SharpJs.Web;
+            [Chunk("borrow.js")]
+            public static class Entry
+            {
+                [Snippet("__arg1.pop()")] private static extern void Shorten(string[] items);
+                [Snippet("__arg1.buffer.transfer()")] private static extern void Detach(int[] items);
+                public static string Read()
+                {
+                    string[] items = ["a", "b"];
+                    var alias = items;
+                    Shorten(alias);
+                    return items[1];
+                }
+                public static int Write()
+                {
+                    string[] items = ["a", "b"];
+                    Shorten(items);
+                    items[1] = "new";
+                    return items.Length;
+                }
+                public static int Transfer(bool write)
+                {
+                    int[] items = [1, 2];
+                    Detach(items);
+                    if (write) items[1] = 3;
+                    return write ? items.Length : items[1];
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Read, Write, Transfer } from "./borrow.js";
+                for (const run of [Read, Write, () => Transfer(true), () => Transfer(false)])
+                    assert.throws(run, { name: "System.IndexOutOfRangeException" });
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public Task WritesBeforeAFailedInitializerRemainVisibleToHandlers() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static string Read(int n, int stop) =>
+                n == stop ? throw new InvalidOperationException() : "ok";
+            public static int Run(int x)
+            {
+                var items = new string[3];
+                try
+                {
+                    items[0] = Read(1, x);
+                    items[1] = Read(2, x);
+                    items[2] = Read(3, x);
+                }
+                catch (InvalidOperationException) { }
+                return (items[0] == null ? 1 : 0) + (items[1] == null ? 2 : 0) + (items[2] == null ? 4 : 0);
+            }
+        }
+        """, [0, 1, 2, 3], module =>
+        {
+            var run = Functions(module)["Run"];
+            Assert.Equal(3, Calls(run, "Read").Count());
+            Assert.DoesNotContain(Nodes(run).OfType<ArrayExpression>(), a => Calls(a, "Read").Any());
+        });
+
+    [Fact]
+    public Task LocalReferencesUseOrderedLiteralsAndOnlyProvenNonNullReads() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Box { public int X; }
+            static int trace;
+            static string Mark(int n, int stop)
+            {
+                trace = trace * 10 + n;
+                if (n == stop) throw new InvalidOperationException();
+                return n == 1 ? "a" : "bb";
+            }
+            public static int Literal(int x)
+            {
+                string text = $"a{x}b";
+                string[] items = [text, text + x];
+                return items[x & 1].Length;
+            }
+            public static int Order(int x)
+            {
+                trace = 0;
+                try
+                {
+                    string[] items = [Mark(1, x), Mark(2, x), Mark(3, x)];
+                    return trace * 10 + items[x & 1].Length;
+                }
+                catch (InvalidOperationException) { return -trace; }
+            }
+            public static int Local(int x)
+            {
+                var value = new Box { X = x };
+                Box[] items = [new Box { X = 8 }, value];
+                items[x & 1].X++;
+                return value.X;
+            }
+            public static int Objects(int x)
+            {
+                object[] items = ["hello", x];
+                return items[x & 1] is string ? 11 : 23;
+            }
+            public static int Mutate(int x)
+            {
+                string[] items = ["a", "bb"];
+                var alias = items;
+                items[x & 1] = null!;
+                try { return alias[1].Length; }
+                catch (NullReferenceException) { return 31; }
+            }
+            public static int Bounds(int x)
+            {
+                string[] items = [null!, "ok"];
+                try { return items[x].Length; }
+                catch (NullReferenceException) { return 41; }
+                catch (IndexOutOfRangeException) { return 43; }
+            }
+        }
+        """, [-2, -1, 0, 1, 2, 3, 4], module =>
+        {
+            var functions = Functions(module);
+            foreach (var name in new[] { "Literal", "Order", "Local", "Objects", "Mutate", "Bounds" })
+            {
+                Assert.Empty(Calls(functions[name], "CreateArray"));
+                Assert.Empty(Calls(functions[name], "SetArrayElement"));
+                if (name != "Bounds") Assert.Empty(Calls(functions[name], "GetArrayElement"));
+            }
+            var literal = functions["Literal"];
+            Assert.Single(Nodes(literal).OfType<ArrayExpression>());
+            Assert.DoesNotContain(Nodes(literal), n => n is LogicalExpression { Operator: Operator.NullishCoalescing });
+            Assert.Contains(Nodes(literal), n => n is MemberExpression
+                { Property: Identifier { Name: "length" }, Object: MemberExpression { Computed: true } });
+            Assert.Equal(3, Calls(functions["Order"], "Mark").Count());
+            Assert.Single(Calls(functions["Bounds"], "GetArrayElement"));
+        });
+
+    [Fact]
+    public Task ReferenceStoresKeepLayoutWhenAliasesObserveTypeOrAddress() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static int trace;
+            static int Index(int x) { trace = trace * 10 + 1; return x; }
+            static object Next(int x) { trace = trace * 10 + 2; return x == 0 ? "ok" : new object(); }
+            static void Replace(ref object item) => item = "next";
+            static object Publish(object[] items) => items;
+            public static int Alias(int x)
+            {
+                trace = 0;
+                string[] items = ["start", "other"];
+                object[] view = items;
+                try { view[Index(x)] = Next(x); return trace * 10 + items[0].Length; }
+                catch (ArrayTypeMismatchException) { return trace * 10 + 1; }
+                catch (IndexOutOfRangeException) { return trace * 10 + 2; }
+            }
+            public static int Address(int x)
+            {
+                object[] items = new string[1];
+                try { Replace(ref items[0]); return x; }
+                catch (ArrayTypeMismatchException) { return 33; }
+            }
+            public static int WrongElement(int x)
+            {
+                object[] items = new string[1];
+                try
+                {
+                    ref object slot = ref items[0];
+                    slot = "ok";
+                    return ((string)slot).Length + x;
+                }
+                catch (ArrayTypeMismatchException) { return 37; }
+            }
+            public static int SameElement(int x)
+            {
+                string[] items = ["ab"];
+                items[0] += x;
+                return items[0].Length;
+            }
+            public static int Escape(int x)
+            {
+                string[] items = ["a", "b"];
+                return Publish(items) is string[] ? items[x & 1].Length : -1;
+            }
+        }
+        """, [-1, 0, 1, 2], module =>
+        {
+            var functions = Functions(module);
+            foreach (var name in new[] { "Alias", "Address", "WrongElement", "Escape" })
+                Assert.Single(Calls(functions[name], "CreateArray"));
+            Assert.Single(Calls(functions["Alias"], "SetArrayElement"));
+            Assert.Single(Calls(functions["Address"], "GetArrayElementReference"));
+            Assert.Single(Calls(functions["WrongElement"], "GetArrayElementReference"));
+            Assert.Empty(Calls(functions["SameElement"], "GetArrayElementReference"));
+            Assert.Empty(Calls(functions["SameElement"], "CreateArray"));
+        });
+
+    [Fact]
     public Task FixedReferenceElementsPreserveEvaluationAndShareInnerStorage() => CompareExports("""
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe

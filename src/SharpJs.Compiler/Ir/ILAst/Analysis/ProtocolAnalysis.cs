@@ -33,6 +33,12 @@ internal static class ProtocolAnalysis
                                 Add("await.test", block.Transfer is { Kind: VerifiedTransferKind.Branch } branch ?
                                     branch.BranchWhenTrue ? branch.TrueBlockId : branch.FalseBlockId : null);
                                 break;
+                            case RuntimeOp.AwaitTask:
+                                Add("await.test");
+                                Add("await.suspend");
+                                Add("await.result");
+                                break;
+                            case RuntimeOp.SuspendAwaiter:
                             case RuntimeOp.AsyncBuilderAwait: Add("await.suspend"); break;
                             case RuntimeOp.AwaiterGetResult: Add("await.result"); break;
                             case RuntimeOp.AsyncBuilderSetException: Add("async.fault"); break;

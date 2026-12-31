@@ -8,6 +8,60 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class LocalObjectTests : TranslationTest
 {
     [Fact]
+    public Task OnlyCompletedDereferencesProveTheSameReceiverNonNull() => CompareExports("""
+        using System;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Point
+            {
+                public int X, Y;
+                public int Read() => Y;
+            }
+            static int Sum(Point p) => p.X + p.Y + p.Read();
+            static int Shift(Point p)
+            {
+                p.X++;
+                return p.Y + p.X;
+            }
+            static int Pair(int[] a) => a.Length + a.Length;
+            static void Clear(ref Point p) => p = null;
+            static int Alias(Point p)
+            {
+                var x = p.X;
+                Clear(ref p);
+                return x + p.Y;
+            }
+            static int Branch(Point p, bool use) => (use ? p.X : 1) + p.Y;
+            static int Optional(Point p) => (p?.Read() ?? 0) + p.Y;
+            static int Recover(Point p)
+            {
+                try { return p.X; }
+                catch (NullReferenceException) { return p.Y; }
+            }
+            public static int Run(int x)
+            {
+                var p = x > 0 ? new Point { X = x, Y = 7 } : null;
+                int value;
+                try { value = Pair(x >= 0 ? new int[2] : null); }
+                catch (NullReferenceException) { value = -64; }
+                try { value += Sum(p); } catch (NullReferenceException) { value += 1; }
+                try { value += Shift(p); } catch (NullReferenceException) { value += 2; }
+                try { value += Alias(p); } catch (NullReferenceException) { value += 4; }
+                try { value += Branch(p, x != 0); } catch (NullReferenceException) { value += 8; }
+                try { value += Optional(p); } catch (NullReferenceException) { value += 16; }
+                try { value += Recover(p); } catch (NullReferenceException) { value += 32; }
+                return value;
+            }
+        }
+        """, [-1, 0, 1, 9], module =>
+        {
+            var functions = Functions(module);
+            var names = new[] { "Sum", "Shift", "Pair", "Optional", "Branch", "Recover", "Alias" };
+            Assert.Equal([1, 1, 1, 1, 2, 2, 2], names.Select(name => Calls(functions[name], "EnsureNotNull").Count()));
+        });
+
+    [Fact]
     public Task LocalReferencesUseNativeConstructionWithoutRegistration() => CompareExports("""
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe

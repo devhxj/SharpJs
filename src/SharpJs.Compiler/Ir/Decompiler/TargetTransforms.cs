@@ -38,6 +38,13 @@ internal static partial class MethodStructurer
         CopyPropagation.CoalesceInitializers(function);
         ILInlining.Run(function);
         variables.Recount();
+        // 先由普通内联证明临时 ValueTask 及 ConfigureAwait 接收者没有别名或额外读点。
+        if (function.Suspension != null && CompletedAwait.Run(function))
+        {
+            variables.Recount();
+            ILInlining.Run(function);
+            variables.Recount();
+        }
         if (CopyPropagation.ReuseDestinations(function)) variables.Recount();
         bool propagated = new Int32Folding(function).Run();
         variables.Recount();

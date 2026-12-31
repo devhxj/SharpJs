@@ -1,5 +1,7 @@
 using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks.Sources;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
@@ -7,8 +9,76 @@ namespace SharpJs.Compiler.Dispatching;
 
 internal static partial class MethodDispatch
 {
-    /// <summary>构建器隐式调用的接收者和目标。目标缺失时由验证器在原调用点报告诊断。</summary>
+    /// <summary>ValueTask 构造时保存的接口调用。可达性和实参生成必须使用同一批闭合槽。</summary>
+    internal readonly record struct SourceSlots(Method Status, Method Continuation, Method Result);
+
+    internal static SourceSlots? ResolveSourceSlots(AssemblySet set, TypeNameFormatter formatter,
+        LoadedAssembly from, TypeInfo source)
+    {
+        var contract = source.Args.IsEmpty ? typeof(IValueTaskSource) : typeof(IValueTaskSource<>);
+        if (!FrameworkTypeInfo.IsCoreIdentity(set, from, source, contract.FullName!) ||
+            !TypeFacts.TryResolve(set, from, source, out var assembly, out var type)) return null;
+        var owner = new Owner(assembly, type, new(source.Args, []));
+        Method? status = null, continuation = null, result = null;
+        foreach (var handle in owner.Definition.GetMethods())
+        {
+            var method = new Method(owner, handle);
+            if (!method.IsVirtual) continue;
+            var sig = method.Definition.DecodeSignature(formatter, owner.Inst);
+            if (!sig.Header.IsInstance || sig.GenericParameterCount != 0) continue;
+            if (sig.ParameterTypes is [var token] && TypeShapeInfo.IsPrimitive(token, PrimitiveTypeCode.Int16))
+            {
+                if (method.Name == nameof(IValueTaskSource.GetStatus) &&
+                    sig.ReturnType.DefinitionName == typeof(ValueTaskSourceStatus).FullName) status = method;
+                if (method.Name == nameof(IValueTaskSource.GetResult) &&
+                    (source.Args.IsEmpty ? sig.ReturnType == TypeInfo.Void :
+                     source.Args is [var value] && FrameworkTypeInfo.SameType(set, from, sig.ReturnType, value))) result = method;
+            }
+            else if (method.Name == nameof(IValueTaskSource.OnCompleted) && sig.ReturnType == TypeInfo.Void &&
+                sig.ParameterTypes is [var action, var state, var version, var flags] &&
+                action.DefinitionName == typeof(Action<>).FullName && action.Args is [var arg] &&
+                TypeShapeInfo.IsPrimitive(arg, PrimitiveTypeCode.Object) && TypeShapeInfo.IsPrimitive(state, PrimitiveTypeCode.Object) &&
+                TypeShapeInfo.IsPrimitive(version, PrimitiveTypeCode.Int16) &&
+                flags.DefinitionName == typeof(ValueTaskSourceOnCompletedFlags).FullName) continuation = method;
+        }
+        return status.HasValue && continuation.HasValue && result.HasValue
+            ? new(status.Value, continuation.Value, result.Value) : null;
+    }
+
+    /// <summary>异步协议隐式调用的接收者和目标。目标缺失时由验证器在原调用点报告诊断。</summary>
     internal readonly record struct BuilderCallback(TypeInfo? Receiver, Method? Target);
+
+    // 仅已声明等待器协议的核心类型可以交给 TaskModule。用户返回同名或相似结构的等待器
+    // 仍须按实际接口槽调用，不能靠 IsCompleted/GetResult 的名字推测注册方式。
+    private static readonly HashSet<string> BuiltInAwaiters = WhiteList.Bcl.Members
+        .Where(row => row.Operation == RuntimeOp.AwaiterGetResult)
+        .Select(row => SignatureTemplate.TryParse(row.Signature, true, out var signature)
+            ? signature.DeclaringType.DefinitionName : throw new InvalidDataException(row.Signature))
+        .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>直接异步 CIL 传入等待器值，构建器传入其地址。两者依据同一接口契约确定续体注册槽。</summary>
+    internal static BuilderCallback? ResolveAwaiterCallback(AssemblySet set, TypeNameFormatter formatter,
+        RuntimeOp? operation, MethodSignature<TypeInfo> signature)
+    {
+        if (operation is not (RuntimeOp.SuspendAwaiter or RuntimeOp.SuspendSafeAwaiter or
+            RuntimeOp.AsyncBuilderAwait or RuntimeOp.AsyncBuilderAwaitSafe)) return null;
+        if (signature.ParameterTypes is not [var type, ..]) return new(null, null);
+        if (operation is RuntimeOp.AsyncBuilderAwait or RuntimeOp.AsyncBuilderAwaitSafe &&
+            !TypeShapeInfo.IsByReference(type, out type)) return new(null, null);
+        var from = type.Owner ?? set.Main;
+        if (BuiltInAwaiters.Contains(type.DefinitionName) &&
+            FrameworkTypeInfo.IsCoreIdentity(set, from, type, type.DefinitionName)) return null;
+        if (!TypeFacts.TryResolve(set, from, type, out var assembly, out var definition))
+            return new(type, null);
+        var receiver = new Owner(assembly, definition, new(type.Args, []));
+        var useSlot = (receiver.Definition.Attributes & System.Reflection.TypeAttributes.Sealed) == 0;
+        var target = operation is RuntimeOp.SuspendSafeAwaiter or RuntimeOp.AsyncBuilderAwaitSafe
+            ? ImplicitCallback(set, formatter, receiver, typeof(INotifyCompletion),
+                nameof(INotifyCompletion.OnCompleted), virtualDispatch: useSlot)
+            : ImplicitCallback(set, formatter, receiver, typeof(ICriticalNotifyCompletion),
+                nameof(ICriticalNotifyCompletion.UnsafeOnCompleted), virtualDispatch: useSlot);
+        return new(type, target);
+    }
 
     /// <summary>从已绑定的 Start 或 Await 调用中解析状态机回调，供可达性和验证共同使用。</summary>
     /// <remarks>这两种操作末尾都是 ref TStateMachine。未密封的接收者可能在派生类重新实现接口，
@@ -16,7 +86,8 @@ internal static partial class MethodDispatch
     internal static BuilderCallback? ResolveBuilderCallback(AssemblySet set, TypeNameFormatter formatter,
         RuntimeOp? operation, MethodSignature<TypeInfo> signature)
     {
-        if (operation is not (RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait)) return null;
+        if (operation is not (RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait or RuntimeOp.AsyncBuilderAwaitSafe))
+            return null;
         if (signature.ParameterTypes is not [.., var reference] || !TypeShapeInfo.IsByReference(reference, out var type))
             return new(null, null);
         if (type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var assembly, out var definition))
@@ -68,6 +139,9 @@ internal static partial class MethodDispatch
         {
             var sig = method.Definition.DecodeSignature(formatter, method.Owner.Inst);
             if (!sig.Header.IsInstance || sig.GenericParameterCount != 0) return false;
+            if (contract == typeof(INotifyCompletion) || contract == typeof(ICriticalNotifyCompletion))
+                return sig.ReturnType == TypeInfo.Void && sig.ParameterTypes is [var action] &&
+                    FrameworkTypeInfo.IsCoreIdentity(set, method.Owner.Assembly, action, typeof(Action).FullName!);
             return argument == null ? sig.ParameterTypes.IsEmpty && sig.ReturnType == TypeInfo.Void
                 : sig.ParameterTypes is [var other] && TypeShapeInfo.IsPrimitive(sig.ReturnType, PrimitiveTypeCode.Boolean)
                     && FrameworkTypeInfo.SameType(set, receiver.Assembly, other, argument);

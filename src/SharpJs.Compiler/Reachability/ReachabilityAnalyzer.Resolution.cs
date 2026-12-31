@@ -128,11 +128,19 @@ internal static partial class ReachabilityAnalyzer
         private void RecordBoundCall(MethodItem item, RawCall call, CallSite site, WhiteListLookup.Result lookup)
         {
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
+            RecordTaskEffect(item, site, binding, lookup.Signature);
             var signature = call.Signature;
             if (binding.ExtraArguments.Payload == ImportPayload.FormatValue)
                 DiscoverText(signature.ParameterTypes[0], item.Module);
             if (binding.ExtraArguments.Payload == ImportPayload.ResultFactory)
                 RecordResultFactory(item, signature.ReturnType);
+            if (binding.ExtraArguments.Payload == ImportPayload.ValueTaskSource &&
+                MethodDispatch.ResolveSourceSlots(set, _formatter, item.Assembly, signature.ParameterTypes[0]) is { } source)
+            {
+                RecordVirtualSlot(source.Status);
+                RecordVirtualSlot(source.Continuation);
+                RecordVirtualSlot(source.Result);
+            }
             if (binding.RuntimeOperation == RuntimeOp.JsonSerialize && call.MethodArgs is [var root])
                 DiscoverJson(root, item.Module);
             if (binding.ResultDefinition == typeof(EqualityComparer<>).FullName &&
@@ -183,7 +191,13 @@ internal static partial class ReachabilityAnalyzer
                 RecordConstructedDefault(defaultType, item.Module);
             }
             if (MethodDispatch.ResolveBuilderCallback(set, _formatter, binding.RuntimeOperation, signature) is { } callback)
-                EnqueueAsyncStateMachine(callback, item.Assembly.Metadata, item.Module);
+            {
+                if (binding.RuntimeOperation == RuntimeOp.AsyncBuilderStart && callback.Target is { } resume)
+                    _asyncEntries.TryAdd(ResolvedMethod.From(resume), item);
+                EnqueueAsyncCallback(callback, item.Assembly.Metadata, item.Module);
+            }
+            if (MethodDispatch.ResolveAwaiterCallback(set, _formatter, binding.RuntimeOperation, signature) is { } notify)
+                EnqueueAsyncCallback(notify, item.Assembly.Metadata, item.Module);
             if (site.OpCode is not (ILOpCode.Callvirt or ILOpCode.Ldvirtftn) || !signature.Header.IsInstance) return;
             if (binding.RuntimeOperation is RuntimeOp.ObjectEquals or RuntimeOp.ObjectHash && site.Constraint is { } constraint &&
                 TypeFacts.IsValueType(set, constraint, _formatter))

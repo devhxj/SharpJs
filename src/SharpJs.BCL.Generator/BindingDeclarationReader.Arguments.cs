@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Threading.Tasks.Sources;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Bindings;
@@ -88,7 +89,7 @@ internal static partial class BindingDeclarationReader
                 throw new InvalidDataException($"IFormattedValue must occupy the first input of {key}.");
             return new(ImportPayload.FormatValue);
         }
-        if (context != ImportContext.Sequence && parameters is [.., var projection] &&
+        if (context is not (ImportContext.Sequence or ImportContext.ValueTaskSource or ImportContext.TaskContinuation) && parameters is [.., var projection] &&
             projection.DefinitionName == typeof(BoundaryProjection).FullName)
         {
             if (extra || target.Parameters.Length == 0 || parameters.Length != count + 1 ||
@@ -115,6 +116,35 @@ internal static partial class BindingDeclarationReader
         }
         switch (context)
         {
+            case ImportContext.TaskContinuation:
+                // 只有声明的首个委托接收者可获得完成事实。带 state 的第二个参数即使也是 Task 也没有此保证。
+                if (receiver != 1 || missingValue || target.DeclaringType.Base != typeof(Task).FullName ||
+                    target.Parameters is not [var callback, ..] || callback.Args is not [var antecedent, ..] ||
+                    !antecedent.Equals(target.DeclaringType) ||
+                    callback.Base != Naming.StripArity(result.Args.Length == 0 ? typeof(Action<>).FullName! : typeof(Func<,>).FullName!) ||
+                    result.Args.Length == 1 && !result.Args[0].Equals(callback.Args[^1]) ||
+                    result.Base != typeof(Task).FullName || result.Args.Length > 1 ||
+                    parameters.Length != count + result.Args.Length || !Marker(parameters[1], typeof(IInvocationCallback)) ||
+                    result.Args.Length == 1 && !Marker(parameters[count], typeof(BoundaryProjection)))
+                    throw new InvalidDataException($"TaskContinuation requires an antecedent callback and a matching Task result for {key}.");
+                return new(ImportPayload.TaskContinuation);
+            case ImportContext.ValueTaskSource:
+                if (!constructor || missingValue || target.GenericArity != 0 || target.Parameters is not
+                    [{ Suffix.Length: 0 } source, { Base: "int16", Suffix.Length: 0, Args.Length: 0 }] ||
+                    source.Base != typeof(IValueTaskSource).FullName || result.Base != typeof(ValueTask).FullName ||
+                    !(source.Args.Length == 0 && result.Args.Length == 0 ||
+                      source.Args is [{ Args.Length: 0, Suffix.Length: 0 } t] &&
+                      result.Args is [{ Args.Length: 0, Suffix.Length: 0 } r] &&
+                      t.Base == r.Base && target.TypeVariables.Contains(t.Base)) ||
+                    parameters.Length != count + 4 || !Take(PrimitiveTypeCode.String) || !Take(PrimitiveTypeCode.String) ||
+                    !Take(PrimitiveTypeCode.String) || !Marker(parameters[count], typeof(BoundaryProjection)))
+                    throw new InvalidDataException($"ValueTaskSource requires a matching source, token, three callback slots and a result projection for {key}.");
+                return new(ImportPayload.ValueTaskSource);
+            case ImportContext.PrimitiveReceiver:
+                if (receiver != 1 || !PrimitiveSignature.IsValue(PrimitiveSignature.Code(target.DeclaringType.Base)) ||
+                    target.DeclaringType is not { Args.Length: 0, Suffix.Length: 0 } || missingValue || !Strings(1))
+                    throw new InvalidDataException($"PrimitiveReceiver requires a primitive instance and trailing string for {key}.");
+                return new(ImportPayload.PrimitiveReceiver);
             case ImportContext.GenericVector:
                 if (target.GenericArity != 1 || missingValue || parameters.Length != count + 2 ||
                     !Take(PrimitiveTypeCode.String) || !Take(PrimitiveTypeCode.Object))

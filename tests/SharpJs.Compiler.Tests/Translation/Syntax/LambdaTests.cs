@@ -237,7 +237,7 @@ public sealed class LambdaTests : SyntaxTest
           i = 0;
           x = 0;
           $lambda$Run$0() {
-            return EnsureNotNull(this).i + EnsureNotNull(this).x | 0;
+            return EnsureNotNull(this).i + this.x | 0;
           }
         }
 
@@ -511,7 +511,7 @@ public sealed class LambdaTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Counter(x);
-          return EnsureNotNull(value)() * 10 + EnsureNotNull(value)() | 0;
+          return EnsureNotNull(value)() * 10 + value() | 0;
         }
 
         """u8,

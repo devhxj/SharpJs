@@ -33,21 +33,59 @@ internal static class EnumModule
         return box;
     }
 
-    /// <summary>名称和掩码由编译器按无符号位模式排序。精确名称优先，其次尝试分解 Flags，最后按原符号输出。</summary>
+    private const string FormatCase = "language:audit/boundary/EnumFormats.cs";
+
+    [Jazor(Op.Import, "instance string System.Enum::ToString(string)", DifferentialCase = FormatCase)]
+    public static string FormatEnum(object? receiver, string? format)
+    {
+        var box = RuntimeModule.EnsureNotNull(receiver);
+        return Format(RuntimeModule.ReadBox(box), MetadataModule.Read(box).EnumMap!, format);
+    }
+
+    /// <summary>枚举只接受单字符 G、F、D、X。小写 x 也使用大写十六进制，并补足底层存储宽度。</summary>
+    internal static string Format(object? value, object map, string? format)
+    {
+        if (format == null || JsRuntime.StringLength(format) == 0) return EnumToString(value, map);
+        if (JsRuntime.StringLength(format) == 1)
+        {
+            int code = JsRuntime.StringCharCodeAt(format, 0);
+            if (code == 'g' || code == 'G') return EnumToString(value, map);
+            if (code == 'f' || code == 'F') return Names(value, map, true);
+            int width = JsRuntime.GetInt32(map, "width");
+            if (code == 'x' || code == 'X')
+                return NumericModule.RadixText(JsRuntime.ToBigInt(value), width, 'X', width / 4);
+            if (code == 'd' || code == 'D') return DecimalText(JsRuntime.ToBigInt(value), width, map);
+        }
+        throw new FormatException("Invalid enum format specifier.");
+    }
+
+    private static string DecimalText(BigInt number, int width, object map) =>
+        JsRuntime.ObjectText(JsRuntime.GetBoolean(map, "unsigned") ? BigInt.AsUintN(width, number) : BigInt.AsIntN(width, number));
+
+    /// <summary>名称和掩码由编译器按无符号位模式排序，保留同值成员的声明顺序。</summary>
     [Jazor(Op.Import, RuntimeOp.EnumToString)]
-    public static string EnumToString(object? value, object map)
+    public static string EnumToString(object? value, object map) => Names(value, map, JsRuntime.GetBoolean(map, "flags"));
+
+    // 普通名称和零值取首个匹配。Flags 与 F 从最大掩码向下分解，优先取最后声明的非零别名。
+    private static string Names(object? value, object map, bool flags)
     {
         int width = JsRuntime.GetInt32(map, "width");
         var names = JsRuntime.EnumNames(map);
         var values = JsRuntime.EnumValues(map);
         var original = BigInt.AsUintN(width, JsRuntime.ToBigInt(value));
+        if (!flags || JsRuntime.IsZero(original))
+        {
+            for (int i = 0; i < values.Length; i++)
+                if (JsRuntime.StrictEquals(values[i], original)) return names[i];
+            return DecimalText(original, width, map);
+        }
         var bits = original;
         var result = "";
         for (int i = values.Length - 1; i >= 0; i--)
         {
             var mask = values[i];
             if (JsRuntime.StrictEquals(mask, original)) return names[i];
-            if (JsRuntime.GetBoolean(map, "flags") && !JsRuntime.IsZero(mask) && JsRuntime.ContainsBits(bits, mask))
+            if (!JsRuntime.IsZero(mask) && JsRuntime.ContainsBits(bits, mask))
             {
                 bits -= mask;
                 var name = names[i];
@@ -55,6 +93,6 @@ internal static class EnumModule
             }
         }
         if (JsRuntime.StringLength(result) != 0 && JsRuntime.IsZero(bits)) return result;
-        return JsRuntime.ObjectText(JsRuntime.GetBoolean(map, "unsigned") ? original : BigInt.AsIntN(width, original));
+        return DecimalText(original, width, map);
     }
 }

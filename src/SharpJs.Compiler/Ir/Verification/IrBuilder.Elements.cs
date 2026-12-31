@@ -66,13 +66,14 @@ public static partial class IrBuilder
 
     private static bool LowerArrayStore(ref LowerContext ctx, IlInstruction insn, TypeInfo? type)
     {
-        var value = ctx.Pop();
+        var value = ctx.Pop(out var operand);
         var index = ctx.Pop();
         var array = ctx.Pop(out var state);
         var clone = type is not null && TypeFacts.NeedsValueCopy(ctx.Set, type, ctx.Formatter);
         var marshal = type == null ? MarshallingTable.For(MemoryAccess.ElementType(insn.OpCode, state.ExactType))
             : MarshallingTable.Storage(type, ctx.Formatter);
-        ctx.Ops.Add(new IrStoreElem(array, index, value, clone, marshal));
+        ctx.Ops.Add(new IrStoreElem(array, index, value, clone, marshal)
+            { ValueType = operand.Type == StackType.Object ? operand.ExactType : null });
         return true;
     }
 
@@ -101,8 +102,8 @@ public static partial class IrBuilder
         return AllocateArray(ref ctx, insn, arrTypeInfo, elemType, [lenSlot]);
     }
 
-    private static string? WritableElementType(ref LowerContext ctx, TypeInfo element) =>
-        TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) ? null : TypeFacts.RuntimeTypeTag(element);
+    private static TypeInfo? WritableElementType(ref LowerContext ctx, TypeInfo element) =>
+        TypeFacts.IsValueType(ctx.Set, element, ctx.Formatter) ? null : element;
 
     /// <summary>ILSpy 把向量和矩形数组的分配都还原为 NewArr。两种形状使用同一元素表示和初始化协议。</summary>
     private static bool AllocateArray(ref LowerContext ctx, IlInstruction insn, TypeInfo array, TypeInfo elemType,
@@ -156,6 +157,7 @@ public static partial class IrBuilder
         }
 
         NativeArrayElement? native = null;
+        bool reference = TypeShapeInfo.PrimitiveCode(elemType) is PrimitiveTypeCode.Object or PrimitiveTypeCode.String;
         if (typedCtor == null && initial == null && elemType.IsNamed &&
             TypeFacts.TryResolve(ctx.Set, ctx.OwnerAssembly, elemType, out var owner, out var definition))
         {
@@ -164,10 +166,12 @@ public static partial class IrBuilder
                     TypeFacts.IsValueTypeDefinition(ctx.Set, owner, definition, ctx.Formatter));
             else if (ctx.Session.Shapes.Resolve(owner, definition, ctx.Formatter) != null)
                 native = new(null, false);
+            else reference = !TypeFacts.IsValueTypeDefinition(ctx.Set, owner, definition, ctx.Formatter);
         }
         return new IrArrayLayout(elemType, initial)
         {
             Storage = storage,
+            HasReferenceElements = reference,
             NativeElement = native,
             ElementBox = NullableTypeInfo.IsNullable(elemType) || ctx.Formatter.EnumDefinition(elemType) != null
                 ? ElementBox(ctx.Set, ctx.Formatter, ctx.Scope, elemType) : null

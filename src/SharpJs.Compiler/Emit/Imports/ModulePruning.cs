@@ -117,6 +117,8 @@ internal static class ModulePruning
     private static bool RequiresEvaluation(Statement statement) =>
         (statement is ExportNamedDeclaration export ? export.Declaration : statement) switch
         {
+            // 本地 export { field } 只建立 ESM 绑定，不读取字段，也不触发初始化。
+            null when statement is ExportNamedDeclaration { Source: null } => false,
             FunctionDeclaration => false,
             ClassDeclaration type => !CanElide(type),
             VariableDeclaration variables => variables.Declarations.Any(d =>
@@ -218,6 +220,13 @@ internal static class ModulePruning
                     continue;
                 }
                 if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
+                if (!entries.Contains(path) && statement is ExportNamedDeclaration { Declaration: null } list)
+                {
+                    // 自举模块通过同名列表公开跨模块字段。只有实际读取它的导入方才能保活字段。
+                    // 转发或改名需要独立的导出解析，不能把外部名直接当成本地名。
+                    if (list.Specifiers.Any(s => ModuleGraph.Name(s.Local) != ModuleGraph.Name(s.Exported))) return;
+                    continue;
+                }
                 if (!entries.Contains(path) && Definition(statement) is { } definition)
                     definitions.Add((path, definition.Name), definition.Body);
                 else
@@ -247,9 +256,10 @@ internal static class ModulePruning
                 if (node is Identifier identifier)
                 {
                     var key = (current.Path, identifier.Name);
-                    if (imports.TryGetValue(key, out var target))
+                    // export { x } 的 x 也可能来自本模块的导入。逐跳跟踪同名转发，
+                    // 不把未被访问的转发列表或环本身当作使用方。
+                    while (imports.TryGetValue(key, out var target) && used.Add(key))
                     {
-                        used.Add(key);
                         exports.Add(target);
                         key = target;
                     }
@@ -273,7 +283,14 @@ internal static class ModulePruning
                     if (kept.Length == 0 && !effects.Contains(target.Path)) return null;
                     return new ImportDeclaration(NodeList.From(kept), import.Source, import.Attributes);
                 }
-                if (entries.Contains(path) || Definition(statement) is not { } definition) return statement;
+                if (entries.Contains(path)) return statement;
+                if (statement is ExportNamedDeclaration { Declaration: null } list)
+                {
+                    var kept = list.Specifiers.Where(s => exports.Contains((path, ModuleGraph.Name(s.Exported)))).ToArray();
+                    if (kept.Length == list.Specifiers.Count) return statement;
+                    return kept.Length == 0 ? null : new ExportNamedDeclaration(null, NodeList.From(kept), null, list.Attributes);
+                }
+                if (Definition(statement) is not { } definition) return statement;
                 if (!used.Contains((path, definition.Name))) return null;
                 return statement is ExportNamedDeclaration export && !exports.Contains((path, definition.Name))
                     ? export.Declaration : statement;
@@ -284,6 +301,7 @@ internal static class ModulePruning
             (statement is ExportNamedDeclaration export ? export.Declaration : statement) switch
             {
                 FunctionDeclaration { Id: { } id } function => (id.Name, function),
+                ClassDeclaration { Id: { } id } type when CanElide(type) => (id.Name, type.Body),
                 VariableDeclaration { Declarations: [{ Id: Identifier id, Init: { } value }] } when Constant(value) =>
                     (id.Name, value),
                 _ => null

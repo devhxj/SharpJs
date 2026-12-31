@@ -53,7 +53,11 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Exception::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.FormatException::.ctor()",
+        DifferentialCase = "ExceptionConstructors.CreateFormatException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.FormatException::.ctor(string)",
+        DifferentialCase = "ExceptionConstructors.CreateFormatException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.FormatException::.ctor(string, System.Exception)",
         DifferentialCase = "ExceptionConstructors.CreateFormatException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IndexOutOfRangeException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateIndexOutOfRangeException")]
@@ -105,6 +109,8 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.CreateSystemException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Threading.SynchronizationLockException::.ctor(string)",
         DifferentialCase = "ExceptionConstructors.CreateSynchronizationLockException")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Threading.ThreadStateException::.ctor()",
+        DifferentialCase = ThreadModule.Probe)]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArgumentException::.ctor(string, string)",
         DifferentialCase = "ExceptionConstructors.ParameterOrder")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ArgumentNullException::.ctor(string, string)",
@@ -119,6 +125,8 @@ internal static partial class ExceptionModule
         DifferentialCase = "ExceptionConstructors.UnsupportedOperation")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.PlatformNotSupportedException::.ctor()",
         DifferentialCase = "MathOps.UnsupportedPlatform")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.PlatformNotSupportedException::.ctor(string)",
+        DifferentialCase = "ExceptionConstructors.PlatformMessage")]
     public static Error CreateException(Array<string> types, string message, object? inner, string? parameter)
     {
         var error = new Error(FormatExceptionMessage(message, parameter));
@@ -181,6 +189,31 @@ internal static partial class ExceptionModule
         var cause = ex.Cause;
         return JsRuntime.IsNullish(cause) ? null : cause;
     }
+
+    /// <summary>任务和取消回调交付非空的异常快照。每次读取 Task.Exception 都创建新包装，
+    /// 同一包装的 InnerExceptions 始终返回同一只读视图。嵌套的用户异常不自动展开。</summary>
+    internal static System.Exception Aggregate(object? errors)
+    {
+        var types = new Array<string>();
+        types.Push("System.AggregateException");
+        types.Push("System.Exception");
+        types.Push("System.Object");
+        var message = "One or more errors occurred.";
+        for (var i = 0; i < JsRuntime.Length(errors); i++)
+        {
+            var reason = JsRuntime.GetIndex(errors, i);
+            message = JsRuntime.Concat2(message, JsRuntime.Concat2(" (", JsRuntime.Concat2(JsRuntime.GetText(reason, "message") ?? "", ")")));
+        }
+        var aggregate = CreateException(types, message, JsRuntime.GetIndex(errors, 0), null);
+        MetadataModule.Define(aggregate).InnerExceptions = CollectionModule.CreateCollectionView(errors,
+            "System.Collections.ObjectModel.ReadOnlyCollection`1<System.Exception>", null);
+        return JsRuntime.AsException(aggregate);
+    }
+
+    [Jazor(Op.Import, "instance System.Collections.ObjectModel.ReadOnlyCollection<System.Exception> System.AggregateException::get_InnerExceptions()",
+        DifferentialCase = TaskModule.FailureCase)]
+    public static object? GetInnerExceptions(object? error) =>
+        MetadataModule.Read(RuntimeModule.EnsureNotNull(error)).InnerExceptions;
 
     /// <summary>包装首次初始化失败的原因，包括来自原生 API、没有 CLR 类型标签的异常。</summary>
     [Jazor(Op.Import, RuntimeOp.TypeInitializationError)]

@@ -1066,10 +1066,7 @@ public sealed class ClosureLoopTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
-          const array = new Int32Array(3);
-          array[0] = value.x & 3;
-          array[1] = 1;
-          array[2] = 2;
+          const array = Int32Array.of(value.x & 3, 1, 2);
           for (const item of array) {
             total = total * 5 + value.$lambda$Run$0(item) | 0;
           }
@@ -1116,10 +1113,7 @@ public sealed class ClosureLoopTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
-          const array = new Int32Array(3);
-          array[0] = value.x & 3;
-          array[1] = 1;
-          array[2] = 2;
+          const array = Int32Array.of(value.x & 3, 1, 2);
           for (const item of array) {
             total = total * 5 + value.$lambda$Run$0(item) | 0;
           }
@@ -1164,10 +1158,7 @@ public sealed class ClosureLoopTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
-          const array = new Int32Array(3);
-          array[0] = value.x & 3;
-          array[1] = 1;
-          array[2] = 2;
+          const array = Int32Array.of(value.x & 3, 1, 2);
           for (const item of array) {
             total = total * 5 + value.$local$Run$Next$0(item) | 0;
           }
@@ -1387,10 +1378,7 @@ public sealed class ClosureLoopTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           let total = 0;
-          const array = new Int32Array(3);
-          array[0] = value.x & 3;
-          array[1] = 1;
-          array[2] = 2;
+          const array = Int32Array.of(value.x & 3, 1, 2);
           for (const item of array) {
             total = total * 5 + EnsureNotNull(value2)(item) | 0;
           }
@@ -3393,7 +3381,6 @@ public sealed class ClosureLoopTests : SyntaxTest
                 const value2 = EnsureNotNull(this.CS$_3C_3E8__locals1).x - 1 | 0;
                 EnsureNotNull(this.CS$_3C_3E8__locals1).x = value2;
                 result = value2;
-                break;
               }
             }
             return k + result | 0;
@@ -3519,7 +3506,6 @@ public sealed class ClosureLoopTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;
@@ -3663,7 +3649,6 @@ public sealed class ClosureLoopTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;

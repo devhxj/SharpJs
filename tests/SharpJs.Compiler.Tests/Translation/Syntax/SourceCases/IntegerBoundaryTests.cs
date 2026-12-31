@@ -91,8 +91,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -103,19 +101,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = AddCheckedInt64(value, 1);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = AddCheckedInt64(result, 1);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -152,8 +146,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -164,14 +156,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result + 1;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
@@ -215,8 +204,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -227,19 +214,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = SubtractCheckedInt64(value, 1);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = SubtractCheckedInt64(result, 1);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -276,8 +259,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -288,14 +269,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result - 1;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
@@ -339,8 +317,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -351,19 +327,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = MultiplyCheckedInt64(value, 3);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = MultiplyCheckedInt64(result, 3);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -400,8 +372,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -412,14 +382,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result * 3;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
@@ -463,8 +430,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -475,19 +440,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = AddCheckedInt64(value, 1);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = AddCheckedInt64(result, 1);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -524,8 +485,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -536,14 +495,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result + 1;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
@@ -587,8 +543,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -599,19 +553,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = SubtractCheckedInt64(value, 1);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = SubtractCheckedInt64(result, 1);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -648,8 +598,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -660,14 +608,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result - 1;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
@@ -708,34 +653,28 @@ public sealed class IntegerBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let result;
+          let total;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
-              result = -9.223372036854776E+18;
+              total = -9.223372036854776E+18;
               break;
             case -1:
-              result = 0;
+              total = 0;
               break;
             case 0:
-              result = 1;
+              total = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
-              result = 9.223372036854776E+18;
+              total = 9.223372036854776E+18;
               break;
             default:
-              result = 9007199254740992;
-              break;
+              total = 9007199254740992;
           }
-          const value = result;
           try {
-            const value2 = MultiplyCheckedInt64(value, value);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = MultiplyCheckedInt64(total, total);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -769,31 +708,25 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let result;
+          let value2;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
-              result = -9.223372036854776E+18;
+              value2 = -9.223372036854776E+18;
               break;
             case -1:
-              result = 0;
+              value2 = 0;
               break;
             case 0:
-              result = 1;
+              value2 = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
-              result = 9.223372036854776E+18;
+              value2 = 9.223372036854776E+18;
               break;
             default:
-              result = 9007199254740992;
-              break;
+              value2 = 9007199254740992;
           }
-          const value2 = result;
           const value = value2 * value2;
           return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
         }
@@ -836,8 +769,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -848,19 +779,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, -2147483648, 2147483647, false, false);
-            return String(value2);
+            const value = ConvertChecked(result, -2147483648, 2147483647, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -897,8 +824,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -909,14 +834,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result | 0;
           return String(value);
@@ -960,8 +882,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -972,19 +892,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, 0, 4294967295, false, false);
-            return String(value2 >>> 0);
+            const value = ConvertChecked(result, 0, 4294967295, false, false);
+            return String(value >>> 0);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1021,8 +937,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -1033,14 +947,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result | 0;
           return String(value >>> 0);
@@ -1084,8 +995,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -1096,19 +1005,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, 0, 255, false, false);
-            return String(value2);
+            const value = ConvertChecked(result, 0, 255, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1145,8 +1050,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -1157,14 +1060,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result & 255;
           return String(value);
@@ -1208,8 +1108,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -1220,19 +1118,15 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = ConvertChecked(result, 0, 1.8446744073709552E+19, true, false);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1269,8 +1163,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
           let result;
           switch (x) {
             case -3:
-              result = -9.223372036854776E+18;
-              break;
             case -2:
               result = -9.223372036854776E+18;
               break;
@@ -1281,14 +1173,11 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               result = 1;
               break;
             case 1:
-              result = 9.223372036854776E+18;
-              break;
             case 2:
               result = 9.223372036854776E+18;
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           return String(BigInt.asUintN(64, result === 2 ** 63 ? 9223372036854775807n : BigInt(result)));
         }
@@ -1350,12 +1239,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = AddCheckedUInt64(value, 1);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = AddCheckedUInt64(result, 1);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1411,7 +1298,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result + 1;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
@@ -1474,12 +1360,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = SubtractCheckedUInt64(value, 1);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = SubtractCheckedUInt64(result, 1);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1535,7 +1419,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result - 1;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
@@ -1598,12 +1481,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = MultiplyCheckedUInt64(value, 3);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = MultiplyCheckedUInt64(result, 3);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1659,7 +1540,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result * 3;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
@@ -1722,12 +1602,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = AddCheckedUInt64(value, 1);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = AddCheckedUInt64(result, 1);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1783,7 +1661,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result + 1;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
@@ -1846,12 +1723,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = SubtractCheckedUInt64(value, 1);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = SubtractCheckedUInt64(result, 1);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -1907,7 +1782,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result - 1;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
@@ -1948,34 +1822,32 @@ public sealed class IntegerBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let result;
+          let total;
           switch (x) {
             case -3:
-              result = 0;
+              total = 0;
               break;
             case -2:
-              result = 1;
+              total = 1;
               break;
             case -1:
-              result = 0;
+              total = 0;
               break;
             case 0:
-              result = 1;
+              total = 1;
               break;
             case 1:
-              result = -2;
+              total = -2;
               break;
             case 2:
-              result = -1;
+              total = -1;
               break;
             default:
-              result = 9007199254740992;
-              break;
+              total = 9007199254740992;
           }
-          const value = result;
           try {
-            const value2 = MultiplyCheckedUInt64(value, value);
-            return String(BigInt.asUintN(64, value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2)));
+            const value = MultiplyCheckedUInt64(total, total);
+            return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -2009,31 +1881,29 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """
         export function Run(x) {
           x |= 0;
-          let result;
+          let value2;
           switch (x) {
             case -3:
-              result = 0;
+              value2 = 0;
               break;
             case -2:
-              result = 1;
+              value2 = 1;
               break;
             case -1:
-              result = 0;
+              value2 = 0;
               break;
             case 0:
-              result = 1;
+              value2 = 1;
               break;
             case 1:
-              result = -2;
+              value2 = -2;
               break;
             case 2:
-              result = -1;
+              value2 = -1;
               break;
             default:
-              result = 9007199254740992;
-              break;
+              value2 = 9007199254740992;
           }
-          const value2 = result;
           const value = value2 * value2;
           return String(BigInt.asUintN(64, value === 2 ** 63 ? 9223372036854775807n : BigInt(value)));
         }
@@ -2095,12 +1965,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -2147483648, 2147483647, false, false);
-            return String(value2);
+            const value = ConvertChecked(result < 0 ? result + 1.8446744073709552E+19 : result, -2147483648, 2147483647, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -2156,7 +2024,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result | 0;
           return String(value);
@@ -2219,12 +2086,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 4294967295, false, false);
-            return String(value2 >>> 0);
+            const value = ConvertChecked(result < 0 ? result + 1.8446744073709552E+19 : result, 0, 4294967295, false, false);
+            return String(value >>> 0);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -2280,7 +2145,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result | 0;
           return String(value >>> 0);
@@ -2343,12 +2207,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 255, false, false);
-            return String(value2);
+            const value = ConvertChecked(result < 0 ? result + 1.8446744073709552E+19 : result, 0, 255, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -2404,7 +2266,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           const value = result & 255;
           return String(value);
@@ -2467,12 +2328,10 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, 0, 9.223372036854776E+18, true, false);
-            return String(value2 === 2 ** 63 ? 9223372036854775807n : BigInt(value2));
+            const value = ConvertChecked(result, 0, 9.223372036854776E+18, true, false);
+            return String(value === 2 ** 63 ? 9223372036854775807n : BigInt(value));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -2528,7 +2387,6 @@ public sealed class IntegerBoundaryTests : SyntaxTest
               break;
             default:
               result = 9007199254740992;
-              break;
           }
           return String(result === 2 ** 63 ? 9223372036854775807n : BigInt(result));
         }

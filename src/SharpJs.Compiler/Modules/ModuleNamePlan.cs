@@ -16,11 +16,22 @@ internal sealed class ModuleNamePlan
     private readonly Dictionary<TypeDefinitionHandle, Dictionary<EntityHandle, ExportedMember>> exports = [];
     private readonly Dictionary<FieldDefinitionHandle, string> setters = [];
     private readonly Dictionary<MethodDefinitionHandle, JsSpecializations> genericMethods = [];
+    private readonly Dictionary<MethodDefinitionHandle, string> managedEntries = [];
     private readonly JsNameScope scope = new();
     internal IEnumerable<KeyValuePair<EntityHandle, ExportedMember>> Overloads =>
         exports.Values.SelectMany(group => group).Where(static pair => pair.Value.SignatureHash != null);
 
     internal string Local(EntityHandle member) => members[member];
+    internal string? ManagedEntry(MethodDefinitionHandle handle) => managedEntries.GetValueOrDefault(handle);
+
+    /// <summary>为一次性结果保留托管入口，真实导出沿用用户名称。所有使用方在绑定调用前共享分配结果。</summary>
+    internal void DeclareManagedEntries(IEnumerable<MethodDefinitionHandle> methods)
+    {
+        foreach (var handle in methods.OrderBy(h => Local(h), StringComparer.Ordinal))
+            if (!managedEntries.ContainsKey(handle))
+                managedEntries.Add(handle, scope.AllocateNumbered(Local(handle) + "$managed"));
+    }
+
     internal string? Setter(FieldDefinitionHandle field) => setters.GetValueOrDefault(field);
     internal IReadOnlyDictionary<EntityHandle, ExportedMember> ExportsOf(TypeDefinitionHandle type) => exports[type].AsReadOnly();
     /// <summary>公开方法共用一个擦除入口。私有泛型实例由声明和有边界的实参序列确定，不能用拼接后的名称查找。</summary>

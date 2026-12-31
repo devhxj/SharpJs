@@ -1757,15 +1757,13 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
           let reference;
           let merged;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
           reference = GetArrayElementReference(array, 0, false);
           const value = reference.get();
           if ((value ?? null) === null) {
@@ -1925,13 +1923,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
           const reference = GetArrayElementReference(array, 0, false);
           const value = reference.get();
           const result = (value ?? null) === null ? null : value + 1 | 0;
@@ -2075,17 +2071,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
           x |= 0;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
           const value2 = (value ?? null) === null ? null : value - 1 | 0;
-          reference.set(value2);
+          array[0] = value2;
           return (value2 ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
@@ -2940,13 +2931,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
           const reference = GetArrayElementReference(array, 0, false);
           const value = reference.get();
           const value2 = array[1];
@@ -3287,14 +3276,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
           let merged;
-          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          array[0] = x >= 0 ? x : null;
-          array[1] = x ? 2 : null;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
           const reference = GetArrayElementReference(array, 0, false);
           let result = reference.get();
           const value3 = result;

@@ -13,7 +13,13 @@ internal enum ImportContext
     /// <summary>以方法唯一的泛型实参 T 创建中间向量 T[]，供窗口和分块结果共享。</summary>
     GenericVector,
     /// <summary>首个向量参数的可写窗口所需的协变元素类型。</summary>
-    ArrayElement
+    ArrayElement,
+    /// <summary>只读基元实例方法。按实参求值后的值传入接收者，并附加声明类型的运行时标签。</summary>
+    PrimitiveReceiver,
+    /// <summary>按首个形参的闭合 IValueTaskSource 接口传入状态、注册和取值三个回调槽。</summary>
+    ValueTaskSource,
+    /// <summary>首个委托参数接收已完成的前置任务。结果投影由返回的 Task&lt;T&gt; 的 T 决定。</summary>
+    TaskContinuation
 }
 
 /// <summary>比较入口实际执行的运算。可进入引用数组集合入口的实现还需保留对象相等重写。</summary>

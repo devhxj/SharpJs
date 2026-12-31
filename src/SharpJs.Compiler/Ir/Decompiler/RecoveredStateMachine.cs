@@ -87,8 +87,10 @@ internal sealed record RecoveredStateMachine(ILAstMethodResult Body, MethodDefin
             var access = address.Parent;
             IL.ILInstruction? replacement = access switch
             {
-                IL.LdObj read when read.Type.Equals(variable.Type) => new IL.LdLoc(variable),
-                IL.StObj write when write.Target == address && write.Type.Equals(variable.Type) &&
+                // 入口签名可能带可空注解，状态机字段上的同一 CLR 类型没有注解。
+                // 两者在 CIL 中使用同一存储，泛型形参的实际身份仍须相同。
+                IL.LdObj read when read.Type.Equals(variable.Type.ChangeNullability(read.Type.Nullability)) => new IL.LdLoc(variable),
+                IL.StObj write when write.Target == address && write.Type.Equals(variable.Type.ChangeNullability(write.Type.Nullability)) &&
                     write.Value is not IL.NewObj { ILRangeIsEmpty: true } => new IL.StLoc(variable, write.Value),
                 _ => null
             };

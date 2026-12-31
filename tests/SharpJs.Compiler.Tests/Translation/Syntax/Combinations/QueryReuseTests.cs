@@ -165,7 +165,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -494,11 +494,7 @@ public sealed class QueryReuseTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = new Int32Array(4);
-          array[0] = value.x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = value.x + 1;
+          const array = Int32Array.of(value.x, 1, 2, value.x + 1);
           const value2 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -586,7 +582,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -802,7 +798,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -1298,7 +1294,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -1526,7 +1522,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$1_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -2043,7 +2039,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$1_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -2258,7 +2254,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -2611,7 +2607,7 @@ public sealed class QueryReuseTests : SyntaxTest
           x = 0;
           $lambda$Run$0(v) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return v + x | 0;
           }
         }
@@ -2622,10 +2618,7 @@ public sealed class QueryReuseTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           if ((value.x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = value.x;
-            array[1] = 1;
-            array[2] = 2;
+            const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
             merged = array;
           } else {
             merged = Empty("System.Int32[]", $array$int32);
@@ -2722,7 +2715,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -2942,7 +2935,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -3438,7 +3431,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -3646,7 +3639,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -4007,10 +4000,7 @@ public sealed class QueryReuseTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = value.x;
-          array[1] = 1;
-          array[2] = 2;
+          const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
           const value2 = Select(Reverse(array), CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -4104,7 +4094,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 
@@ -4304,7 +4294,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0) > 1 ? 1 : 0;
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_b() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_v() + _3C_3Eh__TransparentIdentifier0.get_b() | 0;
           }
         }
 
@@ -4663,10 +4653,7 @@ public sealed class QueryReuseTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = new Int32Array(3);
-          array[0] = value.x;
-          array[1] = 2;
-          array[2] = 1;
+          const array = Int32Array.of(value.x, 2, 1);
           const value2 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -4759,7 +4746,7 @@ public sealed class QueryReuseTests : SyntaxTest
             return new _3C_3Ef__AnonymousType0(v, v + 1 | 0);
           }
           $lambda$Run$0_1(b) {
-            return EnsureNotNull(b).get_N() + EnsureNotNull(b).get_Next() | 0;
+            return EnsureNotNull(b).get_N() + b.get_Next() | 0;
           }
         }
 

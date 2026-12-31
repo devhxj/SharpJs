@@ -40,7 +40,7 @@ public sealed class M11SemanticsGoldenTests : TranslationTest
         var resume = Assert.Single(result.MethodTranslations, t => t.Method.Contains("Enumerate>") &&
             t.Method.Contains(" MoveNext("));
         Assert.True(resume.Structured);
-        Assert.Contains("await foreach: guarded resume and disposal", resume.Decisions);
+        Assert.Contains("await: guarded resume and exit", resume.Decisions);
         const string name = "async-interfaces.js";
         var file = Assert.Single(result.Files, f => f.RelativePath == name);
         AssertScriptEqual(File.ReadAllText(Path.Combine(DirectoryPath, "golden", "async", name)), file.Content);

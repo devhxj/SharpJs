@@ -41,6 +41,14 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     }
     internal bool HasManagedCaller(IrMethod method) => method.Assembly != null &&
         (called.ContainsKey((method.Assembly, method.MethodHandle)) || pointers.Contains((method.Assembly, method.MethodHandle)));
+    internal bool UsesTaskSources { get; set; }
+
+    // 只对没有托管调用者的导出使用原生 async。JS await 不能接管一次性源的注册，
+    // 也不能隔离跨挂起点的 AsyncLocal，嵌套任务更不能被 Promise 自动展开。
+    internal bool RequiresManagedAsync(IrMethod input, bool export) =>
+        !export || input.IsInstance || HasManagedCaller(input) || UsesTaskSources ||
+        Bindings.Runtime?.RequiresContext != false || input.ReturnMarshal.PromiseResult?.PromiseResult != null ||
+        input.Blocks.Any(b => b.Ops.Any(op => op is IrRuntimeCall { NotificationSlot: not null }));
     /// <summary>独立导出的 async 方法可以省去显式状态机。托管调用方会读取同一 Task 的状态，
     /// 只能使用显式协议。必须在所有方法和取址站点登记后才确定是否可以恢复。</summary>
     internal StateMachineBindings? PrepareAsync(IrMethod input, TypeNameFormatter formatter, IrBuilder.LoweringScope scope,
@@ -49,7 +57,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         if (input.StateMachine is not { Kind: StateMachineKind.Async } machine || input.Assembly is not { } image ||
             input.IsInstance || input.GenericParameterCount != 0 || !input.ExceptionRegions.IsEmpty ||
             HasManagedCaller(input) || !YieldProtocol.IsIntact(bindings) ||
-            input.ReturnMarshal.PromiseResult is { Kind: ValueKind.Boolean } or { PromiseResult: not null } ||
+            input.ReturnMarshal.PromiseResult?.PromiseResult != null ||
             image.Metadata.GetTypeDefinition(machine.Type).GetGenericParameters().Count != 0) return null;
         var method = registered[input];
         if (method.AsyncBody != null) return method.AsyncBody;
@@ -252,10 +260,11 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
             if (iterator)
                 throw new TranslationFailure($"{input.DisplayName} — iterator export requires an equivalent yield and disposal protocol.");
             var bound = projection == null ? method.Bound : new BoundMethod(input, projection);
+            bool? managedAsync = input.AsyncResult == null ? null : RequiresManagedAsync(input, isExport);
             // 拒绝后的访问器可能已消费部分节点。重试时复用绑定证明，单独读取保守配置的树。
-            tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile)
+            tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile, managedAsync)
                 ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true),
-                    bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative")
+                    bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative", managedAsync)
                 ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +
                     string.Join(" | ", trace.Decisions));
         }
@@ -263,7 +272,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
     }
 
     private StructuredMethodIr? Translate(ILAstMethodResult result, BoundMethod bound,
-        MethodStructurer.ExceptionPlan? plan, TranslationTrace trace, string profile)
+        MethodStructurer.ExceptionPlan? plan, TranslationTrace trace, string profile, bool? managedAsync)
     {
         trace.Profile = profile;
         trace.Warnings.AddRange(result.Warnings);
@@ -274,7 +283,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
             trace.Decisions.Add($"{profile} {failure.Stage}: {failure.Reason}");
             return null;
         }
-        var visitor = new ILAstTranslation(result, bound, Bindings, plan, session.MemberNames);
+        var visitor = new ILAstTranslation(result, bound, Bindings, plan, session.MemberNames, managedAsync);
         try
         {
             return visitor.Translate();

@@ -129,10 +129,6 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         instruction is Instruction { Operation: BoundDispatchCall { CloneReturn: false, SlotArity: 0 } call,
             Children: [LdLoc { IsAddress: false } receiver] } && call.RuntimeOperation == operation && receiver.Variable == cursor;
 
-    private static bool AwaiterCall(ILInstruction instruction, ILVariable awaiter, RuntimeOp operation) =>
-        instruction is Instruction { Operation: BoundDispatchCall { DispatchSlot: null } } &&
-        CursorCall(instruction, awaiter, operation);
-
     private static ForEach? Loop(Flow flow, ILVariable cursor, bool hasCleanup, ILInstruction source, out Flow? after)
     {
         after = null;
@@ -164,15 +160,9 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         target.Assembly == method.Owner.Assembly && target.Handle == method.Handle;
 
     private static bool Await(StLoc acquire, StLoc wait, ILInstruction result, ILVariable cursor, MethodDispatch.Method method) =>
-        acquire is { Variable: { IsSingleDefinition: true, LoadCount: 3 } awaiter, Value: Instruction
-            { Operation: BoundDispatchCall { RuntimeOperation: RuntimeOp.TaskGetAwaiter, DispatchSlot: null, CloneReturn: false },
-                Children: [Instruction { Children: [LdLoc { IsAddress: false } receiver] } call] } } &&
-        receiver.Variable == cursor && Matches(call, method) &&
-        wait is { Variable: null, Value: Instruction { Operation: BoundSuspend(SuspensionPoint.Task),
-            Children: [var completed, var task] } } &&
-        AwaiterCall(completed, awaiter, RuntimeOp.AwaiterIsCompleted) &&
-        AwaiterCall(task, awaiter, RuntimeOp.AwaiterPromise) &&
-        AwaiterCall(result, awaiter, RuntimeOp.AwaiterGetResult);
+        AwaitPattern.Match(acquire, wait, managed: false) is
+            { Input: Instruction { Children: [LdLoc { IsAddress: false } receiver] } call } pattern &&
+        receiver.Variable == cursor && Matches(call, method) && pattern.IsResult(result);
 
     private static ForEach? AsyncLoop(Flow flow, ILVariable cursor, AsyncIterationProtocol protocol, bool hasCleanup, ILInstruction source)
     {

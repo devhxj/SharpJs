@@ -221,7 +221,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -231,8 +231,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return array;
           }
         }
@@ -241,11 +240,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = value.x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = value.x;
+          const array = CreateArray(Int32Array, 4, "System.Int32", [value.x, 1, 2, value.x]);
           const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -524,7 +519,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -534,8 +529,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -544,11 +538,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = new Int32Array(4);
-          array[0] = value.x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = value.x;
+          const array = Int32Array.of(value.x, 1, 2, value.x);
           const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -1044,7 +1034,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -1054,8 +1044,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return array;
           }
         }
@@ -1390,7 +1379,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -1400,8 +1389,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -1980,7 +1968,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$1_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -1990,8 +1978,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return array;
           }
         }
@@ -2334,7 +2321,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$1_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -2344,8 +2331,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -2874,7 +2860,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -2884,8 +2870,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, EnsureNotNull(this).x]);
             return array;
           }
         }
@@ -2896,10 +2881,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           if ((value.x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = value.x;
-            array[1] = 1;
-            array[2] = 2;
+            const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
             merged = array;
           } else {
             merged = Empty("System.Int32[]", $array$int32);
@@ -3198,7 +3180,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -3208,8 +3190,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, EnsureNotNull(this).x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -3220,10 +3201,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           if ((value.x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = value.x;
-            array[1] = 1;
-            array[2] = 2;
+            const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
             merged = array;
           } else {
             merged = Empty("System.Int32[]", $array$int32);
@@ -3750,7 +3728,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -3760,8 +3738,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return array;
           }
         }
@@ -4096,7 +4073,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -4106,8 +4083,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -4633,7 +4609,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + _3C_3Eh__TransparentIdentifier0.get_right() | 0;
           }
         }
 
@@ -4643,8 +4619,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return array;
           }
         }
@@ -4653,10 +4628,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = value.x;
-          array[1] = 2;
-          array[2] = 1;
+          const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 2, 1]);
           const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;
@@ -4955,7 +4927,7 @@ public sealed class DeferredQueryTests : SyntaxTest
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier1) {
-            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0;
+            return EnsureNotNull(EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get__3C_3Eh__TransparentIdentifier0()).get_left() + _3C_3Eh__TransparentIdentifier1.get_next() | 0;
           }
         }
 
@@ -4965,8 +4937,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
-            array[1] = this.x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, this.x]);
             return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
@@ -4975,10 +4946,7 @@ public sealed class DeferredQueryTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const array = new Int32Array(3);
-          array[0] = value.x;
-          array[1] = 2;
-          array[2] = 1;
+          const array = Int32Array.of(value.x, 2, 1);
           const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           const x3 = value.x;
           value.x = x3 + 1 | 0;

@@ -89,8 +89,8 @@ class AsyncInterfaces_2FCursor$System_2DCollections_2DGeneric_2DIAsyncEnumerator
       }
       GetAwaiterResult(result);
       const value4 = EnsureNotNull(value2).current + 1 | 0;
-      EnsureNotNull(value2).current = value4;
-      flag = value4 <= (EnsureNotNull(value2)._3Climit_3EP | 0) ? 1 : 0;
+      value2.current = value4;
+      flag = value4 <= (value2._3Climit_3EP | 0) ? 1 : 0;
     } catch ($caught) {
       const value3 = $caught;
       this.$state = -2;

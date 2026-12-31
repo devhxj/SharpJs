@@ -167,11 +167,19 @@ public static partial class JsEmitter
                     break;
                 case Selection selection:
                     var cases = new List<SwitchCase>();
-                    foreach (var arm in selection.Arms)
+                    int count = selection.Arms.Length;
+                    // 只有位于末尾的空分支可以自然退出。中间的空分支仍需隔开下一个有行为的分支。
+                    while (count > 0 && ReturnTransform.Empty(selection.Arms[count - 1].Body)) count--;
+                    for (int i = 0; i < count; i++)
                     {
+                        var arm = selection.Arms[i];
+                        bool last = i == count - 1;
                         var writer = new StatementBuilder();
-                        RenderFlow(writer, arm.Body);
-                        if (arm.Break) writer.Add(new BreakStatement(null));
+                        if (last || !SameConstantArm(arm, selection.Arms[i + 1]))
+                        {
+                            RenderFlow(writer, arm.Body);
+                            if (arm.Break && !last) writer.Add(new BreakStatement(null));
+                        }
                         var statements = SwitchStatements(writer.Items);
                         if (arm.Text != null)
                             foreach (var key in arm.Text)

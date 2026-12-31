@@ -59,7 +59,7 @@ internal static class IldasmParser
     private static readonly Regex LocalIndex = new(@"^V_(\d+)$", RegexOptions.Compiled);
     private static readonly Regex Identifier = new(@"^'?([A-Za-z_<>\$@][A-Za-z0-9_<>\$@.]*)'?$", RegexOptions.Compiled);
 
-    private enum Phase { None, Header, PreBody, Body }
+    private enum Phase { None, Header, Body }
 
     public static Dictionary<int, IldasmMethod> Parse(string text)
     {
@@ -91,8 +91,13 @@ internal static class IldasmParser
             switch (phase)
             {
                 case Phase.Header:
-                    header.Add(line);
-                    if (!line.EndsWith("cil managed", StringComparison.Ordinal)) break;
+                    // ildasm 在调用约定后还可输出 async、noinlining 等实现标志。
+                    // 用方法体的左花括号结束多行签名，避免丢掉带附加标志的方法。
+                    if (line != "{")
+                    {
+                        header.Add(line);
+                        break;
+                    }
                     var joined = string.Join(' ', header);
                     // The parameter list opens at the first parenthesis outside the generic parameter list <...>.
                     var openParen = ParameterListStart(joined);
@@ -102,14 +107,7 @@ internal static class IldasmParser
                     var closeParen = joined.LastIndexOf(')');
                     if (openParen >= 0 && closeParen > openParen)
                         current.ParameterNames.AddRange(SplitParameters(joined[(openParen + 1)..closeParen]).Select(ParameterName));
-                    phase = Phase.PreBody;
-                    break;
-
-                case Phase.PreBody:
-                    if (line == "{".Replace("\"", "\""))
-                    {
-                        phase = Phase.Body;
-                    }
+                    phase = Phase.Body;
                     break;
 
                 case Phase.Body:

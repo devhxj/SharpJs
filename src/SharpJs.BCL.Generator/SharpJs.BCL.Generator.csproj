@@ -9,6 +9,7 @@
     <ProjectReference Include="../SharpJs.BCL/SharpJs.BCL.csproj" />
     <Compile Include="../SharpJs.Compiler/Diagnostics/DiagnosticIds.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/ContractNames.cs" Link="ContractNames.cs" />
+    <Compile Include="../SharpJs.Compiler/Bindings/TaskEffect.cs" Link="TaskEffect.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/FieldBindings.Syntax.cs" Link="FieldBindings.Syntax.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/OptimizationDeclarations.cs" Link="OptimizationDeclarations.cs" />
     <Compile Include="../SharpJs.Compiler/Bindings/SignatureTemplate*.cs" LinkBase="Bindings" />

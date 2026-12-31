@@ -35,6 +35,26 @@ public static partial class JsEmitter
 
             var declared = bindings.Entries.Where(e => e.SelfHosted != null)
                 .ToLookup(e => (e.SelfHosted!.Assembly, e.SelfHosted.Handle));
+            // 原生 JS await 的恢复点不能在进入和离开 MoveNext 时切换托管环境。
+            // 从可达的实现定义识别写入。自举模块既能经框架绑定进入，也能直接调用同一实现。
+            bool Reaches(RuntimeOp operation) => bindings.Operations.TryGetValue(operation, out var implementation) &&
+                reachability.Methods.Any(method => method.Assembly == implementation.Assembly && method.Handle == implementation.Handle);
+            bool ambient = Reaches(RuntimeOp.SetAsyncLocal) || Reaches(RuntimeOp.SetSynchronizationContext);
+            frontend.Bindings.Runtime!.RequiresContext = ambient;
+            // 只有实际构造一次性源时，导出的 ValueTask 才可能需要主动转换为 Promise。
+            // 先分配所有托管入口，避免跨文件调用按模块访问顺序看到不同的名字。
+            frontend.UsesTaskSources = reachability.BoundReferences.Any(r => r.Binding.ExtraArguments.Payload == ImportPayload.ValueTaskSource);
+            if (frontend.UsesTaskSources)
+                foreach (var file in catalog.Files.Where(f => !bindings.IsProducer(f[0].Assembly)))
+                {
+                    var assembly = file[0].Assembly;
+                    file[0].Symbols.DeclareManagedEntries(file.SelectMany(m => m.Exports.Keys)
+                        .Where(h => h.Kind == HandleKind.MethodDefinition).Select(h => (MethodDefinitionHandle)h)
+                        .Where(h => SuspensionShape.Classify(assembly.Metadata.GetMethodDefinition(h)
+                            .DecodeSignature(formatter, Instantiation.Empty).ReturnType) is { Kind: StateMachineKind.Async, IsTask: false }
+                            && (assembly.Metadata.GetMethodDefinition(h).ImplAttributes & MethodImplAttributes.Async) == 0
+                            && StateMachineDeclaration.Read(assembly, h, formatter) == null));
+                }
             List<ModuleEmitPlan> plans;
             List<InternalTypePlan> types;
             do
@@ -79,7 +99,7 @@ public static partial class JsEmitter
                 foreach (var plan in plans)
                     foreach (var (method, export) in plan.Methods)
                     {
-                        if (export && method.StateMachine?.Kind == StateMachineKind.Async &&
+                        if (export && !ambient && method.StateMachine?.Kind == StateMachineKind.Async &&
                             frontend.PrepareAsync(method, formatter, NewScope(), lowered) is { } candidate)
                             plan.Imports.CollectStateMachine(method, candidate);
                         plan.Imports.CollectIterator(method, export);
@@ -151,7 +171,11 @@ public static partial class JsEmitter
                 moduleImports.Reserve(field.JsName);
                 if (field.SetterName != null) moduleImports.Reserve(field.SetterName);
             }
-            foreach (var entry in methodsToEmit) moduleImports.Reserve(entry.JsName);
+            foreach (var entry in methodsToEmit)
+            {
+                moduleImports.Reserve(entry.JsName);
+                if (symbols.ManagedEntry(entry.Handle) is { } managed) moduleImports.Reserve(managed);
+            }
             if (entryModule)
                 foreach (var (_, entry) in symbols.Overloads) moduleImports.Reserve(entry.Name);
             var loweredMethods = new List<(IrMethod Ir, bool IsExport)>();
@@ -184,7 +208,11 @@ public static partial class JsEmitter
             }
             moduleImports.LocalCandidates = Ir.ILAst.LocalFunctions.Discover(loweredMethods);
             foreach (var (method, export) in loweredMethods)
+            {
                 moduleImports.CollectImports(method, export);
+                if (symbols.ManagedEntry(method.MethodHandle) != null)
+                    moduleImports.UseInMethod(method, RuntimeOp.ValueTaskPromise);
+            }
 
             var plan = new ModuleEmitPlan(file[0].OutputPath, fields, loweredMethods, initializers, moduleImports,
                 hasTopLevelAwait, IsEntry: entryModule, ConstructsDefault: constructsDefault)

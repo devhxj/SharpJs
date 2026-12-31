@@ -18,6 +18,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 // SharpJs adaptation of ILVariable, ILInstruction and Block. See LICENSE and README.md.
+using System.Reflection.Metadata;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
@@ -29,8 +30,30 @@ internal sealed class IterationValues(ILInstruction[] values, SourcePosition? or
     public override InstructionFlags DirectFlags => InstructionFlags.None;
 }
 
-/// <summary>已核对的插值孔。零进制表示默认文本，最少位数不包含对齐空格。</summary>
-internal readonly record struct InterpolationFormat(Emit.ValueKind Kind, int Alignment, int Radix, int Digits, bool UpperCase);
+/// <summary>已核对的静态格式。插值和直接格式化调用共用声明位宽，最少位数不包含符号和对齐空格。</summary>
+internal readonly record struct InterpolationFormat(PrimitiveTypeCode Type, int Alignment, int Radix, int Digits, bool UpperCase)
+{
+    /// <summary>只在内建整数的标准格式能完整表示时替换。无效格式必须在调用处照常抛出异常。</summary>
+    internal static InterpolationFormat? Parse(PrimitiveTypeCode type, int alignment, string? text)
+    {
+        if (type is PrimitiveTypeCode.Boolean or PrimitiveTypeCode.Char or PrimitiveTypeCode.String)
+            return string.IsNullOrEmpty(text) ? new(type, alignment, 0, 0, false) : null;
+        if (!PrimitiveSignature.IsValue(type) || type is PrimitiveTypeCode.Single or PrimitiveTypeCode.Double) return null;
+        if (string.IsNullOrEmpty(text) || text is "G" or "g") return new(type, alignment, 10, 0, false);
+        int radix = text[0] switch { 'x' or 'X' => 16, 'b' or 'B' => 2, 'd' or 'D' => 10, _ => 0 };
+        if (radix == 0) return null;
+        int digits = 0;
+        foreach (char c in text.AsSpan(1))
+        {
+            if (!char.IsAsciiDigit(c) || digits > 99_999_999) return null;
+            digits = digits * 10 + (c - '0');
+        }
+        return new(type, alignment, radix, digits, text[0] == 'X');
+    }
+}
+
+/// <summary>白名单已验证格式和原语接收者，后续只需对接收者求值一次。</summary>
+internal sealed record IntegerTextTarget(InterpolationFormat Format) : IrCallTarget;
 
 /// <summary>每个插值孔按顺序求值一次。首尾文字段始终存在，连续两个孔之间的文字段为空。</summary>
 internal sealed class InterpolatedStringValue(string[] literals, InterpolationFormat[] formats, ILInstruction[] values, SourcePosition? origin)

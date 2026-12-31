@@ -140,29 +140,31 @@ internal sealed partial class ILAstTranslation
             foreach (var resume in container.Blocks)
             {
                 if (resume.IncomingEdgeCount != 2) continue;
-                // await foreach branches on the result of MoveNextAsync. Its
-                // false arm and a user break both leave the protected region,
-                // while the true arm alone may request the next item.
-                bool conditional = resume.Instructions.FirstOrDefault() is IL.IfInstruction condition &&
-                    condition.Condition.Descendants.OfType<IL.Call>().Any(IsAwaitResult) &&
-                    resume.Instructions.LastOrDefault() is IL.Leave { Value: IL.Nop } end && end.TargetContainer == container;
-                if (!conditional && (resume.Instructions.FirstOrDefault() is not IL.Call result || !IsAwaitResult(result))) continue;
-                IL.Branch? edge = null;
-                foreach (var node in resume.Descendants)
-                {
-                    if (node is not IL.Branch jump || jump.TargetContainer != container) continue;
-                    if (edge != null) { edge = null; break; }
-                    edge = jump;
-                }
+                // await 的结果可能直接作为条件，也可能先存入局部再与另一个表达式比较。
+                // 保留整个恢复块及其唯一的循环内后继，退出边仍由原来的 leave 处理。
+                if (resume.Instructions.FirstOrDefault() is not { } first ||
+                    !first.Descendants.OfType<IL.Call>().Any(IsAwaitResult)) continue;
+                bool conditional = resume.Instructions.LastOrDefault() is IL.Leave { Value: IL.Nop } end &&
+                    end.TargetContainer == container;
+                var edge = SingleEdge(container, resume);
                 if (edge == null || !conditional && edge != resume.Instructions.Last()) continue;
                 var test = edge.TargetBlock;
                 if (test == resume || test.IncomingEdgeCount != 2) continue;
+                // 短路条件可能让未执行 await 的路径直接与 GetResult 合流。只有合流块的
+                // 两个入口都来自本轮测试和恢复时，才允许把它放回循环体的共同尾部。
+                IL.Block? join = null;
+                if (!conditional && SingleEdge(container, test)?.TargetBlock is { IncomingEdgeCount: 2 } guard &&
+                    guard != resume && guard != test && IsSuspensionTest(container, guard, resume, test, requireBypass: true))
+                {
+                    join = test;
+                    test = guard;
+                }
                 var after = (test.Instructions.LastOrDefault() as IL.Branch)?.TargetBlock;
-                if (after == resume) after = null;
-                if (after != null && (after.Parent != container || after == test || after == resume ||
+                if (after == resume || after == join) after = null;
+                if (join == null && (after != null && (after.Parent != container || after == test || after == resume ||
                         after.Descendants.OfType<IL.Branch>().Any(b => b.TargetContainer == container)) ||
                     after == null && test.Instructions.LastOrDefault() is not (IL.Leave or IL.Branch) ||
-                    !IsSuspensionTest(container, test, resume, after))
+                    !IsSuspensionTest(container, test, resume, after)))
                     continue;
 
                 var ready = new ILVariable(VariableKind.Merge, StackType.Int32);
@@ -178,6 +180,21 @@ internal sealed partial class ILAstTranslation
                 try
                 {
                     var entry = JoinLabel(start, Visit(container.EntryPoint));
+                    if (join != null)
+                    {
+                        // 恢复时跳过已求值的左操作数。正常入口若短路则跳过 GetResult，
+                        // 只有合流块决定是否开始下一轮，下一轮必须重新求值左操作数。
+                        var read = "$read" + labelIndex++;
+                        targets[test] = new Exit(loop, true);
+                        targets[resume] = new Exit(read);
+                        targets[join] = new Exit(done);
+                        var initial = new Transfer(new Predicate(false), [new LdLoc(ready)], null);
+                        var evaluate = new Choice(initial, JoinLabel(read, Visit(test)), null);
+                        var result = new Sequence(evaluate, new Sequence(Set(0), Visit(resume)));
+                        var iteration = new Sequence(JoinLabel(done, result), Visit(join));
+                        function.Decisions.Add("await: short-circuit loop with shared condition");
+                        return new Sequence(entry, new Label(loop, new Forever(iteration), true));
+                    }
                     var advance = conditional ? "$advance" + labelIndex++ : null;
                     targets[test] = advance == null ? Group([]) : new Exit(advance);
                     targets[resume] = new Exit(loop, true);
@@ -186,7 +203,7 @@ internal sealed partial class ILAstTranslation
                     if (advance != null) resumed = JoinLabel(advance, resumed);
                     var body = new Sequence(new Choice(check, resumed, null), new Sequence(Set(1), Visit(test)));
                     var prefix = new Sequence(entry, new Label(loop, new Forever(body), true));
-                    function.Decisions.Add(conditional ? "await foreach: guarded resume and disposal" :
+                    function.Decisions.Add(conditional ? "await: guarded resume and exit" :
                         "await: loop with separate initial and resume edges");
                     if (after == null) return prefix;
                     targets.Remove(after);
@@ -197,10 +214,23 @@ internal sealed partial class ILAstTranslation
                     sharedRegions.Remove(container);
                     targets.Remove(test);
                     targets.Remove(resume);
+                    if (join != null) targets.Remove(join);
                     if (after != null) targets.Remove(after);
                 }
             }
             return null;
+        }
+
+        private static IL.Branch? SingleEdge(IL.BlockContainer container, IL.Block block)
+        {
+            IL.Branch? edge = null;
+            foreach (var node in block.Descendants)
+            {
+                if (node is not IL.Branch jump || jump.TargetContainer != container) continue;
+                if (edge != null) return null;
+                edge = jump;
+            }
+            return edge;
         }
 
         // 必须同时有已验证的挂起与取值操作，用户定义的同名 GetResult 不能决定控制流。
@@ -209,22 +239,25 @@ internal sealed partial class ILAstTranslation
 
         // 名为 AwaitOnCompleted 的用户方法不能证明这里是挂起边。验证绑定和两条
         // 合法边共享一次遍历，遇到其他内部出口立即放弃该模式。
-        private bool IsSuspensionTest(IL.BlockContainer container, IL.Block test, IL.Block resume, IL.Block? after)
+        private bool IsSuspensionTest(IL.BlockContainer container, IL.Block test, IL.Block resume, IL.Block? after,
+            bool requireBypass = false)
         {
             bool suspends = false;
             bool resumes = false;
+            bool bypass = false;
             foreach (var node in test.Descendants)
             {
                 if (node is IL.Branch branch && branch.TargetContainer == container)
                 {
                     if (branch.TargetBlock == resume) resumes = true;
-                    else if (branch.TargetBlock != after) return false;
+                    else if (branch.TargetBlock == after) bypass = true;
+                    else return false;
                 }
                 else if (!suspends && node is IL.Call call &&
                     owner.Site(call) is [.., BoundRuntimeCall { Operation: RuntimeOp.AsyncBuilderAwait }])
                     suspends = true;
             }
-            return suspends && resumes;
+            return suspends && resumes && (!requireBypass || bypass);
         }
 
         // Only a tail exit to this exact label can fall through. In

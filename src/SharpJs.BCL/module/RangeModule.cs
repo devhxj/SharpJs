@@ -34,7 +34,7 @@ internal static class RangeModule
         DifferentialCase = "Ranges.RangeDefault")]
     public static object? Default() => Create(IndexModule.Start(), IndexModule.Start());
 
-    [Jazor(Op.Import, "System.Range System.Range::get_All()",
+    [Jazor(Op.Import, RuntimeOp.RangeAll, "System.Range System.Range::get_All()",
         DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? All() => Create(IndexModule.Start(), IndexModule.End());
 

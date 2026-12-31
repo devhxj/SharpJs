@@ -185,11 +185,11 @@ public sealed class CompositionTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = Slot(array, 0);
           const value = reference.get();
           reference.set(value + array[1] | 0);
@@ -269,8 +269,6 @@ public sealed class CompositionTests : SyntaxTest
         }
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
           let n;
@@ -278,13 +276,7 @@ public sealed class CompositionTests : SyntaxTest
           try {
             for (let i = 0; i < x; i++) {
               if (i !== 1) {
-                const awaiter = GetAwaiter(TagTask(TaskFromResult(i), "System.Threading.Tasks.Task<System.Int32>"));
-                if (!IsAwaiterCompleted(awaiter)) {
-                  try {
-                    await awaiter.$task;
-                  } catch { }
-                }
-                n2 = n2 + GetAwaiterResult(awaiter) | 0;
+                n2 = n2 + i | 0;
               }
             }
           } finally {

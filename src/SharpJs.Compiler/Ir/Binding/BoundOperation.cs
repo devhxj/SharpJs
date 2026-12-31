@@ -142,7 +142,7 @@ internal abstract record BoundOperation
         IrRuntimeCall op => new BoundRuntimeCall(op.ResultType, op.Operation, op.ArgSlots.Length, op.CloneReturn)
         {
             TaskType = op.TaskType, ElementTag = op.ElementTag, ValueStorage = op.ValueStorage,
-            CallbackSlot = op.CallbackSlot,
+            CallbackSlot = op.CallbackSlot, NotificationSlot = op.NotificationSlot,
             DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
         },
         IrLoadCallback op => new BoundLoadCallback(BoundInvocation.Bind(op.Invocation, false)),
@@ -153,7 +153,7 @@ internal abstract record BoundOperation
         IrNewArray op => new BoundNewArray(op.Dimensions.Length, op.Layout),
         IrArrayLength => new BoundArrayLength(),
         IrLoadElem op => new BoundLoadElem(op.Type, op.CloneStruct, op.CoerceKind),
-        IrStoreElem op => new BoundStoreElem(op.CloneStruct, op.Marshal),
+        IrStoreElem op => new BoundStoreElem(op.CloneStruct, op.Marshal) { ValueType = op.ValueType },
         IrArrayElemRef op => new BoundArrayElemRef(op.CloneStruct, op.ExpectedElementType)
             { ValueStorage = op.ValueStorage, LoadCoercion = op.LoadCoercion },
         IrLoadException => new BoundLoadException(),
@@ -306,6 +306,8 @@ internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operati
 
     /// <inheritdoc cref="IrRuntimeCall.CallbackSlot"/>
     internal string? CallbackSlot { get; init; }
+    /// <inheritdoc cref="IrRuntimeCall.NotificationSlot"/>
+    internal string? NotificationSlot { get; init; }
     internal string? TaskType { get; init; }
     internal string? ElementTag { get; init; }
 }
@@ -327,8 +329,11 @@ internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout, ArrayAccess
 internal sealed record BoundArrayLength() : BoundOperation;
 internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind,
     ArrayAccess Access = ArrayAccess.Managed, PrimitiveStorage? Storage = null) : BoundOperation;
-internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal, PrimitiveStorage? DirectStorage = null) : BoundOperation;
-internal sealed record BoundArrayElemRef(bool CloneStruct, string? ExpectedElementType) : BoundStorageAddress
+internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal, PrimitiveStorage? DirectStorage = null) : BoundOperation
+{
+    internal Metadata.TypeInfo? ValueType { get; init; }
+}
+internal sealed record BoundArrayElemRef(bool CloneStruct, Metadata.TypeInfo? ExpectedElementType) : BoundStorageAddress
 {
     internal string LoadCoercion { get; init; } = "";
 }

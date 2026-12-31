@@ -123,6 +123,60 @@ public sealed class ModuleGraphTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ProducerFieldExportsFollowReadsAndPreserveInitializers(bool read, bool initialize)
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("import { run } from './tasks.js'; export function start(){return run();}"), false, null),
+            new("tasks.js", parser.ParseModule("""
+                import { current as local, previous } from './state.js';
+                class Cache { static callback = null; }
+                function unused() { return Cache.callback ?? previous; }
+                """ + (read ? "export function run(){return local;}" : "export function run(){return 1;}")), false, null),
+            new("state.js", parser.ParseModule("let current = null; let previous = null; export { current, previous };" +
+                (initialize ? "current = init();" : "")), false, null)
+        };
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
+        var diagnostics = new List<Diagnostic>();
+        ModuleGraph.Link(documents, diagnostics, new GeneratedModules(["state.js", "tasks.js"]));
+        Assert.Empty(diagnostics);
+        Assert.DoesNotContain("Cache", documents[1].Print(null));
+        Assert.Equal(read || initialize ? 3 : 2, documents.Count);
+        if (read || initialize)
+        {
+            var state = documents[2].Print(null);
+            Assert.DoesNotContain("previous", state);
+            Assert.Contains("let current", state);
+            Assert.Equal(read, state.Contains("export { current }", StringComparison.Ordinal));
+            Assert.Equal(initialize, state.Contains("init()", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void ForwardedProducerFieldKeepsTheOriginalImportAndLocalAlias()
+    {
+        var parser = new Acornima.Parser();
+        var documents = new List<ModuleDocument>
+        {
+            new("app.js", parser.ParseModule("import { x } from './bridge.js'; export function run(){return x;}"), false, null),
+            new("bridge.js", parser.ParseModule("import { value as x, unused } from './state.js'; export { x, unused };"), false, null),
+            new("state.js", parser.ParseModule("let value = 1; let unused = 2; export { value, unused };"), false, null)
+        };
+        ModulePruning.PruneDependencies(documents, new HashSet<string> { "app.js" });
+        var diagnostics = new List<Diagnostic>();
+        var edges = ModuleGraph.Link(documents, diagnostics, new GeneratedModules(["state.js", "bridge.js"]));
+        Assert.Empty(diagnostics);
+        Assert.Equal(2, edges.Length);
+        Assert.Contains("value as x", documents[1].Print(null));
+        Assert.All(documents, doc => Assert.DoesNotContain("unused", doc.Print(null)));
+    }
+
+    [Theory]
     [InlineData("const dead = -1n;", false)]
     [InlineData("const dead = +1n;", true)]
     [InlineData("const dead = read();", true)]

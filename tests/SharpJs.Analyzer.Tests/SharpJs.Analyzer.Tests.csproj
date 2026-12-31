@@ -23,6 +23,7 @@
     <Compile Include="../Infrastructure/LookalikeMetadata.cs" Link="Infrastructure/LookalikeMetadata.cs" />
     <Compile Include="../Infrastructure/ApplicationReferences.cs" Link="Infrastructure/ApplicationReferences.cs" />
     <Compile Include="../Infrastructure/SynchronousWaitCases.cs" Link="Infrastructure/SynchronousWaitCases.cs" />
+    <Compile Include="../Infrastructure/TaskResultCases.cs" Link="Infrastructure/TaskResultCases.cs" />
     <Compile Include="../Infrastructure/ExternalModuleCases.cs" Link="Infrastructure/ExternalModuleCases.cs" />
     <ProjectReference Include="../../src/SharpJs.Web/SharpJs.Web.csproj" />
   </ItemGroup>

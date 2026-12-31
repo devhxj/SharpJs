@@ -7,20 +7,52 @@ namespace SharpJs.BCL;
 internal static partial class TaskModule
 {
     private const string SourceCase = "language:async-iterators/CompletionSources.cs";
+    private const string OptionsCase = "language:audit/async/CompletionOptions.cs";
 
     /// <summary>源与公开任务具有独立的对象身份。取 Task 始终返回同一对象，结果和拒绝仍由任务记录维护。</summary>
     [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource::.ctor()",
         FactoryType = typeof(TaskCompletionSource), DifferentialCase = SourceCase)]
-    public static object CreateCompletionSource(string types)
+    public static object CreateCompletionSource(string types) => CreateSource(null, TaskCreationOptions.None, types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource::.ctor(System.Threading.Tasks.TaskCreationOptions)",
+        FactoryType = typeof(TaskCompletionSource), DifferentialCase = OptionsCase)]
+    public static object CreateWithOptions(TaskCreationOptions options, string types) => CreateSource(null, options, types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource::.ctor(object)",
+        FactoryType = typeof(TaskCompletionSource), DifferentialCase = OptionsCase)]
+    public static object CreateWithState(object? state, string types) => CreateSource(state, TaskCreationOptions.None, types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource::.ctor(object, System.Threading.Tasks.TaskCreationOptions)",
+        FactoryType = typeof(TaskCompletionSource), DifferentialCase = OptionsCase)]
+    public static object CreateSource(object? state, TaskCreationOptions options, string types)
     {
+        if ((options & ~(TaskCreationOptions.AttachedToParent | TaskCreationOptions.RunContinuationsAsynchronously)) != 0)
+            throw new ArgumentOutOfRangeException("creationOptions");
         var source = JsRuntime.NewObject();
-        MetadataModule.TagResult(source, types).ProducedTask = CreateTask();
+        var task = CreateTask();
+        MetadataModule.TagResult(source, types).ProducedTask = task;
+        var completion = Completion(task);
+        completion.AsyncState = state;
+        completion.RunAsynchronously = (options & TaskCreationOptions.RunContinuationsAsynchronously) != 0;
         return source;
     }
 
     [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource<TResult>::.ctor()",
         FactoryType = typeof(TaskCompletionSource<>), DifferentialCase = SourceCase)]
     public static object CreateTypedCompletionSource(string types, string element) => CreateCompletionSource(types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource<TResult>::.ctor(System.Threading.Tasks.TaskCreationOptions)",
+        FactoryType = typeof(TaskCompletionSource<>), DifferentialCase = AwaiterCase)]
+    public static object CreateTypedWithOptions(TaskCreationOptions options, string types, string element) => CreateWithOptions(options, types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource<TResult>::.ctor(object)",
+        FactoryType = typeof(TaskCompletionSource<>), DifferentialCase = OptionsCase)]
+    public static object CreateTypedWithState(object? state, string types, string element) => CreateWithState(state, types);
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource<TResult>::.ctor(object, System.Threading.Tasks.TaskCreationOptions)",
+        FactoryType = typeof(TaskCompletionSource<>), DifferentialCase = OptionsCase)]
+    public static object CreateTypedSource(object? state, TaskCreationOptions options, string types, string element) =>
+        CreateSource(state, options, types);
 
     [Jazor(Op.Import, "instance System.Threading.Tasks.Task System.Threading.Tasks.TaskCompletionSource::get_Task()", DifferentialCase = SourceCase)]
     [Jazor(Op.Import, "instance System.Threading.Tasks.Task<TResult> System.Threading.Tasks.TaskCompletionSource<TResult>::get_Task()", DifferentialCase = SourceCase)]
@@ -64,6 +96,37 @@ internal static partial class TaskModule
         if (JsRuntime.IsNullish(exception)) throw new ArgumentNullException("exception");
         if (TaskIsCompleted(task)) return false;
         RejectTask(task, exception);
+        return true;
+    }
+
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource::SetException(System.Collections.Generic.IEnumerable<System.Exception>)", DifferentialCase = FailureCase)]
+    [Jazor(Op.Import, "instance void System.Threading.Tasks.TaskCompletionSource<TResult>::SetException(System.Collections.Generic.IEnumerable<System.Exception>)", DifferentialCase = FailureCase)]
+    public static void SetExceptions(object? source, object? exceptions) => RequireTransition(TrySetExceptions(source, exceptions));
+
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.TaskCompletionSource::TrySetException(System.Collections.Generic.IEnumerable<System.Exception>)", DifferentialCase = FailureCase)]
+    [Jazor(Op.Import, "instance bool System.Threading.Tasks.TaskCompletionSource<TResult>::TrySetException(System.Collections.Generic.IEnumerable<System.Exception>)", DifferentialCase = FailureCase)]
+    public static bool TrySetExceptions(object? source, object? exceptions)
+    {
+        var task = SourceTask(source);
+        // 枚举及参数校验先于终态检查。迭代器可以重入并完成该源，且只允许被枚举一次。
+        if (JsRuntime.IsNullish(exceptions)) throw new ArgumentNullException("exceptions");
+        var errors = JsRuntime.NewArray();
+        var iterator = CollectionModule.GetIterator(exceptions);
+        try
+        {
+            while (true)
+            {
+                var step = JsRuntime.Next(iterator);
+                if (JsRuntime.GetBoolean(step, "done")) break;
+                var error = JsRuntime.Get(step, "value");
+                if (JsRuntime.IsNullish(error)) throw new ArgumentException("The exceptions collection included a null value.", "exceptions");
+                JsRuntime.Push(errors, error);
+            }
+        }
+        finally { JsRuntime.CloseIterator(iterator); }
+        if (JsRuntime.Length(errors) == 0) throw new ArgumentException("The exceptions collection was empty.", "exceptions");
+        if (TaskIsCompleted(task)) return false;
+        FailTask(task, JsRuntime.GetIndex(errors, 0), false, errors);
         return true;
     }
 

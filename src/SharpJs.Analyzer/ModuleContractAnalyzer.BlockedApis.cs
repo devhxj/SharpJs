@@ -16,6 +16,7 @@ public sealed partial class ModuleContractAnalyzer
             if (parent is INameOfOperation) return;
 
         var requiresModule = false;
+        var requiresCompletion = false;
         switch (operation)
         {
             case IPropertyReferenceOperation property:
@@ -29,6 +30,14 @@ public sealed partial class ModuleContractAnalyzer
                 // 复合赋值需要两个访问器，任一缺失就拒绝，但在同一个源码位置只报告一次。
                 var reason = read ? Check(symbol.GetMethod) : null;
                 if (write) reason ??= Check(symbol.SetMethod);
+                if (read && reason == null &&
+                    FrameworkWhiteList.CompletionEffect(context.Compilation, symbol.GetMethod) == TaskEffect.ReadResult)
+                {
+                    usage.Tasks.RecordBody(context);
+                    requiresCompletion = true;
+                    requiresModule = true;
+                    reason = TaskFacts.Reason;
+                }
                 Report(symbol, reason);
                 return;
             case IFieldReferenceOperation field:
@@ -55,7 +64,12 @@ public sealed partial class ModuleContractAnalyzer
             IConversionOperation conversion => conversion.OperatorMethod ?? DecimalConversion(conversion),
             _ => null
         };
-        if (method != null) Report(method, Check(method));
+        if (method != null)
+        {
+            if (operation is IInvocationOperation or IMethodReferenceOperation)
+                usage.Tasks.RecordCall(context, method);
+            Report(method, Check(method));
+        }
 
         string? Check(IMethodSymbol? member)
         {
@@ -74,7 +88,7 @@ public sealed partial class ModuleContractAnalyzer
             if (reason == null) return;
             var diagnostic = Diagnostic.Create(DiagnosticDescriptors.BlockedApiInModule,
                 operation.Syntax.GetLocation(), target.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat), reason);
-            if (requiresModule) usage.Defer(context.ContainingSymbol, diagnostic);
+            if (requiresModule) usage.Defer(context.ContainingSymbol, diagnostic, requiresCompletion);
             else context.ReportDiagnostic(diagnostic);
         }
     }

@@ -1,3 +1,5 @@
+using static SharpJs.Compiler.Ir.MethodStructurer;
+
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>消除跨基本块的只读别名。原始定义保留在原处，所有读取复用同一个值。</summary>
@@ -7,12 +9,37 @@ internal sealed class StableAliases(StructuredMethodIr function) : LexicalFlowVi
 {
     private readonly Dictionary<ILVariable, ILVariable> aliases = [];
     private HashSet<ILVariable>? counters;
+    private bool redirected;
 
     internal bool Run()
     {
         Visit(function.Body, Root);
         function.Rewrites += aliases.Count;
-        return aliases.Count != 0;
+        return redirected || aliases.Count != 0;
+    }
+
+    protected override void Visit(Flow? flow, Scope scope)
+    {
+        // 先让声明分析在唯一的合流定义上证明后续判空和类型测试。此时只改变存储位置，
+        // 每条到达后继的边都写入同一值，读取点的证明继续成立。
+        if (flow is Sequence(var before, var after) && FlowSequence.Last(before) is Selection or Choice &&
+            FlowSequence.First(after) is Operations successor && successor.Block.Statements is
+                [{ Variable: { IsSingleDefinition: true, Kind: VariableKind.Local or VariableKind.StackSlot,
+                    LambdaScoped: false, IsIterationVariable: false } target,
+                   Value: LdLoc { IsAddress: false, Variable: var source } }, ..] &&
+            target.StackType == source.StackType && target.StackType is not (StackType.ValueType or StackType.ManagedRef) &&
+            (target.Kind != VariableKind.Local || target.Index != function.CapturedLocal && !function.Method.Locals[target.Index].IsByRef) &&
+            FlowSequence.ResultStores(FlowSequence.Last(before), source) is { } writes)
+        {
+            foreach (var (_, write) in writes) write.Variable = target;
+            successor.Block.Statements.RemoveAt(0);
+            target.StoreCount = writes.Count;
+            target.DeclareAtStore = target.InitializedBeforeUse = false;
+            source.StoreCount = source.LoadCount = 0;
+            function.Rewrites++;
+            redirected = true;
+        }
+        base.Visit(flow, scope);
     }
 
     // for 头的 let 为每轮创建词法绑定。计数器只在初始化和步进处写入时，循环体中

@@ -1,4 +1,3 @@
-import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 import { CreateDelegate } from "./bcl/DelegateModule.js";
 import { CreateTypeInitializationError } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
@@ -116,13 +115,13 @@ export function CaptureMixed(factor, delta) {
 }
 export function CapturePerIteration(seed) {
   seed |= 0;
-  const array = CreateArray(null, 3, "System.Func<System.Int32>", null);
+  const array = new Array(3).fill(null);
   for (let i = 0; i < 3; i++) {
     const value = new HighLevel$Closure10_0;
     value.local = seed + i | 0;
-    SetArrayElement(array, i, CreateDelegate(value, ($t, ...$a) => HighLevel$Closure10_0.prototype.$lambda$CapturePerIteration$0.call($t, ...$a), "[Example]HighLevel/<>c__DisplayClass10_0::<CapturePerIteration>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0), false);
+    array[i] = CreateDelegate(value, ($t, ...$a) => HighLevel$Closure10_0.prototype.$lambda$CapturePerIteration$0.call($t, ...$a), "[Example]HighLevel/<>c__DisplayClass10_0::<CapturePerIteration>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
   }
-  return EnsureNotNull(GetArrayElement(array, 0, false))() * 1000 + EnsureNotNull(GetArrayElement(array, 1, false))() * 100 + EnsureNotNull(GetArrayElement(array, 0, false))() * 10 + EnsureNotNull(GetArrayElement(array, 2, false))() | 0;
+  return EnsureNotNull(array[0])() * 1000 + EnsureNotNull(array[1])() * 100 + EnsureNotNull(array[0])() * 10 + EnsureNotNull(array[2])() | 0;
 }
 export function Coalesce(n, divisor) {
   n |= 0;
@@ -217,10 +216,7 @@ export function Initializers(seed) {
   point.X = value4 | 0;
   const value3 = Step(2);
   point.set_Y(value3);
-  const array = new Int32Array(3);
-  array[0] = Step(3);
-  array[1] = Step(4);
-  array[2] = Step(5);
+  const array = Int32Array.of(Step(3), Step(4), Step(5));
   const value2 = Step(6);
   const value = Combine(Step(7), value2);
   return order + point.Sum() * 100 + array[1] * 10 + value | 0;
@@ -303,7 +299,6 @@ export function Pattern(kind, value) {
       break;
     default:
       merged = Box$1("System.Int32", value, true);
-      break;
   }
   return Match(merged);
 }

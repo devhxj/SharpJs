@@ -101,6 +101,16 @@ internal sealed partial class ILAstTranslation
                 return Operation(constructor, location, [.. args, .. constants.Select(c => Operation(c, location))]);
             }
             if (site.LastOrDefault() is not { } op) throw new Rejected(call, "missing verified call target");
+            if (site is [BoundRuntimeCall { Operation: RuntimeOp.AwaitTask } direct] && nodes is [var inputTask])
+                return AwaitTask(TaskAwaitProtocol.Direct(direct), Read(inputTask, prefix), origin, prefix);
+            // 同一条可达性证明用于原生 async 恢复与回调捕获。只消去自举模块中无初始化
+            // 副作用的协议调用。其余操作数必须是普通局部读取或常量，保留回调表达式的一次求值。
+            if (site.Length == 1 && owner.target.Bindings?.Runtime?.IsIdentityCapture(op) == true &&
+                nodes is [var callback, ..] && nodes.Skip(1).All(n => n is IL.LdLoc or IL.LdNull or IL.LdcI4))
+            {
+                owner.target.Rewrites++;
+                return Read(callback, prefix);
+            }
             if (call is IL.Call { IsLifted: true } && op is BoundCall or BoundRuntimeCall && nodes.Length is 1 or 2 && op.OperandCount == nodes.Length)
                 return Lift(call, nodes, prefix, args => Operation(op, origin, args));
             if (owner.projection.Calls.TryGetValue(op, out var projected) == true)

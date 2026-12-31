@@ -37,11 +37,9 @@ public static partial class IrBuilder
         args[index] = converted;
     }
 
-    private static string? TaskTag(TypeInfo returnType) =>
-        returnType.Args.Length == 1 && SuspensionShape.Classify(returnType).IsTask ? TypeFacts.RuntimeTypeTag(returnType) : null;
-
     private static bool EmitRuntimeCall(ref LowerContext ctx, RuntimeOp operation, ImmutableArray<TypeInfo> parameters,
-        TypeInfo returnType, int[] args, ImmutableArray<int> slotOperands, bool hasReceiver, bool isConstructor, string? callbackSlot)
+        TypeInfo returnType, int[] args, ImmutableArray<int> slotOperands, bool hasReceiver, bool isConstructor,
+        string? callbackSlot, string? notification = null)
     {
         for (var i = 0; i < parameters.Length; i++)
             if (TypeShapeInfo.IsPrimitive(parameters[i], PrimitiveTypeCode.Boolean))
@@ -53,8 +51,8 @@ public static partial class IrBuilder
             // 构造器工厂交付新值。保留值类型的栈标记供后续赋值使用，普通方法返回值仍需隔离别名。
             hasValue ? result : null, operation, [.. args], CloneReturn: clone && !isConstructor)
         {
-            TaskType = TaskTag(returnType),
-            CallbackSlot = callbackSlot,
+            TaskType = SuspensionShape.TaskTag(returnType),
+            CallbackSlot = callbackSlot, NotificationSlot = notification,
             DispatchSlot = ctx.DispatchSlot, SlotArgSlots = DistinctOperands(args, slotOperands)
         });
         return true;
@@ -78,7 +76,7 @@ public static partial class IrBuilder
     private static bool LowerBindingCall(ref LowerContext ctx, IlInstruction insn, BindingEntry binding, string fullSig,
         ImmutableArray<TypeInfo> parameters, TypeInfo returnType, bool hasReceiver = false, bool isConstructor = false,
         string? callbackSlot = null, TypeInfo? declaringType = null, PrimitiveTypeCode defaultComparison = default,
-        MethodDefinition? declaration = null, RawCall? reference = null)
+        MethodDefinition? declaration = null, RawCall? reference = null, string? notification = null)
     {
         if (binding.Status == BindingStatus.Refused)
             return RefuseBinding(ref ctx, insn, binding, fullSig);
@@ -125,10 +123,23 @@ public static partial class IrBuilder
                     ctor.DefaultMessage, Argument(ctor.MessageIndex), Argument(ctor.InnerIndex), Argument(ctor.ParameterIndex)));
                 return true;
             }
-            // 普通自举调用必须经过 Import 的签名校验与模块解析。这里仅剩需要追加回调的构建器。
+            // 注册方式已落实到具体槽。后续阶段只关心挂起由直接异步方法还是构建器发起。
+            operation = operation switch
+            {
+                RuntimeOp.AsyncBuilderAwaitSafe => RuntimeOp.AsyncBuilderAwait,
+                RuntimeOp.SuspendSafeAwaiter => RuntimeOp.SuspendAwaiter,
+                _ => operation
+            };
+            if (operation is RuntimeOp.AwaitTask or RuntimeOp.SuspendAwaiter)
+            {
+                if (!ctx.RuntimeAsync || insn.OpCode != ILOpCode.Call || parameters.Length != 1)
+                    return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "挂起操作要求 runtime-async 方法内的直接调用");
+                return EmitRuntimeCall(ref ctx, operation, parameters, returnType, args, slotOperands, false, false, null, notification);
+            }
+            // 普通自举调用必须经过 Import 的签名校验与模块解析。构建器还需要追加回调。
             if (callbackSlot == null)
                 return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "缺少调用点编译规则");
-            return EmitRuntimeCall(ref ctx, operation, parameters, returnType, args, slotOperands, hasReceiver, isConstructor, callbackSlot);
+            return EmitRuntimeCall(ref ctx, operation, parameters, returnType, args, slotOperands, hasReceiver, isConstructor, callbackSlot, notification);
         }
         if (binding.Kind is BindingKind.Inline or BindingKind.Alias)
         {
@@ -146,7 +157,7 @@ public static partial class IrBuilder
         var implParams = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes;
         var target = new IrBoundCallTarget(binding)
         {
-            TaskType = TaskTag(returnType),
+            TaskType = SuspensionShape.TaskTag(returnType),
             OpensIterator = binding.RuntimeOperation == RuntimeOp.CollectionGetEnumerator && declaringType != null &&
                 SuspensionShape.Classify(declaringType) is { Kind: StateMachineKind.Iterator, Reusable: true },
             DefaultComparison = defaultComparison,
@@ -179,7 +190,33 @@ public static partial class IrBuilder
 
         // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
         var extra = binding.ExtraArguments;
-        if (extra.Payload == ImportPayload.ResultFactory)
+        if (extra.Payload == ImportPayload.PrimitiveReceiver)
+        {
+            // 先求值格式等实参，再读接收者地址。后续实参可能已经改写了同一个变量。
+            if (!hasReceiver || declaringType == null || !TypeFacts.IsPrimitiveValueType(declaringType))
+                return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "需要基元实例接收者");
+            args[0] = ScalarReceiver(ref ctx, args[0], receiver, declaringType);
+            target = target with { PrimitiveReceiver = TypeShapeInfo.PrimitiveCode(declaringType) };
+            args = [.. args, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(declaringType))];
+        }
+        else if (extra.Payload == ImportPayload.ValueTaskSource)
+        {
+            if (MethodDispatch.ResolveSourceSlots(ctx.Set, ctx.Formatter, ctx.OwnerAssembly, parameters[0]) is not { } slots)
+                return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法解析任务源的闭合接口");
+            args = [.. args, CallbackArgument(ref ctx, slots.Status), CallbackArgument(ref ctx, slots.Continuation),
+                CallbackArgument(ref ctx, slots.Result)];
+            if (returnType.Args is [var sourceResult])
+            {
+                var projection = MarshallingTable.Boundary(sourceResult, ctx.Formatter, ctx.Session.Structs);
+                if (projection.ProjectsValue) target = target with { ValueProjection = projection };
+            }
+        }
+        else if (extra.Payload == ImportPayload.TaskContinuation && returnType.Args is [var callbackResult])
+        {
+            var projection = MarshallingTable.Boundary(callbackResult, ctx.Formatter, ctx.Session.Structs);
+            if (projection.ProjectsValue) target = target with { ValueProjection = projection };
+        }
+        else if (extra.Payload == ImportPayload.ResultFactory)
         {
             if (!ResultFactoryArgument(ref ctx, insn, returnType, out var callback)) return false;
             args = [.. args, callback];
@@ -194,7 +231,8 @@ public static partial class IrBuilder
         {
             if (parameters.IsEmpty || !TypeShapeInfo.IsSZArray(parameters[0], out var element))
                 return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "首个形参必须为一维向量");
-            args = [.. args, LiteralArgument(ref ctx, WritableElementType(ref ctx, element))];
+            var writable = WritableElementType(ref ctx, element);
+            args = [.. args, LiteralArgument(ref ctx, writable == null ? null : TypeFacts.RuntimeTypeTag(writable))];
         }
         else if (extra.Payload is ImportPayload.ArrayFactory or ImportPayload.AsyncArrayFactory or ImportPayload.GenericVector)
         {

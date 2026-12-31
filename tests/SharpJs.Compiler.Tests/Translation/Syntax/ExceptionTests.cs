@@ -401,8 +401,6 @@ public sealed class ExceptionTests : SyntaxTest
                   continue;
                 case 2:
                   break $exit0;
-                default:
-                  break;
               }
               total = total + 1 | 0;
             } finally {

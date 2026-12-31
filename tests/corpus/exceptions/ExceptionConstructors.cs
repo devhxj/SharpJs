@@ -39,6 +39,12 @@ public static class ExceptionConstructors
         catch (SystemException error) { return error.Message; }
     }
 
+    public static string PlatformMessage()
+    {
+        try { throw new PlatformNotSupportedException("browser required"); }
+        catch (NotSupportedException error) { return error.Message; }
+    }
+
     public static string CreateApplicationException()
     {
         var root = new ApplicationException();
@@ -223,8 +229,15 @@ public static class ExceptionConstructors
 
     public static string CreateFormatException()
     {
-        try { throw new FormatException("bad format"); }
-        catch (FormatException ex) { return ex.Message; }
+        var root = new FormatException();
+        var named = new FormatException("bad format");
+        try { throw new FormatException("wrapped", root); }
+        catch (FormatException error)
+        {
+            return root.InnerException is null && error.InnerException == root
+                ? string.Concat(root.Message, "|", named.Message, error.Message)
+                : "lost cause";
+        }
     }
 
     public static string CreateSynchronizationLockException()

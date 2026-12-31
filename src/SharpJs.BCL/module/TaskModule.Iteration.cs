@@ -7,8 +7,8 @@ namespace SharpJs.BCL;
 [Jazor(Op.Allowed, "System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable`1/Enumerator")]
 internal static partial class TaskModule
 {
-    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
-    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromException, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromException, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
     [Jazor(Op.Import, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
     [Jazor(Op.Import, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromException(System.Exception)", DifferentialCase = "language:m15-async/M15TaskExceptionKind.cs")]
     public static object? TaskFromException(object? exception)

@@ -32,6 +32,33 @@ public static partial class JsEmitter
 {
     private sealed partial class MethodWriter
     {
+        /// <summary>相邻标签可以共用一次常量赋值或返回。只在发射时按目标 number 表示比较，避免改变 CIL 分析结果。</summary>
+        private static bool SameConstantArm(SwitchArm left, SwitchArm right)
+        {
+            if (left.Break != right.Break ||
+                Action(left.Body) is not { } a || Action(right.Body) is not { } b ||
+                a.Target != b.Target || a.Constant.Type != b.Constant.Type) return false;
+            return (a.Constant.Value, b.Constant.Value) switch
+            {
+                (long x, long y) => (double)x == (double)y,
+                // JS 可通过 1 / x 观察到零的符号。不能用浮点 == 合并正负零。
+                (double x, double y) => BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y),
+                (float x, float y) => BitConverter.SingleToInt32Bits(x) == BitConverter.SingleToInt32Bits(y),
+                (int or string or bool or null, _) => Equals(a.Constant.Value, b.Constant.Value),
+                _ => false
+            };
+
+            static (ILVariable? Target, BoundLoadConst Constant)? Action(Flow flow) => flow switch
+            {
+                ReturnValue { Value: Instruction { Operation: BoundLoadConst c } } => (null, c),
+                Operations { Block: { Statements: [], Exit: { End: MethodReturn,
+                    Children: [Instruction { Operation: BoundLoadConst c }] } } } => (null, c),
+                Operations { Block.Statements.Count: 1 } or AssignValue when FlowSequence.TrailingStore(flow) is
+                    { Variable: { } target, Value: Instruction { Operation: BoundLoadConst c } } => (target, c),
+                _ => null
+            };
+        }
+
         // JavaScript switch cases share one lexical scope. Keep declarations
         // in a block when more than one arm can declare, or when a declaration
         // would otherwise become visible to a later case.

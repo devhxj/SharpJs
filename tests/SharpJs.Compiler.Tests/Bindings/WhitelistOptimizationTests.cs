@@ -117,6 +117,56 @@ public sealed class WhitelistOptimizationTests : TranslationTest
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConstantIntegerFormatsReuseInterpolationAndKeepEvaluationOrder(bool maps)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(dir.FullName, "Text.dll");
+            EmitAssembly(path, true, """
+                [SharpJs.Web.Chunk("text.mjs")]
+                public static class Text
+                {
+                    private static int count;
+                    private static int Next() => ++count;
+                    public static string Small(sbyte v) => v.ToString("X4");
+                    public static string Wide(long v) => v.ToString("x");
+                    public static string Pad(int n) => n.ToString("D4");
+                    public static string Repeated() => Next().ToString("D2") + $"{Next():D3}";
+                    public static string Mixed(short s, uint u, long n) => $"[{s,-8:X4}] {u:D6}/{n:B4}";
+                }
+                """);
+            using var set = AssemblySet.Open(path, [TestRuntime.Directory]);
+            var before = new List<string>();
+            using var compilation = new CompilationSession(set, sourceMap: maps,
+                observeBaseline: new BaselineSnapshot(before).ReadTree);
+            var result = compilation.Emit();
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            const string method = "instance string System.Int32::ToString(string)";
+            Assert.Contains(before, row => row.Contains(method));
+            Assert.Contains("ILAst whitelist: " + method, result.MethodTranslations.SelectMany(t => t.Decisions));
+            Assert.Empty(result.GeneratedModules.Paths);
+            Assert.Empty(result.ModuleDependencies);
+            Assert.Empty(Parse(result, "text.mjs").Body.OfType<ImportDeclaration>());
+            Assert.Equal(result.Files.ToArray(), SharpJsCompiler.Compile(set, sourceMap: maps).Files.ToArray());
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as t from "./text.mjs";
+                assert.equal(t.Small(-1), "00FF");
+                assert.equal(t.Wide(-1), "ffffffffffffffff");
+                assert.equal(t.Pad(-23), "-0023");
+                assert.equal(t.Pad(-2147483648), "-2147483648");
+                assert.equal(t.Repeated(), "01002");
+                assert.equal(t.Repeated(), "03004");
+                assert.equal(t.Mixed(-1, 8, 3), "[FFFF    ] 000008/0011");
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     private const string Selection = """
         using SharpJs.Web;
         [Chunk("select.js")]

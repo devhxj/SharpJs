@@ -23,6 +23,7 @@
     <Project Path="tests/corpus/m12-types/m12-types.csproj" />
     <Project Path="tests/corpus/m13-composition/m13-composition.csproj" />
     <Project Path="tests/corpus/async-m12/async-m12.csproj" />
+    <Project Path="tests/corpus/runtime-async/RuntimeAsync.csproj" />
     <Project Path="tests/corpus/suspension/Suspension.csproj" />
     <Project Path="tests/corpus/high-level/HighLevel.csproj" />
     <Project Path="tests/corpus/ilspy-adoption/ILSpyAdoption.csproj" />

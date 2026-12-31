@@ -255,14 +255,14 @@ public sealed class ReferenceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function First(a) {
           return GetArrayElementReference(a, 0, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", [x]);
+          const array = Int32Array.of(x);
           const reference = First(array);
           const value = reference.get();
           reference.set(value + 5 | 0);
@@ -286,7 +286,7 @@ public sealed class ReferenceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function First(a) {
           return GetArrayElementReference(a, 0, false);
@@ -294,7 +294,7 @@ public sealed class ReferenceTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let reference;
-          const array = CreateArray(Int32Array, 1, "System.Int32", [x]);
+          const array = Int32Array.of(x);
           reference = First(array);
           array[0]++;
           return reference.get();

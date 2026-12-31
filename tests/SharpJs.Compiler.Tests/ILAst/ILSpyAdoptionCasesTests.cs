@@ -298,12 +298,12 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
             [Chunk("unsupported.mjs")]
             public static class Probes
             {
-                public static bool Probe(object target) => System.Threading.Monitor.Wait(target);
+                public static void Probe(System.Threading.Tasks.Task target) => target.Wait();
             }
             """);
         Assert.False(result.Success);
         Assert.Empty(result.Files);
         Assert.Contains(result.Diagnostics, d => d.Severity == DiagnosticSeverity.Error &&
-            d.Message.Contains("Monitor", StringComparison.Ordinal));
+            d.Message.Contains("Wait", StringComparison.Ordinal));
     }
 }

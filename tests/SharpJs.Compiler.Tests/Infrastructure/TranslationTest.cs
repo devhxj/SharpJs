@@ -40,13 +40,11 @@ public abstract class TranslationTest
     }
 
     /// <summary>编译与 CoreCLR 对照相同的语言样本，保留 PDB 以检查两种 Source Map 配置的结构。</summary>
-    protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool maps, string category = "objects-members")
+    protected static CompilationResult CompileCase(DirectoryInfo dir, string name, bool maps, string category = "objects-members",
+        bool runtimeAsync = false)
     {
-        var path = Path.Combine(dir.FullName, name + ".dll");
         var source = Path.Combine(AppContext.BaseDirectory, "../../../../conformance/language", category, name + ".cs");
-        EmitAssembly(path, true, File.ReadAllText(source));
-        using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
-        var result = SharpJsCompiler.Compile(set, sourceMap: maps);
+        var result = CompileProgram(dir, File.ReadAllText(source), runtimeAsync, maps, name);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         // async 入口可能只负责启动状态机，所有可见序列点都在同源文件的 MoveNext 中。
         // 只接受确实指向本次样本的映射，依赖模块自己的映射不能替代样本。
@@ -123,6 +121,23 @@ public abstract class TranslationTest
 
     protected static CompilationResult Compile(string code) =>
         CompileApplication(code, set => SharpJsCompiler.Compile(set));
+
+    /// <summary>要求 Roslyn 实际生成 runtime-async CIL，防止工具链忽略特性开关时重复测试状态机。</summary>
+    protected static CompilationResult CompileProgram(DirectoryInfo dir, string source, bool runtimeAsync, bool maps = false,
+        string name = "Async")
+    {
+        var options = new CSharpParseOptions(LanguageVersion.CSharp15);
+        if (runtimeAsync) options = options.WithFeatures([KeyValuePair.Create("runtime-async", "on")]);
+        var tree = CSharpSyntaxTree.ParseText(source, options, "Example0.cs", System.Text.Encoding.UTF8);
+        var compilation = CreateCompilation(name, []).AddSyntaxTrees(tree);
+        var path = Path.Combine(dir.FullName, name + ".dll");
+        EmitAssembly(path, true, compilation);
+        using var set = AssemblySet.Open(path, [dir.FullName, TestRuntime.Directory]);
+        var metadata = set.Main.Metadata;
+        Assert.Equal(runtimeAsync, metadata.MethodDefinitions.Any(handle =>
+            (metadata.GetMethodDefinition(handle).ImplAttributes & System.Reflection.MethodImplAttributes.Async) != 0));
+        return SharpJsCompiler.Compile(set, sourceMap: maps);
+    }
 
     /// <summary>用同一份 Release 映像对照 CoreCLR 与 SharpJs。每个公开入口接收一个 int，返回 int 或 Task&lt;int&gt;。</summary>
     /// <remarks>先检查生成模块的结构，再按声明顺序调用全部入口，保留调用间共享状态。</remarks>
@@ -217,7 +232,11 @@ public abstract class TranslationTest
 
     protected static void EmitAssembly(string path, bool symbols, MetadataReference[] references, params string[] sources)
     {
-        var compilation = CreateCompilation(Path.GetFileNameWithoutExtension(path), references, sources);
+        EmitAssembly(path, symbols, CreateCompilation(Path.GetFileNameWithoutExtension(path), references, sources));
+    }
+
+    private static void EmitAssembly(string path, bool symbols, CSharpCompilation compilation)
+    {
         using var output = File.Create(path);
         using var pdb = symbols ? File.Create(Path.ChangeExtension(path, ".pdb")) : null;
         var result = compilation.Emit(output, pdb, options: symbols ? new Microsoft.CodeAnalysis.Emit.EmitOptions(

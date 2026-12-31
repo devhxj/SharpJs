@@ -2,14 +2,20 @@
 
 ## 当前推进
 
-优先处理会产生错误结果或让程序崩溃的问题。以下几项仍需用具体输入核对。
+优先处理会产生错误结果或让程序崩溃的问题。以下四组回归已有[独立输入](../tests/conformance/language/audit/boundary/)。在仓库根目录运行 `dotnet run --file scripts/csharp/check-language.cs -c Release -- --prefix audit/boundary/ --out artifacts/boundary`，逐项对照 CoreCLR 和 LibNode，并比较两次编译的产物。
 
-| 问题 | 验证方法 |
-| --- | --- |
-| 带格式的整数和枚举 | 比较 `ToString("X")`、插值和无格式调用，覆盖负数、无符号边界和同值枚举。 |
-| Unicode 大小写和 JSON 转义 | 找到两端第一个不同的字符，再检查相邻字符和异常。 |
-| `TrailingZeroCount` | 分开检查硬件指令和软件算法。测试空 Span、切片与原数组是否读到同一位置。 |
-| 自定义 `IValueTaskSource` | 核对完成、失败、取消和重复消费时的令牌与回调顺序。 |
+| 问题 | 已验证 | 后续边界 |
+| --- | --- | --- |
+| 带格式的整数和枚举 | 整数 `B/D/X/G/E/F`、枚举 `G/F/D/X` 的直接调用与插值，含负数、无符号值、同值枚举和格式异常 | 自定义数字格式和区域相关格式需要各自的差分输入。普通宽整数沿用 [GOAL §4.3](GOAL.md) 的精度范围。 |
+| Unicode 大小写和 JSON 转义 | 不变区域性下的简单映射、序数忽略大小写、字符串与属性名转义、代理项和非有限数 | 升级 .NET 或 JS 引擎时重新核对 Unicode 数据。区域相关的排序规则另行验证。 |
+| `TrailingZeroCount` | 32 位直接运算、64 位软件实现、零值、高位、空 Span 与切片。JS 环境不暴露 x86 BMI1 指令集 | 新增硬件内置函数时同时核对可用性探测和直接调用。 |
+| 自定义 `IValueTaskSource` | 泛型和非泛型源的令牌、注册时完成、显式回调、成功、失败、取消、重复消费以及 JS 导出 | JS 在事件循环中执行。源收到调度标志，尚未验证跨线程上下文传播。 |
+
+## 异步与线程
+
+- [任务完成性](../tests/Infrastructure/TaskResultCases.cs)由编译器与分析器共用正反例，覆盖别名、分支合流、异常路径、重赋值、续体和私有方法。未证明全部调用方安全时仍报告 `SJS0009`。
+- [异步差分](../tests/corpus/runtime-async/)与[导出测试](../tests/SharpJs.Compiler.Tests/Translation/Methods/AsyncProtocolTests.cs)检查直接异步 CIL、传统状态机、原生 Promise、异常与清理顺序。[语言样本](../tests/conformance/language/audit/async/)另查 `WhenAll`、续体和上下文隔离。
+- [线程工作流](../.github/workflows/threading.yml)独立验证 [WASM 与 Worker](../tests/conformance/threading/README.md) 的体积、ABI、SDK 产物和浏览器执行。当前支持注册过的静态入口及显式共享槽。跨 Worker 的托管堆、线程池调度和主事件循环阻塞等待不在支持范围内。
 
 ## 复现与验证命令
 

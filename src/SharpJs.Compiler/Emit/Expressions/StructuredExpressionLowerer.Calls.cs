@@ -107,6 +107,8 @@ public static partial class JsEmitter
                         ? Invoke(Member(receiver, target.MethodJsName), arguments)
                         : Invoke(PrototypeCall(imports.TypeName(target.DeclaringTypeKey), target.MethodJsName), [receiver, .. arguments]);
                     return Clone(call, instance.CloneReturn);
+                case BoundCall { Target: IntegerTextTarget integer }:
+                    return FormatHole(children[0], integer.Format, single: true);
                 case BoundCall other:
                     var operands = Arguments(instruction, 0);
                     if (other.Target is IrHostCallTarget { RequiresNullCheck: true } && !KnownNonNull(children[0]))
@@ -163,7 +165,9 @@ public static partial class JsEmitter
                 var resume = new ArrowFunctionExpression(NodeList.From<Node>(machine),
                     Invoke(Member(machine, callbackSlot)), expression: true, async: false);
                 var builderArgs = Arguments(instruction, 0, DirectStorage(children[^1]));
-                return imports.RuntimeCall(operation, [.. builderArgs, resume]);
+                return call.NotificationSlot is { } slotName
+                    ? imports.RuntimeCall(operation, [.. builderArgs, resume, Literal(slotName)])
+                    : imports.RuntimeCall(operation, [.. builderArgs, resume]);
             }
             return Clone(InvokeCarrier(Arguments(instruction, 0)), call.CloneReturn);
         }

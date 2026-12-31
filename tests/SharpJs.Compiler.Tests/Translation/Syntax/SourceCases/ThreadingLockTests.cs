@@ -204,8 +204,6 @@ public sealed class ThreadingLockTests : SyntaxTest
                   continue;
                 case 2:
                   break $exit0;
-                default:
-                  break;
               }
               x = x - 1 | 0;
             } finally {

@@ -151,6 +151,10 @@ public sealed class M5BindingAndMsBuildTests
             Assert.True(File.Exists(Path.Combine(languageRoot, rel)), $"Missing language differential case '{rel}'.");
             caseSteps.Add("language:" + rel);
         }
+        // 线程差分需要显式共享的 WASM 内存和独立 Worker，不能通过进程内的单个 Node 上下文运行。
+        var threadingProbe = Path.Combine(testsRoot, "conformance", "threading", "Probe.cs");
+        Assert.True(File.Exists(threadingProbe));
+        caseSteps.Add("threading:" + Path.GetFileName(threadingProbe));
 
         var bclPath = BindingScanner.FindBclPath();
         Assert.NotNull(bclPath);

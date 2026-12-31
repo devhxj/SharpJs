@@ -27,6 +27,31 @@ internal enum RuntimeOp
     ValueTaskWrap = 115,
     AsyncBuilderComplete = 117,
     AwaiterPromise = 118,
+    /// <summary>在 JS 消费点把一次性 ValueTask 源转换为 Promise。已有任务保持身份。</summary>
+    ValueTaskPromise = 119,
+    /// <summary>以下任务操作也向完成性分析提供已绑定的成员身份。</summary>
+    TaskResult = 120,
+    TaskFromException = 121,
+    TaskFromCanceled = 122,
+    TaskConfigureAwait = 123,
+    TaskIsCompleted = 124,
+    TaskIsCompletedSuccessfully = 125,
+    TaskIsCanceled = 126,
+    TaskIsFaulted = 127,
+    /// <summary>可达代码能改变环境时，异步挂起与恢复必须隔离调用方环境。</summary>
+    SetAsyncLocal = 128,
+    SetSynchronizationContext = 129,
+    /// <summary>捕获环境并返回内部回调。整个调用闭包没有环境写入时，回调可直接使用。</summary>
+    CaptureCallback = 130,
+    /// <summary>runtime-async 的直接等待、显式等待器挂起和带完成记录的入口。</summary>
+    AwaitTask = 131,
+    SuspendAwaiter = 132,
+    StartAsync = 133,
+    /// <summary>普通通知和关键通知具有不同的接口槽。验证器选定回调后两者共用同一挂起协议。</summary>
+    AsyncBuilderAwaitSafe = 134,
+    SuspendSafeAwaiter = 135,
+    /// <summary>ValueTask 配置还要保留一次性源的令牌和注册选项，载体实现与普通任务分开。</summary>
+    ValueTaskConfigureAwait = 136,
 
     NewException = 200,
     ExceptionMessage = 201,
@@ -124,6 +149,7 @@ internal enum RuntimeOp
     RangeStart = 910,
     RangeEnd = 911,
     ArraySlice = 912,
+    RangeAll = 913,
 
     NullableHasValue = 920,
     NullableValue = 921,

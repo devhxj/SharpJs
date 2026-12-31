@@ -175,16 +175,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -369,16 +368,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -540,16 +538,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -715,18 +712,17 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            const value2 = x;
-            x = value2 + 1 | 0;
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value, value2], [null, "System.Int32"], null, "b\u0000a"), "System.Int32", 16, 1, null);
+            const value = x;
+            x = value + 1 | 0;
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result, value], [null, "System.Int32"], null, "b\u0000a"), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -902,16 +898,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [1, value, x], ["System.Int32", null, "System.Int32"], null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [1, result, x], ["System.Int32", null, "System.Int32"], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -1095,16 +1090,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -1287,16 +1281,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicGetIndex(c, [value], null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicGetIndex(c, [result], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -1539,16 +1532,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;
@@ -1734,16 +1726,15 @@ public sealed class DynamicBindingTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let result;
           const c = new C;
           if (x) {
-            merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
+            result = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
-            merged = Box("System.Int16", 2, true);
+            result = Box("System.Int16", 2, true);
           }
-          const value = merged;
           try {
-            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
+            return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [result], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
             if (IsInstance($caught, "Microsoft.CSharp.RuntimeBinder.RuntimeBinderException") !== null) {
               return -77;

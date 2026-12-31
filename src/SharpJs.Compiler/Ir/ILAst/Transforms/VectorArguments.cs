@@ -75,6 +75,7 @@ internal sealed class VectorArguments(AssemblySet set)
     private sealed class Body(StructuredMethodIr function, VectorArguments group) : LexicalFlowVisitor
     {
         private readonly Dictionary<ILVariable, int> uses = [];
+        private readonly Dictionary<ILVariable, int> elementAddresses = [];
         private readonly Dictionary<ILVariable, List<(List<StLoc> Stores, StLoc Address)>> addresses = [];
         private readonly List<Action> edits = [];
         private readonly LocalArrayAccess arrays = new(function);
@@ -107,13 +108,17 @@ internal sealed class VectorArguments(AssemblySet set)
             }
             if (LocalArrayAccess.ElementAccess(instruction) && instruction.Children[0] is LdLoc { IsAddress: false } load)
                 uses[load.Variable] = uses.GetValueOrDefault(load.Variable) + 1;
+            if (instruction is Instruction { Operation: BoundArrayElemRef { CloneStruct: false },
+                    Children: [LdLoc { IsAddress: false } array, _] })
+                elementAddresses[array.Variable] = elementAddresses.GetValueOrDefault(array.Variable) + 1;
         }
 
         internal (IrArrayLayout Layout, int Minimum)? Source(ILInstruction value)
         {
             // 只借出未暴露的局部存储。另一读点若交给宿主，缓冲区可能已经被转移。
             if (value is LdLoc { IsAddress: false, Variable: { IsSingleDefinition: true, DeclareAtStore: true,
-                Definitions: [var definition] } slot } && slot.LoadCount == uses.GetValueOrDefault(slot) + 1)
+                Definitions: [var definition] } slot } &&
+                slot.LoadCount == uses.GetValueOrDefault(slot) + elementAddresses.GetValueOrDefault(slot) + 1)
                 value = definition.Value;
             else if (LocalArrayAccess.EmptyLayout(value) is { } empty)
                 return (empty, 0);
@@ -126,14 +131,17 @@ internal sealed class VectorArguments(AssemblySet set)
         internal bool Borrow(ILVariable input, IrArrayLayout layout, int minimum)
         {
             var cells = addresses.GetValueOrDefault(input);
-            if (input.LoadCount != uses.GetValueOrDefault(input) + (cells?.Count ?? 0)) return false;
+            // 返回 ref 只把元素位置交给调用方。元素地址自己检查范围，可以保留该检查并省掉
+            // 向量的身份登记。宽整数的内存解释仍要依赖登记的字节格式。
+            int positions = elementAddresses.GetValueOrDefault(input);
+            if (input.LoadCount != uses.GetValueOrDefault(input) + positions ||
+                positions > (cells?.Count ?? 0) && layout.Storage.RequiresByteConversion) return false;
             if (cells != null)
             {
                 List<Action> replacements = [];
                 foreach (var (stores, address) in cells)
                 {
-                    if (layout.TypedArrayCtor == null ||
-                        Int32Range.Of(address.Value.Children[1]) is not { Min: >= 0 } index || index.Max >= minimum ||
+                    if (Int32Range.Of(address.Value.Children[1]) is not { Min: >= 0 } index || index.Max >= minimum ||
                         CopyPropagation.BorrowElement(stores, address) is not { } replace) return false;
                     replacements.Add(replace);
                 }

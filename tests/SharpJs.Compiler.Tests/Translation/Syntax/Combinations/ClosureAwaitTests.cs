@@ -208,7 +208,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -326,7 +326,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -453,7 +453,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -498,7 +498,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -541,7 +541,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -616,7 +616,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -741,7 +741,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -874,7 +874,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const value = Math.imul(EnsureNotNull(this).x, y);
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -920,7 +920,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const value = Math.imul(EnsureNotNull(this).x, y);
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -964,7 +964,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             const value = Math.imul(EnsureNotNull(this).x, y);
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -1041,7 +1041,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -1165,7 +1165,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -1296,7 +1296,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const value = EnsureNotNull(this).x + (y + 1) | 0;
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -1341,7 +1341,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const value = EnsureNotNull(this).x + (y + 1) | 0;
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -1384,7 +1384,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             const value = EnsureNotNull(this).x + (y + 1) | 0;
-            EnsureNotNull(this).x = value;
+            this.x = value;
             return value;
           }
         }
@@ -1460,7 +1460,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -1583,7 +1583,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -1722,7 +1722,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             if ((EnsureNotNull(this).x | 0) > 0) {
               const value = EnsureNotNull(this).x + 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               if (value > 1) {
                 return y;
               }
@@ -1772,7 +1772,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             if ((EnsureNotNull(this).x | 0) > 0) {
               const value = EnsureNotNull(this).x + 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               if (value > 1) {
                 return y;
               }
@@ -1820,7 +1820,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $local$Run$Next$0(y) {
             if ((EnsureNotNull(this).x | 0) > 0) {
               const value = EnsureNotNull(this).x + 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               if (value > 1) {
                 return y;
               }
@@ -1910,7 +1910,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -2056,7 +2056,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -2217,11 +2217,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
               const value = EnsureNotNull(this).x - 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               return value;
             } else {
               const x = EnsureNotNull(this).x;
-              EnsureNotNull(this).x = x + 1 | 0;
+              this.x = x + 1 | 0;
               return x;
             }
           }
@@ -2268,11 +2268,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $lambda$Run$0(y) {
             if ((y | 0) <= 0) {
               const value = EnsureNotNull(this).x - 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               return value;
             } else {
               const x = EnsureNotNull(this).x;
-              EnsureNotNull(this).x = x + 1 | 0;
+              this.x = x + 1 | 0;
               return x;
             }
           }
@@ -2317,11 +2317,11 @@ public sealed class ClosureAwaitTests : SyntaxTest
           $local$Run$Next$0(y) {
             if ((y | 0) <= 0) {
               const value = EnsureNotNull(this).x - 1 | 0;
-              EnsureNotNull(this).x = value;
+              this.x = value;
               return value;
             } else {
               const x = EnsureNotNull(this).x;
-              EnsureNotNull(this).x = x + 1 | 0;
+              this.x = x + 1 | 0;
               return x;
             }
           }
@@ -2405,7 +2405,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -2548,7 +2548,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -2718,12 +2718,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 return EnsureNotNull(this).x;
               case 1: {
                 const value2 = EnsureNotNull(this).x + 1 | 0;
-                EnsureNotNull(this).x = value2;
+                this.x = value2;
                 return value2;
               }
               default: {
                 const value = EnsureNotNull(this).x - 1 | 0;
-                EnsureNotNull(this).x = value;
+                this.x = value;
                 return value;
               }
             }
@@ -2779,12 +2779,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 return EnsureNotNull(this).x;
               case 1: {
                 const value2 = EnsureNotNull(this).x + 1 | 0;
-                EnsureNotNull(this).x = value2;
+                this.x = value2;
                 return value2;
               }
               default: {
                 const value = EnsureNotNull(this).x - 1 | 0;
-                EnsureNotNull(this).x = value;
+                this.x = value;
                 return value;
               }
             }
@@ -2838,12 +2838,12 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 return EnsureNotNull(this).x;
               case 1: {
                 const value2 = EnsureNotNull(this).x + 1 | 0;
-                EnsureNotNull(this).x = value2;
+                this.x = value2;
                 return value2;
               }
               default: {
                 const value = EnsureNotNull(this).x - 1 | 0;
-                EnsureNotNull(this).x = value;
+                this.x = value;
                 return value;
               }
             }
@@ -2923,7 +2923,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 const value2 = EnsureNotNull(this.CS$_3C_3E8__locals1).x - 1 | 0;
                 EnsureNotNull(this.CS$_3C_3E8__locals1).x = value2;
                 result = value2;
-                break;
               }
             }
             return k + result | 0;
@@ -2941,7 +2940,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -3032,7 +3031,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;
@@ -3113,7 +3111,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -3159,7 +3157,6 @@ public sealed class ClosureAwaitTests : SyntaxTest
                 const value2 = x - 1 | 0;
                 x = value2;
                 result = value2;
-                break;
               }
             }
             return value + result | 0;
@@ -3276,7 +3273,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, EnsureNotNull(this).x - y);
+            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
           }
         }
 
@@ -3319,7 +3316,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, EnsureNotNull(this).x - y);
+            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
           }
         }
 
@@ -3360,7 +3357,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return Math.imul(EnsureNotNull(this).x + y, EnsureNotNull(this).x - y);
+            return Math.imul(EnsureNotNull(this).x + y, this.x - y);
           }
         }
 
@@ -3431,7 +3428,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -3549,7 +3546,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -3828,7 +3825,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -3946,7 +3943,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -4085,7 +4082,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -4130,7 +4127,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -4173,7 +4170,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            this.x = x + 1 | 0;
             return x + y | 0;
           }
         }
@@ -4248,7 +4245,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -4373,7 +4370,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -4505,7 +4502,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x << y ^ EnsureNotNull(this).x;
+            return EnsureNotNull(this).x << y ^ this.x;
           }
         }
 
@@ -4548,7 +4545,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $lambda$Run$0(y) {
-            return EnsureNotNull(this).x << y ^ EnsureNotNull(this).x;
+            return EnsureNotNull(this).x << y ^ this.x;
           }
         }
 
@@ -4589,7 +4586,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           }
           x = 0;
           $local$Run$Next$0(y) {
-            return EnsureNotNull(this).x << y ^ EnsureNotNull(this).x;
+            return EnsureNotNull(this).x << y ^ this.x;
           }
         }
 
@@ -4660,7 +4657,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -4778,7 +4775,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -5057,7 +5054,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -5175,7 +5172,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -5307,9 +5304,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
-            const value = EnsureNotNull(this).x + y | 0;
-            EnsureNotNull(this).x = value;
+            this.x = x + 1 | 0;
+            const value = this.x + y | 0;
+            this.x = value;
             return x * 10 + value | 0;
           }
         }
@@ -5354,9 +5351,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $lambda$Run$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
-            const value = EnsureNotNull(this).x + y | 0;
-            EnsureNotNull(this).x = value;
+            this.x = x + 1 | 0;
+            const value = this.x + y | 0;
+            this.x = value;
             return x * 10 + value | 0;
           }
         }
@@ -5399,9 +5396,9 @@ public sealed class ClosureAwaitTests : SyntaxTest
           x = 0;
           $local$Run$Next$0(y) {
             const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
-            const value = EnsureNotNull(this).x + y | 0;
-            EnsureNotNull(this).x = value;
+            this.x = x + 1 | 0;
+            const value = this.x + y | 0;
+            this.x = value;
             return x * 10 + value | 0;
           }
         }
@@ -5479,7 +5476,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -5610,7 +5607,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -5907,7 +5904,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,
@@ -6030,7 +6027,7 @@ public sealed class ClosureAwaitTests : SyntaxTest
           await 0;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return before * 10 + EnsureNotNull(F)(2) + value.x | 0;
+          return before * 10 + F(2) + value.x | 0;
         }
 
         """u8,

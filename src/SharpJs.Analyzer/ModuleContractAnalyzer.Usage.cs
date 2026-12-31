@@ -11,8 +11,9 @@ public sealed partial class ModuleContractAnalyzer
     /// <remarks>符号回调可并发且逆序到达。先记录边，待编译结束后求闭包，避免循环、泛型实例和多入口重复报告。</remarks>
     private sealed class ModuleUsage
     {
+        internal TaskCompletionAnalysis Tasks { get; } = new();
         private readonly ConcurrentBag<(ISymbol Caller, ISymbol Target)> edges = new();
-        private readonly ConcurrentBag<(ISymbol Owner, Diagnostic Error)> pending = new();
+        private readonly ConcurrentBag<(ISymbol Owner, Diagnostic Error, bool RequiresCompletion)> pending = new();
 
         public void Reference(ISymbol caller, ISymbol target)
         {
@@ -21,7 +22,8 @@ public sealed partial class ModuleContractAnalyzer
             edges.Add((Owner(caller), Owner(target)));
         }
 
-        public void Defer(ISymbol caller, Diagnostic diagnostic) => pending.Add((Owner(caller), diagnostic));
+        public void Defer(ISymbol caller, Diagnostic diagnostic, bool requiresCompletion = false) =>
+            pending.Add((Owner(caller), diagnostic, requiresCompletion));
 
         private static ISymbol Owner(ISymbol symbol)
         {
@@ -41,7 +43,7 @@ public sealed partial class ModuleContractAnalyzer
             var work = new Stack<ISymbol>();
             foreach (var edge in users)
                 if (InModule(edge.Key)) work.Push(edge.Key);
-            foreach (var (owner, _) in pending)
+            foreach (var (owner, _, _) in pending)
                 if (InModule(owner)) work.Push(owner);
             while (work.Count != 0)
             {
@@ -52,8 +54,11 @@ public sealed partial class ModuleContractAnalyzer
                     work.Push(type.OriginalDefinition);
                 foreach (var target in users[current]) work.Push(target);
             }
-            foreach (var (owner, error) in pending)
-                if (reached.Contains(owner)) context.ReportDiagnostic(error);
+            var proven = pending.Any(p => p.RequiresCompletion && reached.Contains(p.Owner))
+                ? Tasks.Prove(symbol => reached.Contains(Owner(symbol)), context.CancellationToken) : null;
+            foreach (var (owner, error, requiresCompletion) in pending)
+                if (reached.Contains(owner) && !(requiresCompletion && proven!.Contains(error.Location)))
+                    context.ReportDiagnostic(error);
         }
 
         private static bool InModule(ISymbol symbol)

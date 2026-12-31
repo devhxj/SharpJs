@@ -45,6 +45,8 @@ internal sealed class StructuredMethodIr(MethodSignature method, CancellationTok
     public BindingFacts? Bindings { get; init; }
     public MethodSignature Method { get; } = method;
     internal StateMachineKind? Suspension { get; set; }
+    /// <summary>用同步生成器保存直接异步方法的栈帧。调用方可立即查询任务，恢复时还原逻辑上下文。</summary>
+    internal bool ManagedAsync { get; init; }
     internal string[] TranslatedNodes { get; set; } = [];
     public ILVariable[] Parameters { get; } = method.Parameters.Select(p =>
         new ILVariable(VariableKind.Parameter, p.StackType, p.Index) { Name = p.Name }).ToArray();

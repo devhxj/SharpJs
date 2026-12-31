@@ -273,7 +273,8 @@ public sealed partial class AnalyzerTests
             """;
 
         var diagnostics = await RunAsync(source, new ModuleContractAnalyzer());
-        Assert.Equal(4, diagnostics.Count(static d => d.Id == "SJS0009"));
+        Assert.Equal(3, diagnostics.Count(static d => d.Id == "SJS0009"));
+        Assert.DoesNotContain(diagnostics, d => d.GetMessage().Contains(".Result"));
     }
 
     [Fact]

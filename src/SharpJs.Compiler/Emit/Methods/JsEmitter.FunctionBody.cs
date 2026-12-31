@@ -15,7 +15,16 @@ public static partial class JsEmitter
     private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport) =>
         RenderIrBody(ir, imports, isExport, out _);
 
-    private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport, out bool nativeAsync)
+    // 栈内存释放会合成 finally。源的 GetResult 可同步重入，不能把它移动到清理之前。
+    private static bool NeedsMemoryCleanup(IrMethod ir, ModuleScope imports)
+    {
+        var (sites, helpers, _) = imports.Frontend.Dependencies(ir);
+        return helpers.Any(RegistersMemory) ||
+            sites.Any(static site => site.Any(static op => op.RuntimeOperation is { } kind && RegistersMemory(kind)));
+    }
+
+    private static FunctionBody RenderIrBody(IrMethod ir, ModuleScope imports, bool isExport, out bool nativeAsync,
+        bool projectSource = false)
     {
         nativeAsync = false;
         var w = new StatementBuilder();
@@ -30,23 +39,24 @@ public static partial class JsEmitter
             }
         }
 
+        var translation = imports.Frontend.Body(ir);
+        var function = translation.Tree;
+        nativeAsync = function.Suspension == StateMachineKind.Async && !function.ManagedAsync;
+        var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
+        var body = iterator || function.ManagedAsync ? new StatementBuilder() : w;
         if (imports.NestedFunctions is { } nested && nested.Children.TryGetValue(ir, out var children))
             foreach (var child in children)
             {
                 var count = child.Parameters.Length;
                 if (nested.Projections.TryGetValue(child, out var projection)) count -= projection.OmittedFrameCount;
-                w.Add(FunctionOf(nested.Names[child.JsName], child.Parameters.Take(count).Select(p => p.Name),
+                body.Add(FunctionOf(nested.Names[child.JsName], child.Parameters.Take(count).Select(p => p.Name),
                     RenderIrBody(child, imports, isExport: false)));
             }
 
-        var translation = imports.Frontend.Body(ir);
-        var function = translation.Tree;
-        nativeAsync = function.Suspension == StateMachineKind.Async;
-        var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
-        var body = iterator ? new StatementBuilder() : w;
         int start = body.Items.Count;
-        var writer = new MethodWriter(function, imports, isExport && !iterator)
+        var writer = new MethodWriter(function, imports, isExport && !iterator && !function.ManagedAsync)
         {
+            ProjectSource = projectSource,
             YieldMarshal = isExport && ir.ReturnMarshal.IteratorElement is { ProjectsValue: true } item ? item : null,
             NonNullThis = ir.IsInstance && ir.Assembly != null &&
                 imports.UncheckedReceivers?.Contains((ir.Assembly, ir.MethodHandle)) == false
@@ -57,14 +67,26 @@ public static partial class JsEmitter
         {
             // ILSpy 可以把 RVA 指针折成 UTF-8 常量。只为仍分配地址的函数包裹 finally，
             // 保留参数转换与局部函数的位置。生成器的地址可能跨 yield 存活。
-            var guarded = Block([.. w.Items.Skip(start)]);
-            w.Items.RemoveRange(start, w.Items.Count - start);
-            w.Origin = null;
+            var guarded = Block([.. body.Items.Skip(start)]);
+            body.Items.RemoveRange(start, body.Items.Count - start);
+            body.Origin = null;
             var mark = writer.Temporary("$memoryMark");
-            w.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
+            body.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
                 new VariableDeclarator(mark, imports.RuntimeCall(RuntimeOp.MemoryMark)))));
-            w.Add(new TryStatement(guarded, null, Block(
+            body.Add(new TryStatement(guarded, null, Block(
                 new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.MemoryRelease, mark)))));
+        }
+        if (function.ManagedAsync)
+        {
+            // 只有 JS 消费者观察投影值，托管等待器仍从完成记录读取原值。把生成器绑定到原接收者，
+            // 防止 next() 的 this 替代实例。函数参数由外层入口持有，跨挂起点保持原存储。
+            var generator = new FunctionExpression(null, NodeList.Empty<Node>(), BodyOf(body.Items), generator: true, async: false);
+            var cursor = ir.IsInstance ? Invoke(Member(generator, "call"), new ThisExpression()) : Invoke(generator);
+            var tag = SuspensionShape.TaskTag(ir.ReturnType);
+            Expression[] arguments = function.Method.ReturnMarshal is { NeedsBoundaryWrapper: true } resultMarshal
+                ? [cursor, Constant(tag), imports.ProjectionCallback(resultMarshal, inbound: false)]
+                : tag == null ? [cursor] : [cursor, Literal(tag)];
+            w.Add(new ReturnStatement(imports.RuntimeCall(RuntimeOp.StartAsync, arguments)));
         }
         if (iterator)
             w.Add(new ReturnStatement(RenderIterator(ir, imports, w, body, writer)));

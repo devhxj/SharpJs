@@ -27,7 +27,7 @@ internal enum Op
 /// <summary>源码预检的可见范围。编译器始终只检查从入口可达的调用。</summary>
 internal enum RejectScope { All, Module }
 
-/// <summary>从最后一个托管实参的闭合签名派生出站转换。仅供生成器识别自举实现的末尾形参。</summary>
+/// <summary>从完成值或任务源的闭合结果签名派生出站转换。仅供生成器识别自举实现的末尾形参。</summary>
 /// <remarks>JS 交付值与托管值相同时省略回调。异步完成操作保留原始托管结果供等待器读取。</remarks>
 internal delegate object? BoundaryProjection(object? value);
 

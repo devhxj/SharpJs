@@ -23,6 +23,12 @@ public static partial class JsEmitter
 
             if (ir.StateMachine?.Kind == StateMachineKind.AsyncIterator)
                 UseHelper(RuntimeOp.AsyncIterable);
+            if (ir.AsyncResult != null)
+            {
+                // 在闭包确定前登记恢复点。托管入口和独立导出共享 GetResult，最终只保留实际调用。
+                UseHelper(RuntimeOp.StartAsync);
+                if (ir.ReturnMarshal.PromiseResult is { } result) CollectProjection(result);
+            }
             if (ir.Iterator != null && ir.IsInstance && ir.Parameters[0].IsValueType)
                 UseHelper(RuntimeOp.CopyValue);
             var (sites, helpers, locals) = Frontend.Dependencies(ir);
@@ -75,7 +81,7 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.HandlerEnter);
                     UseHelper(RuntimeOp.HandlerLeave);
                     UseHelper(RuntimeOp.HandlerMatch);
-                    if (iteration != null) UseHelper(RuntimeOp.HandlerResume);
+                    if (iteration != null || ir.AsyncResult != null) UseHelper(RuntimeOp.HandlerResume);
                 }
                 if (plan is { SearchBeforeCleanup: true })
                 {
@@ -296,6 +302,16 @@ public static partial class JsEmitter
                     else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundRuntimeCall rc:
+                    if (rc.Operation == RuntimeOp.SuspendAwaiter) UseHelper(RuntimeOp.AwaiterPromise);
+                    if (rc.Operation == RuntimeOp.AwaitTask)
+                    {
+                        var protocol = TaskAwaitProtocol.Direct(rc);
+                        CollectOperation(protocol.Acquire);
+                        CollectOperation(protocol.Completed);
+                        CollectOperation(protocol.Result);
+                        UseHelper(RuntimeOp.AwaiterPromise);
+                        break;
+                    }
                     UseHelper(rc.Operation);
                     if (rc.StorageRead is { } read) UseHelper(read.Operation);
                     if (rc.TaskType != null) UseHelper(RuntimeOp.TagTask);
@@ -319,7 +335,7 @@ public static partial class JsEmitter
                 case BoundNewArray na:
                     // 绑定站点先于局部向量分析。先为两种访问预留名称，之后按实际引用裁剪。
                     CollectArray(na.Layout, na.Rank);
-                    if (na is { Rank: 1, Layout.HasScalarElements: true })
+                    if (na is { Rank: 1, Layout: { HasScalarElements: true } or { HasReferenceElements: true } })
                     {
                         UseHelper(RuntimeOp.CheckArrayLength);
                         if (na.Layout.TypedArrayCtor != null) UseHelper(RuntimeOp.ArrayBoundsFailure);

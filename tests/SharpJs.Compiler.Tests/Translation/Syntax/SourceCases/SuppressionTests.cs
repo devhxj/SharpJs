@@ -30,13 +30,12 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ok" : "";
+            text = x ? "ok" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           try {
             return _108a0cebdc4430d6(text);
           } catch ($caught) {
@@ -78,13 +77,12 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ok" : "";
+            text = x ? "ok" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           try {
             return _c1eba4adc0194ef4(text, 0);
           } catch ($caught) {
@@ -125,13 +123,12 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ok" : "";
+            text = x ? "ok" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           try {
             return (text ?? null) === null ? -1 : text.length;
           } catch ($caught) {
@@ -172,13 +169,12 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ok" : "";
+            text = x ? "ok" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           try {
             return (text ?? "z").length;
           } catch ($caught) {
@@ -219,13 +215,12 @@ public sealed class SuppressionTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ok" : "";
+            text = x ? "ok" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           try {
             return (text ?? null) !== null && (text.length | 0) > 0 ? 1 : 0;
           } catch ($caught) {

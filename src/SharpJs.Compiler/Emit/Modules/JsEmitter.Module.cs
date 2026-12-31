@@ -93,9 +93,21 @@ public static partial class JsEmitter
         {
             var (ir, isExport) = plan.Methods[i];
             if (nested.Names.ContainsKey(ir.JsName) || nested.Forwarders.Contains(ir)) continue;
-            var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync);
+            var managed = isExport ? ir.OwnerModule?.Symbols.ManagedEntry(ir.MethodHandle) : null;
+            bool projectAtReturn = managed != null && !plan.Imports.Frontend.HasManagedCaller(ir) &&
+                ir.ExceptionRegions.IsEmpty && !NeedsMemoryCleanup(ir, plan.Imports);
+            var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync, projectAtReturn);
             if (plan.Imports.InitializerEntry(ir) is { } entry)
                 body = BodyOf([new NonSpecialExpressionStatement(Invoke(entry)), .. body.Body]);
+            if (managed != null && !projectAtReturn)
+            {
+                // 托管调用和委托必须能复制、配置和查询原始源。只有 JS 消费者会在返回时
+                // 把它兑现为可重复等待的 Promise，且这一步发生在方法内的异常处理范围之外。
+                AddMember(FunctionOf(managed, ir.Parameters.Select(static p => p.Name), body), managed,
+                    requiredExports?.Contains(managed) == true);
+                var value = Invoke(new Identifier(managed), [.. ir.Parameters.Select(p => new Identifier(p.Name))]);
+                body = BodyOf([new ReturnStatement(plan.Imports.RuntimeCall(RuntimeOp.ValueTaskPromise, value))]);
+            }
             var function = FunctionOf(ir.JsName, ir.Parameters.Select(static p => p.Name), body, nativeAsync);
             if (i > 0 && !plan.IsEntry) output.BlankLine();
             AddMember(function, ir.JsName, isExport || !plan.IsEntry && requiredExports?.Contains(ir.JsName) == true);

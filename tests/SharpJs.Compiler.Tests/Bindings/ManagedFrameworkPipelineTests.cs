@@ -12,6 +12,70 @@ namespace SharpJs.Compiler.Tests;
 /// <summary>对同一映像比较优化前的实际词法树、验证闭包、诊断和可观察行为。</summary>
 public sealed class ManagedFrameworkPipelineTests : TranslationTest
 {
+    [Fact]
+    public async Task BrowserGuardRunsInNode()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("guard.js")]
+            public static class Guard
+            {
+                public static int Start()
+                {
+                    if (!OperatingSystem.IsBrowser()) throw new PlatformNotSupportedException("browser required");
+                    return 42;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.DoesNotContain(result.Reachability.Methods, method => method.DisplayName.Contains("System.OperatingSystem::"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Start } from "./guard.js";
+                assert.equal(Start(), 42);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task BrowserTargetIsIndependentOfHostAndThreading()
+    {
+        const string source = """
+            [SharpJs.Web.Chunk("platform.js")]
+            public static class Platform
+            {
+                public static bool Browser() => System.OperatingSystem.IsBrowser();
+                public static bool Other() => Example.OperatingSystem.IsBrowser();
+            }
+            namespace Example
+            {
+                public static class OperatingSystem { public static bool IsBrowser() => false; }
+            }
+            """;
+        var result = Compile(source);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.Empty(result.GeneratedModules.Paths);
+        var module = Parse(result, "platform.js");
+        var body = Functions(module)["Browser"].Body.Body;
+        Assert.True(Assert.Single(body) is Acornima.Ast.ReturnStatement
+            { Argument: Acornima.Ast.BooleanLiteral { Value: true } });
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Browser, Other } from "./platform.js";
+                assert.equal(Browser(), true);
+                assert.equal(Other(), false);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
     private const string Source = """
         using SharpJs.Web;
         [Chunk("operations.mjs")]
@@ -341,10 +405,16 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 {
                     public static int Count(uint n) => BitOperations.PopCount(n);
                     public static int Leading(uint n) => BitOperations.LeadingZeroCount(n);
+                    public static int Trailing(uint n) => BitOperations.TrailingZeroCount(n);
+                    public static int Signed(int n) => BitOperations.TrailingZeroCount(n);
                     public static int Log(uint n) => BitOperations.Log2(n);
                     public static int CountWide(ulong n) => BitOperations.PopCount(n);
                     public static int LeadingWide(ulong n) => BitOperations.LeadingZeroCount(n);
+                    public static int TrailingWide(ulong n) => BitOperations.TrailingZeroCount(n);
                     public static int LogWide(ulong n) => BitOperations.Log2(n);
+                    static int calls;
+                    static uint Next() { calls++; return 64; }
+                    public static int Sequence() => BitOperations.TrailingZeroCount(Next()) * 10 + calls;
                 }
                 """);
             var (result, _) = CompileVerified(path);
@@ -357,7 +427,8 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             {
                 ulong n = ulong.CreateSaturating((double)value);
                 return $"[{value},{(uint)value},{uint.PopCount((uint)value)},{uint.LeadingZeroCount((uint)value)},{uint.Log2((uint)value)}," +
-                    $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}]";
+                    $"{ulong.PopCount(n)},{ulong.LeadingZeroCount(n)},{ulong.Log2(n)}," +
+                    $"{uint.TrailingZeroCount((uint)value)},{int.TrailingZeroCount((int)value)},{ulong.TrailingZeroCount(n)}]";
             }));
             Assert.Contains(result.MethodTranslations, m => m.Assembly == "System.Private.CoreLib" &&
                 m.Method.Contains("BitOperations::") && m.Provider == "ILSpy");
@@ -365,7 +436,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 m => Assert.Equal(ILAstPipeline.ExecutionProfile, m.Profile));
             Assert.Contains(result.Files, f => f.RelativePath == "bcl/NumericModule.js" && f.Content.Contains("PopulationCount"));
             Assert.DoesNotContain(result.Files, f => f.RelativePath == "bcl/X86Module.js");
+            Assert.DoesNotContain(result.Files, f => f.RelativePath is "bcl/MemoryModule.js" or "bcl/SpanModule.js");
             var js = Assert.Single(result.Files, f => f.RelativePath == "counts.mjs").Content;
+            Assert.Contains("return Math.clz32(n);", js);
+            Assert.Contains("31 - Math.clz32(n & -n)", js);
+            Assert.Contains("31 - Math.clz32(n | 1)", js);
             Assert.DoesNotContain("Unsupported32", js);
             Assert.DoesNotContain("Unsupported64", js);
             await Execute(dir, result, $$"""
@@ -373,8 +448,10 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 import * as bits from "./counts.mjs";
                 for (const [n, lo, ...expected] of [{{rows}}]) {
                   assert.deepEqual([bits.Count(lo), bits.Leading(lo), bits.Log(lo),
-                      bits.CountWide(n), bits.LeadingWide(n), bits.LogWide(n)], expected, String(n));
+                      bits.CountWide(n), bits.LeadingWide(n), bits.LogWide(n),
+                      bits.Trailing(lo), bits.Signed(lo), bits.TrailingWide(n)], expected, String(n));
                 }
+                assert.equal(bits.Sequence(), 61);
                 """);
         }
         finally { dir.Delete(true); }
@@ -395,11 +472,14 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                     static uint count;
                     static uint Next() => ++count;
                     public static bool Available() => Popcnt.IsSupported || Popcnt.X64.IsSupported ||
-                        Lzcnt.IsSupported || Lzcnt.X64.IsSupported || X86Base.IsSupported || X86Base.X64.IsSupported;
+                        Lzcnt.IsSupported || Lzcnt.X64.IsSupported || Bmi1.IsSupported || Bmi1.X64.IsSupported ||
+                        X86Base.IsSupported || X86Base.X64.IsSupported;
                     public static uint Count() => Popcnt.PopCount(Next());
                     public static ulong CountWide() => Popcnt.X64.PopCount(Next());
                     public static uint Leading() => Lzcnt.LeadingZeroCount(Next());
                     public static ulong LeadingWide() => Lzcnt.X64.LeadingZeroCount(Next());
+                    public static uint Trailing() => Bmi1.TrailingZeroCount(Next());
+                    public static ulong TrailingWide() => Bmi1.X64.TrailingZeroCount(Next());
                     public static uint Calls() => count;
                 }
                 """);
@@ -409,7 +489,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 import assert from "node:assert/strict";
                 import * as cpu from "./hardware.mjs";
                 assert.equal(cpu.Available(), false);
-                for (const invoke of [cpu.Count, cpu.CountWide, cpu.Leading, cpu.LeadingWide]) {
+                for (const invoke of [cpu.Count, cpu.CountWide, cpu.Leading, cpu.LeadingWide, cpu.Trailing, cpu.TrailingWide]) {
                   const before = cpu.Calls();
                   assert.throws(invoke, error => error.name === "System.PlatformNotSupportedException");
                   assert.equal(cpu.Calls(), before + 1);
@@ -420,7 +500,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Theory]
-    [InlineData("return System.Runtime.Intrinsics.X86.Bmi1.IsSupported ? 1 : 0;", "Bmi1::get_IsSupported", "IL_0000")]
+    [InlineData("return System.Runtime.Intrinsics.X86.Bmi2.IsSupported ? 1 : 0;", "Bmi2::get_IsSupported", "IL_0000")]
     [InlineData("return (int)System.Runtime.Intrinsics.X86.Bmi1.AndNot(1, 2);", "Bmi1::AndNot", "IL_0002")]
     [InlineData("System.Runtime.Intrinsics.X86.X86Base.Pause(); return 1;", "X86Base::Pause", "IL_0000")]
     public void UnmappedX86PlaceholdersIdentifyTheExactCall(string body, string target, string offset)

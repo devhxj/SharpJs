@@ -24,7 +24,7 @@ ILSpy 负责还原方法结构，Acornima 用于构造和输出 JavaScript。模
 
 ## 2. 目标、非目标与延期项
 
-编译从公开入口和初始化开始。相同输入、工具链和选项应生成逐字节一致的文件。当前不支持动态加载程序集、`Reflection.Emit`、共享内存托管线程、阻塞等待或无法验证的裸指针访问。完整反射、动态绑定、任意表达式树执行和原生依赖适配仍待评估（O9、O10）。
+编译从公开入口和初始化开始。相同输入、工具链和选项应生成逐字节一致的文件。当前不支持动态加载程序集、`Reflection.Emit`、跨 Worker 共享托管堆、阻塞主事件循环或无法验证的裸指针访问。完整反射、动态绑定、任意表达式树执行和原生依赖适配仍待评估（O9、O10）。
 
 ## 3. 核心设计决策（ADR）
 
@@ -103,7 +103,8 @@ C# 调用直达已选定的实现。JS 入口按映射后的参数类型序列�
 | `string` | JS `string` | `string` |
 | 普通枚举 | CIL 按底层整数类型运算 | `number`，包括 64 位枚举。数值导出和显式 `ToString()` 分别验证 |
 | 带 `[String]` 的枚举 | 从已解析的枚举类型及成员常量恢复文本 | `string`，按成员的 `Wire` 取值，缺省用成员名，保留显式空串 |
-| `Task` / `Task<T>` | `Promise` | `Promise` |
+| `Task` / `Task<T>` | `Promise` 传递完成通知，托管状态与结果保存在私有记录中 | `Promise`。嵌套任务的托管身份见 §6.6 |
+| `ValueTask` / `ValueTask<T>` | 同步结果和任务使用任务表示。自定义 `IValueTaskSource` 保留源、令牌和闭合接口槽，等待时才注册回调 | `Promise`。JS 入口将一次性结果保存一次，托管直调与委托保留源的消费规则 |
 | `delegate` | function / 绑定闭包 | function |
 | 基元数组 | `TypedArray`，64 位及原生整数使用 `Float64Array`，`bool[]` 使用 `Array<boolean>` | 与内部存储一致 |
 | 引用数组 | JS `Array` + 协变/边界检查 | `Array` |
@@ -158,7 +159,7 @@ ILSpy 还原求值栈与控制流。SharpJs 从可达块读取依赖，按原始
 
 ### 5.5 ES2022 特性与运行基线
 
-目标是支持 ES2022 模块的浏览器和 Node.js。外部模块由宿主提供。执行生成的模块无需 .NET 或 ILSpy。
+目标是支持 ES2022 模块的浏览器和 Node.js。外部模块由宿主提供。执行生成的模块无需 .NET 或 ILSpy。`OperatingSystem.IsBrowser()` 查询 SharpJs 的编译目标，直接内联为 `true`。页面、Node.js 和 Worker 使用同一份产物，DOM 等宿主能力须单独检查。
 
 ## 6. 语义规范
 
@@ -188,7 +189,16 @@ ILSpy 还原求值栈与控制流。SharpJs 从可达块读取依赖，按原始
 
 ### 6.6 async（M4）
 
-异步方法在首次挂起前按原顺序运行。恢复后保留局部值、异常范围和清理顺序。任务在 JS 边界对应 Promise。避免阻塞等待，异步迭代提前结束时须等待清理完成。
+传统状态机和直接异步 CIL（`runtime-async`）共用 ILAst 中的等待操作。异步方法在首次挂起前按原顺序运行。恢复后保留局部值、异常范围和清理顺序。异步迭代提前结束时须等待清理完成。
+
+- 独立导出在可以保留语义时生成原生 `async`。立即等待成功工厂的结果时，可以消去无人观察的任务和等待器。`ConfigureAwait` 的选项仍在结果表达式之后求值，异常仍进入原来的处理器。`Task.Yield()` 必须让出执行权。
+- 托管调用者可以立即观察任务状态。运行时用私有完成记录保存结果、失败和取消，Promise 传递完成通知。等待 `Task<Task<T>>` 的外层时直接取得内层任务，保留其身份及未完成状态。`WhenAll` 等待所有输入，失败优先于取消，泛型结果按输入顺序存储。`ContinueWith` 向回调传递已结束的前置任务。
+- `Task<T>.Result` 需要证明接收者在所有到达路径上都已完成。分析器和编译器共享[完成性规则](../src/SharpJs.Compiler/Bindings/TaskFacts.cs)，跟踪任务工厂、别名、状态守卫、成功返回的 `await` 和专属续体的首个参数。私有非虚辅助方法的形参取所有可达直接调用的交集。重新赋值、地址逃逸、未知调用方或异常边可能使证明失效。无法证明时报告 `SJS0009`。`Task.Wait` 等阻塞操作始终拒绝。失败或取消任务的 `Result` 抛出 `AggregateException`，`await` 传播原异常。
+- `SynchronizationContext` 控制恢复调度。`SharpJs.BrowserSynchronizationContext.Post` 在本事件循环异步投递回调。`ConfigureAwait(false)` 跳过调度上下文捕获，`ExecutionContext` 仍独立传递 `AsyncLocal<T>`。普通任务、续体和上下文不需要 Worker 或 WASM。
+
+#### 6.6.1 独立 Worker 和共享内存
+
+显式安装 [SharpJs.Threading.Wasm](../src/SharpJs.Threading.Wasm/) 后，`Thread.Start` 可调用已注册模块的静态导出。每个 Worker 有独立的模块实例和 JS 堆。`ThreadingRuntime.Current` 提供共享整数槽及锁令牌，原子访问和等待唤醒由 WASM 实现。主事件循环只能轮询，只有 Worker 可以阻塞等待。线程宿主不调度 `Task` 或模拟 .NET 线程池。构建与验证见[线程回归](../tests/conformance/threading/README.md)。
 
 ### 6.7 字符串与数组
 
@@ -280,7 +290,7 @@ dotnet scripts/csharp/sync-bcl.cs --check ../Jazor/src/Jazor.CLR/module
 | `SJS0006` | Warning | 目标特性（如 `[Chunk]`）参数 blob 无法完整解码 |
 | `SJS0007` | Warning | 公开泛型导出共享一个擦除类型参数的 JS 函数，方法体须与具体类型无关 |
 | `SJS0008` | 已退役 | 名称冲突通过稳定唯一名解决，保留编号供历史记录追溯 |
-| `SJS0009` | Error | 编译器检查可达的 `Reject`、缺少实现的外部调用和缺少必要适配的操作。分析器预检显式禁项、继承原生载体、同步等待与 `[JSImport]` 等可确认的限制 |
+| `SJS0009` | Error | 编译器检查可达的 `Reject`、缺少实现的外部调用和缺少必要适配的操作。分析器预检显式禁项、继承原生载体、同步等待与 `[JSImport]` 等可确认的限制。两端都拒绝无法证明已完成的 `Task<T>.Result`，见 §6.6 |
 | `SJS0010` | Error | 不支持的 IL 指令、异常区域或无法安全恢复与转换的方法结构 |
 | `SJS0011` | Error | 导出的泛型方法依赖具体 `T` 语义，无法按类型擦除导出 |
 | `SJS0012` | Warning | 同步循环中模块顶层 `.cctor` 读取对方可变导出字段，存在 TDZ 风险 |
@@ -323,7 +333,7 @@ M0 的读取检查从[独立对照程序](../tests/conformance/il-reader/README.
 
 ### D6 白名单优化验收
 
-白名单优化是编译器的固定阶段，所有入口共用。通过在 `SharpJs.BCL/module` 中逐步增加有差分证据的声明，改善生成代码的性能和可读性。已有运算覆盖新重载时，只需在所属模块登记签名和运算，补充测试并重新生成白名单。`emit --verbose` 报告实际命中的完整签名。
+白名单优化是编译器的固定阶段，所有入口共用。通过在 `SharpJs.BCL/module` 中逐步增加有差分证据的声明，改善生成代码的性能和可读性。已有运算覆盖新重载时，只需在所属模块登记签名和运算，补充测试并重新生成白名单。检查 `CompilationResult.MethodTranslations` 中每个方法的 `Decisions`，以 `ILAst whitelist:` 开头的记录给出实际命中的完整签名。
 
 固定实现程序集、必要适配和语义限制，核对改写前的 ILAst 与分析入口的可达闭包。验证目标重载实际命中、相邻重载保持原有语义、显式禁项和无可用实现的调用仍能准确诊断。将结果与 CoreCLR 对照，检查重编译确定性、模块依赖、类型声明和源码映射。对新增声明比较变更前后的 JS 结构、含传递依赖的产物体积或实测性能。
 
@@ -356,7 +366,7 @@ O1–O8 的设计选择已确定，具体支持范围和缺口见[已知限制](
 | O5 | 已关闭。模块采用 ESM 顶层初始化，内部显式静态构造按 §6.3 在首次使用时执行 |
 | O6 | 已关闭：公开静态属性导出 `get_<Prop>` / `set_<Prop>` |
 | O7 | 已关闭：暂不支持 `default export` |
-| O8 | 已关闭。目标基线为 `net11.0`，runtime-async IL 的支持范围另行验证 |
+| O8 | 已关闭。目标基线为 `net11.0`，直接异步 CIL 和传统状态机的验证范围见 §6.6 与[异步语料](../tests/corpus/runtime-async/) |
 
 ## 12. 参考
 

@@ -480,7 +480,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + i + 1 | 0;
               }
@@ -1613,7 +1612,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + i + 1 | 0;
               }
@@ -2746,7 +2744,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + i + 1 | 0;
               }
@@ -3910,7 +3907,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + total2 + 1 | 0;
               }
@@ -5125,7 +5121,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + total2 + 1 | 0;
               }
@@ -6348,7 +6343,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + total2 + 1 | 0;
               }
@@ -7545,7 +7539,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + i + 1 | 0;
               }
@@ -8766,7 +8759,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + item + 1 | 0;
               }
@@ -9495,11 +9487,7 @@ public sealed class LoopResourceTests : SyntaxTest
           value.x = x;
           let total = 0;
           releases = 0;
-          const array = new Int32Array(5);
-          array[1] = value.x;
-          array[2] = 1;
-          array[3] = value.x + 1;
-          array[4] = 2;
+          const array = Int32Array.of(0, value.x, 1, value.x + 1, 2);
           for (const item of array) {
             const lease = new Lease;
             try {
@@ -10144,7 +10132,6 @@ public sealed class LoopResourceTests : SyntaxTest
                       return total;
                     default:
                       total = total - 1 | 0;
-                      break;
                   }
                   total = total * 7 + value2 + 1 | 0;
                 }
@@ -11511,7 +11498,6 @@ public sealed class LoopResourceTests : SyntaxTest
                       return total;
                     default:
                       total = total - 1 | 0;
-                      break;
                   }
                   total = total * 7 + j + 1 | 0;
                 }
@@ -12753,7 +12739,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + item + 1 | 0;
               }
@@ -13988,7 +13973,6 @@ public sealed class LoopResourceTests : SyntaxTest
                     return total;
                   default:
                     total = total - 1 | 0;
-                    break;
                 }
                 total = total * 7 + ch + 1 | 0;
               }

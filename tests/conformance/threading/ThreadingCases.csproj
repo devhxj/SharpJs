@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SharpJsEmitOutDir>bin/$(Configuration)/js</SharpJsEmitOutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/SharpJs.Web/SharpJs.Web.csproj" />
+    <Compile Include="../language/audit/async/BrowserDispatcher.cs" Link="BrowserDispatcher.cs" />
+  </ItemGroup>
+  <Import Project="../../../src/SharpJs.Sdk/bin/$(Configuration)/net11.0/SharpJs.targets" />
+</Project>

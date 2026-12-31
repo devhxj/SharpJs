@@ -76,14 +76,13 @@ function Flag(input) {
 }
 export function Identity(kind) {
   kind |= 0;
-  let merged;
+  let result;
   if (kind >= 0) {
-    merged = kind ? new Item : new Item$1;
+    result = kind ? new Item : new Item$1;
   } else {
-    merged = null;
+    result = null;
   }
-  const value = merged;
-  return (IsInstance(value, "IFlag") !== null) * 100 + (IsInstance(value, "Item<System.Int32>") !== null) * 10 + ((value ?? null) !== null) | 0;
+  return (IsInstance(result, "IFlag") !== null) * 100 + (IsInstance(result, "Item<System.Int32>") !== null) * 10 + ((result ?? null) !== null) | 0;
 }
 export function Locked(fail) {
   const value = CreateObject();

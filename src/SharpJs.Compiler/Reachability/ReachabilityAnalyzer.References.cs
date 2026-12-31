@@ -73,7 +73,11 @@ internal static partial class ReachabilityAnalyzer
                     if (operation.Call is { } call)
                     {
                         var site = new CallSite(operation.Code, null, null);
-                        if (ResolveMethod(item, call, site) is { } target) ProcessMethodTarget(item, target, site);
+                        if (ResolveMethod(item, call, site) is { } target)
+                        {
+                            RecordTaskCall(item, target, call, site);
+                            ProcessMethodTarget(item, target, site);
+                        }
                     }
                     else FollowType(item, operation.Type!, operation.Code);
                 }
@@ -131,10 +135,12 @@ internal static partial class ReachabilityAnalyzer
                     }
                     var site = new CallSite(opcode, constrainedType, receiver.Sources)
                     {
+                        Offset = instruction.Offset,
                         Receiver = input.Sites.ReceiverSource(instruction.NextOffset)
                     };
                     if (ResolveMethod(item, call, site) is { } target)
                     {
+                        RecordTaskCall(item, target, call, site);
                         if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Newobj)
                             RecordArgumentSources(item, target, call, input.Tree, instruction.NextOffset);
                         ProcessMethodTarget(item, target, site);

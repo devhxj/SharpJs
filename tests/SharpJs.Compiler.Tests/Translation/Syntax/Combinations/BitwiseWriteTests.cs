@@ -2760,14 +2760,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() & x - 1;
           reference.set(value);
@@ -2791,14 +2791,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() | 3;
           reference.set(value);
@@ -2822,14 +2822,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() ^ -4;
           reference.set(value);
@@ -2853,14 +2853,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() << x;
           reference.set(value);
@@ -2884,14 +2884,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() >> 1;
           reference.set(value);
@@ -2915,14 +2915,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
           x |= 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const array = Int32Array.of(x, 2);
           const reference = At(array, 0);
           const value = reference.get() >>> 1 | 0;
           reference.set(value);

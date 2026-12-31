@@ -307,9 +307,12 @@ public sealed class BootstrapModuleTests : TranslationTest
                 Assert.True(row.Operation switch
                 {
                     RuntimeOp.NewException => entry.ExceptionConstructor != null,
-                    RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait =>
+                    RuntimeOp.AsyncBuilderStart or RuntimeOp.AsyncBuilderAwait or RuntimeOp.AsyncBuilderAwaitSafe =>
                         SignatureTemplate.TryParse(row.Signature, true, out var target) &&
                         target.Parameters is [.., { Suffix: "&" }],
+                    RuntimeOp.AwaitTask or RuntimeOp.SuspendAwaiter or RuntimeOp.SuspendSafeAwaiter =>
+                        SignatureTemplate.TryParse(row.Signature, true, out var direct) &&
+                        !direct.IsInstance && direct.Parameters.Length == 1,
                     RuntimeOp.ObjectString => row.RawStack,
                     _ => false
                 }, row.Signature);

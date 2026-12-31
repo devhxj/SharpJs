@@ -10,6 +10,10 @@ internal enum StateMachineKind { Async, Iterator, AsyncIterator }
 /// </remarks>
 internal readonly record struct SuspensionShape(StateMachineKind? Kind, bool Reusable = false, bool IsTask = false)
 {
+    /// <summary>任务工厂和异步入口共用同一闭合身份。非泛型 Task 已由运行时登记，ValueTask 为值类型。</summary>
+    internal static string? TaskTag(TypeInfo type) =>
+        type.Args.Length == 1 && Classify(type).IsTask ? TypeFacts.RuntimeTypeTag(type) : null;
+
     internal static SuspensionShape Classify(TypeInfo type)
     {
         if (type.IsNamed && !FrameworkAssembly.IsFrameworkScope(type)) return default;

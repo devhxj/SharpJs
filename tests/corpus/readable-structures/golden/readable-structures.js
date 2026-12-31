@@ -17,12 +17,12 @@ class Accumulator {
   }
   $ctor(initial) {
     EnsureNotNull(this).value = initial | 0;
-    EnsureNotNull(this).Initial = initial | 0;
+    this.Initial = initial | 0;
   }
   Add(amount) {
     const value = EnsureNotNull(this).value;
-    EnsureNotNull(this).value = value + amount | 0;
-    return EnsureNotNull(this).value;
+    this.value = value + amount | 0;
+    return this.value;
   }
   Adjust(amount) {
     return this.Add(amount);
@@ -204,7 +204,6 @@ export function CheckType(kind) {
       break;
     default:
       merged = new DoubleAccumulator(3);
-      break;
   }
   return MatchType(merged);
 }
@@ -618,7 +617,6 @@ export function ProtectedSwitch(key) {
         break;
       default:
         result = 6;
-        break;
     }
     Record(result);
   } finally {
@@ -956,7 +954,6 @@ export function SwitchInLoop(count) {
         return total;
       default:
         result = total + 5 | 0;
-        break;
     }
     total = result + 7 | 0;
   }
@@ -982,7 +979,6 @@ export function SwitchWithStep(limit) {
         continue;
       default:
         total = total + 1 | 0;
-        break;
     }
     total = total + Record(i) | 0;
   }
@@ -1069,7 +1065,6 @@ export function WideSelection(key) {
       break;
     default:
       result = Record(7);
-      break;
   }
   return (value + result) * 100 + calls | 0;
 }

@@ -1940,13 +1940,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           return (array ?? null) === null || array.length !== 1 ? x - 4 | 0 : x + 3 | 0;
         }
 
@@ -1971,13 +1970,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           if ((array ?? null) !== null && array.length === 1) {
             x = x + 1 | 0;
             if (x > 1) {
@@ -2008,13 +2006,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           if (!((array ?? null) !== null && array.length === 1)) {
             x = x + 1 | 0;
             if (x <= 1) {
@@ -2047,13 +2044,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           return (array ?? null) !== null && array.length === 1 ? x + 1 | 0 : x - 1 | 0;
         }
 
@@ -2083,13 +2079,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           if ((array ?? null) === null || array.length !== 1) {
             return x - 3 | 0;
           }
@@ -2123,13 +2118,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let array;
           if (x >= 0) {
-            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
+            array = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
-            merged = null;
+            array = null;
           }
-          const array = merged;
           if ((array ?? null) !== null && array.length === 1) {
             x = x + 1 | 0;
             if (x > 1) {
@@ -2404,18 +2398,17 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           $join0: {
             if (x >= 0) {
-              const c2 = new C;
-              c2.N = x;
-              c = c2;
+              const c = new C;
+              c.N = x;
+              result = c;
             } else {
-              c = null;
+              result = null;
             }
-            const value = c;
-            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -2457,18 +2450,17 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           $join0: {
             if (x >= 0) {
-              const c2 = new C;
-              c2.N = x;
-              c = c2;
+              const c = new C;
+              c.N = x;
+              result = c;
             } else {
-              c = null;
+              result = null;
             }
-            const value = c;
-            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -2516,18 +2508,17 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           $join0: {
             if (x >= 0) {
-              const c2 = new C;
-              c2.N = x;
-              c = c2;
+              const c = new C;
+              c.N = x;
+              result = c;
             } else {
-              c = null;
+              result = null;
             }
-            const value = c;
-            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -2577,18 +2568,17 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          let result;
           let flag;
-          let c;
           $join0: {
             if (x >= 0) {
-              const c2 = new C;
-              c2.N = x;
-              c = c2;
+              const c = new C;
+              c.N = x;
+              result = c;
             } else {
-              c = null;
+              result = null;
             }
-            const value = c;
-            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+            if ((result ?? null) !== null && (EnsureNotNull(result).N - 1 | 0) >>> 0 <= 1) {
               flag = 1;
               break $join0;
             }
@@ -2634,16 +2624,15 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let c;
+          let result;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            const c = new C;
+            c.N = x;
+            result = c;
           } else {
-            c = null;
+            result = null;
           }
-          const value = c;
-          if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+          if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
             return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
           }
           return x - 3 | 0;
@@ -2687,16 +2676,15 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let c;
+          let result;
           if (x >= 0) {
-            const c2 = new C;
-            c2.N = x;
-            c = c2;
+            const c = new C;
+            c.N = x;
+            result = c;
           } else {
-            c = null;
+            result = null;
           }
-          const value = c;
-          if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+          if ((result ?? null) !== null && (result.N - 1 | 0) >>> 0 <= 1) {
             x = x + 1 | 0;
             if (x > 1) {
               return x;
@@ -3612,13 +3600,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           return (text ?? null) === null || ((text.length | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97) ? x - 4 | 0 : x + 3 | 0;
         }
 
@@ -3639,13 +3626,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
             x = x + 1 | 0;
             if (x > 1) {
@@ -3672,13 +3658,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if (!((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97))) {
             x = x + 1 | 0;
             if (x <= 1) {
@@ -3707,13 +3692,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           return (text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97) ? x + 1 | 0 : x - 1 | 0;
         }
 
@@ -3739,13 +3723,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if ((text ?? null) === null || ((text.length | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97)) {
             return x - 3 | 0;
           }
@@ -3775,13 +3758,12 @@ public sealed class PatternBranchTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let merged;
+          let text;
           if (x >= 0) {
-            merged = x ? "ab" : "";
+            text = x ? "ab" : "";
           } else {
-            merged = null;
+            text = null;
           }
-          const text = merged;
           if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
             x = x + 1 | 0;
             if (x > 1) {

@@ -446,7 +446,7 @@ public sealed class ValueTypeTests : SyntaxTest
           $ctor$224e16e7764f9228(original) {
             const a = EnsureNotNull(original).$backing$A;
             this.$backing$A = a | 0;
-            const b = EnsureNotNull(original).$backing$B;
+            const b = original.$backing$B;
             this.$backing$B = b | 0;
           }
         }
@@ -456,7 +456,7 @@ public sealed class ValueTypeTests : SyntaxTest
           const pair = Pair.$new$30c069385f8b5b36(x, 2);
           const value = pair._3CClone_3E$();
           EnsureNotNull(value).set_A(x + 1 | 0);
-          return pair.get_A() * 10 + EnsureNotNull(value).get_A() | 0;
+          return pair.get_A() * 10 + value.get_A() | 0;
         }
 
         """u8,

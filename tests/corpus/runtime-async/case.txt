@@ -1,0 +1,40 @@
+assembly: RuntimeAsync.dll
+module: RuntimeAsync
+# @scenario runtimeasync.results | All four typed await forms, alias proof and a private Result reader.
+call Results(6)
+# @scenario runtimeasync.wait | Non-generic Task and ValueTask use an empty ret stack, also with ConfigureAwait.
+call Wait(10)
+# @scenario runtimeasync.yield | Explicit awaiter protocol schedules a continuation.
+call Yield(-3)
+# @scenario runtimeasync.status | Synchronous completion and a suspended managed call are immediately observable.
+call Observe(5)
+# @scenario runtimeasync.cancel | OperationCanceledException cancels the task and preserves the await exception.
+call Failure(true)
+# @scenario runtimeasync.fault | An ordinary exception faults the task.
+call Failure(false)
+# @scenario runtimeasync.nested | The outer task finishes before its pending result, retaining identity.
+call Nested(14)
+# @scenario runtimeasync.cleanup | A normal exit executes async cleanup once.
+call Protected(42)
+# @scenario runtimeasync.catch | A caught exception resumes at the same cleanup.
+call Protected(-4)
+# @scenario runtimeasync.custom | The two notification interfaces register the exact closed callbacks once.
+call Custom(1)
+# @scenario runtimeasync.readyfault | A custom awaiter fails synchronously without registering a callback.
+call ResumeFault(true)
+# @scenario runtimeasync.latefault | A resumed GetResult fails inside the original catch and finally.
+call ResumeFault(false)
+# @scenario runtimeasync.forwarded | A user awaitable returns a standard TaskAwaiter for a pending and then completed task.
+call Forwarded(7)
+# @scenario runtimeasync.order | Capture flags run after the result expression even without suspension.
+call Order(3)
+# @scenario runtimeasync.throwoption | Throwing capture flags run inside the original exception region.
+call ThrowingOption(3)
+# @scenario runtimeasync.short | Skip the right operand and take the conditional await.
+call Branch(-1)
+# @scenario runtimeasync.loop | Execute an instance method in the right operand and the loop test.
+call Branch(2)
+# @scenario runtimeasync.identity | The closed task retains its identity when erased to object.
+call Identity(4)
+# @scenario runtimeasync.copy | A value receiver and an awaited struct retain independent values.
+call Copy(6)

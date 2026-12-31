@@ -8,7 +8,7 @@ internal sealed partial class LocalArrayAccess
     private static readonly InlineTemplate Map = InlineTemplate.NativeMethod("map", 2);
     private static readonly InlineTemplate Filter = InlineTemplate.NativeMethod("filter", 2);
     private HashSet<Instruction>? _materializations, _nonEmpty;
-    private List<(Instruction Array, Instruction Use, IrArrayLayout Layout)>? _endpoints;
+    private List<(Instruction Array, Instruction Use, IrArrayLayout Layout, bool Endpoint)>? _bounded;
     private List<(Instruction Array, Action Replace)>? _addresses;
 
     private static IrArrayLayout ResultLayout(Instruction call) =>
@@ -38,15 +38,19 @@ internal sealed partial class LocalArrayAccess
         {
             // ldelema 在取址时就检查下标。只有下标已证明有效且地址的全部使用都可恢复时，
             // 才能把复合赋值改成对原位置的直接读写。
-            if (store.Value is not Instruction { Operation: BoundArrayElemRef, Children: [LdLoc receiver, var index] } ||
+            if (store.Value is not Instruction { Operation: BoundArrayElemRef address, Children: [LdLoc receiver, var index] } ||
                 Origin(receiver) is not { } array || !ReferenceFacts.NonNull(receiver)) continue;
             var allocation = array.Operation as BoundNewArray;
-            if (!(allocation != null && InBounds(array, allocation, index)) &&
+            if (!InBounds(array, index) &&
                 !(_nonEmpty?.Contains(array) == true && IsEndpoint(array, index))) continue;
             var layout = allocation?.Layout ?? ResultLayout(array);
-            if (layout.TypedArrayCtor != null && CopyPropagation.BorrowElement(stores, store,
-                access => RewriteElement(access, layout, true)) is { } replace)
-                (_addresses ??= []).Add((array, replace));
+            bool exact = layout.HasReferenceElements && ReferenceFacts.ExactAddress(function, layout, address);
+            if (!layout.HasScalarElements && !exact) continue;
+            if (CopyPropagation.BorrowElement(stores, store, access => RewriteElement(access, layout, true),
+                    exactReference: exact) is not { } replace) continue;
+            // 普通引用地址在 Read 中尚未计入。完整覆盖所有解引用后才可作为局部用途登记。
+            if (exact) CountUse(receiver);
+            (_addresses ??= []).Add((array, replace));
         }
     }
 
@@ -66,12 +70,12 @@ internal sealed partial class LocalArrayAccess
     /// <summary>等待全部读点和别名被验证。外借到宿主的缓冲区可能被转移，不能跨调用复用长度。</summary>
     private void CompleteMaterializations(HashSet<Instruction> local)
     {
-        if (_endpoints != null)
+        if (_bounded != null)
         {
-            foreach (var (array, use, layout) in _endpoints)
+            foreach (var (array, use, layout, endpoint) in _bounded)
             {
                 if (!local.Contains(array)) continue;
-                if (use.Children[1] is Instruction { Operation: BoundBinary subtraction } index)
+                if (endpoint && use.Children[1] is Instruction { Operation: BoundBinary subtraction } index)
                     Rewrite(index, subtraction with { FitsInt32 = true });
                 RewriteElement(use, layout, true);
             }

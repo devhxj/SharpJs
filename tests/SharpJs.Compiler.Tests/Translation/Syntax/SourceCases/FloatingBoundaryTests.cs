@@ -64,7 +64,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = -result;
           if (Number.isNaN(value)) {
@@ -138,7 +137,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = 1 / result;
           if (Number.isNaN(value)) {
@@ -184,37 +182,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let result;
+          let value3;
           switch (x) {
             case -4:
-              result = -NaN;
+              value3 = -NaN;
               break;
             case -3:
-              result = -Infinity;
+              value3 = -Infinity;
               break;
             case -2:
-              result = -5E-324;
+              value3 = -5E-324;
               break;
             case -1:
-              result = -0;
+              value3 = -0;
               break;
             case 0:
-              result = 0;
+              value3 = 0;
               break;
             case 1:
-              result = 5E-324;
+              value3 = 5E-324;
               break;
             case 2:
-              result = Infinity;
+              value3 = Infinity;
               break;
             case 3:
-              result = 1.7976931348623157E+308;
+              value3 = 1.7976931348623157E+308;
               break;
             default:
-              result = 1.5;
-              break;
+              value3 = 1.5;
           }
-          const value3 = result;
           const value = value3 * value3;
           if (Number.isNaN(value)) {
             return "NaN";
@@ -287,7 +283,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = result * -0;
           if (Number.isNaN(value)) {
@@ -361,7 +356,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = result + 0;
           if (Number.isNaN(value)) {
@@ -435,7 +429,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.abs(result);
           if (Number.isNaN(value)) {
@@ -527,7 +520,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.Min$2b8d95d2fa456cb4(result, 0);
           if (Number.isNaN(value)) {
@@ -619,7 +611,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.Max$7b170c519a44d1bf(result, 0);
           if (Number.isNaN(value)) {
@@ -693,7 +684,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = result % 1;
           if (Number.isNaN(value)) {
@@ -768,12 +758,10 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, -2147483648, 2147483647, false, false);
-            return String(value2);
+            const value = ConvertChecked(result, -2147483648, 2147483647, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";
@@ -845,7 +833,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.fround(-result);
           if (Number.isNaN(value)) {
@@ -919,7 +906,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.fround(1 / result);
           if (Number.isNaN(value)) {
@@ -965,37 +951,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          let result;
+          let value3;
           switch (x) {
             case -4:
-              result = -NaN;
+              value3 = -NaN;
               break;
             case -3:
-              result = -Infinity;
+              value3 = -Infinity;
               break;
             case -2:
-              result = -1.401298464324817E-45;
+              value3 = -1.401298464324817E-45;
               break;
             case -1:
-              result = -0;
+              value3 = -0;
               break;
             case 0:
-              result = 0;
+              value3 = 0;
               break;
             case 1:
-              result = 1.401298464324817E-45;
+              value3 = 1.401298464324817E-45;
               break;
             case 2:
-              result = Infinity;
+              value3 = Infinity;
               break;
             case 3:
-              result = 3.4028234663852886E+38;
+              value3 = 3.4028234663852886E+38;
               break;
             default:
-              result = 1.5;
-              break;
+              value3 = 1.5;
           }
-          const value3 = result;
           const value = Math.fround(value3 * value3);
           if (Number.isNaN(value)) {
             return "NaN";
@@ -1068,7 +1052,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.fround(result * -0);
           if (Number.isNaN(value)) {
@@ -1142,7 +1125,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.fround(result + 0);
           if (Number.isNaN(value)) {
@@ -1228,7 +1210,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.Abs$89aff798772b798e(result);
           if (Number.isNaN(value)) {
@@ -1320,7 +1301,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.Min$462dabb934f20dc2(result, 0);
           if (Number.isNaN(value)) {
@@ -1412,7 +1392,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.Max$8ba8e27c76be0c4b(result, 0);
           if (Number.isNaN(value)) {
@@ -1486,7 +1465,6 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
           const value = Math.fround(result % 1);
           if (Number.isNaN(value)) {
@@ -1561,12 +1539,10 @@ public sealed class FloatingBoundaryTests : SyntaxTest
               break;
             default:
               result = 1.5;
-              break;
           }
-          const value = result;
           try {
-            const value2 = ConvertChecked(value, -2147483648, 2147483647, false, false);
-            return String(value2);
+            const value = ConvertChecked(result, -2147483648, 2147483647, false, false);
+            return String(value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return "overflow";

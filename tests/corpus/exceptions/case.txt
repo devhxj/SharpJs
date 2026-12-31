@@ -99,6 +99,8 @@ call ParameterOrder
 call ParameterAndCause
 # @scenario exceptions.constructors.unsupported-operation | NotSupportedException is caught by its SystemException base.
 call UnsupportedOperation
+# @scenario exceptions.constructors.platform-message | A platform guard preserves its custom message and exception hierarchy.
+call PlatformMessage
 # @scenario exceptions.ctors.applicationexception | ApplicationException preserves its type, message and inner exception identity.
 call CreateApplicationException
 # @scenario exceptions.ctors.argumentexception | ArgumentException preserves its type, message and inner exception identity.
@@ -129,7 +131,7 @@ call CreateNullReferenceException
 call CreateOverflowException
 # @scenario exceptions.ctors.systemexception | SystemException preserves its type, message and inner exception identity.
 call CreateSystemException
-# @scenario exceptions.ctors.format | FormatException preserves the caller's message.
+# @scenario exceptions.ctors.format | FormatException preserves the default and custom messages and the inner exception identity.
 call CreateFormatException
 # @scenario exceptions.ctors.monitor | An unmatched exit uses the synchronization exception type and message.
 call CreateSynchronizationLockException

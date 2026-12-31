@@ -57,9 +57,30 @@ internal readonly record struct Int32Range(int Min, int Max)
         }
     }
 
-    internal static bool InBounds(ILInstruction length, ILInstruction index)
+    /// <summary>只有通过循环条件之后，单步计数器才位于这个区间。Span 与数组共用相同的证明。</summary>
+    /// <remarks>只接受严格不等式。步进方向必须保证下一次比较前不会回绕，取址或额外写入都会使证明失效。</remarks>
+    internal static Int32Range? Iterations(MethodStructurer.For loop, IReadOnlyDictionary<ILVariable, Int32Range>? counters,
+        Func<ILInstruction, ILInstruction>? rewrite = null)
     {
-        if (Of(index) is not { Min: >= 0 } offset || Of(length) is not { } size) return false;
+        if (loop.Start.Variable is not { StoreCount: 2, AddressCount: 0, StackType: StackType.Int32 } counter ||
+            loop.Step.Variable != counter || loop.Step.Value is not Instruction
+                { Operation: BoundBinary { Type: StackType.Int32 } step,
+                  Children: [LdLoc current, Instruction { Operation: BoundLoadConst { Value: 1 } }] } ||
+            current.Variable != counter || loop.Condition.Test is not
+                { End: Comparison { OperandType: StackType.Int32 } test, Children: [LdLoc index, var limit] } ||
+            index.Variable != counter || Of(loop.Start.Value, counters: counters, rewrite: rewrite) is not { } start ||
+            Of(limit, counters: counters, rewrite: rewrite) is not { } bound) return null;
+        if (step.Op == IrBinaryOp.Add && test.Kind == (loop.Condition.Positive ? IrCmpKind.Lt : IrCmpKind.Ge) &&
+            start.Min < bound.Max) return new(start.Min, bound.Max - 1);
+        if (step.Op == IrBinaryOp.Sub && test.Kind == (loop.Condition.Positive ? IrCmpKind.Gt : IrCmpKind.Le) &&
+            start.Max > bound.Min) return new(bound.Min + 1, start.Max);
+        return null;
+    }
+
+    internal static bool InBounds(ILInstruction length, ILInstruction index,
+        IReadOnlyDictionary<ILVariable, Int32Range>? counters = null)
+    {
+        if (Of(index, counters: counters) is not { Min: >= 0 } offset || Of(length) is not { } size) return false;
         if (offset.Max < size.Min) return true;
         // n + k 在整个区间内均未溢出，且两处 n 是同一个只读局部。x + 1 不能单凭加法证明。
         return length is Instruction { Operation: BoundBinary { Op: IrBinaryOp.Add },

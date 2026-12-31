@@ -3,6 +3,8 @@ using System.Numerics;
 using System.Text;
 using Acornima;
 using Acornima.Ast;
+using SharpJs.Compiler.Ir;
+using PrimitiveTypeCode = System.Reflection.Metadata.PrimitiveTypeCode;
 
 namespace SharpJs.Compiler.Emit;
 
@@ -75,28 +77,53 @@ public static partial class JsEmitter
         private Expression FormatHole(Ir.ILAst.ILInstruction value, Ir.ILAst.InterpolationFormat format, bool single)
         {
             Expression text;
-            if (format.Radix != 0)
-            {
-                text = Invoke(Member(Uint32Value(Lower(value)), "toString"), Integer(format.Radix));
-                if (format.UpperCase) text = Invoke(Member(text, "toUpperCase"));
-                if (format.Digits > 1) text = Invoke(Member(text, "padStart"), Integer(format.Digits), Literal("0"));
-            }
-            else if (format.Kind == ValueKind.String)
+            if (format.Type == PrimitiveTypeCode.String)
             {
                 text = Lower(value);
                 if (!KnownNonNull(value)) text = Logical(Operator.NullishCoalescing, text, Literal(""));
             }
-            else if (format.Kind == ValueKind.Char)
+            else if (format.Type == PrimitiveTypeCode.Char)
                 text = Invoke(Member(Global("String"), "fromCharCode"), Lower(value));
-            else if (format.Kind == ValueKind.Boolean)
+            else if (format.Type == PrimitiveTypeCode.Boolean)
                 text = new ConditionalExpression(LowerBoolean(value), Literal("True"), Literal("False"));
-            else
-            {
-                text = format.Kind == ValueKind.UInt32 ? Uint32Value(Lower(value)) : Signed(value);
-                if (single || format.Alignment != 0) text = Invoke(Global("String"), text);
-            }
+            else text = IntegerText(value, format, single || format.Alignment != 0);
             return format.Alignment == 0 ? text :
                 Invoke(Member(text, format.Alignment > 0 ? "padStart" : "padEnd"), Integer(Math.Abs(format.Alignment)));
+        }
+
+        private static readonly Bindings.InlineTemplate WideBits = Bindings.InlineTemplate.Required(StringExpressions.IntegerBits, 1);
+
+        // 非十进制输出按原存储位宽截取补码。十进制只对绝对值补零，符号和外层对齐都不计入精度。
+        private Expression IntegerText(Ir.ILAst.ILInstruction value, Ir.ILAst.InterpolationFormat format, bool needsString)
+        {
+            int width = PrimitiveStorage.FromCode(format.Type).BitWidth;
+            bool unsigned = NumericConversion.IsUnsigned(format.Type);
+            Expression number;
+            if (width == 64)
+            {
+                number = WideBits.Expand([Lower(value)]);
+                if (unsigned || format.Radix != 10) number = BigIntMethod("asUintN", Integer(width), number);
+            }
+            else if (format.Radix != 10 && width < 32)
+                number = Binary(Operator.BitwiseAnd, Lower(value), Integer((1 << width) - 1));
+            else if (width == 32 && (unsigned || format.Radix != 10)) number = Uint32Value(Lower(value));
+            else number = Signed(value);
+
+            Expression Pad(Expression text) => format.Digits <= 1 ? text :
+                Invoke(Member(text, "padStart"), Integer(format.Digits), Literal("0"));
+            if (format.Radix != 10)
+            {
+                Expression text = Invoke(Member(number, "toString"), Integer(format.Radix));
+                if (format.UpperCase) text = Invoke(Member(text, "toUpperCase"));
+                return Pad(text);
+            }
+            if (format.Digits <= 1) return needsString ? Invoke(Global("String"), number) : number;
+            if (unsigned) return Pad(Invoke(Global("String"), number));
+            return ConvertOnce(number, n => Binary(Operator.Addition,
+                Conditional(Binary(Operator.LessThan, n, Integer(0)), Literal("-"), Literal("")),
+                Pad(Invoke(Global("String"), width == 64
+                    ? Conditional(Binary(Operator.LessThan, n, Integer(0)), Unary(Operator.UnaryNegation, n), n)
+                    : MathMethod("abs", n)))));
         }
     }
 

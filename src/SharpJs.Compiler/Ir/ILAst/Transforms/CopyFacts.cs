@@ -128,6 +128,20 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     private bool BorrowStorage(Instruction access)
     {
         if (access.Children is not [Instruction { ResultType: StackType.ManagedRef } address, ..]) return false;
+        // 闭合到引用类型的 constrained. 接收者只从只读地址取一次对象引用。实参若可能改写
+        // 数组槽，取值必须等到调用时；保留该情形的原地址及其取址时的边界检查。
+        if (access.Operation is BoundCall { DispatchSlot: null, Target: IrInstanceCallTarget
+                { ReceiverIsByRef: true, ReceiverIsValueType: false, NativeReceiver: false,
+                  ConstrainedNeedsBox: false } target } call &&
+            address is { Operation: BoundArrayElemRef { ExpectedElementType: null }, Children: [var array, _] } &&
+            ReferenceFacts.Source(array) is Instruction { Operation: BoundNewArray { Rank: 1, Layout.HasReferenceElements: true } } &&
+            StableArguments(access) &&
+            address.ImmediateRead(StackType.Object) is { } item)
+        {
+            access.Rewrite(call with { Target = target with { ReceiverIsByRef = false } });
+            access.Children[0] = item;
+            return true;
+        }
         // 只有闭合的值类型可以省去引用单元。引用值本身可能是宿主提供的引用协议对象。
         if (address.Operation.AddressedValue is { } type && access.Operation is BoundCall or BoundRuntimeCall &&
             function.Bindings?.Runtime is { } reads && reads.AcceptsValue(access.Operation))
@@ -136,9 +150,8 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             // 原位覆盖的结构体保持存储身份。其余表示可能被后续实参替换，如 span[Shift(ref span)]。
             // 当唯一一次取址就是当前接收者，且只有支配这次调用的初始赋值时，其他参数无从改写该槽。
             if (type != StackType.ValueType && variable is not
-                { Kind: VariableKind.Local, StoreCount: 1, AddressCount: 1, DeclareAtStore: true })
-                for (int i = 1; i < access.Children.Length; i++)
-                    if (!ILInlining.IsStableOperand(access.Children[i])) return false;
+                { Kind: VariableKind.Local, StoreCount: 1, AddressCount: 1, DeclareAtStore: true } &&
+                !StableArguments(access)) return false;
             if (variable != null)
             {
                 // 原地址可能派生出仍在使用的元素引用或 Span。整值覆盖仍须复用这块存储。
@@ -167,6 +180,13 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
         access.Rewrite(direct);
         access.Children[0] = read;
         return true;
+
+        static bool StableArguments(Instruction call)
+        {
+            for (int i = 1; i < call.Children.Length; i++)
+                if (!ILInlining.IsStableOperand(call.Children[i])) return false;
+            return true;
+        }
     }
 
     private static ILInstruction WithoutCopy(ILInstruction input)

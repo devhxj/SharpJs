@@ -58,7 +58,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -131,7 +130,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -204,7 +202,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -277,7 +274,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -350,7 +346,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -403,7 +398,7 @@ public sealed class DecimalBoundaryTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           let result;
-          let value2;
+          let value;
           switch (x) {
             case -3:
               result = DecimalConstant("-79228162514264337593543950335", 0);
@@ -425,13 +420,11 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
-          const value = result;
           try {
-            value2 = _87bb8767b60b19b0(value);
-            return IntegerText(CreateReference(() => value2, $v => {
-              value2 = $v | 0;
+            value = _87bb8767b60b19b0(result);
+            return IntegerText(CreateReference(() => value, $v => {
+              value = $v | 0;
             }), InvariantCulture());
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
@@ -498,7 +491,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -571,7 +563,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -644,7 +635,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {
@@ -717,7 +707,6 @@ public sealed class DecimalBoundaryTests : SyntaxTest
               break;
             default:
               result = DecimalConstant("1", 28);
-              break;
           }
           const value = result;
           try {

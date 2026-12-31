@@ -39,6 +39,14 @@ internal static partial class JsRuntime
     [Snippet("(__arg1).set(__arg2, __arg3)")]
     public static extern void SetIdentity<T>(WeakMap<object, T> map, object key, T value);
 
+    // 自举内部的强引用索引也必须保留托管值本身，尤其是含装箱元素的 object[]。
+    [Snippet("(__arg1).set(__arg2, __arg3)")]
+    public static extern void SetIdentity<TKey, TValue>(Map<TKey, TValue> map, TKey key, TValue value);
+
+    // Map 的复制构造器只复制索引。ExecutionContext 的两个快照共享未重新赋值的引用。
+    [Snippet("new Map(__arg1)")]
+    internal static extern Map<object, object?> CopyIndex(Map<object, object?>? entries);
+
     [Snippet("(__arg1).push(__arg2)")]
     public static extern void Push(object? array, object? value);
 

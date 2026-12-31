@@ -17,7 +17,8 @@ public static partial class JsEmitter
             if (layout.TypedArrayCtor == null)
             {
                 var items = elements.Select(value => layout.Storage.IsPrimitive ? LowerBoolean(value) : Lower(value)).ToArray();
-                return new ArrayExpression(NodeList.From<Expression?>(items));
+                var literal = new ArrayExpression(NodeList.From<Expression?>(items));
+                return vector.Access == ArrayAccess.Direct ? literal : RenderArray(imports, layout, [Integer(items.Length)], literal);
             }
             var values = elements.Select(value => VectorElement(layout.Storage, value)).ToArray();
             return vector.Access == ArrayAccess.Direct

@@ -64,7 +64,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + a.$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -556,7 +556,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -576,9 +575,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, a, false);
-          return EnsureNotNull(GetArrayElement(array, 0, false)).$i$Example_Probe_2FI$Get() + EnsureNotNull(GetArrayElement(array, 0, false)).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -1927,19 +1924,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2040,19 +2036,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2151,19 +2146,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2261,19 +2255,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2371,19 +2364,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2484,19 +2476,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2609,19 +2600,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2674,7 +2664,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2717,25 +2706,22 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const array = CreateArray(null, 1, "Probe/I", null);
-          SetArrayElement(array, 0, a, false);
-          return EnsureNotNull(GetArrayElementReference(array, 0, false).get()).$i$Example_Probe_2FI$Get() + EnsureNotNull(GetArrayElementReference(array, 0, false).get()).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2857,19 +2843,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2979,19 +2964,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3106,19 +3090,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3219,19 +3202,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          let result;
           let copy = new S;
-          let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
             copy.N = x;
-            merged = Box("Probe/S", copy, true);
+            result = Box("Probe/S", copy, true);
           } else {
             const c = new C;
             c.N = x;
-            merged = c;
+            result = c;
           }
-          const value = merged;
-          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(result) * 11 + EnsureNotNull(result).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3311,7 +3293,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return EnsureNotNull(a).Get() + EnsureNotNull(a).Get() | 0;
+          return EnsureNotNull(a).Get() + a.Get() | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -3898,7 +3880,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -3932,9 +3913,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const array = CreateArray(null, 1, "Probe/D", null);
-          SetArrayElement(array, 0, a, false);
-          return EnsureNotNull(GetArrayElement(array, 0, false)).Get() + EnsureNotNull(GetArrayElement(array, 0, false)).Get() | 0;
+          return EnsureNotNull(a).Get() + EnsureNotNull(a).Get() | 0;
         }
         export function Run(x) {
           x |= 0;

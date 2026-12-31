@@ -1,9 +1,47 @@
+using SharpJs.Compiler.Emit;
+using SharpJs.Compiler.Metadata;
+
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>汇总结构化表达式的非空证明，供白名单优化与接收者检查共用。</summary>
 /// <remarks>分支事实只对原来的使用点有效。只有未取址、声明支配使用的单次定义可追溯到右值。</remarks>
 internal static class ReferenceFacts
 {
+    /// <summary>可写地址不允许向上转换，即便当前值为 null 或所有写入恰好与实际类型兼容。</summary>
+    internal static bool ExactAddress(StructuredMethodIr function, IrArrayLayout layout, BoundArrayElemRef address) =>
+        address is { CloneStruct: false, ExpectedElementType: { } type } && function.Bindings?.Assemblies is { } set &&
+        FrameworkTypeInfo.SameType(set, layout.Element.Owner ?? set.Main, layout.Element, type);
+
+    /// <summary>依据实际 newarr 元素和写入值证明一次引用赋值无需协变检查。</summary>
+    /// <remarks>object[] 视角也可以指向 string[]。静态类型只用来约束写入值，
+    /// 目标始终取分配点的布局。缺少类型时仍可追溯原始构造或字面量。</remarks>
+    internal static bool AcceptsElement(StructuredMethodIr function, IrArrayLayout layout,
+        BoundStoreElem write, ILInstruction value, int depth = 0)
+    {
+        if (depth >= 12 || write.CloneStruct || value.ResultType != StackType.Object ||
+            function.Bindings?.Assemblies is not { } set)
+            return false;
+        var owner = layout.Element.Owner ?? set.Main;
+        var source = Source(value);
+        if (layout.HasReferenceElements)
+        {
+            if (FrameworkTypeInfo.IsObject(set, owner, layout.Element) ||
+                source is Instruction { Operation: BoundLoadConst { Value: null } }) return true;
+            if (write.ValueType is { } type && FrameworkTypeInfo.SameType(set, owner, layout.Element, type))
+                return true;
+            if (source is InterpolatedStringValue or Instruction { Operation: BoundLoadConst { Value: string } })
+                return FrameworkTypeInfo.IsString(set, owner, layout.Element);
+            // 条件表达式合流后的栈可能只记得 object。两臂都能安全写入才可省略协变检查。
+            if (source is ConditionalValue choice)
+                return AcceptsElement(function, layout, write, choice.WhenTrue, depth + 1) &&
+                    AcceptsElement(function, layout, write, choice.WhenFalse, depth + 1);
+        }
+        if (TypeShapeInfo.IsSZArray(layout.Element, out var element))
+            return source is Instruction { Operation: BoundNewArray { Rank: 1 } child } &&
+                FrameworkTypeInfo.SameType(set, owner, element, child.Layout.Element);
+        return ConstructedType(value) is { } key && TypePlan.ClosedTypeKey(set, owner, layout.Element) == key;
+    }
+
     /// <summary>追溯受声明支配的单次赋值，证明引用的实际构造类型。仅有非空或向上转换的声明类型不够。</summary>
     internal static string? ConstructedType(ILInstruction value) => Source(value) switch
     {
@@ -36,6 +74,10 @@ internal static class ReferenceFacts
         LdLoc { Variable: { Kind: VariableKind.Parameter, Index: 0, StoreCount: 0, AddressCount: 0 } }
             when nonNullThis => true,
         Instruction { Operation: BoundCall { Target: IrInlineCallTarget { Template.ProducesPrimitive: true } } } => true,
+        // 仅读长度和元素时，正常返回的值来自初始化器。未知下标仍由读取指令检查越界。
+        Instruction { Operation: BoundLoadElem { Type: StackType.Object, CloneStruct: false },
+            Children: [var receiver, _] } when ReadOnlyLiteral(receiver) is { } vector =>
+            vector.Children.All(item => NonNull(item, nonNullThis, depth + 1)),
         Instruction { Operation: BoundNewObj or BoundNewArray or BoundNewException or
             BoundCapture { Access: CaptureAccess.Load, ConstructedType: not null }
             or BoundBox { AlwaysAllocates: true } } or Instruction { NonNullResult: true } or
@@ -52,6 +94,16 @@ internal static class ReferenceFacts
             NonNull(definition.Value, nonNullThis, depth + 1),
         _ => false
     };
+
+    private static Instruction? ReadOnlyLiteral(ILInstruction receiver)
+    {
+        // 只接受直接定义。沿别名追到源头会漏掉另一个别名对数组的改写。
+        if (receiver is LdLoc { IsAddress: false, Variable: { IsSingleDefinition: true, DeclareAtStore: true,
+                Definitions: [var definition] } slot } && slot.ArrayReadCount == slot.LoadCount)
+            receiver = definition.Value;
+        return receiver is Instruction { Operation: BoundNewArray { Access: ArrayAccess.Direct,
+            Layout.HasReferenceElements: true, InitializerCount: > 0 } } array ? array : null;
+    }
 
     /// <summary>内部构造值或显式 null 不会是 undefined。宿主属性和未知参数仍需空值归一化。</summary>
     internal static bool Defined(ILInstruction value, int depth = 0) => depth < 12 && value switch

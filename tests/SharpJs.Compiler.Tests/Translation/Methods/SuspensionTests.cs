@@ -8,6 +8,50 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class SuspensionTests : TranslationTest
 {
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task SourcesAreLazyForManagedCallersAndPromisesForScript(bool maps, bool runtimeAsync)
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Expect(dir, CompileCase(dir, "ValueTaskSource", maps, "audit/boundary", runtimeAsync), 500);
+            await Expect(dir, CompileCase(dir, "VoidValueTaskSource", maps, "audit/boundary", runtimeAsync), 600);
+            var exports = CompileCase(dir, "ValueTaskExports", maps, "audit/boundary", runtimeAsync);
+            var declarations = Assert.Single(exports.Files, f => f.RelativePath == "provider.d.ts").Content;
+            Assert.Contains("export function Letter(c: string): Promise<string>;", declarations);
+            Assert.Contains("export function Flag(flag: boolean): Promise<boolean>;", declarations);
+            Assert.Contains("export function Letter$managed(): number;", declarations);
+            Assert.DoesNotContain("Letter$managed$1", declarations);
+            var methods = Functions(Parse(exports, "provider.js"));
+            Assert.DoesNotContain("Direct$managed", methods.Keys);
+            Assert.Single(Calls(methods["Direct"], "PreserveTask"));
+            Assert.Contains("Cleanup$managed", methods.Keys);
+            await Expect(dir, exports, 700, """
+                import { Letter, Flag, Saved, Letter$managed, Reads, Direct, Cleanup, AtCleanup } from "./provider.js";
+                const before = Reads;
+                const letter = Letter("M");
+                assert.ok(letter instanceof Promise);
+                assert.equal(await letter, "M");
+                assert.equal(await letter, "M");
+                assert.equal(Reads, before + 1);
+                assert.equal(await Flag(false), false);
+                assert.equal(await Flag(true), true);
+                assert.equal(await Saved("P"), "P");
+                assert.equal(Reads, before + 4);
+                assert.equal(Letter$managed(), 73);
+                assert.equal(await Direct("X"), "X");
+                assert.equal(await Cleanup("Y"), "Y");
+                assert.equal(AtCleanup, before + 5);
+                assert.equal(Reads, before + 6);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task InstanceIteratorsCaptureTheirReceiverAtTheRightTime(bool maps)

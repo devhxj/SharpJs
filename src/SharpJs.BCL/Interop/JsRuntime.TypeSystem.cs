@@ -5,15 +5,6 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
-    // JS 的同步临界区只能跟踪重入深度。阻塞当前线程等待另一个线程 Pulse 无法保留该语义。
-    private const string BlockingMonitor = "同步等待 Monitor.Pulse 需要 CLR 线程调度，不能阻塞 JavaScript 事件循环。";
-    [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object)", Note = BlockingMonitor)]
-    [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object, int32)", Note = BlockingMonitor)]
-    [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object, System.TimeSpan)", Note = BlockingMonitor)]
-    [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object, int32, bool)", Note = BlockingMonitor)]
-    [Jazor(Op.Reject, "bool System.Threading.Monitor::Wait(object, System.TimeSpan, bool)", Note = BlockingMonitor)]
-    private static extern bool BlockingMonitorWait(object target);
-
     [Snippet("ArrayBuffer.isView(__arg1) && !(__arg1 instanceof DataView)")]
     internal static extern bool IsTypedArray(object? value);
 

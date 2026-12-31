@@ -986,7 +986,7 @@ public sealed class EventAccessTests : SyntaxTest
           s = 0;
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            this.s = s + v | 0;
           }
         }
 
@@ -1893,7 +1893,7 @@ public sealed class EventAccessTests : SyntaxTest
           s = 0;
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            this.s = s + v | 0;
           }
         }
 
@@ -2979,7 +2979,7 @@ public sealed class EventAccessTests : SyntaxTest
           s = 0;
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            this.s = s + v | 0;
           }
         }
 

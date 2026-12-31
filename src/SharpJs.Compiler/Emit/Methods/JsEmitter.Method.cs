@@ -15,6 +15,7 @@ public static partial class JsEmitter
         public StructuredMethodIr Function => function;
         public MarshalSpec? YieldMarshal { get; init; }
         public bool NonNullThis { get; init; }
+        public bool ProjectSource { get; init; }
         public bool NeedsMemoryScope { get; set; }
         private readonly HashSet<ILVariable> _declared = [];
         private readonly List<Identifier> activeHandlers = [];
@@ -110,6 +111,13 @@ public static partial class JsEmitter
         /// 统一处理拒绝、取消、嵌套任务和边界值。等待期间先摘除同步异常搜索链。</summary>
         private void AwaitTask(StatementBuilder output, Expression completed, Expression promise)
         {
+            if (function.ManagedAsync)
+            {
+                var registration = new StatementBuilder();
+                Suspend(registration, promise);
+                output.Add(new IfStatement(Unary(Operator.LogicalNot, completed), Block([.. registration.Items]), null));
+                return;
+            }
             var wait = new NonSpecialExpressionStatement(new AwaitExpression(promise));
             // 即使拒绝也须在恢复处理器后由 GetResult 抛出托管异常，不能直接抛 JS 的 null 拒绝原因。
             var observe = new CatchClause(null, Block());
@@ -171,7 +179,10 @@ public static partial class JsEmitter
 
         private Expression ReturnedValue(ILInstruction expression)
         {
+            if (function.ManagedAsync && function.Method.ReturnMarshal.Kind == ValueKind.Boolean)
+                return Expressions.LowerBoolean(expression);
             if (!isExport) return Value(expression);
+            if (ProjectSource) return imports.RuntimeCall(RuntimeOp.ValueTaskPromise, Value(expression));
             if (function.Method.ReturnMarshal.Kind == ValueKind.Boolean) return Expressions.LowerBoolean(expression);
             if (function.Method.ReturnMarshal.Kind == ValueKind.Float32 && expression is Instruction
                 { Operation: BoundBinary { Type: StackType.Float64, IsFloat32: true } or

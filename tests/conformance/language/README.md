@@ -2,7 +2,7 @@
 
 [清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。
 
-当前共 382 个独立样本。宽整数使用 JS `number`，其中 6 个文件的 12 个具体输入在[数值预期](number-results.json)中分别记录 CoreCLR 结果、JS 结果和原因。两端各自逐值核对，其他输入仍须相等。
+当前共 401 个独立样本。宽整数使用 JS `number`，其中 6 个文件的 12 个具体输入在[数值预期](number-results.json)中分别记录 CoreCLR 结果、JS 结果和原因。两端各自逐值核对，其他输入仍须相等。
 
 后续回归样本按以下行为组织。
 
@@ -13,12 +13,17 @@
 | [结构体](objects-members/StructStorage.cs)、[内联数组](objects-members/InlineStorage.cs)、[复合默认值](objects-members/AggregateDefaults.cs) | 整值覆盖后已有的地址和 Span、矩形数组、工厂依赖与间接静态初始化 |
 | [元组](records-tuples/TupleStorage.cs) | 同一记录结构体按值、装箱或可空存储时的复制差异，以及第八项的嵌套存储 |
 | [整数无参格式化](bcl/IntegerText.cs)、[装箱枚举](enums/BoxedEnumText.cs) | 同一数值在不同声明类型下的格式化结果 |
+| [整数格式](audit/boundary/IntegerFormats.cs)、[精度](audit/boundary/IntegerPrecision.cs)、[枚举格式](audit/boundary/EnumFormats.cs) | 固定格式与动态格式、接收者读取时机、位宽、舍入、别名、标志组合和非法格式异常 |
+| [尾随零](audit/boundary/TrailingBits.cs)、[大小写](audit/boundary/InvariantText.cs)、[JSON 转义](audit/boundary/JsonEscapes.cs) | 零输入、最高位和 Span 切片，单个 Unicode 标量、上下文大小写、代理项、属性名与非有限数 |
+| [泛型任务源](audit/boundary/ValueTaskSource.cs)、[无返回值任务源](audit/boundary/VoidValueTaskSource.cs)、[跨模块导出](audit/boundary/ValueTaskExports.cs) | 构造与等待、令牌、调度标志、显式回调、结果消费次数、取消与失败。另由 [SuspensionTests](../../SharpJs.Compiler.Tests/Translation/Methods/SuspensionTests.cs) 直接从 JS 检查 Promise、声明和清理顺序 |
 | [值对象投影](records-tuples/ShapeProjection.cs)、[元组回调](records-tuples/TupleCallbacks.cs)、[可空值](nullable/NullableCopies.cs) | `[Shape]` 保留字面量，比较和散列按实际分量调用，写回可空结构体时隔离副本 |
 | [默认比较器](objects-members/DefaultComparers.cs)、[字段](objects-members/FieldComparisons.cs)、[闭合类型](generics/ClosedComparers.cs)、[泛型接收者](objects-members/GenericReceivers.cs) | 对象虚槽与强类型相等的区别，字段比较顺序，实参改写接收者时的求值时机 |
 | [冲突](collections/CollisionKeys.cs)、[委托键](collections/DelegateKeys.cs)、[分组](collections/GroupedKeys.cs)、[集合](collections/CollectionEquality.cs) | 冲突链、删除和重用、委托身份、键类型与元素类型不同时的比较 |
 | [字典](collections/DictionaryDefaults.cs)、[接口](collections/InterfaceCalls.cs) | 未命中的闭合默认值、输出地址与用户接口实现的实参 |
 | [值与箱](objects-members/ScalarBoxes.cs)、[Guid](bcl/GuidFormats.cs)、[散列](bcl/ValueHashes.cs) | 箱的真实类型、不同格式的 Guid、数值零和 NaN |
 | [任务状态](async-iterators/ValueTaskStates.cs)、[参数](async-iterators/TaskArguments.cs)、[令牌](async-iterators/TokenIdentity.cs)、[回调](async-iterators/TokenCallbacks.cs) | 包装任务的身份、异常参数、取消状态、注销和回调顺序 |
+| [完成性](audit/async/CompletedResult.cs)、[续体](audit/async/Continuations.cs)、[重载](audit/async/ContinuationOverloads.cs)、[组合失败](audit/async/WhenAllFailures.cs) | 跨辅助方法的完成事实、前置任务身份、状态筛选、同步完成、失败聚合和取消优先级 |
+| [调度](audit/async/DispatchContext.cs)、[逻辑上下文](audit/async/ExecutionFlow.cs)、[回调注册](audit/async/AwaiterFlow.cs)、[一次性源](audit/async/SourceDispatch.cs)、[浏览器投递](audit/async/BrowserDispatcher.cs) | 捕获与恢复、调度选项、回调隔离和结束时的清理。另见[两种异步 CIL 的同源执行](../../SharpJs.Compiler.Tests/Translation/Methods/TaskResultTests.cs)与[独立差分语料](../../corpus/runtime-async/) |
 | [延迟执行](async-iterators/IteratorCalls.cs)、[清理](async-iterators/IteratorCleanup.cs) | 枚举时才求值，嵌套作用域中的正常完成、提前退出和异常展开 |
 | [表达式树分支](delegates/TreeCondition.cs)、[委托执行](delegates/TreeExecution.cs)、[泛型迭代器](delegates/TreeIterator.cs) | 可空转换、递归临时量、解释偏好求值、捕获读写和跨挂起点的闭合泛型调用 |
 

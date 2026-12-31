@@ -21,6 +21,12 @@ internal static unsafe partial class JsRuntime
     internal static extern object Function<T>(delegate* managed<T, object?> address);
 
     [Snippet(PointerFunction)]
+    internal static extern object Function<T>(delegate* managed<T, object?, void> address);
+
+    [Snippet(PointerFunction)]
+    internal static extern object Function<T>(delegate* managed<T, object?, object?, object?> address);
+
+    [Snippet(PointerFunction)]
     internal static extern object Function(delegate* managed<object?, void> address);
 
     [Snippet(PointerFunction)]

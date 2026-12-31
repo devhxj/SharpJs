@@ -99,8 +99,8 @@ internal static partial class TaskModule
     }
 
     /// <summary>四个 FromCanceled 工厂都要求令牌已经取消。异常保留原令牌，完成状态区别于 FromException。</summary>
-    [Jazor(Op.Import, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
-    [Jazor(Op.Import, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromCanceled, "System.Threading.Tasks.Task System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
+    [Jazor(Op.Import, RuntimeOp.TaskFromCanceled, "generic<1> System.Threading.Tasks.Task<TResult> System.Threading.Tasks.Task::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "System.Threading.Tasks.ValueTask System.Threading.Tasks.ValueTask::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     [Jazor(Op.Import, "generic<1> System.Threading.Tasks.ValueTask<TResult> System.Threading.Tasks.ValueTask::FromCanceled(System.Threading.CancellationToken)", DifferentialCase = "language:async-iterators/ValueTaskStates.cs")]
     public static object? TaskFromCanceled(object? token)

@@ -119,7 +119,7 @@ internal static class CancellationTokenModule
         }
         var entry = JsRuntime.NewObject();
         JsRuntime.Set(entry, "$source", source);
-        JsRuntime.Set(entry, "$callback", callback);
+        JsRuntime.Set(entry, "$callback", ContextModule.CaptureCallback(callback!, CallbackDispatch.Caller));
         JsRuntime.Set(entry, "$state", state);
         JsRuntime.SetAdd(callbacks, entry);
         return entry;
@@ -315,6 +315,7 @@ internal static class CancellationTokenModule
             ReleaseCallback(entry);
             try
             {
+                // Register 在注册处捕获逻辑环境，取消通知仍由执行 Cancel 的同步上下文投递。
                 JsRuntime.Invoke1(callback, state);
             }
             catch (Exception error)
@@ -323,16 +324,7 @@ internal static class CancellationTokenModule
                 JsRuntime.SetIndex(errors, JsRuntime.Length(errors), error);
             }
         }
-        if (JsRuntime.Length(errors) != 0)
-        {
-            var types = new SharpJs.Web.Array<string>();
-            types.Push("System.AggregateException");
-            types.Push("System.Exception");
-            types.Push("System.Object");
-            var aggregate = ExceptionModule.CreateException(types, "One or more errors occurred.", JsRuntime.GetIndex(errors, 0), null);
-            JsRuntime.Set(aggregate, "$innerExceptions", errors);
-            throw JsRuntime.AsException(aggregate);
-        }
+        if (JsRuntime.Length(errors) != 0) throw ExceptionModule.Aggregate(errors);
     }
 
     [Jazor(Op.Import, "instance void System.Threading.CancellationTokenSource::CancelAfter(int32)",

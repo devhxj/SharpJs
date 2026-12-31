@@ -324,7 +324,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         export function Twice(map, n) {
           n |= 0;
           const value = EnsureNotNull(map)(n);
-          return EnsureNotNull(map)(value);
+          return map(value);
         }
 
         """));

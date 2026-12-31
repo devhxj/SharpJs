@@ -15,7 +15,7 @@ internal sealed class VariableAnalysis(StructuredMethodIr function) : LexicalFlo
 
         static void Clear(ILVariable variable)
         {
-            variable.LoadCount = variable.StoreCount = variable.AddressCount = 0;
+            variable.LoadCount = variable.StoreCount = variable.AddressCount = variable.ArrayReadCount = 0;
             variable.Definitions?.Clear();
         }
     }
@@ -34,6 +34,10 @@ internal sealed class VariableAnalysis(StructuredMethodIr function) : LexicalFlo
                 load.Variable.LoadCount++;
                 if (load.IsAddress) load.Variable.AddressCount++;
                 return;
+            case Instruction { Operation: BoundLoadElem or BoundArrayLength,
+                Children: [LdLoc { IsAddress: false } receiver, ..] }:
+                receiver.Variable.ArrayReadCount++;
+                break;
             case StLoc { Variable: { } variable } store:
                 variable.StoreCount++;
                 (variable.Definitions ??= []).Add(store);

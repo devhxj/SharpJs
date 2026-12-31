@@ -348,19 +348,19 @@ internal static partial class ReachabilityAnalyzer
             }
         }
 
-        private void EnqueueAsyncStateMachine(MethodDispatch.BuilderCallback callback, MetadataReader metadata, ModuleRecord module)
+        private void EnqueueAsyncCallback(MethodDispatch.BuilderCallback callback, MetadataReader metadata, ModuleRecord module)
         {
-            if (callback.Receiver is not { } smType) return;
-            MarkTypeInfo(smType, metadata, module);
+            if (callback.Receiver is not { } receiver) return;
+            MarkTypeInfo(receiver, metadata, module);
             if (callback.Target is not { } target) return;
             if (TypeFacts.IsInterfaceDefinition(target.Owner.Assembly, target.Owner.Type))
             {
                 RecordVirtualSlot(target);
                 return;
             }
-            // 值类型状态机通常由 initobj 初始化，没有可供 RTA 发现的 newobj。
-            if (DefinitionOf(smType, metadata) is { } smDef)
-                AllocateType(smDef.Assembly, smDef.Handle, new(smType.Args, []), module);
+            // 值类型状态机和等待器可能由 initobj 初始化，没有可供 RTA 发现的 newobj。
+            if (DefinitionOf(receiver, metadata) is { } definition)
+                AllocateType(definition.Assembly, definition.Handle, new(receiver.Args, []), module);
             EnqueueMethod(ResolvedMethod.From(target), "async-sm", module);
         }
 

@@ -26,21 +26,7 @@ internal static partial class ReturnTransform
 {
     internal static bool InlineReturns(StructuredMethodIr function, Selection selection, ILVariable variable)
     {
-        if (variable is not { Kind: VariableKind.Local or VariableKind.Merge, LoadCount: 1, AddressCount: 0 })
-            return false;
-
-        // Each break is an edge to this exact return. Validate the entire join
-        // before editing any arm. An existing throw or return needs no change.
-        var stores = new List<(int Index, StLoc Store)>();
-        for (int i = 0; i < selection.Arms.Length; i++)
-        {
-            var arm = selection.Arms[i];
-            if (!arm.Break) continue;
-            var store = FlowSequence.TrailingStore(FlowSequence.Last(arm.Body));
-            if (store?.Variable != variable) return false;
-            stores.Add((i, store));
-        }
-        if (stores.Count == 0 || stores.Count != variable.StoreCount) return false;
+        if (FlowSequence.ResultStores(selection, variable, directArms: true) is not { } stores) return false;
 
         foreach (var (index, store) in stores)
         {

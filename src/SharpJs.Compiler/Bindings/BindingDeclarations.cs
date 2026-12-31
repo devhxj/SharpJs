@@ -10,7 +10,7 @@ public enum BindingKind { Import, Inline, Alias, Compile, Reject }
 internal enum ImportPayload
 {
     None, Sequence, ResultDefault, ElementDefault, ResultType, ArrayFactory, GenericVector, AsyncArrayFactory,
-    ArrayElement, ProjectValue, FormatValue, ResultFactory
+    ArrayElement, ProjectValue, FormatValue, ResultFactory, PrimitiveReceiver, ValueTaskSource, TaskContinuation
 }
 
 /// <summary>声明对应的参数布局。验证、可达性和优化共用相同的比较操作及尾部参数数量。</summary>
@@ -23,6 +23,21 @@ internal readonly record struct ImportArguments(ImportPayload Payload = default,
     internal bool RequiresKey => RequiresEquality && RequiresHash;
     internal bool MayUseArrayEquality => Comparison is ComparisonUse.ArrayKey or ComparisonUse.ArrayEquality;
     internal bool ProjectsValue => Payload is ImportPayload.ProjectValue or ImportPayload.AsyncArrayFactory;
+
+    /// <summary>从已经验证的操作和回调协议派生完成事实。IDE 的签名索引和 CIL 闭包共用这一处分类。</summary>
+    internal TaskEffect CompletionEffect(RuntimeOp? operation) => operation switch
+    {
+        RuntimeOp.TaskFromResult or RuntimeOp.TaskCompleted or RuntimeOp.TaskFromException or
+            RuntimeOp.TaskFromCanceled => TaskEffect.Completed,
+        RuntimeOp.TaskConfigureAwait or RuntimeOp.ValueTaskConfigureAwait => TaskEffect.Configure,
+        RuntimeOp.TaskIsCompleted or RuntimeOp.TaskIsCompletedSuccessfully or
+            RuntimeOp.TaskIsCanceled or RuntimeOp.TaskIsFaulted => TaskEffect.CompletedIfTrue,
+        RuntimeOp.TaskResult => TaskEffect.ReadResult,
+        RuntimeOp.TaskGetAwaiter => TaskEffect.GetAwaiter,
+        RuntimeOp.AwaiterGetResult => TaskEffect.GetResult,
+        RuntimeOp.AwaitTask => TaskEffect.Await,
+        _ => Payload == ImportPayload.TaskContinuation ? TaskEffect.Continuation : TaskEffect.None
+    };
 
     /// <summary>普通哈希没有单独的用户比较器；工厂保存的比较器需要同时支持相等与散列。</summary>
     internal int ComparerSlotCount => Comparer == ComparerUse.None ? 0 : RequiresEquality && !RequiresHash ? 1 : 2;

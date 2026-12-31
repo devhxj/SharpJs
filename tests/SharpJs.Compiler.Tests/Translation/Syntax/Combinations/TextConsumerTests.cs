@@ -185,16 +185,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = `a${x}b`;
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -464,16 +459,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -742,16 +732,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = `[${String(x).padStart(4)}]`;
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -1023,16 +1008,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = "v=" + String(x);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -1295,16 +1275,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = "\n\t" + String(x) + "Ω";
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -1567,16 +1542,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = "a\\b" + String(x);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -1839,16 +1809,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -1891,7 +1856,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }
@@ -2127,17 +2092,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const ch = x + 65 & 65535;
           const text = String.fromCharCode(ch);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -2409,16 +2369,13 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
           x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, (text ?? "") + String(x)];
+          return _108a0cebdc4430d6(array[x & 1]);
         }
 
         """u8,
@@ -2686,16 +2643,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = x >= 0 ? String(x) : "";
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -2738,7 +2690,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }
@@ -3011,7 +2963,6 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
@@ -3023,10 +2974,8 @@ public sealed class TextConsumerTests : SyntaxTest
           const value2 = Box("System.Int32", x, true);
           AppendFormatted(value, value2);
           const text = ToStringAndClear(value);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, (text ?? "") + String(x)];
+          return _108a0cebdc4430d6(array[x & 1]);
         }
 
         """u8,
@@ -3077,7 +3026,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }
@@ -3340,7 +3289,6 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
@@ -3350,10 +3298,8 @@ public sealed class TextConsumerTests : SyntaxTest
           const value = Create(0, 1);
           AppendFormatted(value, Box("System.Int32", x, true));
           const text = ToStringAndClear(value);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, (text ?? "") + String(x)];
+          return _108a0cebdc4430d6(array[x & 1]);
         }
 
         """u8,
@@ -3663,7 +3609,6 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
@@ -3673,10 +3618,8 @@ public sealed class TextConsumerTests : SyntaxTest
           const value = Create(0, 1);
           AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
           const text = ToStringAndClear(value);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, (text ?? "") + String(x)];
+          return _108a0cebdc4430d6(array[x & 1]);
         }
 
         """u8,
@@ -3726,7 +3669,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }
@@ -4012,7 +3955,6 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
@@ -4025,10 +3967,8 @@ public sealed class TextConsumerTests : SyntaxTest
           AppendLiteral(value, ":");
           AppendFormatted(value, Box("System.Int32", value2, true));
           const text = ToStringAndClear(value);
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(value2), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, value2 & 1, false));
+          const array = [text, (text ?? "") + String(value2)];
+          return _108a0cebdc4430d6(array[value2 & 1]);
         }
 
         """u8,
@@ -4317,16 +4257,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = x ? "a" : "A";
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -4369,7 +4304,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }
@@ -4590,16 +4525,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
           x |= 0;
           const text = x >= 0 ? "false" : "true";
-          const array = CreateArray(null, 2, "System.String", null);
-          SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, (text ?? "") + String(x), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          const array = [text, text + String(x)];
+          return array[x & 1].length;
         }
 
         """u8,
@@ -4642,7 +4572,7 @@ public sealed class TextConsumerTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
+            const x = this.x;
             return (s ?? "") + String(x);
           }
         }

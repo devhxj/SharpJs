@@ -103,6 +103,7 @@ internal static partial class ReachabilityAnalyzer
     private readonly record struct CallSite(ILOpCode OpCode, TypeInfo? Constraint, ReceiverLimit[]? Sources)
     {
         internal ILAstSites.ReceiverOrigin Receiver { get; init; }
+        internal int? Offset { get; init; }
     }
 
     /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
@@ -208,6 +209,7 @@ internal static partial class ReachabilityAnalyzer
                 DiscoverDynamicMembers();
             }
             PropagateUncheckedReceivers();
+            VerifyTaskResults();
             session.MemberNames.DeclareInstances(_methods.Values
                 .Where(m => !m.Inst.MethodArgs.IsDefaultOrEmpty)
                 .Select(m => new MethodDispatch.Method(new(m.Assembly,

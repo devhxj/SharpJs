@@ -741,7 +741,6 @@ export function InterfaceMatrix(form) {
       const interfaceReimplementation = new InterfaceReimplementation;
       result = interfaceReimplementation;
       result2 = interfaceReimplementation;
-      break;
     }
   }
   return EnsureNotNull(result).$i$Example_IFirst$Read(0) * 10 + EnsureNotNull(result2).$i$Example_ISecond$Read(0) | 0;
@@ -795,16 +794,15 @@ export function NullableCombination(value, divisor) {
 }
 export function OrderedCall(present, divisor) {
   divisor |= 0;
-  let dispatchBase;
+  let result;
   Trace.Reset();
   if (present) {
-    const dispatchBase2 = DispatchBase.$new();
-    dispatchBase2.Value = 1;
-    dispatchBase = dispatchBase2;
+    const dispatchBase = DispatchBase.$new();
+    dispatchBase.Value = 1;
+    result = dispatchBase;
   } else {
-    dispatchBase = null;
+    result = null;
   }
-  const value = dispatchBase;
   {
     const $frame = EnterHandler($caught => {
       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -817,8 +815,8 @@ export function OrderedCall(present, divisor) {
     });
     try {
       try {
-        const value2 = DivideInt32(Next(2), divisor);
-        return EnsureNotNull(value).Compute(value2) * 100 + Trace.get_Value() | 0;
+        const value = DivideInt32(Next(2), divisor);
+        return EnsureNotNull(result).Compute(value) * 100 + Trace.get_Value() | 0;
       } finally {
         LeaveHandler($frame);
       }
@@ -836,32 +834,30 @@ export function OrderedCall(present, divisor) {
 export function PatternAndDeconstruction(kind, value) {
   kind |= 0;
   value |= 0;
+  let result;
   let copy = new Counter;
   let int32;
-  let merged;
   switch (kind) {
     case 1:
-      merged = Box("Counter", Counter.$new(value), true);
+      result = Box("Counter", Counter.$new(value), true);
       break;
     case 0:
-      merged = null;
+      result = null;
       break;
     default:
-      merged = Box("System.Int32", value, true);
-      break;
+      result = Box("System.Int32", value, true);
   }
-  const value2 = merged;
-  const counter = IsInstance(value2, "Counter");
+  const counter = IsInstance(result, "Counter");
   if (counter !== null && (copy = Clone(UnboxValue(counter, "Counter"), copy), 1)) {
     return copy.Value * 100 + copy.Sum() | 0;
   }
-  const int322 = IsInstance(value2, "System.Int32");
+  const int322 = IsInstance(result, "System.Int32");
   return int322 === null || !(int32 = UnboxAny(int322, "System.Int32", true), 1) ? -1 : int32 + 1 | 0;
 }
 function Replace(first, second, replacement) {
   const value2 = first.get();
   const value = EnsureNotNull(value2).Value;
-  EnsureNotNull(value2).Value = value + 1 | 0;
+  value2.Value = value + 1 | 0;
   second.set(new SharedBox(replacement));
 }
 export function StructArrayIsolation(seed) {
@@ -905,7 +901,6 @@ export function SwitchAndLoop(limit) {
         continue;
       default:
         result = total + i | 0;
-        break;
     }
     total = result + Next(7) | 0;
   }

@@ -1,5 +1,6 @@
 using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Ir.ILAst;
+using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
 using static SharpJs.Compiler.Ir.MethodStructurer;
 
@@ -108,6 +109,12 @@ internal sealed partial class ILAstTranslation
                 for (int i = 0; i < instructions.Count; i++)
                 {
                     var inst = instructions[i];
+                    if (function.Suspension == StateMachineKind.Async && owner.recovery == null &&
+                        inst is IL.StLoc && owner.TryConsumeYield(block, i, stores))
+                    {
+                        i += 3;
+                        continue;
+                    }
                     if (inst is IL.IfInstruction conditional)
                     {
                         owner.visited.Add(nameof(IL.IfInstruction));
@@ -389,7 +396,9 @@ internal sealed partial class ILAstTranslation
 
         protected override Flow VisitTryFinally(IL.TryFinally region)
         {
-            if (function.Suspension == null)
+            // 只有从 MoveNext 恢复的 finally 不属于入口的异常表。直接异步 CIL 与普通方法
+            // 一样拥有自己的处理器，必须按原偏移核实并登记，包含不跨越 await 的清理块。
+            if (owner.recovery == null)
                 Clause(region.FinallyBlock, System.Reflection.Metadata.ExceptionRegionKind.Finally);
             var body = Visit(region.TryBlock);
             var cleanup = Visit(region.FinallyBlock);

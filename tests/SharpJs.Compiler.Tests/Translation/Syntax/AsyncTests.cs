@@ -10,17 +10,9 @@ public sealed class AsyncTests : SyntaxTest
         public static async Task<int> Run(int x) => await Task.FromResult(x + 1);
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
-          const awaiter = GetAwaiter(TagTask(TaskFromResult(x + 1 | 0), "System.Threading.Tasks.Task<System.Int32>"));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter);
+          return x + 1 | 0;
         }
 
         """u8,
@@ -57,25 +49,10 @@ public sealed class AsyncTests : SyntaxTest
         }
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
-          const awaiter2 = GetAwaiter(TagTask(TaskFromResult(x), "System.Threading.Tasks.Task<System.Int32>"));
-          if (!IsAwaiterCompleted(awaiter2)) {
-            try {
-              await awaiter2.$task;
-            } catch { }
-          }
-          const a = GetAwaiterResult(awaiter2);
           await 0;
-          const awaiter = GetAwaiter(TagTask(TaskFromResult(x + 1 | 0), "System.Threading.Tasks.Task<System.Int32>"));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return a + GetAwaiterResult(awaiter) | 0;
+          return x + (x + 1) | 0;
         }
 
         """u8,
@@ -87,17 +64,9 @@ public sealed class AsyncTests : SyntaxTest
         public static async Task<int> Run(int x) => await Task.FromResult(x).ConfigureAwait(false);
         """,
         """
-        import { ConfigureAwait, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
-          const awaiter = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(x), "System.Threading.Tasks.Task<System.Int32>"), 0));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter);
+          return x;
         }
 
         """u8,
@@ -109,17 +78,9 @@ public sealed class AsyncTests : SyntaxTest
         public static async Task<int> Run(int x) => await new ValueTask<int>(x);
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
-          const awaiter = GetAwaiter(TaskFromResult(x));
-          if (!IsAwaiterCompleted(awaiter)) {
-            try {
-              await awaiter.$task;
-            } catch { }
-          }
-          return GetAwaiterResult(awaiter);
+          return x;
         }
 
         """u8,
@@ -131,23 +92,9 @@ public sealed class AsyncTests : SyntaxTest
         public static async Task<int> Run(int x) => x < 0 ? await Task.FromResult(-x) : x;
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
-          let result;
-          if (x < 0) {
-            const awaiter = GetAwaiter(TagTask(TaskFromResult(-x | 0), "System.Threading.Tasks.Task<System.Int32>"));
-            if (!IsAwaiterCompleted(awaiter)) {
-              try {
-                await awaiter.$task;
-              } catch { }
-            }
-            result = GetAwaiterResult(awaiter);
-          } else {
-            result = x;
-          }
-          return result;
+          return x < 0 ? -x | 0 : x;
         }
 
         """u8,
@@ -165,19 +112,11 @@ public sealed class AsyncTests : SyntaxTest
         }
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
-            const awaiter = GetAwaiter(TagTask(TaskFromResult(i), "System.Threading.Tasks.Task<System.Int32>"));
-            if (!IsAwaiterCompleted(awaiter)) {
-              try {
-                await awaiter.$task;
-              } catch { }
-            }
-            total = total + GetAwaiterResult(awaiter) | 0;
+            total = total + i | 0;
           }
           return total;
         }
@@ -245,7 +184,6 @@ public sealed class AsyncTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
         export async function Run(x) {
           x |= 0;
@@ -256,13 +194,7 @@ public sealed class AsyncTests : SyntaxTest
               return x;
             }
           } catch ($caught) {
-            const awaiter = GetAwaiter(TagTask(TaskFromResult(5), "System.Threading.Tasks.Task<System.Int32>"));
-            if (!IsAwaiterCompleted(awaiter)) {
-              try {
-                await awaiter.$task;
-              } catch { }
-            }
-            return GetAwaiterResult(awaiter);
+            return 5;
           }
         }
 
@@ -288,8 +220,6 @@ public sealed class AsyncTests : SyntaxTest
         }
         """,
         """
-        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, TagTask, TaskFromResult } from "./bcl/TaskModule.js";
-
         export async function Run(x) {
           x |= 0;
           let value;
@@ -297,13 +227,7 @@ public sealed class AsyncTests : SyntaxTest
           try {
             total = total + 1 | 0;
           } finally {
-            const awaiter = GetAwaiter(TagTask(TaskFromResult(3), "System.Threading.Tasks.Task<System.Int32>"));
-            if (!IsAwaiterCompleted(awaiter)) {
-              try {
-                await awaiter.$task;
-              } catch { }
-            }
-            value = total + GetAwaiterResult(awaiter) | 0;
+            value = total + 3 | 0;
           }
           return value;
         }
