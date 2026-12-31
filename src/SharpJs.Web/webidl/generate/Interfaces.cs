@@ -29305,11 +29305,8 @@ public partial class DocumentRef : Node
     /// JavaScript 属性 Document.modelContext：ModelContext。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-document-modelcontext">WebMCP: 4.1 Extensions to Document</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: Document.modelContext</see>
     /// </remarks>
-    /// <example>
-    /// <code>document.modelContext.getTools(options)</code>
-    /// </example>
     public extern ModelContext ModelContext
     {
         [Snippet("(__arg1).modelContext")]
@@ -43074,7 +43071,7 @@ public partial class HTMLElement : Element
     /// JavaScript 属性 HTMLElement.containerTiming：DOMString。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/container-timing/#dom-htmlelement-containertiming">Container Timing API: 7.3 Extensions to the HTMLElement Interface</see>
+    /// <see href="https://w3c.github.io/container-timing/#dom-htmlelement-containertiming">Container Timing API: 7.4 Extensions to the HTMLElement Interface</see>
     /// </remarks>
     public extern string ContainerTiming
     {
@@ -43088,7 +43085,7 @@ public partial class HTMLElement : Element
     /// JavaScript 属性 HTMLElement.containerTimingIgnore：boolean。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/container-timing/#dom-htmlelement-containertimingignore">Container Timing API: 7.3 Extensions to the HTMLElement Interface</see>
+    /// <see href="https://w3c.github.io/container-timing/#dom-htmlelement-containertimingignore">Container Timing API: 7.4 Extensions to the HTMLElement Interface</see>
     /// </remarks>
     public extern bool ContainerTimingIgnore
     {
@@ -65849,7 +65846,7 @@ public class MimeTypeArray
 /// WebIDL interface ModelContext。定义于 WebMCP。该 API 仅暴露于安全上下文。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#modelcontext">WebMCP: 4.4 ModelContext Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContext</see>
 /// </remarks>
 [Realm, Wire("globalThis.ModelContext")]
 public class ModelContext : EventTarget
@@ -65858,12 +65855,9 @@ public class ModelContext : EventTarget
     /// JavaScript ModelContext.getTools(options) 的强类型绑定，WebIDL 返回类型为 Promise&lt;Tool&gt;。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-gettools">WebMCP: 4.4 ModelContext Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContext.getTools</see>
     /// </remarks>
-    /// <example>
-    /// <code>document.modelContext.getTools(options)</code>
-    /// </example>
-    /// <param name="options"><see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-gettools-options-options">WebMCP: 4.4 ModelContext Interface</see></param>
+    /// <param name="options">WebIDL 参数 options：ModelContextGetToolOptions。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: options</see></param>
     [Snippet("(__arg1).getTools((__arg2 ?? undefined))")]
     public extern PromiseResult<Tool[]> GetTools(ModelContextGetToolOptions? options = default);
 
@@ -65871,14 +65865,11 @@ public class ModelContext : EventTarget
     /// JavaScript ModelContext.executeTool(tool, inputObject, options) 的强类型绑定，WebIDL 返回类型为 Promise&lt;DOMString&gt;。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool">WebMCP: 4.4 ModelContext Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContext.executeTool</see>
     /// </remarks>
-    /// <example>
-    /// <code>document.modelContext.executeTool(tool, inputObject, options)</code>
-    /// </example>
-    /// <param name="tool"><see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-tool">WebMCP: 4.4 ModelContext Interface</see></param>
-    /// <param name="inputObject"><see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-inputobject">WebMCP: 4.4 ModelContext Interface</see></param>
-    /// <param name="options"><see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-options">WebMCP: 4.4 ModelContext Interface</see></param>
+    /// <param name="tool">WebIDL 参数 tool：Tool。调用时必须传入。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: tool</see></param>
+    /// <param name="inputObject">WebIDL 参数 inputObject：object。可省略。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: inputObject</see></param>
+    /// <param name="options">WebIDL 参数 options：ModelContextExecuteToolOptions。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: options</see></param>
     [Snippet("(__arg1).executeTool(__arg2, (__arg3 ?? undefined), (__arg4 ?? undefined))")]
     public extern PromiseResult<string> ExecuteTool(Tool tool, object? inputObject = default, ModelContextExecuteToolOptions? options = default);
 
@@ -65886,7 +65877,7 @@ public class ModelContext : EventTarget
     /// JavaScript 属性 ModelContext.ontoolchange：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontext-ontoolchange">WebMCP: 4.5 Events</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContext.ontoolchange</see>
     /// </remarks>
     public extern EventHandler Ontoolchange
     {
@@ -74022,9 +74013,9 @@ public partial class Performance : EventTarget
     /// JavaScript Performance.getContainerTiming(element) 的强类型绑定，WebIDL 返回类型为 PerformanceContainerTiming?。
     /// </summary>
     /// <remarks>
-    /// <see href="https://w3c.github.io/container-timing/#dom-performance-getcontainertiming">Container Timing API: 7.4 Extensions to the Performance Interface</see>
+    /// <see href="https://w3c.github.io/container-timing/#dom-performance-getcontainertiming">Container Timing API: 7.5 Extensions to the Performance Interface</see>
     /// </remarks>
-    /// <param name="element"><see href="https://w3c.github.io/container-timing/#dom-performance-getcontainertiming-element-element">Container Timing API: 7.4 Extensions to the Performance Interface</see></param>
+    /// <param name="element"><see href="https://w3c.github.io/container-timing/#dom-performance-getcontainertiming-element-element">Container Timing API: 7.5 Extensions to the Performance Interface</see></param>
     [Snippet("(__arg1).getContainerTiming(__arg2)")]
     public extern PerformanceContainerTiming? GetContainerTiming(HTMLElement element);
 
@@ -100820,7 +100811,7 @@ public class ToggleEvent(string type, EventInit eventInitDict) : EventRef(type, 
 /// WebIDL interface Tool。定义于 WebMCP。该 API 仅暴露于安全上下文。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#tool">WebMCP: 4.4.3 Tool Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/#tool">WebMCP: 4.5 Tool Interface</see>
 /// </remarks>
 [Realm, Wire("globalThis.Tool")]
 public class Tool
@@ -100829,7 +100820,7 @@ public class Tool
     /// JavaScript 属性 Tool.name：DOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-name">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-name">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.name</code>
@@ -100844,7 +100835,7 @@ public class Tool
     /// JavaScript 属性 Tool.title：DOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-title">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-title">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.title</code>
@@ -100859,7 +100850,7 @@ public class Tool
     /// JavaScript 属性 Tool.description：DOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-description">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-description">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.description</code>
@@ -100874,7 +100865,7 @@ public class Tool
     /// JavaScript 属性 Tool.inputSchema：object?。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-inputschema">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-inputschema">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.inputSchema</code>
@@ -100889,7 +100880,7 @@ public class Tool
     /// JavaScript 属性 Tool.outputSchema：object?。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-outputschema">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-outputschema">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.outputSchema</code>
@@ -100904,7 +100895,7 @@ public class Tool
     /// JavaScript 属性 Tool.source：WindowProxy?。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-source">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-source">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.source</code>
@@ -100919,7 +100910,7 @@ public class Tool
     /// JavaScript 属性 Tool.origin：USVString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-origin">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-origin">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.origin</code>
@@ -100934,7 +100925,7 @@ public class Tool
     /// JavaScript 属性 Tool.annotations：object?。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-annotations">WebMCP: 4.4.3 Tool Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-tool-annotations">WebMCP: 4.5 Tool Interface</see>
     /// </remarks>
     /// <example>
     /// <code>tool.annotations</code>
@@ -100950,7 +100941,7 @@ public class Tool
 /// WebIDL interface ToolActivatedEvent。定义于 WebMCP。该 API 仅暴露于安全上下文。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#toolactivatedevent">WebMCP: 4.5.1 ToolActivatedEvent Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolActivatedEvent</see>
 /// </remarks>
 [Realm, Wire("globalThis.ToolActivatedEvent")]
 public class ToolActivatedEvent(string type, EventInit eventInitDict) : EventRef(type, eventInitDict)
@@ -100959,10 +100950,10 @@ public class ToolActivatedEvent(string type, EventInit eventInitDict) : EventRef
     /// 构造浏览器提供的 ToolActivatedEvent 对象；参数按对应 WebIDL 构造签名传递。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent">WebMCP: 4.5.1 ToolActivatedEvent Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolActivatedEvent.ToolActivatedEvent</see>
     /// </remarks>
-    /// <param name="type"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent-type-eventinitdict-type">WebMCP: 4.5.1 ToolActivatedEvent Interface</see></param>
-    /// <param name="eventInitDict"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent-type-eventinitdict-eventinitdict">WebMCP: 4.5.1 ToolActivatedEvent Interface</see></param>
+    /// <param name="type">WebIDL 参数 type：DOMString。调用时必须传入。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: type</see></param>
+    /// <param name="eventInitDict">WebIDL 参数 eventInitDict：ToolActivatedEventInit。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: eventInitDict</see></param>
     [Snippet("new ToolActivatedEvent(__arg1, (__arg2 ?? undefined))")]
     public extern ToolActivatedEvent(string type, ToolActivatedEventInit? eventInitDict = default);
 
@@ -100970,7 +100961,7 @@ public class ToolActivatedEvent(string type, EventInit eventInitDict) : EventRef
     /// JavaScript 属性 ToolActivatedEvent.toolName：DOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolname">WebMCP: 4.5.1 ToolActivatedEvent Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolActivatedEvent.toolName</see>
     /// </remarks>
     public extern string ToolName
     {
@@ -100983,7 +100974,7 @@ public class ToolActivatedEvent(string type, EventInit eventInitDict) : EventRef
 /// WebIDL interface ToolCancelEvent。定义于 WebMCP。该 API 仅暴露于安全上下文。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#toolcancelevent">WebMCP: 4.5.2 ToolCancelEvent Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolCancelEvent</see>
 /// </remarks>
 [Realm, Wire("globalThis.ToolCancelEvent")]
 public class ToolCancelEvent(string type, EventInit eventInitDict) : EventRef(type, eventInitDict)
@@ -100992,10 +100983,10 @@ public class ToolCancelEvent(string type, EventInit eventInitDict) : EventRef(ty
     /// 构造浏览器提供的 ToolCancelEvent 对象；参数按对应 WebIDL 构造签名传递。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent">WebMCP: 4.5.2 ToolCancelEvent Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolCancelEvent.ToolCancelEvent</see>
     /// </remarks>
-    /// <param name="type"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent-type-eventinitdict-type">WebMCP: 4.5.2 ToolCancelEvent Interface</see></param>
-    /// <param name="eventInitDict"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent-type-eventinitdict-eventinitdict">WebMCP: 4.5.2 ToolCancelEvent Interface</see></param>
+    /// <param name="type">WebIDL 参数 type：DOMString。调用时必须传入。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: type</see></param>
+    /// <param name="eventInitDict">WebIDL 参数 eventInitDict：ToolCancelEventInit。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: eventInitDict</see></param>
     [Snippet("new ToolCancelEvent(__arg1, (__arg2 ?? undefined))")]
     public extern ToolCancelEvent(string type, ToolCancelEventInit? eventInitDict = default);
 
@@ -101003,7 +100994,7 @@ public class ToolCancelEvent(string type, EventInit eventInitDict) : EventRef(ty
     /// JavaScript 属性 ToolCancelEvent.toolName：DOMString。只读；由宿主 API 提供当前值。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolname">WebMCP: 4.5.2 ToolCancelEvent Interface</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolCancelEvent.toolName</see>
     /// </remarks>
     public extern string ToolName
     {
@@ -101028,10 +101019,10 @@ public class ToolManager : EventTarget
     /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool">WebMCP: 4.3 ToolManager Interface</see>
     /// </remarks>
     /// <example>
-    /// <code>window.toolManager.registerTool(tool, options)</code>
+    /// <code>window.toolManager.registerTool(tool)</code>
     /// </example>
-    /// <param name="tool"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool-tool-options-tool">WebMCP: 4.3 ToolManager Interface</see></param>
-    /// <param name="options"><see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool-tool-options-options">WebMCP: 4.3 ToolManager Interface</see></param>
+    /// <param name="tool">WebIDL 参数 tool：ToolManagerTool。调用时必须传入。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool">WebMCP: tool</see></param>
+    /// <param name="options">WebIDL 参数 options：ToolManagerRegisterToolOptions。可省略。WebIDL 默认值：{&#10;                      &quot;type&quot;: &quot;dictionary&quot;&#10;                    }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool">WebMCP: options</see></param>
     [Snippet("(__arg1).registerTool(__arg2, (__arg3 ?? undefined))")]
     public extern PromiseResult RegisterTool(ToolManagerTool tool, ToolManagerRegisterToolOptions? options = default);
 
@@ -101052,7 +101043,7 @@ public class ToolManager : EventTarget
     /// JavaScript 属性 ToolManager.ontoolactivated：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-ontoolactivated">WebMCP: 4.5 Events</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolManager.ontoolactivated</see>
     /// </remarks>
     public extern EventHandler Ontoolactivated
     {
@@ -101066,7 +101057,7 @@ public class ToolManager : EventTarget
     /// JavaScript 属性 ToolManager.ontoolcancel：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanager-ontoolcancel">WebMCP: 4.5 Events</see>
+    /// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolManager.ontoolcancel</see>
     /// </remarks>
     public extern EventHandler Ontoolcancel
     {
@@ -121704,7 +121695,7 @@ public partial class WindowRef : EventTarget
     /// <see href="https://webmachinelearning.github.io/webmcp/#dom-window-toolmanager">WebMCP: 4.2 Extensions to Window</see>
     /// </remarks>
     /// <example>
-    /// <code>window.toolManager.registerTool(tool, options)</code>
+    /// <code>window.toolManager.registerTool(tool)</code>
     /// </example>
     public extern ToolManager ToolManager
     {
@@ -127145,7 +127136,7 @@ public class XRFisheyeLayer : XRCompositionLayer
     /// JavaScript 属性 XRFisheyeLayer.onredraw：EventHandler。可读取或赋值；赋值按 WebIDL 类型转换规则处理。
     /// </summary>
     /// <remarks>
-    /// <see href="https://immersive-web.github.io/layers/#dom-xrfisheyelayer-onredraw">WebXR Layers API Level 1: 3.10 XRFisheyeLayer</see>
+    /// <see href="https://immersive-web.github.io/layers/">WebXR Layers API Level 1: XRFisheyeLayer.onredraw</see>
     /// </remarks>
     public extern EventHandler Onredraw
     {

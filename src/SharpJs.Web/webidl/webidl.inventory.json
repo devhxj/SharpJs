@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-28T09:50:08.001+00:00",
+  "generatedAt": "2026-12-31T01:19:21.538+00:00",
   "source": {
     "parser": "webidl2@24.5.0",
     "webrefIdl": "@webref/idl@3.88.3",
     "webrefCss": "@webref/css@8.8.4",
     "webrefEvents": "@webref/events@1.30.1",
-    "webrefXref": "@webref/xref@1.2.30"
+    "webrefXref": "@webref/xref@1.2.32"
   },
   "files": [
     {
@@ -23273,7 +23273,7 @@
               "documentation": {
                 "href": "https://w3c.github.io/container-timing/#dom-htmlelement-containertiming",
                 "specificationTitle": "Container Timing API",
-                "heading": "7.3 Extensions to the HTMLElement Interface",
+                "heading": "7.4 Extensions to the HTMLElement Interface",
                 "headingHref": "https://w3c.github.io/container-timing/#extensions-to-element",
                 "prose": null,
                 "usage": null
@@ -23286,7 +23286,7 @@
               "documentation": {
                 "href": "https://w3c.github.io/container-timing/#dom-htmlelement-containertimingignore",
                 "specificationTitle": "Container Timing API",
-                "heading": "7.3 Extensions to the HTMLElement Interface",
+                "heading": "7.4 Extensions to the HTMLElement Interface",
                 "headingHref": "https://w3c.github.io/container-timing/#extensions-to-element",
                 "prose": null,
                 "usage": null
@@ -23362,7 +23362,7 @@
               "documentation": {
                 "href": "https://w3c.github.io/container-timing/#dom-performance-getcontainertiming",
                 "specificationTitle": "Container Timing API",
-                "heading": "7.4 Extensions to the Performance Interface",
+                "heading": "7.5 Extensions to the Performance Interface",
                 "headingHref": "https://w3c.github.io/container-timing/#extensions-to-performance",
                 "prose": null,
                 "usage": null
@@ -23373,7 +23373,7 @@
                   "documentation": {
                     "href": "https://w3c.github.io/container-timing/#dom-performance-getcontainertiming-element-element",
                     "specificationTitle": "Container Timing API",
-                    "heading": "7.4 Extensions to the Performance Interface",
+                    "heading": "7.5 Extensions to the Performance Interface",
                     "headingHref": "https://w3c.github.io/container-timing/#extensions-to-performance",
                     "prose": null,
                     "usage": null
@@ -123244,10 +123244,10 @@
             {
               "memberIndex": 3,
               "documentation": {
-                "href": "https://w3c.github.io/FileAPI/#dfn-slice",
+                "href": "https://w3c.github.io/FileAPI/#dom-blob-slice",
                 "specificationTitle": "File API",
-                "heading": "3.3.1 The slice() method",
-                "headingHref": "https://w3c.github.io/FileAPI/#slice-method-algo",
+                "heading": "3 The Blob Interface and Binary Data",
+                "headingHref": "https://w3c.github.io/FileAPI/#blob-section",
                 "prose": null,
                 "usage": null
               },
@@ -361272,10 +361272,10 @@
             {
               "memberIndex": 2,
               "documentation": {
-                "href": "https://streams.spec.whatwg.org/#ts-default-controller-error",
+                "href": "https://streams.spec.whatwg.org/#dom-transformstreamdefaultcontroller-error",
                 "specificationTitle": "Streams Standard",
-                "heading": "6.3.3 Methods and properties",
-                "headingHref": "https://streams.spec.whatwg.org/#ts-default-controller-prototype",
+                "heading": "6.3.1 Interface definition",
+                "headingHref": "https://streams.spec.whatwg.org/#ts-default-controller-class-definition",
                 "prose": null,
                 "usage": "controller.error(e)"
               },
@@ -522415,60 +522415,7 @@
             "prose": null,
             "usage": null
           },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolannotations-readonlyhint",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.1 ToolManagerTool Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-tool",
-                "prose": null,
-                "usage": "annotations[\u0022readOnlyHint\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 1,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolannotations-untrustedcontenthint",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.1 ToolManagerTool Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-tool",
-                "prose": null,
-                "usage": "annotations[\u0022untrustedContentHint\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 2,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolannotations-consequentialhint",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.1 ToolManagerTool Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-tool",
-                "prose": null,
-                "usage": "annotations[\u0022consequentialHint\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 3,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolannotations-debugging",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.1 ToolManagerTool Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-tool",
-                "prose": null,
-                "usage": "annotations[\u0022debugging\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "memberDocumentation": null
         },
         {
           "kind": "dictionary",
@@ -522585,42 +522532,8 @@
             "extAttrs": [],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#dictdef-toolmanagerregistertooloptions",
-            "specificationTitle": "WebMCP",
-            "heading": "4.3.3 ToolManagerRegisterToolOptions Dictionary",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-register-tool-options",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanagerregistertooloptions-exposedto",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.3 ToolManagerRegisterToolOptions Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-register-tool-options",
-                "prose": null,
-                "usage": "options[\u0022exposedTo\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 1,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanagerregistertooloptions-signal",
-                "specificationTitle": "WebMCP",
-                "heading": "4.3.3 ToolManagerRegisterToolOptions Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-register-tool-options",
-                "prose": null,
-                "usage": "options[\u0022signal\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "dictionary",
@@ -522663,29 +522576,8 @@
             "extAttrs": [],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#dictdef-modelcontextgettooloptions",
-            "specificationTitle": "WebMCP",
-            "heading": "4.4.1 ModelContextGetToolOptions Dictionary",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-get-tool-options",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontextgettooloptions-fromorigins",
-                "specificationTitle": "WebMCP",
-                "heading": "4.4.1 ModelContextGetToolOptions Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-get-tool-options",
-                "prose": null,
-                "usage": "options[\u0022fromOrigins\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "dictionary",
@@ -522719,29 +522611,8 @@
             "extAttrs": [],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#dictdef-modelcontextexecutetooloptions",
-            "specificationTitle": "WebMCP",
-            "heading": "4.4.2 ModelContextExecuteToolOptions Dictionary",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-execute-tool-options",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontextexecutetooloptions-signal",
-                "specificationTitle": "WebMCP",
-                "heading": "4.4.2 ModelContextExecuteToolOptions Dictionary",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-execute-tool-options",
-                "prose": null,
-                "usage": "options[\u0022signal\u0022]"
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "dictionary",
@@ -522778,29 +522649,8 @@
             "extAttrs": [],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#dictdef-toolactivatedeventinit",
-            "specificationTitle": "WebMCP",
-            "heading": "4.5.1 ToolActivatedEvent Interface",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolactivatedeventinit-toolname",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.1 ToolActivatedEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "dictionary",
@@ -522837,29 +522687,8 @@
             "extAttrs": [],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#dictdef-toolcanceleventinit",
-            "specificationTitle": "WebMCP",
-            "heading": "4.5.2 ToolCancelEvent Interface",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolcanceleventinit-toolname",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.2 ToolCancelEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "interface",
@@ -522907,21 +522736,7 @@
             "partial": true
           },
           "documentation": null,
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-document-modelcontext",
-                "specificationTitle": "WebMCP",
-                "heading": "4.1 Extensions to Document",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#document-extension",
-                "prose": null,
-                "usage": "document.modelContext.getTools(options)"
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "memberDocumentation": null
         },
         {
           "kind": "interface",
@@ -522972,7 +522787,7 @@
                 "heading": "4.2 Extensions to Window",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#window-extension",
                 "prose": null,
-                "usage": "window.toolManager.registerTool(tool, options)"
+                "usage": "window.toolManager.registerTool(tool)"
               },
               "arguments": null,
               "returns": null
@@ -523159,32 +522974,9 @@
                 "heading": "4.3 ToolManager Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-interface",
                 "prose": null,
-                "usage": "window.toolManager.registerTool(tool, options)"
+                "usage": "window.toolManager.registerTool(tool)"
               },
-              "arguments": [
-                {
-                  "argumentIndex": 0,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool-tool-options-tool",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.3 ToolManager Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-interface",
-                    "prose": null,
-                    "usage": null
-                  }
-                },
-                {
-                  "argumentIndex": 1,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanager-registertool-tool-options-options",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.3 ToolManager Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-manager-interface",
-                    "prose": null,
-                    "usage": null
-                  }
-                }
-              ],
+              "arguments": null,
               "returns": null
             },
             {
@@ -523210,32 +523002,6 @@
                   }
                 }
               ],
-              "returns": null
-            },
-            {
-              "memberIndex": 2,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanager-ontoolactivated",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5 Events",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#events",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 3,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolmanager-ontoolcancel",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5 Events",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#events",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
               "returns": null
             }
           ]
@@ -523415,101 +523181,8 @@
             ],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#modelcontext",
-            "specificationTitle": "WebMCP",
-            "heading": "4.4 ModelContext Interface",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-gettools",
-                "specificationTitle": "WebMCP",
-                "heading": "4.4 ModelContext Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                "prose": null,
-                "usage": "document.modelContext.getTools(options)"
-              },
-              "arguments": [
-                {
-                  "argumentIndex": 0,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-gettools-options-options",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.4 ModelContext Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                    "prose": null,
-                    "usage": null
-                  }
-                }
-              ],
-              "returns": null
-            },
-            {
-              "memberIndex": 1,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool",
-                "specificationTitle": "WebMCP",
-                "heading": "4.4 ModelContext Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                "prose": null,
-                "usage": "document.modelContext.executeTool(tool, inputObject, options)"
-              },
-              "arguments": [
-                {
-                  "argumentIndex": 0,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-tool",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.4 ModelContext Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                    "prose": null,
-                    "usage": null
-                  }
-                },
-                {
-                  "argumentIndex": 1,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-inputobject",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.4 ModelContext Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                    "prose": null,
-                    "usage": null
-                  }
-                },
-                {
-                  "argumentIndex": 2,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-executetool-tool-inputobject-options-options",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.4 ModelContext Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#model-context-container",
-                    "prose": null,
-                    "usage": null
-                  }
-                }
-              ],
-              "returns": null
-            },
-            {
-              "memberIndex": 2,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-modelcontext-ontoolchange",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5 Events",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#events",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "interface",
@@ -523667,7 +523340,7 @@
           "documentation": {
             "href": "https://webmachinelearning.github.io/webmcp/#tool",
             "specificationTitle": "WebMCP",
-            "heading": "4.4.3 Tool Interface",
+            "heading": "4.5 Tool Interface",
             "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
             "prose": null,
             "usage": null
@@ -523678,7 +523351,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-name",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.name"
@@ -523691,7 +523364,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-title",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.title"
@@ -523704,7 +523377,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-description",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.description"
@@ -523717,7 +523390,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-inputschema",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.inputSchema"
@@ -523730,7 +523403,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-outputschema",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.outputSchema"
@@ -523743,7 +523416,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-source",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.source"
@@ -523756,7 +523429,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-origin",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.origin"
@@ -523769,7 +523442,7 @@
               "documentation": {
                 "href": "https://webmachinelearning.github.io/webmcp/#dom-tool-annotations",
                 "specificationTitle": "WebMCP",
-                "heading": "4.4.3 Tool Interface",
+                "heading": "4.5 Tool Interface",
                 "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-interface",
                 "prose": null,
                 "usage": "tool.annotations"
@@ -523867,65 +523540,8 @@
             ],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#toolactivatedevent",
-            "specificationTitle": "WebMCP",
-            "heading": "4.5.1 ToolActivatedEvent Interface",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.1 ToolActivatedEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": [
-                {
-                  "argumentIndex": 0,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent-type-eventinitdict-type",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.5.1 ToolActivatedEvent Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-                    "prose": null,
-                    "usage": null
-                  }
-                },
-                {
-                  "argumentIndex": 1,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolactivatedevent-type-eventinitdict-eventinitdict",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.5.1 ToolActivatedEvent Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-                    "prose": null,
-                    "usage": null
-                  }
-                }
-              ],
-              "returns": null
-            },
-            {
-              "memberIndex": 1,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolactivatedevent-toolname",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.1 ToolActivatedEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-activated-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         },
         {
           "kind": "interface",
@@ -524015,65 +523631,8 @@
             ],
             "partial": false
           },
-          "documentation": {
-            "href": "https://webmachinelearning.github.io/webmcp/#toolcancelevent",
-            "specificationTitle": "WebMCP",
-            "heading": "4.5.2 ToolCancelEvent Interface",
-            "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-            "prose": null,
-            "usage": null
-          },
-          "memberDocumentation": [
-            {
-              "memberIndex": 0,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.2 ToolCancelEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": [
-                {
-                  "argumentIndex": 0,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent-type-eventinitdict-type",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.5.2 ToolCancelEvent Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-                    "prose": null,
-                    "usage": null
-                  }
-                },
-                {
-                  "argumentIndex": 1,
-                  "documentation": {
-                    "href": "https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolcancelevent-type-eventinitdict-eventinitdict",
-                    "specificationTitle": "WebMCP",
-                    "heading": "4.5.2 ToolCancelEvent Interface",
-                    "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-                    "prose": null,
-                    "usage": null
-                  }
-                }
-              ],
-              "returns": null
-            },
-            {
-              "memberIndex": 1,
-              "documentation": {
-                "href": "https://webmachinelearning.github.io/webmcp/#dom-toolcancelevent-toolname",
-                "specificationTitle": "WebMCP",
-                "heading": "4.5.2 ToolCancelEvent Interface",
-                "headingHref": "https://webmachinelearning.github.io/webmcp/#tool-cancel-event",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            }
-          ]
+          "documentation": null,
+          "memberDocumentation": null
         }
       ],
       "source": {
@@ -604320,19 +603879,6 @@
               "memberIndex": 2,
               "documentation": {
                 "href": "https://immersive-web.github.io/layers/#dom-xrfisheyelayer-visiblefieldofview",
-                "specificationTitle": "WebXR Layers API Level 1",
-                "heading": "3.10 XRFisheyeLayer",
-                "headingHref": "https://immersive-web.github.io/layers/#xrfisheyelayertype",
-                "prose": null,
-                "usage": null
-              },
-              "arguments": null,
-              "returns": null
-            },
-            {
-              "memberIndex": 3,
-              "documentation": {
-                "href": "https://immersive-web.github.io/layers/#dom-xrfisheyelayer-onredraw",
                 "specificationTitle": "WebXR Layers API Level 1",
                 "heading": "3.10 XRFisheyeLayer",
                 "headingHref": "https://immersive-web.github.io/layers/#xrfisheyelayertype",

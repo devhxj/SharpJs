@@ -7,6 +7,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
-    <AcornimaVersion>1.9.5</AcornimaVersion>
+    <AcornimaVersion>1.9.7</AcornimaVersion>
   </PropertyGroup>
 </Project>

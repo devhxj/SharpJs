@@ -18,8 +18,8 @@ importers:
         specifier: 3.88.3
         version: 3.88.3(webidl2@24.5.0)
       '@webref/xref':
-        specifier: 1.2.30
-        version: 1.2.30
+        specifier: 1.2.32
+        version: 1.2.32
       parse5:
         specifier: 8.1.1
         version: 8.1.1
@@ -171,8 +171,8 @@ packages:
     peerDependencies:
       webidl2: ^24.5.0
 
-  '@webref/xref@1.2.30':
-    resolution: {integrity: sha512-5xyMCTdlDGilUyjv3SF1qyjdWnUlYn25kaHichP7B9s794YnvIeQ7R45tVvhUq94ktCUCqIUAiGAl/wXzhDfSw==}
+  '@webref/xref@1.2.32':
+    resolution: {integrity: sha512-7ehi+X+9vHKF3/Ijxh79ySyh9/IqoVGJqzqSyfhSRB5liqEnMwUPX+TrnHyVVFrq/V23mbPge1V1DAE749YEFQ==}
 
   css-tree@3.2.1:
     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
@@ -276,7 +276,7 @@ snapshots:
     dependencies:
       webidl2: 24.5.0
 
-  '@webref/xref@1.2.30': {}
+  '@webref/xref@1.2.32': {}
 
   css-tree@3.2.1:
     dependencies:

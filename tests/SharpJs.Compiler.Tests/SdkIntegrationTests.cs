@@ -87,6 +87,7 @@ public sealed class SdkIntegrationTests
 
             var (exit1, out1, err1) = RunDotnet($"build \"{Path.Combine(tempDir, "App.csproj")}\" -c Release --nologo");
             Assert.True(exit1 == 0, out1 + "\n" + err1);
+            Assert.DoesNotContain("CS9057", out1 + err1);
 
             // 即使源码未使用工具类型，传给 Csc 的引用和复制到应用目录的依赖也必须隔离。
             var references = File.ReadLines(Path.Combine(tempDir, "obj", "Release", "net11.0", "references.txt"));
@@ -310,6 +311,7 @@ public sealed class SdkIntegrationTests
             var stamp = Path.Combine(output, IncrementalCache.StampFileName);
             var build = RunDotnet("build -c Release -p:WaitForModule=features/app.js", app, cache);
             Assert.True(build.ExitCode == 0, build.Stdout + build.Stderr);
+            Assert.DoesNotContain("CS9057", build.Stdout + build.Stderr);
             var js = File.ReadAllText(module);
             Assert.Contains("await Promise.resolve()", js);
             Assert.Contains("a >= b ? a : b", js);

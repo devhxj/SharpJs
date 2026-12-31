@@ -1,5 +1,5 @@
 #!/usr/bin/env dotnet
-#:package Microsoft.Playwright@1.65.1
+#:package Microsoft.Playwright@1.66.1
 #:include ToolingContract.cs
 #:property PublishAot=false
 using System.Text.Json;

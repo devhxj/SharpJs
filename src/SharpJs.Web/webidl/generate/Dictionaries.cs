@@ -14029,9 +14029,9 @@ public class MockMicrophoneConfiguration(
 /// WebIDL dictionary ModelContextExecuteToolOptions。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-modelcontextexecutetooloptions">WebMCP: 4.4.2 ModelContextExecuteToolOptions Dictionary</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContextExecuteToolOptions</see>
 /// </remarks>
-/// <param name="Signal">ModelContextExecuteToolOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontextexecutetooloptions-signal">WebMCP: 4.4.2 ModelContextExecuteToolOptions Dictionary</see></param>
+/// <param name="Signal">ModelContextExecuteToolOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContextExecuteToolOptions.signal</see></param>
 [Shape]
 public class ModelContextExecuteToolOptions(
     AbortSignal? Signal = default)
@@ -14044,9 +14044,9 @@ public class ModelContextExecuteToolOptions(
 /// WebIDL dictionary ModelContextGetToolOptions。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-modelcontextgettooloptions">WebMCP: 4.4.1 ModelContextGetToolOptions Dictionary</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContextGetToolOptions</see>
 /// </remarks>
-/// <param name="FromOrigins">ModelContextGetToolOptions 字典中的 fromOrigins 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。 <see href="https://webmachinelearning.github.io/webmcp/#dom-modelcontextgettooloptions-fromorigins">WebMCP: 4.4.1 ModelContextGetToolOptions Dictionary</see></param>
+/// <param name="FromOrigins">ModelContextGetToolOptions 字典中的 fromOrigins 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ModelContextGetToolOptions.fromOrigins</see></param>
 [Shape]
 public class ModelContextGetToolOptions(
     string[]? FromOrigins = default)
@@ -22658,9 +22658,9 @@ public class TokenBinding(
 /// WebIDL dictionary ToolActivatedEventInit。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-toolactivatedeventinit">WebMCP: 4.5.1 ToolActivatedEvent Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolActivatedEventInit</see>
 /// </remarks>
-/// <param name="ToolName">ToolActivatedEventInit 字典中的 toolName 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolactivatedeventinit-toolname">WebMCP: 4.5.1 ToolActivatedEvent Interface</see></param>
+/// <param name="ToolName">ToolActivatedEventInit 字典中的 toolName 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolActivatedEventInit.toolName</see></param>
 /// <param name="Bubbles">EventInit 字典中的 bubbles 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-bubbles">DOM Standard: 2.2 Interface Event</see></param>
 /// <param name="Cancelable">EventInit 字典中的 cancelable 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-cancelable">DOM Standard: 2.2 Interface Event</see></param>
 /// <param name="Composed">EventInit 字典中的 composed 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-composed">DOM Standard: 2.2 Interface Event</see></param>
@@ -22681,10 +22681,10 @@ public class ToolActivatedEventInit(
 /// <remarks>
 /// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-toolannotations">WebMCP: 4.3.1 ToolManagerTool Dictionary</see>
 /// </remarks>
-/// <param name="ReadOnlyHint">ToolAnnotations 字典中的 readOnlyHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolannotations-readonlyhint">WebMCP: 4.3.1 ToolManagerTool Dictionary</see></param>
-/// <param name="UntrustedContentHint">ToolAnnotations 字典中的 untrustedContentHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolannotations-untrustedcontenthint">WebMCP: 4.3.1 ToolManagerTool Dictionary</see></param>
-/// <param name="ConsequentialHint">ToolAnnotations 字典中的 consequentialHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolannotations-consequentialhint">WebMCP: 4.3.1 ToolManagerTool Dictionary</see></param>
-/// <param name="Debugging">ToolAnnotations 字典中的 debugging 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolannotations-debugging">WebMCP: 4.3.1 ToolManagerTool Dictionary</see></param>
+/// <param name="ReadOnlyHint">ToolAnnotations 字典中的 readOnlyHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolAnnotations.readOnlyHint</see></param>
+/// <param name="UntrustedContentHint">ToolAnnotations 字典中的 untrustedContentHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolAnnotations.untrustedContentHint</see></param>
+/// <param name="ConsequentialHint">ToolAnnotations 字典中的 consequentialHint 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolAnnotations.consequentialHint</see></param>
+/// <param name="Debugging">ToolAnnotations 字典中的 debugging 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolAnnotations.debugging</see></param>
 [Shape]
 public class ToolAnnotations(
     bool ReadOnlyHint = false,
@@ -22706,9 +22706,9 @@ public class ToolAnnotations(
 /// WebIDL dictionary ToolCancelEventInit。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-toolcanceleventinit">WebMCP: 4.5.2 ToolCancelEvent Interface</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolCancelEventInit</see>
 /// </remarks>
-/// <param name="ToolName">ToolCancelEventInit 字典中的 toolName 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolcanceleventinit-toolname">WebMCP: 4.5.2 ToolCancelEvent Interface</see></param>
+/// <param name="ToolName">ToolCancelEventInit 字典中的 toolName 成员，WebIDL 类型为 DOMString。可省略。WebIDL 默认值：。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolCancelEventInit.toolName</see></param>
 /// <param name="Bubbles">EventInit 字典中的 bubbles 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-bubbles">DOM Standard: 2.2 Interface Event</see></param>
 /// <param name="Cancelable">EventInit 字典中的 cancelable 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-cancelable">DOM Standard: 2.2 Interface Event</see></param>
 /// <param name="Composed">EventInit 字典中的 composed 成员，WebIDL 类型为 boolean。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;boolean&quot;,&#10;                  &quot;value&quot;: false&#10;                }。 <see href="https://dom.spec.whatwg.org/#dom-eventinit-composed">DOM Standard: 2.2 Interface Event</see></param>
@@ -22742,10 +22742,10 @@ public class ToolExecuteCallbackOptions(
 /// WebIDL dictionary ToolManagerRegisterToolOptions。定义于 WebMCP。
 /// </summary>
 /// <remarks>
-/// <see href="https://webmachinelearning.github.io/webmcp/#dictdef-toolmanagerregistertooloptions">WebMCP: 4.3.3 ToolManagerRegisterToolOptions Dictionary</see>
+/// <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolManagerRegisterToolOptions</see>
 /// </remarks>
-/// <param name="ExposedTo">ToolManagerRegisterToolOptions 字典中的 exposedTo 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;sequence&quot;,&#10;                  &quot;value&quot;: []&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanagerregistertooloptions-exposedto">WebMCP: 4.3.3 ToolManagerRegisterToolOptions Dictionary</see></param>
-/// <param name="Signal">ToolManagerRegisterToolOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://webmachinelearning.github.io/webmcp/#dom-toolmanagerregistertooloptions-signal">WebMCP: 4.3.3 ToolManagerRegisterToolOptions Dictionary</see></param>
+/// <param name="ExposedTo">ToolManagerRegisterToolOptions 字典中的 exposedTo 成员，WebIDL 类型为 sequence&lt;USVString&gt;。可省略。WebIDL 默认值：{&#10;                  &quot;type&quot;: &quot;sequence&quot;,&#10;                  &quot;value&quot;: []&#10;                }。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolManagerRegisterToolOptions.exposedTo</see></param>
+/// <param name="Signal">ToolManagerRegisterToolOptions 字典中的 signal 成员，WebIDL 类型为 AbortSignal。可省略。 <see href="https://webmachinelearning.github.io/webmcp/">WebMCP: ToolManagerRegisterToolOptions.signal</see></param>
 [Shape]
 public class ToolManagerRegisterToolOptions(
     string[]? ExposedTo = default,

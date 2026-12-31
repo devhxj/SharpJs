@@ -51,4 +51,4 @@ SharpJs 的 [MITNC-1.1 许可](../LICENSE)不替代以下组件的许可。更�
 | --- | --- |
 | Jazor | [MIT](Jazor-LICENSE.txt)，适用于从 Jazor 复用的声明和实现 |
 | ICSharpCode.Decompiler 与 ILSpy 改编代码 | [MIT](../src/SharpJs.Compiler/Ir/ILAst/LICENSE)，另见[大型应用样本的许可](../tests/conformance/large-app/LICENSE-ILSpy.txt) |
-| Acornima 与 Acornima.Extras | [BSD-3-Clause](Acornima-LICENSE.txt) 和 [NOTICE](Acornima-NOTICE.txt)，来自 1.9.5 包记录的上游提交 `b672fb982e07dc22f0edbd95ae6f2120a6c24543` |
+| Acornima 与 Acornima.Extras | [BSD-3-Clause](Acornima-LICENSE.txt) 和 [NOTICE](Acornima-NOTICE.txt)，来自 1.9.7 包记录的上游提交 `ca1e6c0f8c23cc2f505dc46d27e1342e6e4627e8` |

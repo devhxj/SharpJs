@@ -7,6 +7,7 @@ import { listAll as listAllIdl } from "@webref/idl";
 import "@webref/xref";
 import { parseFragment } from "parse5";
 import * as webidl2 from "webidl2";
+import manifest from "./package.json" with { type: "json" };
 import type {
   InterfaceEvent,
   InterfaceEventMap,
@@ -19,11 +20,9 @@ import type {
   WebIdlSpecificationSource,
 } from "./types.ts";
 
-const parserVersion = "webidl2@24.5.0";
-const webrefIdlVersion = "@webref/idl@3.88.3";
-const webrefCssVersion = "@webref/css@8.8.4";
-const webrefEventsVersion = "@webref/events@1.30.1";
-const webrefXrefVersion = "@webref/xref@1.2.30";
+function dependencyVersion(name: keyof typeof manifest.dependencies): string {
+  return `${name}@${manifest.dependencies[name]}`;
+}
 
 interface CollectedIdlFile {
   fileName: string;
@@ -1249,11 +1248,11 @@ export async function collectInventory(skipSpecificationProse = false): Promise<
     schemaVersion: 3,
     generatedAt: new Date().toISOString(),
     source: {
-      parser: parserVersion,
-      webrefIdl: webrefIdlVersion,
-      webrefCss: webrefCssVersion,
-      webrefEvents: webrefEventsVersion,
-      webrefXref: webrefXrefVersion,
+      parser: dependencyVersion("webidl2"),
+      webrefIdl: dependencyVersion("@webref/idl"),
+      webrefCss: dependencyVersion("@webref/css"),
+      webrefEvents: dependencyVersion("@webref/events"),
+      webrefXref: dependencyVersion("@webref/xref"),
     },
     files: normalizedFiles,
     interfaceEvents,

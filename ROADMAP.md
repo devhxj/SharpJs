@@ -61,7 +61,7 @@
 
 源码映射用法见 [README](README.md#源码调试)，四种差分配置见 [差分运行器](tests/differential/README.md)。
 
-从仓库根目录使用 Bash 运行。完整 CI 步骤见[工作流](.github/workflows/ci.yml)。本地可按改动选取相关检查，复验全部门禁时使用完整输入。`global.json` 以 .NET SDK `11.0.100` 为基线，按 `latestMinor` 选择 SDK，测试使用 `Microsoft.Testing.Platform`。先记录 `dotnet --info` 中实际选定的 SDK 和运行时。Microsoft `ildasm` 随验证项目按 RID 还原，可用 `--ildasm=<path>` 或 `ILDASM` 指定。常规差分使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0）。独立引擎复验另需本机 `node`，刷新 WebRef 依赖需 `pnpm`。
+从仓库根目录使用 Bash 运行。完整 CI 步骤见[工作流](.github/workflows/ci.yml)。本地可按改动选取相关检查，复验全部门禁时使用完整输入。`global.json` 以 .NET SDK `11.0.101` 为基线，按 `latestMinor` 选择 SDK，测试使用 `Microsoft.Testing.Platform`。先记录 `dotnet --info` 中实际选定的 SDK 和运行时。Microsoft `ildasm` 随验证项目按 RID 还原，可用 `--ildasm=<path>` 或 `ILDASM` 指定。常规差分使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0）。独立引擎复验另需本机 `node`，刷新 WebRef 依赖需 `pnpm`。
 
 ```bash
 set -euo pipefail

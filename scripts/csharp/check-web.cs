@@ -1,17 +1,20 @@
 #!/usr/bin/env dotnet
 #:include ../../tests/Infrastructure/TestRuntime.cs
-#:package Microsoft.CodeAnalysis.CSharp@5.12.0
+#:include ../../src/SharpJs.Compiler/Ir/Verification/PrimitiveStorage.Layout.cs
+#:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:project ../../src/SharpJs.Compiler/SharpJs.Compiler.csproj
 #:include ../../tests/Infrastructure/ApplicationReferences.cs
 #:property PublishAot=false
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SharpJs.Compiler;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Web;
 
@@ -60,17 +63,27 @@ foreach (var declaration in declarations)
 Console.WriteLine($"WebIDL 枚举 {idlEnums}，必填字段 {required}。");
 var source = new StringBuilder("[SharpJs.Web.Chunk(\"check.mjs\")] public static class Check {\n");
 var expectations = new Dictionary<string, object>();
+var signatures = new Dictionary<string, string>();
+// 仅用于比对声明文件。保留 MIME 类型中的 '+' 等字符，与独立 JS 文件的字面量拼写一致。
+var literalOptions = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 foreach (var type in enums)
 {
     // 与手写上游声明单独核对。FractionalSecondDigits 的别名虽然是数字字符串，调用方仍须传数值。
     if (type.DeclaringType == typeof(Intl) && IsString(type) == (type == typeof(Intl.FractionalSecondDigits)))
         throw new InvalidDataException($"Intl 枚举 {type} 的值域与上游声明不一致。");
-    foreach (var field in Fields(type))
+    var fields = Fields(type);
+    var isText = IsString(type);
+    var resultType = isText
+        ? string.Join(" | ", fields.Select(Wire).Distinct(StringComparer.Ordinal)
+            .Select(token => JsonSerializer.Serialize(token, literalOptions)))
+        : "number";
+    foreach (var field in fields)
     {
         var method = "Enum" + expectations.Count;
         var owner = TypeName(type);
         source.AppendLine($"public static {owner} {method}() => {owner}.@{field.Name};");
-        expectations.Add(method, IsString(type) ? Wire(field) : field.GetRawConstantValue()!);
+        expectations.Add(method, isText ? Wire(field) : field.GetRawConstantValue()!);
+        signatures.Add(method, resultType);
     }
 }
 
@@ -106,6 +119,19 @@ foreach (var union in unions)
             conversions.AppendLine($"assert.deepStrictEqual(module.{name}([{token}]), [{token}], '{name}');");
             continue;
         }
+        // 从真实 CLR 基元取得布局。用外部创建的视图验证零拷贝，普通 Array 不能冒充 TypedArray。
+        if (branch.IsSZArray && branch.GetElementType() is { IsPrimitive: true } primitive &&
+            PrimitiveStorage.FromCode(Enum.Parse<System.Reflection.Metadata.PrimitiveTypeCode>(primitive.Name)).TypedArray is { } view)
+        {
+            conversions.AppendLine($$"""
+                {
+                    const v = {{view}}.of(7);
+                    assert.strictEqual(module.{{name}}(v), v, '{{name}}: {{view}}');
+                    assert.throws(() => module.{{name}}([7]), { name: "System.InvalidCastException" });
+                }
+                """);
+            continue;
+        }
         string value = branch.IsEnum ? JsonSerializer.Serialize(Wire(Fields(branch).First()))
             : branch == typeof(string) ? "'text'" : branch == typeof(bool) ? "true"
             : branch == typeof(SharpJs.Web.BigInt) ? "7n"
@@ -130,13 +156,10 @@ try
     if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics.Take(10)));
     var output = temp.CreateSubdirectory("output").FullName;
     result.WriteTo(output);
-    var signatures = File.ReadAllLines(Path.Combine(output, "check.d.mts")).ToHashSet(StringComparer.Ordinal);
-    foreach (var (method, expected) in expectations)
-    {
-        var kind = expected is string ? "string" : "number";
-        if (!signatures.Contains($"export function {method}(): {kind};"))
-            throw new InvalidDataException($"类型声明与 {method} 的 {kind} 表示不一致。");
-    }
+    var emitted = File.ReadAllLines(Path.Combine(output, "check.d.mts")).ToHashSet(StringComparer.Ordinal);
+    foreach (var (method, resultType) in signatures)
+        if (!emitted.Contains($"export function {method}(): {resultType};"))
+            throw new InvalidDataException($"类型声明与 {method} 的枚举值域 {resultType} 不一致。");
     var check = Path.Combine(output, "verify.mjs");
     File.WriteAllText(check, $$"""
         import assert from "node:assert/strict";

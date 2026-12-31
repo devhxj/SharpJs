@@ -1,6 +1,6 @@
 # WebIDL Inventory
 
-- Generated: `2026-12-28T09:50:08.0010000+00:00`
+- Generated: `2026-12-31T01:19:21.5380000+00:00`
 - Files: `350`
 - Declarations: `3730`
 - Event targets: `157`
@@ -11,7 +11,7 @@
 - WebRef IDL: `@webref/idl@3.88.3`
 - WebRef CSS: `@webref/css@8.8.4`
 - WebRef Events: `@webref/events@1.30.1`
-- WebRef XRef: `@webref/xref@1.2.30`
+- WebRef XRef: `@webref/xref@1.2.32`
 
 ## Declaration Kinds
 

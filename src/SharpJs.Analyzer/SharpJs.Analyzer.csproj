@@ -28,7 +28,7 @@
     <!-- SDK 单独把分析器依赖发布到 analyzers/，禁止它经 ProjectReference 覆盖宿主目录的目标框架版本。 -->
     <None Include="$(PkgAcornima)/lib/netstandard2.0/Acornima.dll" Link="Acornima.dll"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
-    <!-- SDK 11.0.100 的 csc 使用 Roslyn 5.12，引用更高版本会触发 CS9057，整个分析器都无法加载。 -->
+    <!-- SDK 11.0.100 和 11.0.101 的 csc 使用 Roslyn 5.12。引用 5.13 会触发 CS9057，跳过所有诊断。 -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

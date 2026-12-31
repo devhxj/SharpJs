@@ -1,4 +1,4 @@
-#:package Microsoft.CodeAnalysis.CSharp@5.12.0
+#:package Microsoft.CodeAnalysis.CSharp@5.13.0
 #:property PublishAot=false
 using System.Security.Cryptography;
 using System.Text.Json;

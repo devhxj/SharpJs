@@ -48,7 +48,7 @@ The rest of the previous goal's material (object-graph analyzer, Lean proofs, re
 
 ## Local Development
 
-`global.json` pins .NET SDK `11.0.100`. From the repository root:
+`global.json` sets .NET SDK `11.0.101` as the baseline with `latestMinor` roll-forward. From the repository root:
 
 - Build the full solution: `dotnet build SharpJs.slnx -c Release` (maintain `SharpJs.slnx` by hand; SDK 11's `dotnet sln add` auto-adds referenced projects and fails if they are also listed explicitly).
 - Run the regression tests (native MTP v2 via `global.json`): `dotnet test --solution SharpJs.slnx -c Release --no-build`.
@@ -62,7 +62,7 @@ The rest of the previous goal's material (object-graph analyzer, Lean proofs, re
 
 - Do not create or use PowerShell (`.ps1`) scripts for repo tooling, bulk edits, or one-off automation; use file-based C# single-file apps (`dotnet <script>.cs` or `dotnet run --file <script>.cs` on .NET SDK 11, placed outside `.csproj` directories) instead, and remove temporary scripts when done.
 
-Observed toolchain: .NET SDK 11.0.100, in-process `Microsoft.JavaScript.LibNode` 26.3.28 (Node.js 26.15.0) via `SharpJs.NodeHost` (only `pnpm` install of WebRef collector deps needs `pnpm`). Target baseline: `net11.0`. Use `grep -n '^##' GOAL.md` to locate sections. Preview Markdown changes to check tables and code blocks.
+Observed toolchain: .NET SDK 11.0.101, in-process `Microsoft.JavaScript.LibNode` 26.3.28 (Node.js 26.15.0) via `SharpJs.NodeHost` (only `pnpm` install of WebRef collector deps needs `pnpm`). Target baseline: `net11.0`. Use `grep -n '^##' GOAL.md` to locate sections. Preview Markdown changes to check tables and code blocks.
 
 ## Documentation and Coding Style
 
