@@ -76,6 +76,24 @@ internal sealed class HighLevelStatements : IBlockTransform
     /// 此处仅阻止这一步，保留同一语句中其他初始化器和表达式树的恢复。</summary>
     private sealed class VerifiedExpressions : ExpressionTransforms
     {
+        protected override void VisitNewObj(NewObj inst)
+        {
+            if (!IsSpan(inst.Method.DeclaringType) || inst.Arguments is not [var address, _] ||
+                address.UnwrapConv(ConversionKind.StopGCTracking) is not LdsFlda || inst.Parent is not { } parent)
+            {
+                base.VisitNewObj(inst);
+                return;
+            }
+
+            // 同一组 RVA 地址和长度既可能还原为 UTF-8 字面量，也可能展开成合成数组。
+            // 保留 ILSpy 已验证的 LdStrUtf8。合成数组没有对应的分配和写入站点，
+            // 仍用原始构造器读取字段所属映像中的指定区间。
+            var index = inst.ChildIndex;
+            base.VisitNewObj(inst);
+            if (parent.Children[index] is Block { Kind: BlockKind.ArrayInitializer } initializer)
+                initializer.ReplaceWith(inst);
+        }
+
         protected override void VisitCall(Call inst)
         {
             if (IsSpan(inst.Method.ReturnType) && inst.Arguments is [var data] &&

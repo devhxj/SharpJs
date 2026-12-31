@@ -66,11 +66,12 @@ public static partial class JsEmitter
                     if (r.Projection != null) targetField = imports.WrapInboundExpr(targetField, r.Projection) ?? targetField;
                     var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), targetField, true, false);
                     var setter = r.SetterName is { } name ? new Identifier(imports.ModuleMember(r.FromModulePath, name)) : Global("undefined");
-                    var cell = BindFieldAddress(imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter), storage);
+                    var cell = BindFieldAddress(ReferenceCell(storage, getter, setter, (r.FromModulePath, r.JsName)),
+                        storage, r.SetterName);
                     return imports.FieldInitializer(r.FromModulePath, r.JsName, function.Method.OwnerModule) is { } ensure
                         ? new SequenceExpression(NodeList.From<Expression>(Invoke(ensure), cell)) : cell;
                 case BoundMakeFieldRef f:
-                    return MakeFieldReference(f, f.ReceiverIsByRef ? Child(0) : Receiver(false, f.ReceiverIsValueType));
+                    return MakeFieldReference(f, instruction, Child(0));
                 case BoundLoadIndirect l: return Clone(Invoke(Member(Child(0), "get")), l.NeedsClone);
                 // 引用的 setter 已知目标位置，统一由它负责复制和更新活动别名。
                 case BoundStoreIndirect s: return Invoke(Member(Child(0), "set"),
@@ -149,26 +150,57 @@ public static partial class JsEmitter
         private Expression MakeStaticReference(BoundMakeRef operation)
         {
             var target = ResolveReference(operation.Target);
-            var cell = MakeReference(target, operation.NeedsClone, operation.Marshal);
+            if (operation.Target is IrNamedReferenceTarget or IrMemberReferenceTarget &&
+                target is MemberExpression { Object: var owner, Property: Identifier name } &&
+                FieldFactory(operation.NeedsClone, operation.Marshal) is { } create)
+                return imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, owner, Literal(name.Name), create);
+            var cell = MakeReference(target, operation.NeedsClone, operation.Marshal,
+                moduleField: operation.Target is IrNamedReferenceTarget named ? (imports.ModulePath, named.Name) : null);
             return operation.Target is IrNamedReferenceTarget or IrMemberReferenceTarget ? BindFieldAddress(cell, target) : cell;
         }
 
-        private Expression BindFieldAddress(Expression cell, Expression target) =>
-            imports.UsesWorkers && target is MemberExpression { Object: var owner, Property: Identifier name }
-                ? imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, cell, owner, Literal(name.Name), ExprBoolean(false))
-                : cell;
+        private Identifier? FieldFactory(bool clone, MarshalSpec spec) =>
+            !clone && !spec.StoresBoundaryValue && spec.TextEnum == null
+                ? imports.WorkerModule?.FieldFactory(imports, FieldInput(spec.Kind),
+                    (target, parameter) => MakeReference(target, false, spec, parameter))
+                : null;
 
-        private Expression MakeFieldReference(BoundMakeFieldRef field, Expression value)
+        private Expression BindFieldAddress(Expression cell, Expression target, string? setter = null)
         {
+            if (!imports.UsesWorkers || target is not MemberExpression { Object: Identifier owner, Property: Identifier name })
+                return cell;
+            Expression create = imports.WorkerModule is { } worker
+                ? worker.StaticFactory(imports, owner.Name, name.Name, setter, cell)
+                : new ArrowFunctionExpression(NodeList.Empty<Node>(), cell, true, false);
+            return imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, owner, Literal(name.Name), create);
+        }
+
+        internal Expression DirectFieldReference(ILVariable receiver, BoundMakeFieldRef field) =>
+            MakeReference(Member(Variable(receiver), field.FieldJsName), field.FieldIsStruct, field.Marshal);
+
+        private Expression MakeFieldReference(BoundMakeFieldRef field, Instruction address, Expression value)
+        {
+            bool check = !field.ReceiverIsByRef && !field.ReceiverIsValueType && !KnownNonNull(address.Children[0]);
+            if (check) value = imports.RuntimeCall(RuntimeOp.NullCheck, value);
+            if (!field.ReceiverIsByRef && FieldFactory(field.FieldIsStruct, field.Marshal) is { } create)
+                return imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, value, Literal(field.FieldJsName), create);
+            if (!imports.UsesWorkers && address.StableFieldReceiver is { } owner)
+            {
+                var cell = writer.FieldAddress(owner, field.FieldJsName) is { } name
+                    ? new Identifier(name) : DirectFieldReference(owner, field);
+                return check ? new SequenceExpression(NodeList.From(value, cell)) : cell;
+            }
             // Capture a class object once. For an interior managed pointer, capture
             // the cell and follow it on each access, even after a whole-struct store.
             var receiver = new Identifier("$r");
             Expression target = field.ReceiverIsByRef ? Invoke(Member(receiver, "get")) : receiver;
-            var reference = MakeReference(Member(target, field.FieldJsName), field.FieldIsStruct, field.Marshal);
-            if (imports.UsesWorkers)
-                reference = imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, reference, receiver, Literal(field.FieldJsName),
-                    ExprBoolean(field.ReceiverIsByRef));
-            return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(receiver), reference, true, false), value);
+            var reference = MakeReference(Member(target, field.FieldJsName), field.FieldIsStruct, field.Marshal,
+                indirectOwner: field.ReceiverIsByRef ? receiver : null);
+            var factory = new ArrowFunctionExpression(NodeList.From<Node>(receiver), reference, true, false);
+            return imports.UsesWorkers
+                ? imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, value, Literal(field.FieldJsName), factory,
+                    ExprBoolean(field.ReceiverIsByRef))
+                : Invoke(factory, value);
         }
 
         private Expression Clone(Expression expression, bool clone) =>
@@ -191,13 +223,34 @@ public static partial class JsEmitter
             return Assign(target, imports.RuntimeCall(RuntimeOp.CopyValue, value, target));
         }
 
-        private Expression MakeReference(Expression target, bool clone, MarshalSpec spec)
+        private Expression MakeReference(Expression target, bool clone, MarshalSpec spec, Identifier? parameter = null,
+            (string Module, string Name)? moduleField = null, Expression? indirectOwner = null)
         {
             var read = spec.StoresBoundaryValue ? imports.WrapInboundExpr(target, spec) ?? target : target;
             var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), read, true, false);
-            var parameter = writer.Temporary("$v");
+            parameter ??= writer.Temporary("$v");
             var body = BodyOf([new NonSpecialExpressionStatement(WriteStorage(target, parameter, clone, spec))]);
             var setter = new ArrowFunctionExpression(NodeList.From<Node>(parameter), body, false, false);
+            return ReferenceCell(target, getter, setter, moduleField, indirectOwner);
+        }
+
+        // 普通引用只需要读写闭包。可观察地址时记录已经选定的对象或内部指针，不能为了比较
+        // 再求值一次接收者。ESM 的独立绑定使用声明模块和导出名，导入别名不参与身份。
+        private Expression ReferenceCell(Expression target, Expression getter, Expression setter,
+            (string Module, string Name)? moduleField, Expression? indirectOwner = null)
+        {
+            if (imports.ComparesAddresses)
+            {
+                if (target is ThisExpression)
+                    return imports.RuntimeCall(RuntimeOp.ManagedStorageReference, target, Null(), getter, setter);
+                if (target is MemberExpression member)
+                {
+                    var key = member.Computed ? member.Property : Literal(((Identifier)member.Property).Name);
+                    return imports.RuntimeCall(RuntimeOp.ManagedStorageReference, indirectOwner ?? member.Object, key, getter, setter);
+                }
+                if (moduleField is { } slot)
+                    return imports.RuntimeCall(RuntimeOp.ManagedStorageReference, Literal(slot.Module), Literal(slot.Name), getter, setter);
+            }
             return imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);
         }
     }

@@ -18,14 +18,33 @@ public static partial class JsEmitter
         _ => Null(),
     };
 
-    // 参数与字段的 JS 数值都要收窄到 CIL 存储宽度。Char 只在导出入口解包，
-    // 字段 setter 接收的已经是内部 UTF-16 码元。
-    private static Expression? CoerceNumericInput(Expression value, ValueKind kind) => kind switch
+    /// <summary>输入写入 CIL 槽时的实际转换。同一转换也确定普通字段的引用工厂身份。</summary>
+    private enum InputConversion { Identity, Int32, SignedWide, Float32, Boolean }
+
+    // Char 只在导出入口解包，字段 setter 收到的是 UTF-16 码元。
+    // UInt32 和 Int32 写入同一种有符号槽，不能按外部签名重复生成工厂。
+    private static InputConversion NumericInput(ValueKind kind) => kind switch
     {
-        ValueKind.Int32 or ValueKind.UInt32 => Int32Value(value),
-        ValueKind.UInt64 or ValueKind.NativeUInt => SignedWide(value),
-        ValueKind.Float32 => MathMethod("fround", value),
-        _ => null,
+        ValueKind.Int32 or ValueKind.UInt32 => InputConversion.Int32,
+        ValueKind.UInt64 or ValueKind.NativeUInt => InputConversion.SignedWide,
+        ValueKind.Float32 => InputConversion.Float32,
+        _ => InputConversion.Identity,
+    };
+
+    private static InputConversion FieldInput(ValueKind kind) =>
+        kind == ValueKind.Boolean ? InputConversion.Boolean : NumericInput(kind);
+
+    private static Expression? CoerceNumericInput(Expression value, ValueKind kind) =>
+        ConvertInput(value, NumericInput(kind));
+
+    private static Expression? ConvertInput(Expression value, InputConversion conversion) => conversion switch
+    {
+        InputConversion.Int32 => Int32Value(value),
+        InputConversion.SignedWide => SignedWide(value),
+        InputConversion.Float32 => MathMethod("fround", value),
+        InputConversion.Boolean => BooleanValue(value),
+        InputConversion.Identity => null,
+        _ => throw new ArgumentOutOfRangeException(nameof(conversion)),
     };
 
     // Comparison instructions produce an i4 on the CIL stack. At a Boolean boundary
@@ -142,8 +161,7 @@ public static partial class JsEmitter
         {
             _ when spec.StoresBoundaryValue => WrapOutbound(value, spec),
             _ when spec.TextEnum != null => ProjectEnum(value, spec, inbound: false),
-            ValueKind.Boolean => BooleanValue(value),
-            _ => CoerceNumericInput(value, spec.Kind) ?? value,
+            _ => ConvertInput(value, FieldInput(spec.Kind)) ?? value,
         };
     }
 }

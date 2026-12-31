@@ -28,7 +28,7 @@ internal static partial class JsRuntime
     internal static extern object? SharedAddress(ThreadingRuntime? host, object? cell);
 
     [Snippet("__arg1.read()")]
-    internal static extern int AtomicRead(object address);
+    internal static extern T AtomicRead<T>(object address);
 
     [Snippet("__arg1.add(__arg2)")]
     internal static extern int AtomicAdd(object address, int delta);
@@ -37,10 +37,10 @@ internal static partial class JsRuntime
     internal static extern object? AtomicExchange(object address, object? value);
 
     [Snippet("__arg1.compareExchange(__arg2, __arg3)")]
-    internal static extern object? AtomicCompareExchange(object address, object? value, object? expected);
+    internal static extern T AtomicCompareExchange<T>(object address, T value, T expected);
 
-    [Snippet("__arg1.bindField(__arg2, __arg3, __arg4, __arg5)")]
-    internal static extern void BindField(ThreadingRuntime host, object? cell, object receiver, string name, bool indirect);
+    [Snippet("__arg1.fieldReference(__arg2, __arg3, __arg4, __arg5)")]
+    internal static extern object? FieldReference(ThreadingRuntime host, object receiver, string name, object create, bool indirect);
 
     [Snippet("__arg1.vector(__arg2)")]
     internal static extern object WorkerVector(ThreadingRuntime host, object ctor);

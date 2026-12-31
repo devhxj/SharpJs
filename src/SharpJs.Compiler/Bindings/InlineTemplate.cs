@@ -31,6 +31,9 @@ internal sealed class InlineTemplate(Expression root)
     internal bool? BooleanConstant => root is BooleanLiteral literal ? literal.Value : null;
     internal bool IsIdentity => root is Identifier { Name: FirstArgument };
     internal bool ProducesPrimitive => JsGlobal.ConvertsToPrimitive(root);
+    /// <summary>模板已将缺失值归一化为字面量。结果可能为 null，不能据此省去判空。</summary>
+    internal bool CoalescesUndefined => root is LogicalExpression
+        { Operator: Operator.NullishCoalescing, Right: Literal };
     private const string ArgumentPrefix = "__arg";
     private const string FirstArgument = ArgumentPrefix + "1";
     private readonly Dictionary<Identifier, int> _references = new();

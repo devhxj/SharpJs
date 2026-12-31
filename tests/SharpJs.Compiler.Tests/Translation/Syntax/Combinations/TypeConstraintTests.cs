@@ -662,13 +662,12 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(arg0.get().a).$i$Example_Probe_2FI$Get();
         }
         function Read(a) {
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure4_0;
           value.a = a;
-          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return $local$Read$Read$4_0(value$ref) * 10 + $local$Read$Read$4_0(value$ref) | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -1639,13 +1638,12 @@ public sealed class TypeConstraintTests : SyntaxTest
           return arg0.get().a.Get();
         }
         function Read(a) {
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure4_0;
           value.a = Clone(a, value.a);
-          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return $local$Read$Read$4_0(value$ref) * 10 + $local$Read$Read$4_0(value$ref) | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -1915,11 +1913,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return EnsureNotNull(CreateReference(() => a, $v => {
-            a = $v;
-          }).get()).$i$Example_Probe_2FI$Get() + EnsureNotNull(CreateReference(() => a, $v => {
-            a = $v;
-          }).get()).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + a.$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -2029,9 +2023,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get() * 10 + EnsureNotNull(CreateReference(() => a, $v => {
-            a = $v;
-          }).get()).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get() * 10 + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -2543,14 +2535,9 @@ public sealed class TypeConstraintTests : SyntaxTest
         import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/I>", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = null;
           $lambda$Read$0() {
-            return EnsureNotNull(($r => CreateReference(() => $r.a, $v => {
-              $r.a = $v;
-            }))(EnsureNotNull(this)).get()).$i$Example_Probe_2FI$Get();
+            return EnsureNotNull(this.a).$i$Example_Probe_2FI$Get();
           }
         }
 
@@ -2827,18 +2814,15 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function $local$Read$Read$4_0(arg0) {
-          return EnsureNotNull(($r => CreateReference(() => $r.get().a, $v => {
-            $r.get().a = $v;
-          }))(arg0).get()).$i$Example_Probe_2FI$Get();
+          return EnsureNotNull(arg0.get().a).$i$Example_Probe_2FI$Get();
         }
         function Read(a) {
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure4_0;
           value.a = a;
-          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return $local$Read$Read$4_0(value$ref) * 10 + $local$Read$Read$4_0(value$ref) | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -2951,14 +2935,11 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value = a;
-          MonitorAcquire(value);
+          MonitorAcquire(a);
           try {
-            return EnsureNotNull(CreateReference(() => a, $v => {
-              a = $v;
-            }).get()).$i$Example_Probe_2FI$Get();
+            return EnsureNotNull(a).$i$Example_Probe_2FI$Get();
           } finally {
-            MonitorExit(value);
+            MonitorExit(a);
           }
         }
         export function Run(x) {
@@ -3083,9 +3064,7 @@ public sealed class TypeConstraintTests : SyntaxTest
               }
               throw $nullError;
             }
-          })({}) ?? EnsureNotNull(CreateReference(() => a, $v => {
-            a = $v;
-          }).get()).$i$Example_Probe_2FI$Get();
+          })({}) ?? EnsureNotNull(a).$i$Example_Probe_2FI$Get();
         }
         export function Run(x) {
           x |= 0;
@@ -4013,13 +3992,12 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(arg0.get().a).Get();
         }
         function Read(a) {
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure4_0;
           value.a = a;
-          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return $local$Read$Read$4_0(value$ref) * 10 + $local$Read$Read$4_0(value$ref) | 0;
         }
         export function Run(x) {
           x |= 0;
@@ -5032,13 +5010,12 @@ public sealed class TypeConstraintTests : SyntaxTest
           return arg0.get().a.Get();
         }
         function Read(a) {
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure4_0;
           value.a = Clone(a, value.a);
-          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return $local$Read$Read$4_0(value$ref) * 10 + $local$Read$Read$4_0(value$ref) | 0;
         }
         export function Run(x) {
           x |= 0;

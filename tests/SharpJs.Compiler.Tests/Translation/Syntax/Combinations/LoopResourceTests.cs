@@ -1115,6 +1115,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -1122,9 +1125,7 @@ public sealed class LoopResourceTests : SyntaxTest
           for (let i = 0; i < (value.x | 0); i++) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -2247,6 +2248,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -2254,9 +2258,7 @@ public sealed class LoopResourceTests : SyntaxTest
           for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -3379,6 +3381,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -3386,9 +3391,7 @@ public sealed class LoopResourceTests : SyntaxTest
           for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -4579,6 +4582,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -4588,9 +4594,7 @@ public sealed class LoopResourceTests : SyntaxTest
             total = total + i | 0;
             const lease = new Lease;
             try {
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -5808,6 +5812,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -5820,9 +5827,7 @@ public sealed class LoopResourceTests : SyntaxTest
             }
             const lease = new Lease;
             try {
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -7024,6 +7029,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           let value2;
           value.x = x;
@@ -7033,9 +7041,7 @@ public sealed class LoopResourceTests : SyntaxTest
           do {
             const lease = new Lease;
             try {
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -8192,6 +8198,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -8199,9 +8208,7 @@ public sealed class LoopResourceTests : SyntaxTest
           for (let i = 0; i < (value.x | 0); i++) {
             const lease = new Lease;
             try {
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -9483,6 +9490,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -9491,9 +9501,7 @@ public sealed class LoopResourceTests : SyntaxTest
           for (const item of array) {
             const lease = new Lease;
             try {
-              total = total + Adjust(item, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(item, value$ref) | 0;
               total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -10956,6 +10964,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -10971,9 +10982,7 @@ public sealed class LoopResourceTests : SyntaxTest
               const value3 = GetCollectionEnumeratorCurrent(value2);
               const lease = new Lease;
               try {
-                total = total + Adjust(value3, CreateReference(() => value, $v => {
-                  value = Clone($v, value);
-                })) | 0;
+                total = total + Adjust(value3, value$ref) | 0;
                 total = total * 7 + value3 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -12176,6 +12185,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -12185,9 +12197,7 @@ public sealed class LoopResourceTests : SyntaxTest
               total = total + i | 0;
               const lease = new Lease;
               try {
-                total = total + Adjust(j, CreateReference(() => value, $v => {
-                  value = Clone($v, value);
-                })) | 0;
+                total = total + Adjust(j, value$ref) | 0;
                 total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -13454,6 +13464,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -13462,9 +13475,7 @@ public sealed class LoopResourceTests : SyntaxTest
             total = total + item2 | 0;
             const lease = new Lease;
             try {
-              total = total + Adjust(item, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(item, value$ref) | 0;
               total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -14633,6 +14644,9 @@ public sealed class LoopResourceTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let total = 0;
@@ -14642,9 +14656,7 @@ public sealed class LoopResourceTests : SyntaxTest
             const ch = _c1eba4adc0194ef4(text, i);
             const lease = new Lease;
             try {
-              total = total + Adjust(ch, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(ch, value$ref) | 0;
               total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();

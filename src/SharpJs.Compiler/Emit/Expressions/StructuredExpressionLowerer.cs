@@ -254,7 +254,7 @@ public static partial class JsEmitter
                             instruction.Children[1]), instruction);
                     case BoundLoadField { ReceiverIsByRef: true } load:
                         return new(Clone(Member(storage, load.FieldJsName), load.NeedsClone), instruction);
-                    case BoundMakeFieldRef { ReceiverIsByRef: true } field:
+                    case BoundMakeFieldRef { ReceiverIsByRef: true } field when !imports.ComparesAddresses:
                         return new(MakeReference(Member(storage, field.FieldJsName),
                             field.FieldIsStruct, field.Marshal), instruction);
                     case BoundStoreField { ReceiverIsByRef: true } store:

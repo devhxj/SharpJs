@@ -233,11 +233,9 @@ public sealed class CompositionTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           try {
-            const x3 = value.x;
-            value.x = x3 * 2 | 0;
+            value.x = value.x * 2 | 0;
           } finally {
-            const x2 = value.x;
-            value.x = x2 + 3 | 0;
+            value.x = value.x + 3 | 0;
           }
           return value.$lambda$Run$0();
         }

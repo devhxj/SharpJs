@@ -38,10 +38,7 @@ internal sealed class EstreeOptimizer : AstRewriter
                 new ConditionalExpression(choice.Test, fallback.Right, choice.Alternate),
             NonLogicalBinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality } comparison =>
                 SimplifyComparison(comparison),
-            // 这里仅替换属性键。可选链、调用的 this、取值和写入的求值顺序均由原节点决定。
-            MemberExpression { Computed: true, Property: StringLiteral key } member
-                when member.Object is not NumericLiteral && JsIdentifier.IsIdentifierName(key.Value) =>
-                new MemberExpression(member.Object, new Identifier(key.Value), computed: false, optional: member.Optional),
+            MemberExpression member => SimplifyMember(member),
             NonLogicalBinaryExpression { Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 } } cast
                 when SignedInteger(cast.Left) => cast.Left,
             NonUpdateUnaryExpression { Operator: Operator.LogicalNot } negation => Negate(negation.Argument, negation),
@@ -57,6 +54,18 @@ internal sealed class EstreeOptimizer : AstRewriter
         };
         if (result != node && node.UserData != null && result.UserData == null) result.UserData = node.UserData;
         return result;
+    }
+
+    private static MemberExpression SimplifyMember(MemberExpression member)
+    {
+        // 可选成员访问对 null 和 undefined 同样短路，计算属性键仍只在接收者存在时求值。
+        // 不对可选调用的 callee 做同样替换，(obj.f ?? null)?.() 不应绑定 obj 作为 this。
+        var receiver = member is { Optional: true, Object: LogicalExpression
+            { Operator: Operator.NullishCoalescing, Left: var value, Right: NullLiteral } } ? value : member.Object;
+        if (member is { Computed: true, Property: StringLiteral key } &&
+            receiver is not NumericLiteral && JsIdentifier.IsIdentifierName(key.Value))
+            return new MemberExpression(receiver, new Identifier(key.Value), computed: false, optional: member.Optional);
+        return receiver == member.Object ? member : new MemberExpression(receiver, member.Property, member.Computed, member.Optional);
     }
 
     // 仅合并同一局部绑定的读取和写回。成员访问、计算下标和全局访问可能再次触发用户代码。

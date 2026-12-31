@@ -330,7 +330,8 @@ public static partial class JsEmitter
     private static Expression UnsignedWide(Expression value) => value is NumericLiteral ? value : ConvertOnce(value, v =>
         Conditional(Binary(Operator.LessThan, v, Integer(0)), Binary(Operator.Addition, v, FloatingPoint(18446744073709551616d)), v));
 
-    private static Expression SignedWide(Expression value) => ConvertOnce(value, v =>
-        Conditional(Binary(Operator.GreaterThanOrEqual, v, FloatingPoint(9223372036854775808d)),
-            MathMethod("min", Integer(-1), Binary(Operator.Subtraction, v, FloatingPoint(18446744073709551616d))), v));
+    private static Expression SignedWide(Expression value) =>
+        value is NumericLiteral { Value: < 9223372036854775808d } ? value : ConvertOnce(value, v =>
+            Conditional(Binary(Operator.GreaterThanOrEqual, v, FloatingPoint(9223372036854775808d)),
+                MathMethod("min", Integer(-1), Binary(Operator.Subtraction, v, FloatingPoint(18446744073709551616d))), v));
 }

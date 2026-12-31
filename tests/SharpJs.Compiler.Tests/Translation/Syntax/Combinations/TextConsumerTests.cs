@@ -241,8 +241,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const value2 = `a${value.x | 0}b`;
           value.s = value2;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -515,8 +514,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const value2 = (value.x >>> 0).toString(16).toUpperCase().padStart(4, "0");
           value.s = value2;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -788,8 +786,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const value2 = `[${String(value.x | 0).padStart(4)}]`;
           value.s = value2;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -1062,11 +1059,10 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          const value2 = "v=" + String(x3);
-          value.s = value2;
           const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          const value2 = "v=" + String(x2);
+          value.s = value2;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -1329,11 +1325,10 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          const value2 = "\n\t" + String(x3) + "Ω";
-          value.s = value2;
           const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          const value2 = "\n\t" + String(x2) + "Ω";
+          value.s = value2;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -1596,11 +1591,10 @@ public sealed class TextConsumerTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          const value2 = "a\\b" + String(x3);
-          value.s = value2;
           const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          const value2 = "a\\b" + String(x2);
+          value.s = value2;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -1867,8 +1861,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const result = (value.x | 0) >= 0 ? "aΩ" : "\uD83D\uDE00";
           value.s = result;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -2151,8 +2144,7 @@ public sealed class TextConsumerTests : SyntaxTest
           const ch = value2.x + 65 & 65535;
           const value = String.fromCharCode(ch);
           value2.s = value;
-          const x2 = value2.x;
-          value2.x = x2 + 1 | 0;
+          value2.x = value2.x + 1 | 0;
           return value2.$lambda$Run$0();
         }
 
@@ -2431,8 +2423,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const value2 = _d4513492f3afc741("abcde", value.x & 3);
           value.s = value2;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -2701,14 +2692,13 @@ public sealed class TextConsumerTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           if ((value.x | 0) >= 0) {
-            const x3 = value.x;
-            merged = String(x3);
+            const x2 = value.x;
+            merged = String(x2);
           } else {
             merged = "";
           }
           value.s = merged;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -3040,8 +3030,7 @@ public sealed class TextConsumerTests : SyntaxTest
           AppendFormatted(value2, Box("System.Int32", value.x, true));
           const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -3361,8 +3350,7 @@ public sealed class TextConsumerTests : SyntaxTest
           AppendFormatted(value2, Box("System.Int32", value.x, true));
           const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -3682,8 +3670,7 @@ public sealed class TextConsumerTests : SyntaxTest
           AppendFormatted(value2, NullableBox("System.Int32", (value.x | 0) >= 0 ? value.x : null));
           const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -4030,15 +4017,14 @@ public sealed class TextConsumerTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = Create(1, 2);
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          AppendFormatted(value2, Box("System.Int32", x3, true));
+          const x2 = value.x;
+          value.x = x2 + 1 | 0;
+          AppendFormatted(value2, Box("System.Int32", x2, true));
           AppendLiteral(value2, ":");
           AppendFormatted(value2, Box("System.Int32", value.x, true));
           const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -4315,8 +4301,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const result = value.x ? "a" : "A";
           value.s = result;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 
@@ -4583,8 +4568,7 @@ public sealed class TextConsumerTests : SyntaxTest
           value.x = x;
           const result = (value.x | 0) >= 0 ? "false" : "true";
           value.s = result;
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value.$lambda$Run$0();
         }
 

@@ -4705,14 +4705,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -4795,14 +4794,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -4887,14 +4885,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -4979,14 +4976,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5077,14 +5073,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5173,14 +5168,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5278,14 +5272,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5368,14 +5361,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         function Values(x) {
           return { *[Symbol.iterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 

@@ -256,6 +256,18 @@ internal static partial class RuntimeModule
         return cell;
     }
 
+    /// <summary>在地址可比较的程序中记录字段位置或结构体接收者。不同方法取得的引用可以指向同一位置。</summary>
+    /// <remarks>记录附着在引用单元的弱表上，不读写业务对象，也不在所有者上缓存已失效的闭包。</remarks>
+    [Jazor(Op.Import, RuntimeOp.ManagedStorageReference)]
+    public static object CreateStorageReference(object owner, string? name, object? get, object? set)
+    {
+        var cell = CreateReference(get, set)!;
+        var info = MetadataModule.Define(cell);
+        info.StorageOwner = owner;
+        info.FieldName = name;
+        return cell;
+    }
+
     /// <summary>接收存储值或托管引用。自举实现只在入口读取一次时，调用方可直接传入值。</summary>
     [Jazor(Op.Import, RuntimeOp.Dereference)]
     public static object? Deref(object? value)

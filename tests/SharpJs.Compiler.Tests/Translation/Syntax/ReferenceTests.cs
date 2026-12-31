@@ -52,11 +52,10 @@ public sealed class ReferenceTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
-          Write(CreateReference(() => x, $v => {
+          const x$ref = CreateReference(() => x, $v => {
             x = $v | 0;
-          }), CreateReference(() => x, $v => {
-            x = $v | 0;
-          }));
+          });
+          Write(x$ref, x$ref);
           return x;
         }
         function Write(a, b) {
@@ -325,7 +324,7 @@ public sealed class ReferenceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class Box {
           constructor() {
@@ -341,9 +340,9 @@ public sealed class ReferenceTests : SyntaxTest
           x |= 0;
           const box = new Box;
           box.N = x;
-          Change(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(box)));
+          Change(CreateReference(() => box.N, $v => {
+            box.N = $v | 0;
+          }));
           return box.N;
         }
 

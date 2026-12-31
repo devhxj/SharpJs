@@ -36,18 +36,41 @@ public static partial class JsEmitter
         }
 
         /// <summary>由最终 ILAst 补充依赖。原始调用站点已登记，不能把改写结果再当成新的托管调用。</summary>
-        private sealed class FinalDependencies(ModuleScope module) : LexicalFlowVisitor
+        private sealed class FinalDependencies(ModuleScope module, StructuredMethodIr method) : LexicalFlowVisitor
         {
             private readonly HashSet<ILInstruction> visited = new(ReferenceEqualityComparer.Instance);
+            private HashSet<(ILVariable Receiver, string Field)>? addressedFields;
+            private bool repeating;
 
-            internal void Collect(StructuredMethodIr method) => Visit(method.Body, Root);
+            internal void Collect() => Visit(method.Body, Root);
+
+            protected override void Visit(Flow? flow, Scope scope)
+            {
+                var outer = repeating;
+                repeating |= flow is For or ForEach or While or DoWhile or Forever or Dispatch;
+                base.Visit(flow, scope);
+                repeating = outer;
+            }
 
             protected override void Read(ILInstruction instruction, Scope scope)
             {
                 if (!visited.Add(instruction)) return;
-                if (instruction is Instruction node) module.CollectOperation(node.Operation, observeCall: false);
+                if (instruction is Instruction node)
+                {
+                    module.CollectOperation(node.Operation, observeCall: false);
+                    // CopyFacts 可把提前统计的地址消成普通读。只为最终仍会反复传出的存储生成共享引用。
+                    if (repeating && node.Operation is BoundMakeRef address && method.LocalStorage(address) is { } slot)
+                        slot.MayRepeatAddress = true;
+                    if (!module.UsesWorkers && node.Operation is BoundMakeFieldRef field &&
+                        node.StableFieldReceiver is { } owner &&
+                        (repeating || !(addressedFields ??= []).Add((owner, field.FieldJsName))))
+                        (owner.RepeatedFields ??= new(StringComparer.Ordinal)).TryAdd(field.FieldJsName, field);
+                }
                 if (instruction is ContainerValue region) Visit(region.Body, scope);
+                var outer = repeating;
+                repeating |= instruction is ExpressionFactoryValue;
                 foreach (var child in instruction.Children) Read(child, scope);
+                repeating = outer;
             }
         }
 
@@ -205,21 +228,17 @@ public static partial class JsEmitter
                     UseHelper(RuntimeOp.EnumToString);
                     break;
                 case BoundMakeRef r:
-                    UseHelper(RuntimeOp.ManagedReference);
-                    if (UsesWorkers && r.Target is IrMemberReferenceTarget or IrNamedReferenceTarget)
-                        UseHelper(RuntimeOp.WorkerFieldAddress);
+                    CollectReference(r.Target is IrMemberReferenceTarget or IrNamedReferenceTarget, r.Target is IrThisReferenceTarget);
                     if (r.TypeKey is { } rtj) UseType(rtj);
                     break;
                 case BoundMakeModuleFieldRef r:
-                    UseHelper(RuntimeOp.ManagedReference);
-                    if (UsesWorkers) UseHelper(RuntimeOp.WorkerFieldAddress);
+                    CollectReference(field: true);
                     CollectModuleField(r.FromModulePath, r.JsName);
                     if (r.SetterName is { } setter)
                         _imports.AddPeer(r.FromModulePath, setter);
                     break;
                 case BoundMakeFieldRef mf:
-                    UseHelper(RuntimeOp.ManagedReference);
-                    if (UsesWorkers) UseHelper(RuntimeOp.WorkerFieldAddress);
+                    CollectReference(field: true);
                     if (mf.FieldIsStruct)
                     {
                         UseHelper(RuntimeOp.CopyValue);
@@ -366,6 +385,12 @@ public static partial class JsEmitter
                     if (address.ExpectedElementType == null) UseHelper(RuntimeOp.LdElem);
                     break;
             }
+        }
+
+        private void CollectReference(bool field, bool instance = false)
+        {
+            UseHelper((field || instance) && ComparesAddresses ? RuntimeOp.ManagedStorageReference : RuntimeOp.ManagedReference);
+            if (field && UsesWorkers) UseHelper(RuntimeOp.WorkerFieldAddress);
         }
     }
 }

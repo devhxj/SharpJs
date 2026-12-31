@@ -80,7 +80,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -101,13 +101,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -158,7 +159,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -179,24 +180,26 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           remove_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(RemoveDelegate(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -248,7 +251,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -269,13 +272,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -328,7 +332,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -349,24 +353,26 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           remove_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(RemoveDelegate(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -419,7 +425,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -444,13 +450,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -503,7 +510,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -528,13 +535,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -587,7 +595,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -612,24 +620,26 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           remove_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(RemoveDelegate(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -712,24 +722,26 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           remove_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(RemoveDelegate(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -796,7 +808,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -817,24 +829,26 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           remove_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(RemoveDelegate(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -894,7 +908,7 @@ public sealed class EventAccessTests : SyntaxTest
         import { CompareExchange } from "./bcl/InterlockedModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { CastClass, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -915,13 +929,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {
@@ -998,13 +1013,14 @@ public sealed class EventAccessTests : SyntaxTest
           Hit = null;
           add_Hit(value) {
             let value2;
+            const Hit$ref = CreateReference(() => this.Hit, $v => {
+              this.Hit = $v;
+            });
             let result = this.Hit;
             do {
               value2 = result;
               const action = CastClass(CombineDelegates(value2, value), "System.Action<System.Int32>");
-              result = CompareExchange(($r => CreateReference(() => $r.Hit, $v => {
-                $r.Hit = $v;
-              }))(EnsureNotNull(this)), action, value2);
+              result = CompareExchange(Hit$ref, action, value2);
             } while (result !== value2);
           }
           Fire(n) {

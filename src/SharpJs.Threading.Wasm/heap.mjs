@@ -1,3 +1,5 @@
+import { catalog } from "./managed.mjs";
+
 // Each runtime owns one bounded arena. Addresses are eight-byte cell offsets,
 // never JS property names, process pointers or offsets in the WASM stacks.
 // A number occupies its IEEE-754 bits. Canonicalizing NaN leaves the other
@@ -10,15 +12,10 @@ const integer = 0x7ffb000000000000n;
 const token = 0x7ffc000000000000n;
 const special = 0x7ffd000000000000n;
 const constants = [null, undefined, false, true];
+const constantBits = constants.map((_, i) => special | BigInt(i));
 const bits = new DataView(new ArrayBuffer(8));
 const vectors = new Map([Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array,
     Uint32Array, Float32Array, Float64Array].map(type => [type.name, type]));
-const declarations = Symbol.for("SharpJs.Threading.Modules.v2");
-const emptyModules = new Map();
-
-export function modules() {
-    return globalThis[declarations] ?? emptyModules;
-}
 
 export function createArena(bytes) {
     if (!Number.isSafeInteger(bytes) || bytes < 1024 || bytes > 0x7ffffff8 || bytes % 8)
@@ -40,65 +37,127 @@ function textCells(length) {
     return Math.ceil((length + 2) / 4);
 }
 
-// Only metadata created by the BCL participates. Descriptors are immutable,
-// contain no functions and never serialize user fields, accessors or toJSON.
-function describe(value) {
-    const prototype = Object.getPrototypeOf(value);
-    let unsupported;
-    for (const [href, api] of modules()) {
-        const layout = api.Read(value);
-        const type = api.Types.find(row => row[1] === prototype);
-        if (type || layout.TypeName != null) {
-            const boxed = api.Boxed(value);
-            const array = Array.isArray(value) || ArrayBuffer.isView(value);
-            if (!type && !boxed && !array && layout.TypeName !== "System.Object") {
-                // Modules in the same graph read the same BCL metadata. Only
-                // the declaring module owns the prototype and copy operation.
-                unsupported = layout.TypeName;
-                continue;
-            }
-            if (layout.HostConstructor || layout.Task || layout.TaskSource || layout.EnumMap ||
-                (layout.ElementBox != null && typeof layout.ElementBox !== "string"))
-                throw new TypeError("Unsupported shared layout " + layout.TypeName);
-            const facts = {};
-            for (const name of ["TypeName", "DisplayName", "Types", "ReferenceType", "PrimitiveSources",
-                "CopyElements", "ElementBox", "NullableElement", "Dimensions", "MemoryFormat", "ByteStride",
-                "InlineArray", "Tuple"])
-                if (layout[name] != null && layout[name] !== false && layout[name] !== 0) facts[name] = layout[name];
-            return { href, type: type?.[0], boxed, facts };
+// Dense CLR arrays have an implicit field name for each element. A typed
+// vector instead stores its bytes at the opposite end of the arena.
+function fieldCount(info) {
+    return info.array ? info.length : info.names.length;
+}
+
+// Only inspect the port's structured clone, before user code receives it.
+// The clone has no application getters. An SAB wrapper can have a different
+// JS identity in this realm, so any shared view may refer to this arena.
+function mayShareStorage(result) {
+    const pending = new Set([result]);
+    function visit(value) {
+        if (value !== null && typeof value === "object") pending.add(value);
+    }
+    for (const value of pending) {
+        if (ArrayBuffer.isView(value)) {
+            if (value.buffer instanceof SharedArrayBuffer) return true;
+        } else if (value instanceof Map) {
+            for (const [key, item] of value) { visit(key); visit(item); }
+        } else if (value instanceof Set) {
+            for (const item of value) visit(item);
+        } else if (Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype) {
+            for (const key of Object.keys(value)) visit(value[key]);
+        } else if (!(value instanceof ArrayBuffer)) {
+            // Includes raw SharedArrayBuffer and opaque host objects.
+            return true;
         }
     }
-    if (unsupported) throw new TypeError("Cannot share runtime-owned state " + unsupported);
-    if (!Array.isArray(value) && !ArrayBuffer.isView(value) && prototype !== Object.prototype && prototype !== null)
-        throw new TypeError("A shared object must have a registered managed prototype or plain data fields");
-    return { bare: prototype === null };
+    return false;
 }
 
-function integerAddress(view, index) {
-    const signed = value => view instanceof Uint32Array ? value | 0 : value;
-    return {
-        read: () => signed(Atomics.load(view, index)),
-        add: n => (Atomics.add(view, index, n) + n) | 0,
-        exchange: n => signed(Atomics.exchange(view, index, n)),
-        compareExchange: (n, expected) => signed(Atomics.compareExchange(view, index, expected, n))
-    };
+// Only metadata created by the BCL participates. Descriptors are immutable,
+// contain no functions and never serialize user fields, accessors or toJSON.
+function describe(value, registry) {
+    const prototype = Object.getPrototypeOf(value);
+    let owner = registry.prototypes.get(prototype);
+    let layout;
+    if (owner) layout = owner.api.Read(value);
+    else {
+        // Boxes, arrays and System.Object have no private application prototype.
+        for (const provider of registry.readers.values()) {
+            layout = provider.api.Read(value);
+            if (layout.TypeName != null) {
+                owner = provider;
+                break;
+            }
+        }
+    }
+    const array = Array.isArray(value) || ArrayBuffer.isView(value);
+    if (!owner) {
+        if (!array && prototype !== Object.prototype && prototype !== null)
+            throw new TypeError("A shared object must have a registered managed prototype or plain data fields");
+        return { bare: prototype === null };
+    }
+    const { href, api, type } = owner;
+    const boxed = api.Boxed(value);
+    if (!type && !boxed && !array && layout.TypeName !== "System.Object")
+        throw new TypeError("Cannot share runtime-owned state " + layout.TypeName);
+    if (layout.HostConstructor || layout.Task || layout.TaskSource || layout.EnumMap ||
+        (layout.ElementBox != null && typeof layout.ElementBox !== "string"))
+        throw new TypeError("Unsupported shared layout " + layout.TypeName);
+    const facts = {};
+    for (const name of ["TypeName", "DisplayName", "Types", "ReferenceType", "PrimitiveSources",
+        "CopyElements", "ElementBox", "NullableElement", "Dimensions", "MemoryFormat", "ByteStride",
+        "InlineArray", "Tuple"])
+        if (layout[name] != null && layout[name] !== false && layout[name] !== 0) facts[name] = layout[name];
+    return { href, type, boxed, facts };
 }
 
-// Atomics accepts integer views. Use a view over exactly one element so a
-// nonzero byteOffset and the sign of zero survive both exchange operations.
-function floatingAddress(view, index) {
-    const single = view instanceof Float32Array;
-    const type = single ? Uint32Array : BigUint64Array;
-    const at = new type(view.buffer, view.byteOffset + index * type.BYTES_PER_ELEMENT, 1);
-    const number = new view.constructor(1);
-    const raw = new type(number.buffer);
-    function encode(value) { number[0] = value; return raw[0]; }
-    function decode(value) { raw[0] = value; return number[0]; }
-    return {
-        read: () => decode(Atomics.load(at, 0)),
-        exchange: n => decode(Atomics.exchange(at, 0, encode(n))),
-        compareExchange: (n, expected) => decode(Atomics.compareExchange(at, 0, encode(expected), encode(n)))
-    };
+// An interior address can outlive the call that requested it. Keep the index
+// on the address, never in a mutable cursor shared by multiple refs.
+class IntegerAddress {
+    #view;
+    #index;
+
+    constructor(view, index) {
+        this.#view = view;
+        this.#index = index;
+    }
+
+    // Atomics returns a Number. The CIL stack sees the same low 32 bits for
+    // signed and unsigned loads. Smaller integers are already extended.
+    read() { return Atomics.load(this.#view, this.#index) | 0; }
+    add(n) { return (Atomics.add(this.#view, this.#index, n) + n) | 0; }
+    exchange(n) { return Atomics.exchange(this.#view, this.#index, n) | 0; }
+    compareExchange(n, expected) { return Atomics.compareExchange(this.#view, this.#index, expected, n) | 0; }
+}
+
+// Reinterpret the arena through its existing 32/64-bit views. Only the bit
+// conversion uses private scratch space. Unlike tagged fields, all bit
+// patterns here represent floats, including -0 and noncanonical NaNs.
+class FloatingAddress {
+    #view;
+    #index;
+
+    constructor(view, index) {
+        this.#view = view;
+        this.#index = index;
+    }
+
+    #encode(value) {
+        if (this.#view.BYTES_PER_ELEMENT === 4) {
+            bits.setFloat32(0, value);
+            return bits.getInt32(0);
+        }
+        bits.setFloat64(0, value);
+        return bits.getBigUint64(0);
+    }
+    #decode(value) {
+        if (this.#view.BYTES_PER_ELEMENT === 4) {
+            bits.setInt32(0, value);
+            return bits.getFloat32(0);
+        }
+        bits.setBigUint64(0, value);
+        return bits.getFloat64(0);
+    }
+    read() { return this.#decode(Atomics.load(this.#view, this.#index)); }
+    exchange(n) { return this.#decode(Atomics.exchange(this.#view, this.#index, this.#encode(n))); }
+    compareExchange(n, expected) {
+        return this.#decode(Atomics.compareExchange(this.#view, this.#index, this.#encode(expected), this.#encode(n)));
+    }
 }
 
 class Field {
@@ -154,11 +213,19 @@ export function createHeap(region, words, locks) {
     const header = new Int32Array(arena);
     const objects = new WeakMap();
     const mirrors = new Map();
+    // A host-side view can leave an untracked subarray behind. Only the
+    // broker collects, after retiring every Worker. Keep its lowest exposed
+    // cell as a permanent boundary, independent of weak object mirrors.
+    let retainedVectors = cells.length;
     const addresses = new WeakMap();
     const statics = new WeakMap();
     const constructors = new WeakMap();
     const strings = new Map();
+    const literals = new Map();
+    const records = new Map();
+    let indexedHead = 0;
     const dependencies = new Set();
+    let urls = Object.freeze([]);
     const collected = new FinalizationRegistry(id => {
         if (!mirrors.get(id)?.deref()) mirrors.delete(id);
     });
@@ -206,39 +273,66 @@ export function createHeap(region, words, locks) {
     // Each record stores a link, an initialization state, its key and values.
     function directory(key, defaults) {
         let candidate;
-        const length = textCells(key.length);
         for (;;) {
+            // Computing a default can itself load another type and index a
+            // competing publication. Recheck the cache after every failed CAS,
+            // even if the nested call has already consumed the new head.
+            const known = records.get(key);
+            if (known !== undefined) return known;
             const head = Atomics.load(header, 2);
-            for (let id = head; id; id = header[id * 2])
-                if (readText(id + 1) === key) return id;
+            // Directory entries are permanent GC roots. Index only records
+            // other Workers published since the last lookup in this realm.
+            if (head !== indexedHead) {
+                for (let id = head; id !== indexedHead; id = header[id * 2])
+                    records.set(readText(id + 1), id);
+                indexedHead = head;
+                continue;
+            }
             if (!candidate) {
                 const values = defaults ? publish(defaults()) : [];
+                const length = textCells(key.length);
                 candidate = reserve(1 + length + values.length);
                 header[candidate * 2 + 1] = 0;
                 writeText(candidate + 1, key);
                 cells.set(values, candidate + 1 + length);
             }
             header[candidate * 2] = head;
-            if (Atomics.compareExchange(header, 2, head, candidate) === head) return candidate;
+            if (Atomics.compareExchange(header, 2, head, candidate) === head) {
+                records.set(key, candidate);
+                indexedHead = candidate;
+                return candidate;
+            }
         }
     }
 
     function bindStatics(key, owner, slots, defaults) {
         const descriptors = slots.map(([, storage]) => Object.getOwnPropertyDescriptor(owner, storage));
-        const first = directory(key, defaults) + 1 + textCells(key.length);
+        // The shared cell is also the address used by Interlocked. Keep CIL
+        // values there, even for live exports (e.g. 0xffffffff is -1 in i4).
+        // Defaults are captured before the first initializer in boundary form.
+        const first = directory(key, () => {
+            const values = defaults();
+            for (let i = 0; i < slots.length; ++i) {
+                const inbound = slots[i][2];
+                if (inbound) values[i] = inbound(values[i]);
+            }
+            return values;
+        }) + 1 + textCells(key.length);
         const fields = new Map();
         statics.set(owner, fields);
-        return slots.map(([name, storage], index) => {
+        return slots.map(([name, storage, inbound, outbound], index) => {
             const descriptor = descriptors[index];
             const local = descriptor.get?.();
-            const field = new Field(heap, first + index, descriptor.set);
+            const sync = outbound ? value => descriptor.set(outbound(value)) : descriptor.set;
+            const field = new Field(heap, first + index, sync);
             fields.set(name, field);
             Object.defineProperty(owner, storage, {
                 configurable: true, enumerable: true,
-                get: () => field.read(), set: value => field.write(value)
+                get: outbound ? () => outbound(field.read()) : () => field.read(),
+                set: inbound ? value => field.write(inbound(value)) : value => field.write(value)
             });
             return {
-                refresh: descriptor.set ? () => descriptor.set(field.read()) : null,
+                refresh: sync ? () => sync(field.read()) : null,
                 detach() {
                     Object.defineProperty(owner, storage, descriptor);
                     descriptor.set?.(local);
@@ -248,12 +342,15 @@ export function createHeap(region, words, locks) {
         });
     }
 
-    function bind(value, id, names) {
-        const fields = new Map();
+    function bind(value, id, info) {
+        if (info.vector && info.length) retainedVectors = Math.min(retainedVectors, info.offset >>> 3);
+        const fields = info.array ? new Array(info.length) : Object.create(null);
         let at = id + textCells(header[2 * id]);
-        for (const name of names) {
+        const count = fieldCount(info);
+        for (let i = 0; i < count; ++i) {
+            const name = info.array ? i : info.names[i];
             const field = new Field(heap, at++, null, value);
-            fields.set(name, field);
+            fields[name] = field;
             Object.defineProperty(value, name, {
                 enumerable: true, configurable: false,
                 get: () => field.read(), set: item => field.write(item)
@@ -272,8 +369,9 @@ export function createHeap(region, words, locks) {
         const known = mirrors.get(id)?.deref();
         if (known) return known;
         const info = JSON.parse(readText(id));
-        const api = info.href && modules().get(info.href);
-        const type = info.type && api?.Types.find(row => row[0] === info.type);
+        const owner = info.href && catalog().owners.get(info.href);
+        const api = owner?.api;
+        const type = info.type && owner?.types.get(info.type);
         if ((info.href && !api) || (info.type && !type))
             throw new Error("Missing shared type declaration in " + info.href);
         // Constructors have already run in the publishing realm. Lazy field
@@ -289,20 +387,33 @@ export function createHeap(region, words, locks) {
             }
             if (info.boxed) api.MarkBox(value);
         }
-        return bind(value, id, info.names);
+        return bind(value, id, info);
+    }
+
+    function literal(id) {
+        let value = literals.get(id);
+        if (value === undefined) {
+            value = readText(id);
+            literals.set(id, value);
+            strings.set(value, id);
+        }
+        return value;
     }
 
     function decode(raw) {
+        // The common numeric path needs neither a tag nor an address. Use the
+        // original bits for tags, since a JS engine may canonicalize the NaN.
+        bits.setBigUint64(0, raw);
+        const value = bits.getFloat64(0);
+        if (!Number.isNaN(value)) return value;
         const id = Number(raw & 0xffffffffn);
         switch (raw & kind) {
             case special: return constants[id];
             case reference: return restore(id);
-            case text: return readText(id);
-            case integer: return BigInt(readText(id));
+            case text: return literal(id);
+            case integer: return BigInt(literal(id));
             case token: return id === 0 ? words : locks.monitor(id - 1);
-            default:
-                bits.setBigUint64(0, raw);
-                return bits.getFloat64(0);
+            default: return value;
         }
     }
 
@@ -316,42 +427,59 @@ export function createHeap(region, words, locks) {
         if (node) return reference | BigInt(node.id);
     }
 
+    // An encoded undefined is a tagged bigint. Only a missing address returns
+    // JS undefined and needs graph planning. Scalar stores allocate no worklist.
+    function encoded(value) {
+        switch (typeof value) {
+            case "number": return numberBits(value);
+            case "string":
+            case "bigint": {
+                const id = strings.get(String(value));
+                if (id !== undefined) return (typeof value === "string" ? text : integer) | BigInt(id);
+                return;
+            }
+            case "object": return value === null ? constantBits[0] : shared(value);
+            case "undefined": return constantBits[1];
+            case "boolean": return constantBits[value ? 3 : 2];
+            default: throw new TypeError("Functions and symbols cannot be shared as data");
+        }
+    }
+
+    function publish(roots) {
+        const result = roots.map(encoded);
+        return result.includes(undefined) ? publishGraph(roots, result) : result;
+    }
+
     // Plan the whole graph before changing any object. Reserve it in a single
     // CAS. A rejected member, an oversize graph or a cycle must not leave a
     // caller with a partly rewritten object and partly private fields.
-    function publish(roots) {
+    function publishGraph(roots, result) {
         const pending = new Map();
-        const literals = new Map();
+        const newStrings = new Map();
         let size = 0;
         function plan(value) {
-            if (typeof value === "number") return numberBits(value);
             if (typeof value === "string" || typeof value === "bigint") {
                 const tag = typeof value === "string" ? text : integer;
                 const key = String(value);
-                if (strings.has(key)) return tag | BigInt(strings.get(key));
-                if (!literals.has(key)) {
-                    literals.set(key, size);
+                if (!newStrings.has(key)) {
+                    newStrings.set(key, size);
                     size += textCells(key.length);
                 }
-                return { tag, offset: literals.get(key) };
+                return { tag, offset: newStrings.get(key) };
             }
-            if (value === null || typeof value === "undefined" || typeof value === "boolean")
-                return special | BigInt(constants.indexOf(value));
-            if (typeof value !== "object") throw new TypeError("Functions and symbols cannot be shared as data");
-            const existing = shared(value);
-            if (existing !== undefined) return existing;
             if (!pending.has(value)) pending.set(value, { tag: reference });
             return pending.get(value);
         }
 
-        const result = roots.map(plan);
+        for (let i = 0; i < result.length; ++i) result[i] ??= plan(roots[i]);
+        const registry = catalog();
         for (const [value, item] of pending) {
-            const info = describe(value);
+            const info = describe(value, registry);
             const inputs = [];
-            info.names = [];
             if (ArrayBuffer.isView(value)) {
                 if (value.buffer !== arena || !vectors.has(value.constructor.name))
                     throw new TypeError("Typed arrays must be allocated by this threading runtime");
+                info.names = [];
                 info.vector = value.constructor.name;
                 info.offset = value.byteOffset;
                 info.length = value.length;
@@ -359,17 +487,20 @@ export function createHeap(region, words, locks) {
                 if (Array.isArray(value)) {
                     info.array = true;
                     info.length = value.length;
-                }
+                } else info.names = [];
                 for (const key of Reflect.ownKeys(value)) {
                     if (info.array && key === "length") continue;
                     const field = Object.getOwnPropertyDescriptor(value, key);
                     if (typeof key !== "string" || !field.configurable || !field.writable || !field.enumerable)
                         throw new TypeError("Only writable data fields can be shared");
-                    info.names.push(key);
-                    inputs.push(plan(field.value));
+                    // ownKeys enumerates array indices in ascending order.
+                    // Reject holes and extra properties before binding any field.
+                    if (info.array) {
+                        if (key !== String(inputs.length)) throw new TypeError("Shared arrays must have fixed, dense storage");
+                    } else info.names.push(key);
+                    inputs.push(encoded(field.value) ?? plan(field.value));
                 }
-                if (info.array && (info.names.length !== value.length ||
-                    info.names.some((name, index) => name !== String(index))))
+                if (info.array && inputs.length !== value.length)
                     throw new TypeError("Shared arrays must have fixed, dense storage");
             }
             item.description = JSON.stringify(info);
@@ -379,19 +510,20 @@ export function createHeap(region, words, locks) {
             size += textCells(item.description.length) + inputs.length;
             // A caller can already own a lock on a nested object (including
             // a shape with no managed type tag) at its first publication.
-            for (const [, api] of modules()) {
-                const depth = api.Depth(value, false);
+            for (const readDepth of registry.depths) {
+                const depth = readDepth(value, false);
                 if (depth) {
-                    item.lock = { depth, api };
+                    item.lock = { depth, readDepth };
                     break;
                 }
             }
         }
         const base = size ? reserve(size) : 0;
         const raw = part => typeof part === "bigint" ? part : part.tag | BigInt(base + part.offset);
-        for (const [literal, offset] of literals) {
-            writeText(base + offset, literal);
-            strings.set(literal, base + offset);
+        for (const [value, offset] of newStrings) {
+            writeText(base + offset, value);
+            strings.set(value, base + offset);
+            literals.set(base + offset, value);
         }
         for (const item of pending.values()) {
             const id = base + item.offset;
@@ -402,14 +534,15 @@ export function createHeap(region, words, locks) {
         }
         for (const [value, item] of pending) {
             if (item.lock) {
-                const { slot, depth, api } = item.lock;
+                const { slot, depth, readDepth } = item.lock;
                 for (let i = 0; i < depth; i++) locks.acquire(slot);
-                api.Depth(value, true);
+                readDepth(value, true);
             }
             if (item.info.href) dependencies.add(item.info.href);
-            bind(value, base + item.offset, item.info.names);
+            bind(value, base + item.offset, item.info);
         }
-        return result.map(raw);
+        for (let i = 0; i < result.length; ++i) result[i] = raw(result[i]);
+        return result;
     }
 
     function vector(type) {
@@ -421,26 +554,67 @@ export function createHeap(region, words, locks) {
             const at = reserve(Math.ceil(length * type.BYTES_PER_ELEMENT / 8), true);
             const view = new type(arena, at * 8, length);
             if (typeof input !== "number") view.set(input);
+            if (length) retainedVectors = Math.min(retainedVectors, at);
             return view;
         });
         return constructors.get(type);
     }
 
+    function lookup(receiver, name) {
+        const object = objects.get(receiver);
+        // Dense array storage also has a length and Array.prototype. Neither
+        // is a location, even when a caller uses its name as a property key.
+        if (!object) return statics.get(receiver)?.get(name);
+        const field = object.fields[name];
+        if (field instanceof Field) return field;
+    }
+
+    // A published field is the stable identity, not its name on an arbitrary
+    // receiver. Retain only the last factory's cell. Other modules can supply
+    // different projections and previously returned references remain valid.
+    function fieldReference(receiver, name, create, indirect) {
+        const field = !indirect && lookup(receiver, name);
+        if (field && field.factory === create) return field.cell;
+        const cell = create(receiver, name);
+        if (field) {
+            field.factory = create;
+            field.cell = cell;
+            addresses.set(cell, field);
+        } else {
+            // Resolve late for a receiver published after ldflda, or an
+            // interior pointer whose containing struct can be overwritten.
+            addresses.set(cell, { receiver, name, indirect });
+        }
+        return cell;
+    }
+
     function address(cell) {
         const owner = addresses.get(cell);
+        if (owner instanceof Field) return owner;
         if (owner) {
             const receiver = owner.indirect ? owner.receiver.get() : owner.receiver;
-            return objects.get(receiver)?.fields.get(owner.name) ?? statics.get(receiver)?.get(owner.name);
+            return lookup(receiver, owner.name);
         }
         const view = cell?.$arr;
         const i = cell?.$index;
         if (!Number.isInteger(i) || i < 0 || i >= view?.length) return;
         if (view?.buffer === arena) {
-            if (view instanceof Float32Array || view instanceof Float64Array)
-                return floatingAddress(view, i);
-            return integerAddress(view, i);
+            if (view instanceof Float32Array) return new FloatingAddress(header, view.byteOffset / 4 + i);
+            if (view instanceof Float64Array) return new FloatingAddress(cells, view.byteOffset / 8 + i);
+            return new IntegerAddress(view, i);
         }
-        return objects.get(view)?.fields.get(String(i));
+        return objects.get(view)?.fields[i];
+    }
+
+    // Published references use bind(). Only a cloned object returned after
+    // a new Worker allocation could expose an untracked slice to the host.
+    function receive({ address, value }) {
+        if (address !== undefined) return decode(address);
+        if (value !== null && typeof value === "object") {
+            const start = Number(Atomics.load(cells, 0) >> 32n);
+            if (start < retainedVectors && mayShareStorage(value)) retainedVectors = start;
+        }
+        return value;
     }
 
     // Quiescent mark/sweep. No other realm, queue or in-flight message may
@@ -449,6 +623,7 @@ export function createHeap(region, words, locks) {
     // account for objects that have only ever been read by another Worker.
     function collect() {
         const before = heap.bytes;
+        let vectorStart = retainedVectors;
         const live = new Map();
         const pending = [];
         function scan(first, count) {
@@ -476,15 +651,24 @@ export function createHeap(region, words, locks) {
             const id = pending.pop();
             if (live.has(id)) continue;
             const length = textCells(header[2 * id]);
-            const count = JSON.parse(readText(id)).names.length;
+            const info = JSON.parse(readText(id));
+            // A live field may point to a Worker-created slice the broker has
+            // never read. Protect the cell containing its first byte as well.
+            if (info.vector && info.length) vectorStart = Math.min(vectorStart, info.offset >>> 3);
+            const count = fieldCount(info);
             live.set(id, length + count);
             scan(id + length, count);
         }
         locks.collect(live);
         // Preserve the addresses of live objects so existing getters, refs,
-        // aliases and lock identities need no patching. A dead string can
-        // always be interned again after the offset has been reused.
+        // aliases and lock identities need no patching. Workers can publish
+        // equal text at different addresses. Rebuild the reverse index from
+        // the surviving copies before any abandoned offset can be reused.
         strings.clear();
+        for (const [id, value] of literals) {
+            if (live.has(id)) strings.set(value, id);
+            else literals.delete(id);
+        }
         const gaps = [];
         let cursor = 2;
         for (const id of [...live.keys()].sort((a, b) => a - b)) {
@@ -493,16 +677,28 @@ export function createHeap(region, words, locks) {
         }
         region.gaps = gaps.length ? new Int32Array(new SharedArrayBuffer(gaps.length * 4)) : null;
         region.gaps?.set(gaps);
-        cells[0] = (cells[0] & kind) | BigInt(cursor);
+        // Both ends can become storage for a new zero-initialized TypedArray.
+        // Clear only newly released contiguous storage. Holes below cursor
+        // stay available exclusively for fully initialized object records.
+        const bounds = cells[0];
+        header.fill(0, cursor * 2, Number(bounds & 0xffffffffn) * 2);
+        header.fill(0, Number(bounds >> 32n) * 2, vectorStart * 2);
+        cells[0] = (BigInt(vectorStart) << 32n) | BigInt(cursor);
         return before - heap.bytes;
     }
 
     const heap = {
-        cells, dependencies, vector, address, decode, publish, shared, bindStatics,
+        cells, vector, address, decode, publish, shared, receive, bindStatics,
+        // Queued requests keep an immutable snapshot even when later jobs
+        // publish objects from another module before the first job starts.
+        get dependencies() {
+            if (urls.length !== dependencies.size) urls = Object.freeze([...dependencies]);
+            return urls;
+        },
         initializer: key => directory(key) * 2 + 1,
         header, collect,
-        encode: value => publish([value])[0],
-        bindField: (cell, receiver, name, indirect) => { addresses.set(cell, { receiver, name, indirect }); },
+        encode: value => encoded(value) ?? publishGraph([value], [undefined])[0],
+        fieldReference,
         monitorId(value) {
             const record = objects.get(value);
             return record ? record.slot ??= locks.forObject(record.id) : -1;

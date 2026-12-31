@@ -31,7 +31,7 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             if (instruction is ContainerValue region) Visit(region.Body, scope);
             if (instruction is Instruction { Operation: BoundRuntimeCall or BoundCall,
                 Children: [Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget or IrParameterReferenceTarget } local }, ..] } access &&
-                (local.ValueStorage == StackType.Object || access.Operation.RuntimeOperation == RuntimeOp.TupleGet))
+                (local.ValueStorage is null or StackType.Object || access.Operation.RuntimeOperation == RuntimeOp.TupleGet))
                 copies.Borrow(access);
             foreach (var child in instruction.Children) Read(child, scope);
         }
@@ -40,6 +40,12 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     private void Borrow(Instruction access)
     {
         if (BorrowStorage(access)) function.Rewrites++;
+    }
+
+    protected override void VisitStores(List<StLoc> stores, Scope scope)
+    {
+        ILInlining.InlineFieldStores(function, stores);
+        base.VisitStores(stores, scope);
     }
 
     protected override void Read(ILInstruction instruction, Scope scope)
@@ -128,15 +134,12 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
     private bool BorrowStorage(Instruction access)
     {
         if (access.Children is not [Instruction { ResultType: StackType.ManagedRef } address, ..]) return false;
-        // 闭合到引用类型的 constrained. 接收者只从只读地址取一次对象引用。实参若可能改写
-        // 数组槽，取值必须等到调用时；保留该情形的原地址及其取址时的边界检查。
+        // 闭合到引用类型的 constrained. 调用只读取一次对象引用。实参可能改写字段或数组槽时，
+        // 保留原地址，先做取址检查，等实参求值结束后再读取对象。
         if (access.Operation is BoundCall { DispatchSlot: null, Target: IrInstanceCallTarget
                 { ReceiverIsByRef: true, ReceiverIsValueType: false, NativeReceiver: false,
                   ConstrainedNeedsBox: false } target } call &&
-            address is { Operation: BoundArrayElemRef { ExpectedElementType: null }, Children: [var array, _] } &&
-            ReferenceFacts.Source(array) is Instruction { Operation: BoundNewArray { Rank: 1, Layout.HasReferenceElements: true } } &&
-            StableArguments(access) &&
-            address.ImmediateRead(StackType.Object) is { } item)
+            StableArguments(access) && ReadReferenceReceiver(address) is { } item)
         {
             access.Rewrite(call with { Target = target with { ReceiverIsByRef = false } });
             access.Children[0] = item;
@@ -173,13 +176,31 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             access.Children[0] = instance;
             return true;
         }
-        // 直接可寻址的字段链可由引用单元按需读取，提前保存对象反而多出一次捕获。
-        if (access.Operation is BoundMakeFieldRef && address.HasDirectStructStorage) return false;
+        // 直接可寻址的字段链可按需读取。比较内部地址时还要保留完整的根位置和路径，
+        // 才能识别直接取址和通过 ref 参数取得的同一字段。
+        if (access.Operation is BoundMakeFieldRef &&
+            (address.HasDirectStructStorage || function.Bindings?.Runtime?.ComparesAddresses == true)) return false;
         var direct = access.Operation.WithValueReceiver();
         if (direct == null || address.ImmediateRead(StackType.ValueType) is not { } read) return false;
         access.Rewrite(direct);
         access.Children[0] = read;
         return true;
+
+        ILInstruction? ReadReferenceReceiver(Instruction location)
+        {
+            if (location.Operation is BoundMakeRef { ValueStorage: null } local &&
+                function.LocalStorage(local) is { StackType: StackType.Object } variable)
+            {
+                variable.LoadCount++;
+                return new LdLoc(variable, location.Origin);
+            }
+            // 只有已知引用元素的数组才能用普通读取替换取址。协变写入检查不能被这个优化绕过。
+            if (location.Operation is BoundMakeFieldRef { FieldIsStruct: false, ValueStorage: null } ||
+                location is { Operation: BoundArrayElemRef { ExpectedElementType: null }, Children: [var array, _] } &&
+                ReferenceFacts.Source(array) is Instruction { Operation: BoundNewArray { Rank: 1, Layout.HasReferenceElements: true } })
+                return location.ImmediateRead(StackType.Object);
+            return null;
+        }
 
         static bool StableArguments(Instruction call)
         {

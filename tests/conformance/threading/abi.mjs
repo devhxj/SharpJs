@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createThreading } from "../../../src/SharpJs.Threading.Wasm/target/release/host.mjs";
+import { createArena, createHeap } from "../../../src/SharpJs.Threading.Wasm/target/release/heap.mjs";
+import { capture, invoke } from "../../../src/SharpJs.Threading.Wasm/target/release/managed.mjs";
 
 // Exercise the binary separately from the adapter. No JS-side guard should
 // conceal acceptance of a stale handle, an invalid caller or a reused slot.
@@ -17,6 +19,8 @@ function instance(id) {
 const host = instance(1);
 assert.equal(host.abi_version(), 2);
 assert.equal(host.thread_capacity(), 64);
+// The last stack must fit after all static tables in the shared memory.
+assert(host.__heap_base.value + host.thread_capacity() * 8192 <= memory.buffer.byteLength);
 assert.equal(host.monitor_slots(), 256);
 assert.equal(host.monitor_capacity(), 4352);
 assert.equal(host.monitor_for_object(0), -1);
@@ -104,10 +108,26 @@ const worker = instance(owner);
 assert.equal(worker.thread_start(), 1);
 assert.equal(worker.monitor_for_object(8193), first);
 assert.equal(worker.monitor_collect(first), -1);
+// Check the fast path separately from forced exit. Wait releases and
+// reacquires a single owner even when its recursion depth is greater than one.
+assert.equal(worker.monitor_end_job(), 1);
 assert.equal(worker.monitor_enter(first, 0), 1);
+assert.equal(worker.monitor_enter(first, 0), 1);
+assert.equal(worker.monitor_wait(first, 0), 0);
+assert.equal(worker.monitor_exit(first), 1);
+assert.equal(worker.monitor_is_entered(first), 1);
+assert.equal(worker.monitor_exit(first), 1);
+assert.equal(worker.monitor_end_job(), 1);
+assert.equal(worker.monitor_enter(first, 0), 1);
+assert.equal(worker.monitor_enter(first, 0), 1);
+assert.equal(worker.monitor_enter(collision, 0), 1);
+assert.equal(worker.monitor_exit(first), 1);
 assert.equal(host.monitor_enter(first, 0), 0);
+assert.equal(instance(owner + handles.length).monitor_end_job(), -1);
 assert.equal(worker.monitor_end_job(), -3);
 assert.equal(worker.monitor_end_job(), 1);
+assert.equal(host.monitor_enter(collision, 0), 1);
+assert.equal(host.monitor_exit(collision), 1);
 assert.equal(host.monitor_enter(first, 0), 1);
 assert.equal(host.monitor_exit(first), 1);
 const child = worker.thread_create();
@@ -126,6 +146,18 @@ assert.equal(worker.thread_release(child), 1);
 assert.equal(host.thread_child(owner, child % handles.length), 0);
 assert.equal(host.thread_exit(owner, 3), 3);
 assert.equal(host.thread_release(owner), 1);
+assert.equal(worker.monitor_end_job(), -1);
+const stopped = host.thread_create();
+const terminated = instance(stopped);
+assert.equal(terminated.thread_start(), 1);
+assert.equal(terminated.monitor_enter(first, 0), 1);
+assert.equal(terminated.monitor_enter(0, 0), 1);
+assert.equal(host.thread_exit(stopped, 3), 4);
+assert.equal(host.thread_release(stopped), 1);
+for (const slot of [0, first]) {
+    assert.equal(host.monitor_enter(slot, 0), 1);
+    assert.equal(host.monitor_exit(slot), 1);
+}
 
 class UnavailableWorker {
     constructor() { throw new Error("Worker startup denied"); }
@@ -139,4 +171,133 @@ for (let i = 0; i <= handles.length; ++i) {
     assert.equal(handle.join(0), true);
     assert.equal(runtime.pending.length, 0);
 }
-console.log("ABI 2 PASS capacity=64 reuse=64 startupFailures=65 objectMonitors=true");
+await runtime.uninstall();
+checkDeclarations();
+checkRecycledVectors();
+checkStaticPublication();
+checkFieldAddresses();
+console.log("ABI 2 PASS capacity=64 reuse=64 startupFailures=65 objectMonitors=true declarations=true zeroInit=true statics=true fieldRefs=true");
+
+function checkFieldAddresses() {
+    const heap = createHeap(createArena(2048), new Int32Array(), { explicit: () => null, collect() {} });
+    let created = 0;
+    function field(receiver, name) {
+        ++created;
+        return { get: () => receiver[name], set: value => { receiver[name] = value; } };
+    }
+    const one = { x: 1, y: 2 }, two = { x: 3 };
+    const before = heap.fieldReference(one, "x", field);
+    assert.equal(heap.address(before), undefined);
+    heap.publish([one, two]);
+    const direct = heap.fieldReference(one, "x", field);
+    for (let i = 0; i < 1000; ++i) assert.equal(heap.fieldReference(one, "x", field), direct);
+    assert.equal(created, 2, "repeated address construction for one published field");
+    assert.equal(heap.address(direct).add(1), 2);
+    assert.equal(before.get(), 2, "a pre-publication reference lost its receiver");
+    assert.equal(heap.address(before), heap.address(direct));
+    assert.notEqual(heap.fieldReference(one, "y", field), direct);
+    assert.notEqual(heap.fieldReference(two, "x", field), direct);
+    // Other modules can have distinct getters and setters for the same slot.
+    const alternate = heap.fieldReference(one, "x", (target, name) => ({ get: () => target[name] * 2 }));
+    assert.equal(alternate.get(), 4);
+    assert.equal(heap.address(alternate), heap.address(direct));
+    let current = one;
+    const pointer = { get: () => current };
+    const inner = heap.fieldReference(pointer, "x", (p, name) => ({ get: () => p.get()[name] }), true);
+    assert.equal(heap.address(inner), heap.address(direct));
+    current = two;
+    heap.collect();
+    assert.equal(heap.address(inner).add(10), 13);
+    assert.equal(inner.get(), 13);
+    assert.equal(direct.get(), 2);
+    const elements = [42];
+    heap.publish([elements]);
+    assert.equal(heap.address(heap.fieldReference(elements, "0", field)).read(), 42);
+    for (const key of ["length", "constructor", "__proto__"])
+        assert.equal(heap.address(heap.fieldReference(elements, key, field)), undefined);
+}
+
+function checkStaticPublication() {
+    const region = createArena(2048);
+    const heap = () => createHeap(region, new Int32Array(), { collect() {} });
+    const a = heap(), b = heap();
+    const slots = [["value", "value"]];
+    const key = JSON.stringify(["module.js", "T", slots]);
+    const left = { value: 0 }, right = { value: 0 };
+    a.bindStatics(key, left, slots, () => {
+        // Simulate the competing publication precisely while preparing a
+        // default. A nested initializer advances the first realm's index.
+        b.bindStatics(key, right, slots, () => [42]);
+        a.initializer(JSON.stringify(["module.js", "Nested"]));
+        return [7];
+    });
+    assert.equal(left.value, 42, "reentrant initializer replaced the winning static storage");
+    left.value++;
+    assert.equal(right.value, 43);
+    a.collect();
+    const third = { value: 0 };
+    heap().bindStatics(key, third, slots, () => assert.fail("lost static directory"));
+    assert.equal(third.value, right.value);
+}
+
+function checkRecycledVectors() {
+    const heap = createHeap(createArena(1024), new Int32Array(), { collect() {} });
+    const empty = heap.bytes;
+    // The object and vector allocators grow toward each other. A large
+    // vector can cover text that was released at the other end of the heap.
+    heap.encode("x".repeat(440));
+    assert(heap.collect() > 800 && heap.bytes === empty);
+    const Ints = heap.vector(Int32Array);
+    const vector = new Ints(230);
+    assert(vector.every(n => n === 0), "new vector contains recycled text");
+    vector[16] = 42;
+    const slice = vector.subarray(16, 17);
+    assert.equal(heap.collect(), 0);
+    assert.equal(slice[0], 42);
+    assert.throws(() => new Ints(32), /exhausted/);
+}
+
+function checkDeclarations() {
+    // Two independently loaded applications can use exactly the same CLR
+    // types, method keys and delegate types. Only the ESM identities differ.
+    const key = Symbol.for("SharpJs.Threading.Modules.v2");
+    const declarations = globalThis[key] = new Map();
+    const region = createArena(4096);
+    const heap = () => createHeap(region, new Int32Array(), { explicit: () => null });
+    const sender = heap();
+    const receiver = heap();
+    const read = () => ({ TypeName: "Counter" });
+    const depth = () => 0;
+    function register(href, type, fn) {
+        declarations.set(href, {
+            Types: [["Counter", type.prototype, null]],
+            Entries: [["Counter.Add", "Callback", fn], ["Counter.Add", "Action", arg => arg + 100]],
+            Read: read, Depth: depth, Boxed: () => false, Define: () => ({}),
+            Invoke: (_, callback, state) => callback(state)
+        });
+    }
+    const binding = (Entry, Target) => ({ Entry, Target, Captured: true, Key: "Counter.Add" });
+    class One { value = 1; }
+    class Two { value = 2; }
+    const plus = (target, n) => target.value + n;
+    const minus = (target, n) => target.value - n;
+    try {
+        register("one.js", One, plus);
+        const first = capture(sender, binding(plus, new One()), "Callback", 10);
+        register("two.js", Two, minus);
+        const second = capture(sender, binding(minus, new Two()), "Callback", 10);
+        assert.equal(first.entry.href, "one.js");
+        assert.equal(second.entry.href, "two.js");
+        assert(!first.modules.includes("two.js"), "new declaration mutated an older job");
+        assert(receiver.decode(first.inputs[0]) instanceof One);
+        assert(receiver.decode(second.inputs[0]) instanceof Two);
+        assert.equal(invoke(receiver, first), 11);
+        assert.equal(invoke(receiver, second), -8);
+        assert.throws(() => capture(sender, binding(plus, new One()), "Action", 10), /No registered/);
+        assert.throws(() => capture(sender, binding(() => 0, new Two()), "Callback", 10), /No registered/);
+        assert.throws(() => invoke(receiver, { ...first, entry: { ...first.entry, href: "third.js" } }), /Missing/);
+        assert.throws(() => invoke(receiver, { ...first, entry: { ...first.entry, type: "Unknown" } }), /Missing/);
+    } finally {
+        delete globalThis[key];
+    }
+}

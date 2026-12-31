@@ -51,6 +51,6 @@ internal static partial class MonitorModule
         if (JsRuntime.IsNullish(gate)) return;
         Exit(gate);
         // 重复释放同一个变量为无操作，副本仍持有自己的引用。
-        JsRuntime.SetRef(scope, null);
+        JsRuntime.SetRef<object?>(scope, null);
     }
 }

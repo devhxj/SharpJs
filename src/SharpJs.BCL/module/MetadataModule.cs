@@ -110,6 +110,9 @@ internal sealed class ManagedLayout : IShapeObject
     public object? NumberElements { get; set; }
     public object? NativeAddress { get; set; }
     public ReinterpretedAddress? Alias { get; set; }
+    /// <summary>仅供引用比较。字段记所有者和最终存储名。结构体 this 直接指向原位写回的实例，没有字段名。</summary>
+    public object? StorageOwner { get; set; }
+    public string? FieldName { get; set; }
     /// <summary>由托管单元素引用创建的 Span 要在索引零和 GetReference 时交还同一个地址。</summary>
     public object? SingleReference { get; set; }
 }

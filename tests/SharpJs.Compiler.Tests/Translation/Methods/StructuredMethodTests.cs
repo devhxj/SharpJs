@@ -8,6 +8,267 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class StructuredMethodTests : TranslationTest
 {
     [Fact]
+    public Task AddressedFieldsKeepTheirValueAndLocation() => CompareExports("""
+        using System;
+        using System.Runtime.CompilerServices;
+
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            private sealed class Box { internal int X; }
+            private struct Pair
+            {
+                internal int Left, Right;
+                internal bool Same(ref int value) => Unsafe.AreSame(ref Left, ref value);
+                internal bool Reverse(ref int value) => Unsafe.AreSame(ref value, ref Left);
+                internal bool Repeated() => Unsafe.AreSame(ref Left, ref Left);
+                internal bool IsSelf(ref Pair value) => Unsafe.AreSame(ref this, ref value);
+                internal bool AtOrigin(ref Pair value) =>
+                    Unsafe.ByteOffset(ref value, ref this) == 0 && Unsafe.ByteOffset(ref this, ref value) == 0;
+            }
+            private sealed class Holder { internal Pair Item; }
+
+            public static int ReadAgain(int x)
+            {
+                var owner = new Box { X = x };
+                ref int field = ref owner.X;
+                field += 2;
+                owner.X++;
+                return field * 10 + owner.X;
+            }
+
+            private static int Check(Box owner, ref int observed)
+            {
+                ref int value = ref owner.X;
+                ++observed;
+                return value;
+            }
+
+            public static int ReadNull(int x)
+            {
+                try { return Check(x == 0 ? null : new Box { X = x }, ref x); }
+                catch (NullReferenceException) { return x - 1; }
+            }
+
+            private static int Advance(ref int value) => ++value;
+            private static void Store(Box owner, ref int value) => owner.X = Advance(ref value);
+            public static int WriteNull(int x)
+            {
+                var owner = x == 0 ? null : new Box();
+                try { Store(owner, ref x); }
+                catch (NullReferenceException) { return x; }
+                owner.X += Advance(ref x);
+                return owner.X * 10 + x;
+            }
+
+            private static ref int GetLeft(ref Pair pair) => ref pair.Left;
+            private static ref int GetRight(ref Pair pair) => ref pair.Right;
+            public static int Local(int x)
+            {
+                var pair = new Pair { Left = x };
+                var copy = pair;
+                ref int first = ref pair.Left;
+                if (!Unsafe.AreSame(ref first, ref GetLeft(ref pair))) return -301;
+                if (Unsafe.AreSame(ref first, ref GetLeft(ref copy))) return -302;
+                if (!pair.Repeated()) return -303;
+                if (!pair.Same(ref first)) return -304;
+                if (copy.Same(ref first)) return -305;
+                if (!pair.Reverse(ref first) || copy.Reverse(ref first)) return -306;
+                if (!pair.IsSelf(ref pair) || copy.IsSelf(ref pair)) return -307;
+                if (!pair.AtOrigin(ref pair)) return -308;
+                pair = new Pair { Left = x + 1 };
+                return first;
+            }
+
+            public static int Interior(int x)
+            {
+                var array = new Pair[2];
+                array[0] = new Pair { Left = x, Right = x };
+                ref int first = ref GetLeft(ref array[0]);
+                if (!Unsafe.AreSame(ref first, ref GetLeft(ref array[0]))) return -101;
+                if (Unsafe.AreSame(ref first, ref GetLeft(ref array[1]))) return -102;
+                if (Unsafe.AreSame(ref first, ref GetRight(ref array[0]))) return -103;
+                if (!array[0].Same(ref first) || array[1].Same(ref first)) return -104;
+                if (!array[0].IsSelf(ref array[0]) || array[0].IsSelf(ref array[1])) return -105;
+                if (!array[1].IsSelf(ref array[1]) || !array[1].AtOrigin(ref array[1])) return -106;
+                ref Pair second = ref Unsafe.Add(ref array[0], 1);
+                if (!array[1].IsSelf(ref second) || !second.IsSelf(ref array[1])) return -107;
+                if (!second.AtOrigin(ref array[1]) || second.IsSelf(ref array[0])) return -108;
+                if (Unsafe.ByteOffset(ref array[0], ref second) != 8) return -109;
+                if (!second.Same(ref array[1].Left) || !array[1].Reverse(ref GetLeft(ref second))) return -110;
+                if (!Unsafe.AreSame(ref GetLeft(ref second), ref GetLeft(ref array[1]))) return -111;
+                if (array[1].IsSelf(ref Unsafe.Add(ref array[0], array.Length))) return -112;
+                array[0] = new Pair { Left = x + 1 };
+                return first;
+            }
+
+            public static int Nested(int x)
+            {
+                var a = new Holder { Item = new Pair { Left = x } };
+                var b = new Holder { Item = new Pair { Left = x } };
+                ref int first = ref a.Item.Left;
+                ref int again = ref GetLeft(ref a.Item);
+                if (!Unsafe.AreSame(ref first, ref again)) return -201;
+                if (Unsafe.AreSame(ref first, ref GetLeft(ref b.Item))) return -202;
+                if (!a.Item.Reverse(ref again) || b.Item.Reverse(ref first)) return -203;
+                a.Item = new Pair { Left = x + 1 };
+                return first * 10 + again;
+            }
+        }
+        """, [-1, 0, 1, 42], module =>
+        {
+            var read = Functions(module)["ReadAgain"];
+            Assert.Empty(MemberCalls(read, "get"));
+            Assert.Empty(MemberCalls(read, "set"));
+        });
+
+    [Fact]
+    public async Task ConstrainedReferenceReadsRespectArgumentSideEffects()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Probe
+            {
+                private interface I { int Take(int delta); }
+                private sealed class Counter : I
+                {
+                    internal int N;
+                    public int Take(int delta) => N += delta;
+                }
+                private sealed class Box<T> { internal T Value; }
+                private static int Parameter<T>(T value) where T : I => value.Take(1) + value.Take(2);
+                private static int Field<T>(Box<T> box) where T : I => box.Value.Take(3);
+                private static int Change<T>(Box<T> box, T next) { box.Value = next; return 4; }
+                private static int Replace<T>(Box<T> box, T next) where T : I =>
+                    box.Value.Take(Change(box, next));
+
+                public static int Run()
+                {
+                    var old = new Counter();
+                    var next = new Counter { N = 20 };
+                    var box = new Box<I> { Value = old };
+                    int result = Parameter(box.Value) + Field(box) + Replace(box, next);
+                    return result * 10000 + old.N * 100 + next.N;
+                }
+
+                public static int CheckNull()
+                {
+                    var box = new Box<I>();
+                    try { Field(box); }
+                    catch (NullReferenceException) { return 1; }
+                    return 0;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var functions = Functions(Parse(result, "probe.js"));
+        Assert.Empty(MemberCalls(functions["Parameter"], "get"));
+        Assert.Empty(MemberCalls(functions["Field"], "get"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import { Run, CheckNull } from "./probe.js";
+                import assert from "node:assert/strict";
+                assert.equal(Run(), 201020);
+                assert.equal(CheckNull(), 1);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task FieldReferencesFollowTheObjectSelectedAtAddressCreation()
+    {
+        var result = Compile("""
+            using System;
+            using System.Runtime.CompilerServices;
+            [SharpJs.Web.Chunk("peer.js")]
+            public static class Peer
+            {
+                public static int Total;
+                public static bool IsTotal(ref int other) => Unsafe.AreSame(ref Total, ref other);
+            }
+
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Probe
+            {
+                private sealed class Box { internal int A, B; }
+                private static void Set(ref int x, ref int y) { x++; y += x; }
+                private static ref int Slot(Box x) => ref x.A;
+                private static bool Same(Box a, Box b) => Unsafe.AreSame(ref a.A, ref Slot(b));
+                public static int Total;
+
+                public static bool AcrossCalls()
+                {
+                    var a = new Box();
+                    var b = new Box();
+                    return Same(a, a) && !Same(a, b) &&
+                        Unsafe.ByteOffset(ref Slot(a), ref a.A) == 0 &&
+                        Unsafe.AreSame(ref Unsafe.As<int, uint>(ref Slot(a)), ref Unsafe.As<int, uint>(ref a.A)) &&
+                        Peer.IsTotal(ref Peer.Total) && !Peer.IsTotal(ref Total);
+                }
+
+                public static bool Aliases()
+                {
+                    var a = new Box();
+                    var b = new Box();
+                    return Unsafe.AreSame(ref a.A, ref a.A) && !Unsafe.AreSame(ref a.A, ref a.B) &&
+                        !Unsafe.AreSame(ref a.A, ref b.A);
+                }
+
+                public static int Changing()
+                {
+                    var first = new Box { A = 3 };
+                    var current = first;
+                    ref int saved = ref current.A;
+                    current = new Box { A = 10 };
+                    Set(ref saved, ref current.A);
+                    return first.A * 100 + current.A;
+                }
+
+                public static int Iterations()
+                {
+                    int total = 0;
+                    for (int i = 0; i < 4; ++i)
+                    {
+                        var target = new Box { A = i };
+                        Set(ref target.A, ref target.A);
+                        total += target.A;
+                    }
+                    return total;
+                }
+
+                private static int Later;
+                private static int Ignore(ref int x, int y) => y;
+                private static int ReadOnce(Box box) => Ignore(ref box.A, ++Later);
+                public static int Missing()
+                {
+                    try { ReadOnce(null); }
+                    catch (NullReferenceException) { return Later; }
+                    return -1;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import { Aliases, AcrossCalls, Changing, Iterations, Missing } from "./probe.js";
+                import assert from "node:assert/strict";
+                assert.equal(Changing(), 414);
+                assert.equal(Iterations(), 20);
+                assert.equal(Missing(), 0);
+                assert.equal(Aliases(), true);
+                assert.equal(AcrossCalls(), true);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void TranslationReportsFollowCompletedBodiesAcrossLocalFunctions()
     {
         var result = Compile("""

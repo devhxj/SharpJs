@@ -163,9 +163,17 @@ public sealed class ValueDispatchTests : TranslationTest
                 """);
             var formats = CompileCase(dir, "GuidFormats", maps, "bcl");
             var parsing = Parse(formats, "probe.js");
-            var attempts = Calls(parsing, "TryParse").Concat(Calls(parsing, "TryParseExact")).ToArray();
-            Assert.NotEmpty(attempts);
-            Assert.All(attempts, call => Assert.Single(Calls(call.Arguments[^1], "CreateReference")));
+            // 每个方法只有一个 out 局部。不同格式和失败分支都必须写回本帧的同一位置。
+            foreach (var (name, count) in new[] { ("RoundTrip", 3), ("Run", 6) })
+            {
+                var method = Functions(parsing)[name];
+                var referenceCall = Assert.Single(Calls(method, "CreateReference"));
+                var variable = Assert.Single(Nodes(method).OfType<VariableDeclarator>(), v => v.Init == referenceCall);
+                var location = Assert.IsType<Identifier>(variable.Id).Name;
+                var attempts = Calls(method, "TryParse").Concat(Calls(method, "TryParseExact")).ToArray();
+                Assert.Equal(count, attempts.Length);
+                Assert.All(attempts, call => Assert.Equal(location, Assert.IsType<Identifier>(call.Arguments[^1]).Name));
+            }
             await Expect(dir, formats, 32);
             await Expect(dir, CompileCase(dir, "ScalarBoxes", maps), 62);
         }

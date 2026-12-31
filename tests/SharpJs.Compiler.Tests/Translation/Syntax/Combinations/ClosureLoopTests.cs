@@ -44,14 +44,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return arg1.get().x + y | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -440,14 +441,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return (y | 0) <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + (arg1.get().x + y) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -3767,14 +3769,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return Math.imul(arg1.get().x + y, arg1.get().x - y);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -4163,14 +4166,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return (y | 0) <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + Math.imul(arg1.get().x + y, arg1.get().x - y) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -4269,14 +4273,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return ((arg1.get().x | 0) >= 0 ? arg1.get().x : null) ?? y;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -4668,14 +4673,15 @@ public sealed class ClosureLoopTests : SyntaxTest
             }
             return F(y - 1 | 0, arg1) + (((arg1.get().x | 0) >= 0 ? arg1.get().x : null) ?? y) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -5273,14 +5279,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return arg1.get().x << y ^ arg1.get().x;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -5669,14 +5676,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return (y | 0) <= 0 ? arg1.get().x : F(y - 1 | 0, arg1) + (arg1.get().x << y ^ arg1.get().x) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -5775,14 +5783,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return (arg1.get().x | 0) < 0 || (arg1.get().x | 0) >= 3 ? arg1.get().x : y;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -6174,14 +6183,15 @@ public sealed class ClosureLoopTests : SyntaxTest
             }
             return F(y - 1 | 0, arg1) + ((arg1.get().x | 0) >= 0 && (arg1.get().x | 0) < 3 ? y : arg1.get().x) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -6792,14 +6802,15 @@ public sealed class ClosureLoopTests : SyntaxTest
           function F(y, arg1) {
             return y ? DivideInt32(arg1.get().x, y) : arg1.get().x;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }
@@ -7204,14 +7215,15 @@ public sealed class ClosureLoopTests : SyntaxTest
             }
             return F(y - 1 | 0, arg1) + (y ? DivideInt32(arg1.get().x, y) : arg1.get().x) | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, 1, 2);
           for (let i = 0; i < array.length; i++) {
-            total = total * 5 + F(array[i], CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            })) | 0;
+            total = total * 5 + F(array[i], value$ref) | 0;
           }
           return total + value.x | 0;
         }

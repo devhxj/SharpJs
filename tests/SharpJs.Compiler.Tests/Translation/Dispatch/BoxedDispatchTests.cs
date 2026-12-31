@@ -307,13 +307,15 @@ public sealed class BoxedDispatchTests : TranslationTest
             var lookups = Calls(window, "GetSpanItemReference").ToArray();
             Assert.Equal(2, shifted.Length);
             Assert.Equal(2, lookups.Length);
-            Assert.Equal(2, Calls(window, "CreateReference").Count());
+            var cell = Assert.Single(Calls(window, "CreateReference"));
+            var binding = Assert.Single(Nodes(window).OfType<VariableDeclarator>(), v => v.Init == cell);
+            var address = Assert.IsType<Identifier>(binding.Id).Name;
+            var read = Assert.IsType<ArrowFunctionExpression>(cell.Arguments[0]);
             for (int i = 0; i < shifted.Length; i++)
             {
                 // Shift 先用唯一的 ref 替换整个 Span。随后用更新过的窗口和保存的下标取元素。
                 var call = Assert.IsType<CallExpression>(shifted[i].Init);
-                var cell = Assert.Single(Calls(call, "CreateReference"));
-                var read = Assert.IsType<ArrowFunctionExpression>(cell.Arguments[0]);
+                Assert.Equal(address, Assert.IsType<Identifier>(Assert.Single(call.Arguments)).Name);
                 var lookup = lookups[i];
                 Assert.True(call.End <= lookup.Start);
                 Assert.Equal(Assert.IsType<Identifier>(read.Body).Name, Assert.IsType<Identifier>(lookup.Arguments[0]).Name);

@@ -1,5 +1,19 @@
 import { attach } from "./host.mjs";
 
+function describeFailure(cause) {
+    let message = "Unprintable Worker exception";
+    try {
+        message = String(cause) || message;
+        // Firefox can omit the error name and message from Error.stack.
+        const stack = String(cause?.stack ?? "");
+        if (stack) return stack.startsWith(message) ? stack : message + "\n" + stack;
+    } catch {
+        // A thrown value can have a failing toString or stack accessor.
+        // The broker still needs a terminal reply to release the slot.
+    }
+    return message;
+}
+
 async function execute(request) {
     const { port, handleId, pooled } = request;
     // On Node, a Worker may exit before the parent receives its last port
@@ -12,28 +26,29 @@ async function execute(request) {
         return;
     }
     async function run(task) {
-        let status = 3;
-        let value, address, error;
         try {
+            let value, address;
             if (!runtime.cancellationRequested) {
                 const result = await execute(task);
-                // Detect uncloneable results before a synchronous join can
-                // observe success. Shared side effects are already visible.
                 address = shared(result);
-                if (address === undefined && result !== undefined) value = structuredClone(result);
+                if (address === undefined) value = result;
             }
-            if (pooled) balanced();
-            if (runtime.cancellationRequested) status = 5;
+            if (pooled) {
+                // Cloning a graph can invoke getters that acquire locks. Run
+                // those before checking a reusable Worker's balance. Scalars
+                // and typed views can go straight to the port's single clone.
+                if (value !== null && typeof value === "object" && !ArrayBuffer.isView(value))
+                    value = structuredClone(value);
+                balanced();
+            }
+            // A failed post is a job failure. Join cannot observe completion
+            // until the broker has received this message and retired the Worker.
+            const status = runtime.cancellationRequested ? 5 : 3;
+            port.postMessage({ handleId, status, value, address, job: pooled });
         } catch (cause) {
-            status = interrupted(cause) ? 5 : 4;
-            // Firefox omits the error name and message from Error.stack.
-            const message = String(cause);
-            const stack = String(cause?.stack ?? "");
-            error = stack.startsWith(message) ? stack : message + "\n" + stack;
+            const status = interrupted(cause) ? 5 : 4;
+            port.postMessage({ handleId, status, error: describeFailure(cause), job: pooled });
         }
-        // The broker owns descendants. Waiting here can deadlock a child
-        // waiting for an abandoned monitor or for this thread to finish.
-        port.postMessage({ handleId, status, value, address, error, job: pooled });
     }
     if (pooled) port.onmessage = event => run(event.data);
     else await run(request);

@@ -72,8 +72,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"))();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -152,8 +151,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"), callback3), "System.Action"))();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -223,8 +221,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback2), "System.Action"), callback), "System.Action"), callback), "System.Action"))();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -294,8 +291,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(CastClass(RemoveDelegate(CastClass(CombineDelegates(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback2), "System.Action"), callback), "System.Action"), callback2), "System.Action"), CastClass(CombineDelegates(callback, callback2), "System.Action")), "System.Action"))();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -389,8 +385,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(value2.f)();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -465,8 +460,7 @@ public sealed class DelegateSequenceTests : SyntaxTest
             EnsureNotNull(action)();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }
@@ -559,16 +553,14 @@ public sealed class DelegateSequenceTests : SyntaxTest
                 EnsureNotNull(action)();
               } catch ($caught) {
                 if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-                  const trace2 = value.trace;
-                  value.trace = trace2 + 7 | 0;
+                  value.trace = value.trace + 7 | 0;
                 } else
                   throw $caught;
               }
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
-              const trace = value.trace;
-              value.trace = trace + 100 | 0;
+              value.trace = value.trace + 100 | 0;
             } else
               throw $caught;
           }

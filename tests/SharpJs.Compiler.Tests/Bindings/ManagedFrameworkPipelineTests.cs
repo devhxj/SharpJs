@@ -440,6 +440,42 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Fact]
+    public async Task BinarySpanAndUtf8LiteralRetainDistinctStorageInOneMethod()
+    {
+        var result = Compile("""
+            using System;
+            [SharpJs.Web.Chunk("data.js")]
+            public static class Entry
+            {
+                public static int Read(int i)
+                {
+                    ReadOnlySpan<byte> binary = new byte[] { 255, 1, 0, 254, 128 };
+                    ReadOnlySpan<byte> text = "A\0中"u8;
+                    return binary[i] * 256 + text[i];
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        // 两个构造器都接收 RVA 地址和长度。只允许文本变为字面量，二进制读取必须保留原站点。
+        var read = Assert.Single(result.MethodTranslations, m => m.VisitedNodes.Contains("LdStrUtf8"));
+        Assert.Equal(ILAstPipeline.ExecutionProfile, read.Profile);
+        Assert.Contains("LdsFlda", read.VisitedNodes);
+        var script = Parse(result, "data.js");
+        Assert.Single(Calls(script, "MemoryMark"));
+        Assert.Single(Calls(script, "MemoryRelease"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Read } from "./data.js";
+                assert.deepEqual([0, 1, 2, 3, 4].map(Read), [0xff41, 0x0100, 0x00e4, 0xfeb8, 0x80ad]);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task IdenticalRvaTokensKeepTheirDefiningImages()
     {
         var dir = Directory.CreateTempSubdirectory();

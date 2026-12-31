@@ -118,6 +118,8 @@ internal enum RuntimeOp
     EmptyArray = 721,
     // 立即枚举一次并按闭合元素布局返回独立向量。可观察到结果身份时仍须调用自举实现。
     SequenceToArray = 722,
+    ManagedStorageReference = 723,
+    SameStorage = 724,
 
     InlineArrayCreate = 800,
     InlineArrayElementRef = 801,

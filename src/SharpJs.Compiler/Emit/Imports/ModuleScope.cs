@@ -45,6 +45,8 @@ public static partial class JsEmitter
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
         public StructuredMethodPipeline Frontend => frontend;
         public bool UsesWorkers => requirements.Workers;
+        public bool ComparesAddresses => Frontend.Bindings.Runtime!.ComparesAddresses;
+        public string ModulePath => fromModulePath;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
         public IReadOnlySet<string> Declarations => _imports.DeclaredNames;
@@ -114,7 +116,7 @@ public static partial class JsEmitter
             using var scope = EnterMethod(method);
             var tree = Frontend.FinalizeBody(method, ExceptionPlans.GetValueOrDefault(method),
                 NestedFunctions?.Projections.GetValueOrDefault(method), isExport);
-            new FinalDependencies(this).Collect(tree);
+            new FinalDependencies(this, tree).Collect();
         }
 
         private void UseSelfHosted(SelfHostedBinding source)

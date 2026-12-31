@@ -4576,18 +4576,19 @@ public sealed class PatternScopeTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          const value2$ref = CreateReference(() => value2, $v => {
+            value2 = $v | 0;
+          }), value3$ref = CreateReference(() => value3, $v => {
+            value3 = $v | 0;
+          });
           let value2;
           let value3;
           const value = x >= 0 ? new C(x, 2) : null;
           let total = 0;
           for (let i = 0; i < 3; i++) {
             if (value !== null) {
-              const reference2 = CreateReference(() => value2, $v => {
-                value2 = $v | 0;
-              });
-              const reference = CreateReference(() => value3, $v => {
-                value3 = $v | 0;
-              });
+              const reference2 = value2$ref;
+              const reference = value3$ref;
               value.Deconstruct(reference2, reference);
               if ((value2 | 0) > 0 && (value3 | 0) === 2) {
                 total = total + (i + x) | 0;

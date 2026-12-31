@@ -45,6 +45,76 @@ export function publishAgain(state) {
     return state;
 }
 
+export function ticket(slot) {
+    return runtime.add(slot, 1);
+}
+
+export function exchangeSlice(view) {
+    return runtime.address({ $arr: view, $index: 0 }).exchange(-0);
+}
+
+export function scratch(length) {
+    const Ints = runtime.vector(Int32Array);
+    const values = new Ints(length);
+    if (values.some(n => n !== 0)) throw new Error("nonzero initial array element");
+    values.fill(123);
+    return values.length;
+}
+
+export function publishView(state) {
+    const Bytes = runtime.vector(Uint8Array);
+    state.view = new Bytes([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).subarray(3, 11);
+    return scratch(320);
+}
+
+export function readView(state) {
+    return state.view[0] * 100 + state.view[7];
+}
+
+export function clonedView() {
+    const Ints = runtime.vector(Int32Array);
+    // This view has no published heap record. The host receives the buffer
+    // by structured clone, nested in a non-plain return value.
+    return new Map([["slice", new Ints([10, 20, 30]).subarray(1)]]);
+}
+
+export function scratchResult(length) {
+    const result = { length: scratch(length), copy: new Uint8Array([7, 42]) };
+    result.self = result;
+    return result;
+}
+
+export function contend(state) {
+    const gate = runtime.monitorId(state);
+    const rounds = state.rounds;
+    runtime.enter(gate);
+    runtime.enter(gate);
+    try {
+        runtime.add(0, 1);
+        if (!runtime.wait(gate, 30000)) throw new Error("Full-capacity barrier timed out");
+    } finally {
+        runtime.exit(gate);
+        runtime.exit(gate);
+    }
+    for (let i = 0; i < rounds; ++i) {
+        runtime.add(1, 1);
+        runtime.enter(gate);
+        try { state.total++; }
+        finally { runtime.exit(gate); }
+    }
+    return runtime.id;
+}
+
+export function updateDense(state) {
+    const { items, marker, empty } = state;
+    if (items[0] !== marker || items[items.length - 1] !== marker || items[1] !== items ||
+        empty.length !== 0 || Object.getOwnPropertyDescriptor(empty, "length").writable ||
+        marker.name !== "42" || marker.value !== 42n)
+        throw new Error("Dense array lost an alias or literal tag");
+    items[items.length - 1] = empty;
+    return items;
+}
+
 export function listen(index) {
     runtime.enter(2);
     runtime.enter(2);
@@ -90,6 +160,21 @@ export function unbalanced() {
 
 export function uncloneable() {
     return () => 42;
+}
+
+export function bytes(length) {
+    const data = new Uint8Array(length);
+    data[0] = 7;
+    data[length - 1] = 42;
+    return data;
+}
+
+export function lockOnClone() {
+    return { get value() { runtime.enter(4); return 42; } };
+}
+
+export function faultWithStackGetter() {
+    throw { toString: () => "callback fault", get stack() { throw new Error("bad stack getter"); } };
 }
 
 export async function sequential(count) {

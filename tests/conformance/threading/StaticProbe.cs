@@ -13,6 +13,16 @@ public static class StaticProbe
 
     public static int Touch() => ++Counts<int>.Value;
 
+    // 公开字段保留 ES 模块的边界值。跨模块的原子地址必须按 CIL 槽位比较和返回旧值。
+    public static bool UpdateMask()
+    {
+        if (Interlocked.CompareExchange(ref StaticPeer.Mask, 42u, uint.MaxValue) != uint.MaxValue ||
+            StaticPeer.Mask != 42u) return false;
+        Volatile.Write(ref StaticPeer.Mask, 0x8000_0000u);
+        return Interlocked.CompareExchange(ref StaticPeer.Mask, 0u, 42u) == 0x8000_0000u &&
+            StaticPeer.ReadMask() == 0x8000_0000u && Interlocked.Increment(ref StaticPeer.Wide) == (1UL << 33) + 1;
+    }
+
     private static class Counts<T>
     {
         internal static int Value;

@@ -523,12 +523,9 @@ export function ConstrainedGenericInterface(seed) {
   })) * 100 + counter.Value | 0;
 }
 function CountMatches(value, count) {
-  const value$ref = CreateReference(() => value, $v => {
-    value = $v;
-  });
   let total = 0;
   for (let i = 0; i < (count | 0); i++) {
-    total = total + EnsureNotNull(value$ref.get()).$i$Example_IFirst$Read(i) | 0;
+    total = total + EnsureNotNull(value).$i$Example_IFirst$Read(i) | 0;
   }
   return total;
 }
@@ -692,10 +689,7 @@ export function GenericDispatch(seed) {
   return GenericDispatchCore(new GenericFirst(seed), seed);
 }
 function GenericDispatchCore(value, seed) {
-  let value2 = new GenericBox(value).Get();
-  return EnsureNotNull(CreateReference(() => value2, $v => {
-    value2 = $v;
-  }).get()).$i$Example_IFirst$Read(seed);
+  return EnsureNotNull(new GenericBox(value).Get()).$i$Example_IFirst$Read(seed);
 }
 export function GenericReferenceAndValue(value, text) {
   value |= 0;

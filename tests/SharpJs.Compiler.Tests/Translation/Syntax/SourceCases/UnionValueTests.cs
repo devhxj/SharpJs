@@ -784,15 +784,14 @@ public sealed class UnionValueTests : SyntaxTest
           function Current(arg0) {
             return Read(Clone(arg0.get().v));
           }
-          let value = new Probe$Closure2_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure2_0;
+          const reference = value$ref;
           const result = x >= 0 ? Choice.$new$fef4babf65c6f40b(x) : Choice.$new$c7516dbac5e79600("left");
           StoreStructField(reference.get(), "v", result);
-          return Current(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + x | 0;
+          return Current(value$ref) + x | 0;
         }
 
         """u8,

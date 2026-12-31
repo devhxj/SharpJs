@@ -8,6 +8,7 @@ use core::sync::atomic::{AtomicI32, AtomicU64, Ordering::SeqCst};
 struct Monitor {
     owner: AtomicI32,
     depth: AtomicI32,
+    contenders: AtomicU64,
 }
 
 // Public slots and object identities have disjoint address spaces. Object
@@ -20,6 +21,7 @@ static LOCKS: [Monitor; EXPLICIT + OBJECTS] = [const {
     Monitor {
         owner: AtomicI32::new(0),
         depth: AtomicI32::new(0),
+        contenders: AtomicU64::new(0),
     }
 }; EXPLICIT + OBJECTS];
 static TICKET: AtomicU64 = AtomicU64::new(0);
@@ -93,24 +95,42 @@ pub extern "C" fn monitor_collect(index: usize) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn monitor_end_job() -> i32 {
     let id = caller();
-    if id == MAIN {
+    if !thread::running(id) {
         return INVALID;
     }
-    if abandon(id) { NOT_OWNER } else { 1 }
+    if thread::slot(id).held.load(SeqCst) == 0 {
+        return 1;
+    }
+    abandon(id);
+    NOT_OWNER
 }
 
 fn unlock(lock: &Monitor) {
     lock.depth.store(0, SeqCst);
     lock.owner.store(0, SeqCst);
-    notify(&lock.owner, 1);
+    // The contender registers before wait32 checks the previous owner. It
+    // either observes the unlock itself or is visible to this load.
+    if lock.contenders.load(SeqCst) != 0 {
+        notify(&lock.owner, 1);
+    }
+}
+
+fn release(lock: &Monitor, id: i32) {
+    if id != MAIN {
+        thread::slot(id).held.fetch_sub(1, SeqCst);
+    }
+    unlock(lock);
 }
 
 fn acquire(lock: &Monitor, id: i32, timeout_ms: i32, depth: i32) -> i32 {
-    let deadline = Deadline::after(timeout_ms);
+    let mut deadline = None;
     loop {
         let owner = match lock.owner.compare_exchange(0, id, SeqCst, SeqCst) {
             Ok(_) => {
                 lock.depth.store(depth, SeqCst);
+                if id != MAIN {
+                    thread::slot(id).held.fetch_add(1, SeqCst);
+                }
                 return 1;
             }
             Err(owner) => owner,
@@ -128,7 +148,13 @@ fn acquire(lock: &Monitor, id: i32, timeout_ms: i32, depth: i32) -> i32 {
         if id == MAIN {
             return WOULD_BLOCK;
         }
-        if !deadline.sleep(&lock.owner, owner) {
+        // TryEnter(0) and an uncontended lock need no host clock call.
+        let until = deadline.get_or_insert_with(|| Deadline::after(timeout_ms));
+        let bit = thread::slot_bit(id);
+        lock.contenders.fetch_or(bit, SeqCst);
+        let retry = until.sleep(&lock.owner, owner);
+        lock.contenders.fetch_and(!bit, SeqCst);
+        if !retry {
             return 0;
         }
     }
@@ -158,13 +184,14 @@ pub extern "C" fn monitor_exit(index: usize) -> i32 {
     let Some(lock) = LOCKS.get(index) else {
         return INVALID;
     };
-    if lock.owner.load(SeqCst) != caller() {
+    let id = caller();
+    if lock.owner.load(SeqCst) != id {
         return NOT_OWNER;
     }
     if lock.depth.load(SeqCst) > 1 {
         lock.depth.fetch_sub(1, SeqCst);
     } else {
-        unlock(lock);
+        release(lock, id);
     }
     1
 }
@@ -194,7 +221,7 @@ pub extern "C" fn monitor_wait(index: usize, timeout_ms: i32) -> i32 {
     if thread::cancellation_requested() {
         worker.waiting.store(CANCELLED, SeqCst);
     }
-    unlock(lock);
+    release(lock, id);
     while worker.waiting.load(SeqCst) == id {
         if !deadline.sleep(&worker.waiting, id) {
             // The pulse may have won between timeout and this comparison.
@@ -215,45 +242,61 @@ pub extern "C" fn monitor_pulse(index: usize, all: bool) -> i32 {
     if lock.owner.load(SeqCst) != caller() {
         return NOT_OWNER;
     }
-    // One slot per Worker bounds the scan. The oldest registered waiter wins,
-    // even if a different Worker actually entered memory.atomic.wait32 first.
-    let mut count = 0;
-    loop {
-        let next = SLOTS
-            .iter()
-            .filter_map(|worker| {
-                let id = worker.waiting.load(SeqCst);
-                if id > MAIN && worker.monitor.load(SeqCst) == index as i32 {
-                    Some((worker, id, worker.ticket.load(SeqCst)))
-                } else {
-                    None
-                }
-            })
-            .min_by_key(|entry| entry.2);
-        let Some((worker, id, _)) = next else { break };
+    let waiting = || {
+        SLOTS.iter().filter_map(|worker| {
+            let id = worker.waiting.load(SeqCst);
+            (id > MAIN && worker.monitor.load(SeqCst) == index as i32).then_some((worker, id))
+        })
+    };
+    let wake = |(worker, id): (&thread::Slot, i32)| {
         if worker
             .waiting
             .compare_exchange(id, 1, SeqCst, SeqCst)
             .is_ok()
         {
             notify(&worker.waiting, 1);
-            count += 1;
-            if !all {
-                break;
-            }
+            true
+        } else {
+            false
+        }
+    };
+    // Nobody can join this condition while we hold the lock. PulseAll can
+    // visit each slot once. Pulse must choose the oldest still waiting, and
+    // retry only if its cancellation or timeout won the race.
+    if all {
+        return waiting().map(|w| i32::from(wake(w))).sum();
+    }
+    while let Some(next) = waiting().min_by_key(|(worker, _)| worker.ticket.load(SeqCst)) {
+        if wake(next) {
+            return 1;
         }
     }
-    count
+    0
 }
 
 /// A failed Worker must not leave all surviving Workers blocked indefinitely.
 pub fn abandon(id: i32) -> bool {
+    // Termination may interrupt the owner between claiming a lock and
+    // updating its count. The broker must always inspect actual ownership.
     let mut held = false;
+    let bit = thread::slot_bit(id);
     for lock in &LOCKS {
-        if lock.owner.load(SeqCst) == id {
+        // A stopped Worker may never have returned from wait32. Remove its
+        // bit before the slot becomes available to the next generation.
+        let contenders = lock.contenders.load(SeqCst);
+        if contenders & bit != 0 {
+            lock.contenders.fetch_and(!bit, SeqCst);
+        }
+        let owner = lock.owner.load(SeqCst);
+        if owner == id {
             held = true;
             unlock(lock);
+        } else if owner == 0 && contenders & !bit != 0 {
+            // Termination can also interrupt unlock between clearing owner
+            // and notifying, or kill the just-woken contender before its CAS.
+            notify(&lock.owner, 1);
         }
     }
+    thread::slot(id).held.store(0, SeqCst);
     held
 }

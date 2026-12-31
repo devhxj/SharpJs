@@ -70,6 +70,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
     const monitors = new Map();
     const keys = new WeakMap();
     const entries = new WeakMap();
+    const loaded = new Map();
     const active = new Map();
     const workers = new Map();
     const reservations = new WeakMap();
@@ -118,17 +119,25 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         throw error;
     }
 
-    async function load(url) {
-        ensureActive();
-        const href = new URL(url).href;
+    async function importModule(href) {
         const exports = await import(href);
         ensureActive();
         if (globalThis[identity] === runtime) {
             statics.load(href);
-            statics.refresh();
+            // Only cache registrations for this installation. A module may
+            // already exist in the ESM cache with an earlier heap attached.
+            loaded.set(href, exports);
         }
         for (const [name, fn] of Object.entries(exports))
             if (typeof fn === "function") entries.set(fn, { href, name });
+        return exports;
+    }
+
+    async function load(url) {
+        ensureActive();
+        const href = new URL(url).href;
+        const exports = loaded.get(href) ?? await importModule(href);
+        statics.refresh();
         return exports;
     }
 
@@ -160,7 +169,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         ensureActive();
         const entry = entries.get(fn);
         if (!entry) throw new TypeError("Thread entry must be a static export loaded by this runtime");
-        return { entry, inputs: heap.publish([argument]), modules: [...heap.dependencies] };
+        return { entry, inputs: heap.publish([argument]), modules: heap.dependencies };
     }
 
     function start(prepared, request) {
@@ -190,7 +199,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         if (response.status === canceled) throw new DOMException("Worker canceled", "AbortError");
         if (response.status !== completed || response.error)
             throw new Error(response.error || "Worker exited while holding a monitor");
-        return response.address === undefined ? response.value : heap.decode(response.address);
+        return heap.receive(response);
     }
 
     function openPoolThread(reply, blocked, exit) {
@@ -361,7 +370,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         if (broker) throw new Error("Only the host can run the application entry");
         signal?.throwIfAborted();
         const entry = { href: new URL(url).href, name };
-        const handle = start(prepare(), { entry, inputs: heap.publish([argument]), modules: [...heap.dependencies] });
+        const handle = start(prepare(), { entry, inputs: heap.publish([argument]), modules: heap.dependencies });
         const cancel = () => handle.cancel();
         signal?.addEventListener("abort", cancel, { once: true });
         try {
@@ -382,16 +391,21 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         }
     }
 
-    const atoms = Array.from(words, (_, i) => ({
-        read: () => abi.atomic_load(i),
-        add: n => abi.atomic_add(i, n),
-        exchange: n => abi.atomic_exchange(i, n),
-        compareExchange: (n, expected) => abi.atomic_compare_exchange(i, n, expected)
-    }));
+    // Most Workers never take an address in the explicit word table.
+    // Preserve address identity across slices, without prebuilding closures.
+    const atoms = [];
+    function atomicAddress(i) {
+        return atoms[i] ??= {
+            read: () => abi.atomic_load(i),
+            add: n => abi.atomic_add(i, n),
+            exchange: n => abi.atomic_exchange(i, n),
+            compareExchange: (n, expected) => abi.atomic_compare_exchange(i, n, expected)
+        };
+    }
 
     const runtime = Object.freeze({
         id, words, load, prepare, monitor, pooled, dispatch, runMain,
-        bindField: heap.bindField, vector: heap.vector,
+        fieldReference: heap.fieldReference, vector: heap.vector,
         register: statics.register, initialize: statics.initialize,
         canBlock: handleId !== main,
         start: (fn, argument) => prepare().start(fn, argument),
@@ -422,7 +436,7 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
             if (!(view instanceof Int32Array) || view.buffer !== words.buffer) return heap.address(cell);
             // A sliced Span can start at a nonzero byte offset. Never expose
             // an atomic operation on runtime state or a private stack.
-            return atoms[word((view.byteOffset - words.byteOffset) / 4 + index(cell.$index, view.length))];
+            return atomicAddress(word((view.byteOffset - words.byteOffset) / 4 + index(cell.$index, view.length)));
         },
         read: i => abi.atomic_load(word(i)),
         add: (i, n) => abi.atomic_add(word(i), n),
@@ -461,8 +475,13 @@ export function attach({ module, memory, arena, handleId, id, Worker, port: brok
         runtime,
         shared: heap.shared,
         async execute(request) {
-            const exports = await load(request.entry.href);
-            for (const url of request.modules) await load(url);
+            const href = request.entry.href;
+            const exports = loaded.get(href) ?? await importModule(href);
+            for (const url of request.modules)
+                if (!loaded.has(url)) await importModule(url);
+            // A reused Worker must observe changes from the previous submitter
+            // even when its entire module graph has already been registered.
+            statics.refresh();
             if (!runtime.cancellationRequested) return invoke(heap, request, exports);
         },
         balanced() {

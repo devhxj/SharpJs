@@ -27,13 +27,15 @@ internal static partial class JsRuntime
     public static extern string ToExponential(double value, int digits);
 
     [Snippet("Object.is(__arg1, __arg2)")]
-    public static extern bool SameValue(object? left, object? right);
+    public static extern bool SameValue<T>(T left, T right);
 
+    /// <summary>引用单元的 getter 已按目标位置还原 CIL 值。已知的标量槽可直接使用其栈类型。</summary>
     [Snippet("(__arg1).get()")]
-    public static extern object? GetRef(object? cell);
+    public static extern T GetRef<T>(object? cell);
 
+    /// <summary>把原值交给位置的 setter 统一收窄或复制。标量写入不经过托管装箱。</summary>
     [Snippet("(__arg1).set(__arg2)")]
-    public static extern void SetRef(object? cell, object? value);
+    public static extern void SetRef<T>(object? cell, T value);
 
     [Snippet("JSON.stringify(__arg1)")]
     public static extern string? JsonStringify(object? value);

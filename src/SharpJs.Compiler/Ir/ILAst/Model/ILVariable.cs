@@ -32,6 +32,11 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public int LoadCount, StoreCount, AddressCount;
     /// <summary>即使只有一个取址点，循环回边或委托再次执行也可观察同一帧内的地址身份。</summary>
     public bool MayRepeatAddress;
+    /// <summary>重复取址的实例字段。字段跟随本次对象绑定的生存期，循环中创建的新对象不能沿用上次的地址。</summary>
+    internal Dictionary<string, BoundMakeFieldRef>? RepeatedFields;
+    /// <summary>未被重写或取址的对象绑定。只保证接收者身份稳定，字段内容仍可被调用修改。</summary>
+    internal bool StableObject => StackType == StackType.Object && AddressCount == 0 &&
+        (Kind == VariableKind.Parameter ? StoreCount == 0 : StoreCount == 1);
     /// <summary>只读元素或长度的使用数。与 LoadCount 相等时，初始化后的数组未被写入、取址或传出。</summary>
     internal int ArrayReadCount;
     // 多段生存期可能共用同一取址槽。只有 ILSpy 对所有段都证明先写后读时才省略隐式初值。

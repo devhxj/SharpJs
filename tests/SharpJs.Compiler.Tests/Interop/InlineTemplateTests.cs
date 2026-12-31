@@ -7,6 +7,17 @@ namespace SharpJs.Compiler.Tests;
 
 public sealed class InlineTemplateTests
 {
+    [Fact]
+    public void OnlyTheFinalCoalescingFallbackGuaranteesADefinedValue()
+    {
+        Assert.True(Parse("__arg1?.address(__arg2) ?? null").CoalescesUndefined);
+        Assert.True(Parse("__arg1 ?? false").CoalescesUndefined);
+        Assert.False(Parse("__arg1?.address(__arg2)").CoalescesUndefined);
+        Assert.False(Parse("(__arg1 ?? null)?.item").CoalescesUndefined);
+        Assert.False(Parse("__arg1 ?? __arg2").CoalescesUndefined);
+        Assert.False(Parse("__arg1 && null").CoalescesUndefined);
+    }
+
     [Theory]
     [InlineData("Number.isNaN()")]
     [InlineData("a => Number.isNaN(a)")]

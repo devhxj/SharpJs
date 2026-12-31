@@ -386,7 +386,7 @@ internal static class CopyPropagation
         }
     }
 
-    /// <summary>按全部使用点决定能否以结构体位置替代引用单元。标量字段保留外层位置和成员名。</summary>
+    /// <summary>按全部使用点决定能否以原存储替代引用单元。标量字段保留外层位置和成员名。</summary>
     /// <remarks>ldflda 后的 dup 经常形成多次使用。任何一次逃逸、跨块读取或类型转换不一致都保留原引用。</remarks>
     private sealed class StoredAddress(StLoc definition, BoundMakeFieldRef? field, BoundArrayElemRef? element = null)
     {
@@ -396,6 +396,9 @@ internal static class CopyPropagation
         {
             { Operation: BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: false } member,
                 Children: [{ ResultType: StackType.ManagedRef }] } => new(store, member),
+            { Operation: BoundMakeFieldRef { ReceiverIsByRef: false, ReceiverIsValueType: false,
+                  FieldIsStruct: false, Marshal.StoresBoundaryValue: false } member,
+                Children: [LdLoc { IsAddress: false, Variable: { StableObject: true } }] } => new(store, member),
             { Operation: BoundArrayElemRef { CloneStruct: false } item,
                 Children: [LdLoc { IsAddress: false }, Instruction { Operation: BoundLoadConst { Value: int } }] }
                 when item.ExpectedElementType == null || exactReference =>
@@ -417,9 +420,9 @@ internal static class CopyPropagation
             else if (field != null)
             {
                 if (access.Operation is BoundLoadIndirect { NeedsClone: false } load)
-                    uses.Add((access, new BoundLoadField(load.Type, field.FieldJsName, true, field.ReceiverIsValueType, false)));
+                    uses.Add((access, new BoundLoadField(load.Type, field.FieldJsName, field.ReceiverIsByRef, field.ReceiverIsValueType, false)));
                 else if (access.Operation is BoundStoreIndirect { NeedsClone: false } store && store.Marshal == field.Marshal)
-                    uses.Add((access, new BoundStoreField(field.FieldJsName, true, field.ReceiverIsValueType, false, field.Marshal)));
+                    uses.Add((access, new BoundStoreField(field.FieldJsName, field.ReceiverIsByRef, field.ReceiverIsValueType, false, field.Marshal)));
             }
             else if (access.Operation is BoundStoreIndirect { NeedsClone: true })
                 uses.Add((access, new BoundRuntimeCall(null, RuntimeOp.CopyValue, 2, false)));
@@ -435,6 +438,13 @@ internal static class CopyPropagation
             if (element != null) return PromoteElement(stores);
             var receiver = field == null ? definition.Value : definition.Value.Children[0];
             var repeat = CanRepeat(receiver);
+            if (field is { ReceiverIsByRef: false })
+            {
+                // ldflda 会在取址时判空。只有同块中已赋值的非空对象才可消除这个时点。
+                // 重复使用的是对象绑定，每次 ldind 都必须重新读字段，以观察中间的写入。
+                if (ReceiverSource(stores) is not { } source || !ReferenceFacts.NonNull(source)) return false;
+                repeat = true;
+            }
             var storage = receiver is Instruction { Operation.AddressedValue: StackType.ValueType } address && !repeat
                 ? address.ImmediateRead(StackType.ValueType) : null;
             ILVariable? borrowed = null;
@@ -472,26 +482,27 @@ internal static class CopyPropagation
         /// 下标已证明有效，去掉 ldelema 不会把异常推迟到右值求值之后。</summary>
         private bool PromoteElement(List<StLoc> stores)
         {
-            var array = (LdLoc)definition.Value.Children[0];
             var index = definition.Value.Children[1];
-            // 数组初始化器的 dup 可能先保存到栈槽，再赋给局部。沿同块内严格更早的
-            // 单次定义回溯，避免把合流处或下一轮迭代的数组当成本次取址的数组。
-            var before = stores.IndexOf(definition);
-            var receiverSource = array;
-            while (true)
-            {
-                if (receiverSource.Variable is not { IsSingleDefinition: true, Definitions: [var source] } ||
-                    before <= 0 || (before = stores.IndexOf(source, 0, before)) < 0) return false;
-                if (source.Value is not LdLoc { IsAddress: false } alias)
-                {
-                    if (source.Value is not Instruction { Operation: BoundNewArray { Rank: 1, Layout.TypedArrayCtor: not null }
-                        allocation } vector || !LocalArrayAccess.InBounds(vector, allocation, index)) return false;
-                    break;
-                }
-                receiverSource = alias;
-            }
+            if (ReceiverSource(stores) is not Instruction { Operation: BoundNewArray
+                    { Rank: 1, Layout.TypedArrayCtor: not null } allocation } vector ||
+                !LocalArrayAccess.InBounds(vector, allocation, index)) return false;
             ReplaceElement(stores);
             return true;
+        }
+
+        // 对象和数组初始化器的 dup 都可能先保存到栈槽，再赋给局部。这里只能沿同块内
+        // 严格更早的单次定义回溯，不能把合流处或下一轮迭代的对象当成本次取址的接收者。
+        private ILInstruction? ReceiverSource(List<StLoc> stores)
+        {
+            var before = stores.IndexOf(definition);
+            var value = definition.Value.Children[0];
+            while (value is LdLoc { IsAddress: false } alias)
+            {
+                if (alias.Variable is not { IsSingleDefinition: true, Definitions: [var source] } ||
+                    before <= 0 || (before = stores.IndexOf(source, 0, before)) < 0) return null;
+                value = source.Value;
+            }
+            return value;
         }
 
         internal Action? BorrowElement(List<StLoc> stores, ILVariable cell, Action<Instruction>? onAccess) =>

@@ -109,6 +109,9 @@ internal static class ReferenceFacts
     internal static bool Defined(ILInstruction value, int depth = 0) => depth < 12 && value switch
     {
         Instruction { Operation: BoundIsInst or BoundLoadConst { Value: null } } => true,
+        // 只有直接使用模板结果时才能沿单次赋值传递证明。派发替换或入站映射可能产生其他值。
+        Instruction { Operation: BoundCall { DispatchSlot: null, Target: IrInlineCallTarget
+            { Template.CoalescesUndefined: true, Web: not { Result.NeedsInbound: true } } } } => true,
         ConditionalValue c => Defined(c.WhenTrue, depth + 1) && Defined(c.WhenFalse, depth + 1),
         LdLoc { IsAddress: false, Variable: { IsSingleDefinition: true, DeclareAtStore: true, Definitions: [var definition] } } =>
             Defined(definition.Value, depth + 1),

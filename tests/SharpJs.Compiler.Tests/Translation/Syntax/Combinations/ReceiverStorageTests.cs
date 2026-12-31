@@ -194,17 +194,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
-          const x2 = value.x;
-          c.N = x2 | 0;
+          c.N = value.x | 0;
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).N | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -901,16 +899,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.N = value.x | 0;
           value.a = Clone(c, value.a);
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + value.a.N | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + value.a.N | 0;
         }
 
         """u8,
@@ -1722,17 +1719,16 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -2513,16 +2509,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + value.a.get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -3400,17 +3395,16 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -4191,16 +4185,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + value.a.get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -5081,17 +5074,16 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -5845,17 +5837,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C(2);
-          const x2 = value.x;
-          c.N = x2 | 0;
+          c.N = value.x | 0;
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).N | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -6578,17 +6568,16 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -7336,17 +7325,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           const c = new C;
-          const x2 = value.x;
-          c.N = x2 | 0;
+          c.N = value.x | 0;
           value.a = c;
-          return (Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }))) * 10 + EnsureNotNull(value.a).N | 0;
+          return (Call(value$ref) + Call(value$ref)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,

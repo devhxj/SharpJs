@@ -22,6 +22,7 @@ public static partial class JsEmitter
         private readonly JsNameScope scope = new(imports.Reserved);
         private Dictionary<string, string>? synthetic;
         private Dictionary<ILVariable, List<Expression>>? addresses;
+        private Dictionary<(ILVariable Receiver, string Field), string>? fieldAddresses;
 
         /// <summary>同一调用帧的 ldloca 和 ldarga 共享一个引用。只有实际传出地址时才生成闭包。</summary>
         /// <remarks>被直接解引用的操作在表达式降级时已消除。getter 和 setter 只捕获位置，
@@ -116,7 +117,27 @@ public static partial class JsEmitter
             {
                 if (!variable.DeclareAtStore && !variable.LambdaScoped) output.Add(Declare(variable, null));
             }
+            foreach (var parameter in function.Parameters) DeclareFieldAddresses(output, parameter);
         }
+
+        // 跟随声明放置引用，避免把循环内或分支内声明的接收者提升到方法入口。
+        // 创建闭包不访问字段，空值检查仍留在原始 ldflda 位置。
+        private void DeclareFieldAddresses(StatementBuilder output, ILVariable variable)
+        {
+            if (variable.RepeatedFields == null || imports.UsesWorkers) return;
+            var cells = new List<VariableDeclarator>();
+            foreach (var field in variable.RepeatedFields.Values)
+            {
+                var name = scope.AllocateNumbered(variable.Kind == VariableKind.Parameter &&
+                    function.Method.IsInstance && variable.Index == 0
+                    ? field.FieldJsName + "$ref" : variable.Name + "$" + field.FieldJsName);
+                (fieldAddresses ??= []).Add((variable, field.FieldJsName), name);
+                cells.Add(new VariableDeclarator(new Identifier(name), Expressions.DirectFieldReference(variable, field)));
+            }
+            output.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(cells)));
+        }
+
+        public string? FieldAddress(ILVariable receiver, string field) => fieldAddresses?.GetValueOrDefault((receiver, field));
 
         public void Operations(StatementBuilder output, ILBlock block)
         {
@@ -212,7 +233,11 @@ public static partial class JsEmitter
             }
             var value = Value(store.Value);
             if (store.Variable is not { } variable) output.Add(new NonSpecialExpressionStatement(value));
-            else if (variable.DeclareAtStore && _declared.Add(variable)) output.Add(Declare(variable, value, variable.IsSingleDefinition));
+            else if (variable.DeclareAtStore && _declared.Add(variable))
+            {
+                output.Add(Declare(variable, value, variable.IsSingleDefinition));
+                DeclareFieldAddresses(output, variable);
+            }
             else output.Add(new NonSpecialExpressionStatement(Update(variable, store.Value, value)));
         }
 

@@ -21,17 +21,27 @@ async function rejects(action, match) {
     throw new Error("Expected rejection matching " + match);
 }
 
-export async function check(options, [expected, reference, sum, staticReference]) {
+export async function check(options, [expected, reference, sum, staticReference, localReference, wideReference]) {
     // Context flow and ordinary asynchronous work must run without a threading host.
     const dispatcher = await import("./bin/Release/js/probe.js");
     assert(await dispatcher.Run(7) === 1007, "browser dispatcher without Workers");
+    const atomicUrl = new URL("./bin/Release/js/atomics.js", import.meta.url);
+    const local = (await import(atomicUrl)).Local();
+    assert(local === localReference && local === 8589934593, "local atomics " + local);
     const peerUrl = new URL("./bin/Release/js/static-peer.js", import.meta.url);
     const peer = await import(peerUrl);
     assert(peer.Read() === 1 && peer.BumpValue() === 1, "local module did not initialize");
+    assert(peer.Mask === 0xffffffff && peer.IncrementMask() === 0 && peer.ExchangeMask() === 0 &&
+        peer.Mask === 0xffffffff, "local uint live export");
     const runtime = (await createThreading({ ...options, poolSize: 2 })).install();
     const entries = await runtime.load(new URL("./entries.mjs", import.meta.url));
     assert(!runtime.canBlock && runtime.id === 1 && !("abi" in runtime), "host identity");
     assert(runtime.words.length === 1024 && runtime.words.buffer instanceof SharedArrayBuffer, "shared words");
+    await checkVectors(runtime, entries);
+    const direct = runtime.address({ $arr: runtime.words, $index: 17 });
+    const slice = runtime.address({ $arr: runtime.words.subarray(16, 20), $index: 1 });
+    assert(direct === slice && slice.add(42) === 42 && direct.read() === 42, "sliced atomic address");
+    await rejects(() => runtime.address({ $arr: runtime.words.subarray(16, 20), $index: 4 }), /RangeError/);
     assert(runtime.exchange(0, 4) === 0 && runtime.compareExchange(0, 42, 4) === 4, "successful CAS");
     assert(runtime.compareExchange(0, 3, 4) === 42 && runtime.exchange(0, 0) === 42, "failed CAS");
     assert(runtime.add(0, 2147483647) === 2147483647 && runtime.add(0, 1) === -2147483648, "wrapping add");
@@ -134,6 +144,8 @@ export async function check(options, [expected, reference, sum, staticReference]
     const app = new URL("./bin/Release/js/shared.js", import.meta.url);
     const shared = await runtime.runMain(app, "Share");
     assert(shared === reference && shared === 3043, "managed graph " + shared);
+    const wide = await runtime.runMain(atomicUrl, "Run");
+    assert(wide === wideReference && wide === 8589936591, "shared atomics " + wide);
     const total = await runtime.runMain(app, "Pool");
     assert(total === sum && total === 357, "managed pool " + total);
     assert(runtime.pool.created === 2 && runtime.pool.completed === 101, "Worker pool did not reuse its threads");
@@ -149,6 +161,12 @@ export async function check(options, [expected, reference, sum, staticReference]
     const statics = await runtime.runMain(new URL("./bin/Release/js/statics.js", import.meta.url), "Run");
     assert(statics === 1002 && statics === staticReference && peer.Read() === statics && peer.Total === statics,
         `managed statics ${statics} method ${peer.Read()} field ${peer.Total}`);
+    assert(await runtime.runMain(new URL("./bin/Release/js/statics.js", import.meta.url), "UpdateMask") &&
+        peer.Mask === 0x80000000 && peer.ReadMask() === peer.Mask && peer.Wide === 8589934593,
+        "cross-module unsigned CAS or volatile export " + peer.Mask);
+    assert(peer.ExchangeMask() === 0x80000000 && peer.Mask === 0xffffffff && peer.ReadMask() === peer.Mask,
+        "shared uint exchange " + peer.Mask);
+    assert(await runtime.runMain(peerUrl, "IncrementMask") === 0 && peer.Mask === 0, "shared uint wrap");
     assert(await runtime.collect() > 0 && runtime.pool.threads === 0, "did not collect retired realms");
     assert(await runtime.runMain(new URL("./bin/Release/js/static-peer.js", import.meta.url), "Read") === statics,
         "collection lost the static directory");
@@ -157,13 +175,135 @@ export async function check(options, [expected, reference, sum, staticReference]
     assert(runtime.pending.length === 0, "live handles after join");
     await runtime.uninstall();
     assert(probe.JoinedAfterUninstall(), "completed thread depended on active runtime");
-    assert(peer.Read() === 1 && peer.Total === 1, "local static storage not restored on uninstall");
+    assert(peer.Read() === 1 && peer.Total === 1 && peer.Mask === 0xffffffff && peer.Wide === 8589934592,
+        "local static storage not restored on uninstall");
     await checkReload(options, peer, peerUrl);
     await checkPool(options, app);
     await checkHeap(options);
+    await checkVectorCollection(options, app, reference);
+    await checkDense(options);
+    const contention = await checkContention(options);
     return "browserTarget=true dispatcher=true threads=4 atomic=40000 protected=40000 FIFO=true cancellation=true nested=true reuse=70 managed=" +
-        actual + " shared=" + shared + " pool=" + total + " statics=" + statics +
-        " responsive=true compensation=true recovery=true heap=true";
+        actual + " shared=" + shared + " pool=" + total + " statics=" + statics + " wide=" + wide +
+        " responsive=true compensation=true recovery=true heap=true vectorGc=true pulseAll=" + contention.woken +
+        " contended=" + contention.total;
+}
+
+async function checkVectorCollection(options, app, reference) {
+    const runtime = (await createThreading({ ...options, heapBytes: 2048 })).install();
+    try {
+        const entries = await runtime.load(new URL("./entries.mjs", import.meta.url));
+        const Ints = runtime.vector(Int32Array);
+        const local = new Ints([1, 42, 3]).subarray(1, 2);
+        const state = { view: null };
+        assert(await runtime.start(entries.publishView, state).done === 320, "Worker scratch length");
+        assert(await runtime.collect() === 1280, "Worker scratch storage not reclaimed");
+        // No mirror of the published slice has been created on this host yet.
+        assert(await runtime.queue(entries.readView, state).done === 411, "lost an unread Worker slice");
+        const restored = state.view.subarray(1, 7);
+        state.view = null;
+        const cloned = (await runtime.queue(entries.clonedView).done).get("slice");
+        await runtime.collect();
+        const retained = runtime.heapBytesUsed;
+        for (let i = 0; i < 12; i++) {
+            const result = await runtime.queue(entries.scratchResult, 320).done;
+            assert(result.length === 320 && result.self === result && result.copy[1] === 42,
+                "Worker scratch result was not cloned");
+            // A weak mirror of the dropped view can disappear between two
+            // collections. Its descriptor may also be reclaimed in this pass.
+            assert(await runtime.collect() >= 1280 && runtime.heapBytesUsed <= retained,
+                "temporary Worker arrays accumulated after collection");
+            assert(local[0] === 42 && restored[0] === 5 && restored[5] === 10 &&
+                cloned[0] === 20 && cloned[1] === 30, "collection invalidated a retained slice");
+        }
+    } finally {
+        await runtime.drain();
+        await runtime.uninstall();
+    }
+    // Share allocates int[], float[] and double[] in instance initializers
+    // in both the application and its children. Only static roots may survive.
+    const managed = (await createThreading(options)).install();
+    try {
+        let retained;
+        for (let i = 0; i < 3; ++i) {
+            assert(await managed.runMain(app, "Share") === reference, "repeated managed graph changed");
+            await managed.collect();
+            retained ??= managed.heapBytesUsed;
+            assert(managed.heapBytesUsed === retained, "managed Worker vectors accumulated");
+        }
+    } finally {
+        await managed.uninstall();
+    }
+}
+
+// Fill every ABI slot, including bit 63 of the monitor's contender bitmap.
+async function checkContention(options) {
+    const capacity = 64;
+    const runtime = (await createThreading(options)).install();
+    const state = { rounds: 1000, total: 0 };
+    const jobs = [];
+    try {
+        const entries = await runtime.load(new URL("./entries.mjs", import.meta.url));
+        for (let i = 0; i < capacity; ++i) jobs.push(runtime.start(entries.contend, state));
+        await rejects(() => runtime.start(entries.contend, state), /capacity/);
+        const gate = runtime.monitorId(state);
+        const deadline = performance.now() + 30000;
+        // The last participant increments before Wait. Only acquiring the
+        // same gate proves it has completed the release-and-sleep handshake.
+        while (runtime.read(0) !== capacity || !runtime.enter(gate, 0)) {
+            assert(performance.now() < deadline && runtime.pending.length === capacity,
+                "Workers at the condition barrier: " + runtime.read(0) + "/" + capacity);
+            await new Promise(resolve => setTimeout(resolve, 2));
+        }
+        let woken;
+        try { woken = runtime.pulse(gate, true); }
+        finally { runtime.exit(gate); }
+        assert(woken === capacity, "missed a waiter at capacity");
+        const ids = await Promise.all(jobs.map(job => job.done));
+        assert(new Set(ids).size === capacity, "duplicate thread identity at capacity");
+        const total = state.total;
+        assert(total === capacity * state.rounds && runtime.read(1) === total,
+            "lost update under contention");
+        assert(await runtime.start(entries.publishAgain, state).done === state &&
+            state.total === total + 1, "thread slot not reusable after contention");
+        return { woken, total };
+    } finally {
+        for (const job of jobs) job.cancel();
+        await runtime.drain();
+        await runtime.uninstall();
+    }
+}
+
+async function checkVectors(runtime, entries) {
+    const at = (view, index) => runtime.address({ $arr: view, $index: index });
+    assert(!at(new Int32Array(1), 0), "private vector acquired a shared address");
+    for (const type of [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array]) {
+        const Vector = runtime.vector(type);
+        const backing = new Vector([77, -1, 3, 99]);
+        const view = backing.subarray(1, 3);
+        const a = at(view, 0);
+        const b = at(view, 1);
+        const old = backing[1] | 0;
+        assert(a.read() === old && a.compareExchange(1, 0) === old && a.exchange(42) === old,
+            type.name + " previous bits");
+        assert(b.compareExchange(7, 3) === 3 && a.read() === 42 && backing[2] === 7 &&
+            backing[0] === 77 && backing[3] === 99, type.name + " slice or retained address");
+        assert(!at(view, 2) && !at(view, -1) && !at(view, 0.5), "invalid vector index bound an address");
+    }
+    for (const type of [Float32Array, Float64Array]) {
+        const Vector = runtime.vector(type);
+        const backing = new Vector([77, -0, 1, 99]);
+        const view = backing.subarray(1, 3);
+        const a = at(view, 0);
+        const b = at(view, 1);
+        assert(Object.is(a.compareExchange(2, 0), -0) && Object.is(a.read(), -0), "CAS ignored the sign of zero");
+        assert(Object.is(a.compareExchange(2, -0), -0) && backing[1] === 2, "CAS missed negative zero");
+        assert(b.exchange(NaN) === 1 && Number.isNaN(b.exchange(Infinity)), "floating value lost");
+        assert(b.compareExchange(1 / 3, Infinity) === Infinity &&
+            b.read() === (type === Float32Array ? Math.fround(1 / 3) : 1 / 3), "incorrect float width");
+        assert(await runtime.start(entries.exchangeSlice, view).done === 2 &&
+            Object.is(a.read(), -0) && backing[0] === 77 && backing[3] === 99, type.name + " Worker slice");
+    }
 }
 
 async function checkReload(options, peer, peerUrl) {
@@ -195,22 +335,39 @@ async function checkPool(options, app) {
     await until(() => runtime.pool.threads === 1);
     const running = runtime.queue(entries.holdPool);
     await until(() => runtime.read(35) === 1);
+    const head = runtime.queue(entries.ticket, 36);
     const jobs = Array.from({ length: 80 }, () => runtime.queue(entries.increment, 1));
-    assert(runtime.pool.pending === 80 && runtime.pool.active === 1 && runtime.pool.threads === 1,
+    const tail = runtime.queue(entries.ticket, 36);
+    assert(runtime.pool.pending === 82 && runtime.pool.active === 1 && runtime.pool.threads === 1,
         "queued jobs occupied a thread slot");
     await rejects(() => runtime.uninstall(), /running/);
     await rejects(() => runtime.collect(), /running/);
-    const canceled = jobs.splice(20, 1)[0];
-    assert(canceled.cancel() && !canceled.cancel(), "queued cancellation");
-    await rejects(() => canceled.done, /AbortError/);
+    for (const canceled of [head, jobs.splice(20, 1)[0], tail]) {
+        assert(canceled.cancel() && !canceled.cancel(), "queued cancellation");
+        await rejects(() => canceled.done, /AbortError/);
+    }
+    assert(runtime.pool.pending === 79, "wrong count after cancellation");
+    const tickets = Array.from({ length: 40 }, () => runtime.queue(entries.ticket, 36).done);
     assert(running.cancel() && !running.cancel(), "running cancellation");
     await rejects(() => running.done, /AbortError/);
     const ids = await Promise.all(jobs.map(job => job.done));
     assert(new Set(ids).size === 1 && runtime.read(0) === 79 && !jobs[0].cancel(), "queue recovery");
+    assert((await Promise.all(tickets)).every((number, i) => number === i + 1) &&
+        runtime.pool.pending === 0, "canceled head or tail broke FIFO ordering");
     await rejects(() => runtime.queue(entries.fault).done, /worker fault/);
+    assert(runtime.enter(4, 0), "job rejected before the broker released its abandoned lock");
+    runtime.exit(4);
     await rejects(() => runtime.queue(entries.unbalanced).done, /holding a monitor/);
     assert(runtime.enter(4, 0), "pool abandoned monitor");
     runtime.exit(4);
+    await rejects(() => runtime.queue(entries.uncloneable).done, /clone|serializ/i);
+    await rejects(() => runtime.queue(entries.lockOnClone).done, /holding a monitor/);
+    assert(runtime.enter(4, 0), "result serialization abandoned a monitor");
+    runtime.exit(4);
+    await rejects(() => runtime.queue(entries.faultWithStackGetter).done, /callback fault/);
+    const bytes = await runtime.queue(entries.bytes, 65536).done;
+    assert(bytes instanceof Uint8Array && bytes.length === 65536 && bytes[0] === 7 && bytes[65535] === 42,
+        "typed result changed in transit");
     await rejects(() => runtime.runMain(app, "FaultPool"), /Unhandled ThreadPool/);
     // A failed application must finish draining, even when a queued callback
     // also fails. Neither failure may leak into the next application.
@@ -255,7 +412,8 @@ async function checkHeap(options) {
     const nested = { value: 4 };
     const before = runtime.heapBytesUsed;
     let reads = 0;
-    for (const bad of [Symbol(), () => {}, Object.freeze({ n: 1 }), [,,], { get field() { ++reads; } }])
+    for (const bad of [Symbol(), () => {}, Object.freeze({ n: 1 }), [,,], Object.assign([1], { "01": 2 }),
+        { get field() { ++reads; } }])
         await rejects(() => runtime.queue(entries.updateGraph, { nested, bad }), /TypeError/);
     await rejects(() => runtime.start(entries.updateGraph, { nested, text: "x".repeat(2000) }), /exhausted/);
     assert(reads === 0 && Object.getOwnPropertyDescriptor(nested, "value").writable &&
@@ -287,5 +445,43 @@ async function checkHeap(options) {
     root.large = 1n << 110n;
     await runtime.queue(entries.updateGraph, root).done;
     assert(root.items[1].owner === root && root.items[1].alias === a, "recycled range not shared with new Workers");
+    await runtime.uninstall();
+}
+
+async function checkDense(options) {
+    // The payload fits in 4 KiB only when indices are implicit. Exercise both
+    // publishers and readers again after a collection and a Worker restart.
+    const runtime = (await createThreading({ ...options, heapBytes: 4096 })).install();
+    const entries = await runtime.load(new URL("./entries.mjs", import.meta.url));
+    const marker = { name: "42", value: 42n, ["__proto__"]: 1, constructor: 2 };
+    const items = Array(384).fill(marker);
+    const state = { items, marker, empty: [] };
+    items[1] = items;
+    for (let i = 0; i < 2; ++i) {
+        items[383] = marker;
+        assert(await runtime.queue(entries.updateDense, state).done === items &&
+            items[383] === state.empty && items[0] === marker && items[1] === items, "dense array round trip");
+        await runtime.collect();
+    }
+    const before = runtime.heapBytesUsed;
+    const cell = runtime.address({ $arr: items, $index: 10 });
+    assert(cell.compareExchange(items, marker) === marker && items[10] === items &&
+        cell.exchange(marker) === items, "dense atomic reference");
+    marker.name = "42";
+    marker.value = 42n;
+    const field = (target, name) => ({ get: () => target[name] });
+    const proto = runtime.fieldReference(marker, "__proto__", field);
+    const constructor = runtime.fieldReference(marker, "constructor", field);
+    assert(runtime.address(proto).add(2) === 3 && runtime.address(constructor).add(2) === 4 &&
+        marker.__proto__ === 3 && marker.constructor === 4 && Object.getPrototypeOf(marker) === Object.prototype,
+        "field name confused with a prototype member");
+    for (let i = 0; i < 100; ++i) {
+        items[10] = undefined;
+        items[10] = null;
+        items[10] = i;
+        items[10] = true;
+        items[10] = marker;
+    }
+    assert(items[10] === marker && runtime.heapBytesUsed === before, "known values reallocated shared storage");
     await runtime.uninstall();
 }

@@ -40,22 +40,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -118,23 +113,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -174,19 +164,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -260,17 +247,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -312,22 +296,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m - n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -390,23 +369,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n - n2 | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -446,19 +420,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value - value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -532,17 +503,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value - value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -584,22 +552,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : Math.imul(m, n);
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -662,23 +625,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : Math.imul(n, n2);
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -718,19 +676,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : Math.imul(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -804,17 +759,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : Math.imul(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -857,22 +809,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : DivideInt32(m, n);
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -936,23 +883,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : DivideInt32(n, n2);
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -993,19 +935,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : DivideInt32(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1082,17 +1021,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : DivideInt32(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1135,22 +1071,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : RemainderInt32(m, n);
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1214,23 +1145,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : RemainderInt32(n, n2);
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1271,19 +1197,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : RemainderInt32(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1360,17 +1283,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : RemainderInt32(value, value2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1412,22 +1332,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m & n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1490,23 +1405,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n & n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1546,19 +1456,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value & value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1632,17 +1539,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value & value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1684,22 +1588,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m | n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1762,23 +1661,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n | n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1818,19 +1712,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value | value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1904,17 +1795,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value | value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -1956,22 +1844,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m ^ n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2034,23 +1917,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n ^ n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2090,19 +1968,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value ^ value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2176,17 +2051,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value ^ value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2228,22 +2100,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m << n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2306,23 +2173,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n << n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2362,19 +2224,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value << value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2448,17 +2307,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value << value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2500,22 +2356,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m >> n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2578,23 +2429,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n >> n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2634,19 +2480,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >> value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2720,17 +2563,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >> value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2772,22 +2612,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m >>> n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2850,23 +2685,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n2 = arg0.get().n;
             return (n ?? null) === null || (n2 ?? null) === null ? null : n >>> n2 | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2906,19 +2736,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >>> value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -2992,17 +2819,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value >>> value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3042,22 +2866,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return arg0.get().m ?? arg0.get().n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3118,23 +2937,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return EnsureNotNull(arg0.get().c).get_N() ?? arg0.get().n;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3172,19 +2986,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return GetArrayElement(arg0.get().items, 0, false) ?? GetArrayElement(arg0.get().items, 1, false);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3254,17 +3065,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return TupleGet(arg0.get().t, 1) ?? TupleGet(arg0.get().t, 2);
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3310,22 +3118,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             arg0.get().m = n;
             return n;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3393,23 +3196,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             EnsureNotNull(c).set_N(n2);
             return n2;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3455,19 +3253,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(value2);
             return value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3551,17 +3346,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(value2);
             return value2;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3603,17 +3395,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.get().m = result;
             return m;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const result = x >= 0 ? x : null;
           reference.get().m = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3675,18 +3464,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
             c.set_N((n ?? null) === null ? null : n + 1 | 0);
             return n;
           }
-          let value = new Probe$Closure1_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3728,19 +3514,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(result);
             return value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3816,17 +3599,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(result);
             return value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3867,17 +3647,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             arg0.get().m = value;
             return value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const result = x >= 0 ? x : null;
           reference.get().m = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3940,18 +3717,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
             EnsureNotNull(c).set_N(value);
             return value;
           }
-          let value = new Probe$Closure1_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -3993,19 +3767,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(value);
             return value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4082,17 +3853,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(value);
             return value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4131,17 +3899,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const m = arg0.get().m;
             return (m ?? null) === null ? null : -m | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const result = x >= 0 ? x : null;
           reference.get().m = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4201,18 +3966,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = EnsureNotNull(arg0.get().c).get_N();
             return (n ?? null) === null ? null : -n | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4251,19 +4013,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = GetArrayElement(arg0.get().items, 0, false);
             return (value ?? null) === null ? null : -value | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4335,17 +4094,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = TupleGet(arg0.get().t, 1);
             return (value ?? null) === null ? null : -value | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4384,17 +4140,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const m = arg0.get().m;
             return (m ?? null) === null ? null : ~m;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const result = x >= 0 ? x : null;
           reference.get().m = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4454,18 +4207,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = EnsureNotNull(arg0.get().c).get_N();
             return (n ?? null) === null ? null : ~n;
           }
-          let value = new Probe$Closure1_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4504,19 +4254,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = GetArrayElement(arg0.get().items, 0, false);
             return (value ?? null) === null ? null : ~value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4588,17 +4335,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = TupleGet(arg0.get().t, 1);
             return (value ?? null) === null ? null : ~value;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4640,23 +4384,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? arg0.get().n : arg0.get().m;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference2 = value$ref;
           const result = (value.x | 0) >= 0 ? value.x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = value.x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4719,25 +4458,20 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? arg0.get().n : EnsureNotNull(arg0.get().c).get_N();
           }
-          let value = new Probe$Closure1_0;
-          value.x = x;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          value.x = x;
+          const reference2 = value$ref;
           const c = new C;
           const result = (value.x | 0) >= 0 ? value.x : null;
           c.set_N(result);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = value.x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4777,20 +4511,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? GetArrayElement(arg0.get().items, 1, false) : GetArrayElement(arg0.get().items, 0, false);
           }
-          let value = new Probe$Closure0_0;
-          value.x = x;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          value.x = x;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = (value.x | 0) >= 0 ? value.x : null;
           array[1] = value.x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4835,15 +4566,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? n : m;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           m = (value.x | 0) >= 0 ? value.x : null;
           n = value.x ? 2 : null;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4883,18 +4613,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? TupleGet(arg0.get().t, 2) : TupleGet(arg0.get().t, 1);
           }
-          let value = new Probe$Closure0_0;
-          value.x = x;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          value.x = x;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [(value.x | 0) >= 0 ? value.x : null, value.x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -4933,17 +4660,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const m = arg0.get().m;
             return (m ?? null) === null ? null : m << 16 >> 16;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const result = x >= 0 ? x : null;
           reference.get().m = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5003,18 +4727,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = EnsureNotNull(arg0.get().c).get_N();
             return (n ?? null) === null ? null : n << 16 >> 16;
           }
-          let value = new Probe$Closure1_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5053,19 +4774,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = GetArrayElement(arg0.get().items, 0, false);
             return (value ?? null) === null ? null : value << 16 >> 16;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5137,17 +4855,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = TupleGet(arg0.get().t, 1);
             return (value ?? null) === null ? null : value << 16 >> 16;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5190,22 +4905,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = (n ?? null) === null ? null : n * 2 | 0;
             return (m ?? null) === null || value === null ? null : m + value | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5269,23 +4979,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = (n2 ?? null) === null ? null : n2 * 2 | 0;
             return (n ?? null) === null || value === null ? null : n + value | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5326,19 +5031,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = (value3 ?? null) === null ? null : value3 * 2 | 0;
             return (value ?? null) === null || value2 === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5414,17 +5116,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = (value3 ?? null) === null ? null : value3 * 2 | 0;
             return (value ?? null) === null || value2 === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5469,22 +5168,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.get().m = result;
             return result;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5550,23 +5244,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             EnsureNotNull(c).set_N(result);
             return result;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5609,19 +5298,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(result);
             return result;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5700,17 +5386,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             reference.set(result);
             return result;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5753,22 +5436,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             arg0.get().m = n;
             return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5833,23 +5511,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             EnsureNotNull(c).set_N(n2);
             return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5891,19 +5564,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             SetArrayElement(items, 0, value2, false);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -5980,17 +5650,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             TupleSet(t, 1, value2, 0);
             return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6035,22 +5702,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6115,23 +5777,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (n2 ?? null) === null || (n ?? null) === null ? null : n2 + n | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6174,19 +5831,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = GetArrayElement(arg0.get().items, 1, false);
             return (value2 ?? null) === null || (value ?? null) === null ? null : value2 + value | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6264,17 +5918,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value = TupleGet(arg0.get().t, 2);
             return (value2 ?? null) === null || (value ?? null) === null ? null : value2 + value | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6316,22 +5967,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (n ?? null) === null ? null : value + n | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference2 = value$ref;
           const result = x >= 0 ? x : null;
           reference2.get().m = result;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result2 = x ? 2 : null;
           reference.get().n = result2;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6394,23 +6040,18 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const n = arg0.get().n;
             return (n ?? null) === null ? null : value + n | 0;
           }
-          let value = new Probe$Closure1_0;
-          const reference2 = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure1_0;
+          const reference2 = value$ref;
           const c = new C;
           c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
+          const reference = value$ref;
           const result = x ? 2 : null;
           reference.get().n = result;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6450,19 +6091,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = GetArrayElement(arg0.get().items, 1, false);
             return (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
           array[0] = x >= 0 ? x : null;
           array[1] = x ? 2 : null;
           reference.get().items = array;
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,
@@ -6536,17 +6174,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
             const value2 = TupleGet(arg0.get().t, 2);
             return (value2 ?? null) === null ? null : value + value2 | 0;
           }
-          let value = new Probe$Closure0_0;
-          const reference = CreateReference(() => value, $v => {
+          const value$ref = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
+          let value = new Probe$Closure0_0;
+          const reference = value$ref;
           const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           StoreStructField(reference.get(), "t", value2);
-          return (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) ?? 7) | 0;
+          return (Next(value$ref) ?? 17) * 11 + (Next(value$ref) ?? 7) | 0;
         }
 
         """u8,

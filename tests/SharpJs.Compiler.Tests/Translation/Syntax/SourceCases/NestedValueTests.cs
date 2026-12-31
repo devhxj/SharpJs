@@ -1359,7 +1359,7 @@ public sealed class NestedValueTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const value = Make(x);
-          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1556,7 +1556,7 @@ public sealed class NestedValueTests : SyntaxTest
           const value = Make(x);
           const child = EnsureNotNull(value).Item.Child;
           child.N = child.N + 2 | 0;
-          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return value.Item.Child.Next() * 31 + value.Item.Child.N | 0;
         }
 
         """u8,
@@ -1961,7 +1961,7 @@ public sealed class NestedValueTests : SyntaxTest
           Write(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(value).Item.Child));
-          return EnsureNotNull(value).Item.Child.N * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return value.Item.Child.N * 31 + value.Item.Child.N | 0;
         }
         function Write(n) {
           n.set(n.get() + 2 | 0);
@@ -2468,7 +2468,7 @@ public sealed class NestedValueTests : SyntaxTest
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
           }, "[Example]Probe/Leaf::Next|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return (callback() * 10 + callback()) * 31 + EnsureNotNull(value).Item.Child.N | 0;
+          return (callback() * 10 + callback()) * 31 + value.Item.Child.N | 0;
         }
 
         """u8,

@@ -432,7 +432,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -450,9 +450,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -593,10 +591,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -1002,6 +997,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -1018,8 +1016,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C;
-                  const x2 = this.x;
-                  c.N = x2 | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -1028,9 +1025,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -1058,9 +1053,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -1294,6 +1287,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -1308,8 +1304,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C;
-                  const x = this.x;
-                  c.N = x | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -1318,9 +1313,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -1338,9 +1331,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -2567,17 +2558,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.N = value.x | 0;
           value.a = Clone(c, value.a);
           await 0;
-          const r = Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          const r = Call(value$ref) + Call(value$ref) | 0;
           await 0;
           return r * 10 + value.a.N | 0;
         }
@@ -2794,6 +2784,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value4;
             let copy = new C;
@@ -2821,9 +2814,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -2851,9 +2842,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -3108,6 +3097,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let copy = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [new C, 0]);
             let copy2 = new C;
@@ -3134,9 +3126,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -3154,9 +3144,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -4019,7 +4007,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4043,9 +4031,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -4200,10 +4186,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -4645,6 +4628,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -4671,9 +4657,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -4701,9 +4685,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -4958,6 +4940,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -4982,9 +4967,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -5002,9 +4985,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -6356,17 +6337,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
           await 0;
-          const r = Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          const r = Call(value$ref) + Call(value$ref) | 0;
           await 0;
           return r * 10 + value.a.get_N() | 0;
         }
@@ -6598,6 +6578,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value4;
             let copy = new C;
@@ -6625,9 +6608,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -6655,9 +6636,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -6935,6 +6914,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let copy = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [new C, 0]);
             let copy2 = new C;
@@ -6961,9 +6943,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -6981,9 +6961,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -7888,7 +7866,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7912,9 +7890,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -8069,10 +8045,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -8514,6 +8487,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -8540,9 +8516,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -8570,9 +8544,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -8827,6 +8799,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -8851,9 +8826,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -8871,9 +8844,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -10225,17 +10196,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure2_0;
           value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
           await 0;
-          const r = Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) + Call(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          const r = Call(value$ref) + Call(value$ref) | 0;
           await 0;
           return r * 10 + value.a.get_N() | 0;
         }
@@ -10467,6 +10437,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value4;
             let copy = new C;
@@ -10494,9 +10467,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -10524,9 +10495,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -10804,6 +10773,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let copy = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [new C, 0]);
             let copy2 = new C;
@@ -10830,9 +10802,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -10850,9 +10820,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -11764,7 +11732,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -11788,9 +11756,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -11947,10 +11913,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -12398,6 +12361,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -12424,9 +12390,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -12454,9 +12418,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -12714,6 +12676,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -12738,9 +12703,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -12758,9 +12721,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -13592,7 +13553,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -13611,9 +13572,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -13756,10 +13715,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -14170,6 +14126,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -14186,8 +14145,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C(2);
-                  const x2 = this.x;
-                  c.N = x2 | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -14196,9 +14154,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -14226,9 +14182,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -14465,6 +14419,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -14479,8 +14436,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C(2);
-                  const x = this.x;
-                  c.N = x | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -14489,9 +14445,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -14509,9 +14463,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -15340,7 +15292,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -15364,9 +15316,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -15521,10 +15471,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -15966,6 +15913,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -15992,9 +15942,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -16022,9 +15970,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -16279,6 +16225,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -16303,9 +16252,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -16323,9 +16270,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -17159,7 +17104,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -17178,9 +17123,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -17325,10 +17268,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
           x |= 0;
@@ -17745,6 +17685,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let value3;
             let result;
@@ -17761,8 +17704,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C;
-                  const x2 = this.x;
-                  c.N = x2 | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -17771,9 +17713,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -17801,9 +17741,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }
@@ -18043,6 +17981,9 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           MoveNext() {
+            const result$ref = CreateReference(() => result, $v => {
+              result = $v;
+            });
             let value2;
             let result;
             let result2;
@@ -18057,8 +17998,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     break $join0;
                   }
                   const c = new C;
-                  const x = this.x;
-                  c.N = x | 0;
+                  c.N = this.x | 0;
                   this.$local$a$2 = c;
                   result2 = Yield();
                   result = GetAwaiter(result2);
@@ -18067,9 +18007,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                     this.$awaiter1 = result;
                     AwaitAsync(CreateReference(() => this.$builder, $v => {
                       this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
+                    }), result$ref, this, $sm => $sm.MoveNext());
                     return;
                   }
                 } else {
@@ -18087,9 +18025,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   this.$awaiter1 = result;
                   AwaitAsync(CreateReference(() => this.$builder, $v => {
                     this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
+                  }), result$ref, this, $sm => $sm.MoveNext());
                   return;
                 }
               }

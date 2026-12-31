@@ -242,11 +242,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           value.x = x;
           const array = CreateArray(Int32Array, 4, "System.Int32", [value.x, 1, 2, value.x]);
           const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -540,11 +538,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           value.x = x;
           const array = Int32Array.of(value.x, 1, 2, value.x);
           const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -1059,11 +1055,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           Add(value4, 2);
           Add(value4, value.x);
           const value2 = Select(Where(SelectManyProjected(value4, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -1404,11 +1398,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           Add(value4, 2);
           Add(value4, value.x);
           const value2 = Select(Where(SelectManyProjected(Select(value4, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -1995,11 +1987,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           const value = new Probe$Closure1_0;
           value.x = x;
           const value2 = Select(Where(SelectManyProjected(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -2348,11 +2338,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           const value = new Probe$Closure1_0;
           value.x = x;
           const value2 = Select(Where(SelectManyProjected(Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback1_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -2887,11 +2875,9 @@ public sealed class DeferredQueryTests : SyntaxTest
             merged = Empty("System.Int32[]", $array$int32);
           }
           const value2 = Select(Where(SelectManyProjected(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -3207,11 +3193,9 @@ public sealed class DeferredQueryTests : SyntaxTest
             merged = Empty("System.Int32[]", $array$int32);
           }
           const value2 = Select(Where(SelectManyProjected(Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -3753,11 +3737,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           Add(value4, 2, "System.Int32");
           Add(value4, value.x, "System.Int32");
           const value2 = Select(Where(SelectManyProjected(value4, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -4098,11 +4080,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           Add(value4, 2, "System.Int32");
           Add(value4, value.x, "System.Int32");
           const value2 = Select(Where(SelectManyProjected(Select(value4, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -4630,11 +4610,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           value.x = x;
           const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 2, 1]);
           const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 
@@ -4948,11 +4926,9 @@ public sealed class DeferredQueryTests : SyntaxTest
           value.x = x;
           const array = Int32Array.of(value.x, 2, 1);
           const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           const value3 = FirstOrFallback(value2, -7);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 31 + Count(value2) | 0;
         }
 

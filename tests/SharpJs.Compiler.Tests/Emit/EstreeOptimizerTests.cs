@@ -205,6 +205,9 @@ public sealed class EstreeOptimizerTests
     [InlineData("(x ?? null) === null")]
     [InlineData("(x ?? null) === (y ?? null)")]
     [InlineData("(x ?? y()) === 'test'")]
+    [InlineData("(x ?? y())?.value")]
+    [InlineData("(x.f ?? null)?.()")]
+    [InlineData("(x ?? null).value")]
     public void PreservesObservableOperationsAndReusesUnchangedTrees(string expression)
     {
         var input = Parse($"function f(x,y) {{ return {expression}; }}");
@@ -212,12 +215,15 @@ public sealed class EstreeOptimizerTests
     }
 
     [Theory]
-    [InlineData("$slot")]
-    [InlineData("default")]
-    [InlineData("Array")]
-    public void LiteralKeysKeepOptionalCallsAndReceivers(string key)
+    [InlineData("$slot", "get()")]
+    [InlineData("default", "get()")]
+    [InlineData("Array", "get()")]
+    [InlineData("$slot", "(get() ?? null)")]
+    [InlineData("default", "(get() ?? null)")]
+    [InlineData("Array", "(get() ?? null)")]
+    public void LiteralKeysKeepOptionalCallsAndReceivers(string key, string receiver)
     {
-        var module = Optimize($"function f(get) {{ return get()?.['{key}'](); }}");
+        var module = Optimize($"function f(get) {{ return {receiver}?.['{key}'](); }}");
         var chain = Assert.IsType<ChainExpression>(Assert.IsType<ReturnStatement>(
             Assert.Single(Function(module, "f").Body.Body)).Argument);
         var member = Assert.IsType<MemberExpression>(Assert.IsType<CallExpression>(chain.Expression).Callee);
@@ -225,6 +231,19 @@ public sealed class EstreeOptimizerTests
         Assert.False(member.Computed);
         Assert.Equal(key, Assert.IsType<Identifier>(member.Property).Name);
         Assert.Equal("get", Assert.IsType<Identifier>(Assert.IsType<CallExpression>(member.Object).Callee).Name);
+    }
+
+    [Fact]
+    public void OptionalComputedKeyRemainsLazyAfterReceiverNormalization()
+    {
+        var module = Optimize("function f(read, key) { return (read() ?? null)?.[key()]; }");
+        var chain = Assert.IsType<ChainExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument);
+        var member = Assert.IsType<MemberExpression>(chain.Expression);
+        Assert.True(member.Optional);
+        Assert.True(member.Computed);
+        Assert.Equal("read", Assert.IsType<Identifier>(Assert.IsType<CallExpression>(member.Object).Callee).Name);
+        Assert.Equal("key", Assert.IsType<Identifier>(Assert.IsType<CallExpression>(member.Property).Callee).Name);
     }
 
     [Fact]

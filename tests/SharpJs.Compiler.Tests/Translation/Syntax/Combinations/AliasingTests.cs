@@ -123,12 +123,11 @@ public sealed class AliasingTests : SyntaxTest
         }
         export function Run(x) {
           x |= 0;
+          const value$ref = CreateReference(() => value, $v => {
+            value = $v | 0;
+          });
           let value = x;
-          Both(CreateReference(() => value, $v => {
-            value = $v | 0;
-          }), CreateReference(() => value, $v => {
-            value = $v | 0;
-          }));
+          Both(value$ref, value$ref);
           return value * 11 + x | 0;
         }
 
@@ -2402,7 +2401,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2415,9 +2414,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          Set(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)), x + 2 | 0);
+          Set(CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }), x + 2 | 0);
           return c.N * 11 + x | 0;
         }
         function Set(m, v) {
@@ -2450,7 +2449,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2463,9 +2462,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          Set(x, ($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)));
+          Set(x, CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }));
           return c.N * 11 + x | 0;
         }
         function Set(v, m) {
@@ -2498,7 +2497,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2514,9 +2513,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const value = Read(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)));
+          const value = Read(CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }));
           return c.N * 11 + value | 0;
         }
 
@@ -2550,7 +2549,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2566,12 +2565,11 @@ public sealed class AliasingTests : SyntaxTest
         export function Run(x) {
           x |= 0;
           const c = new C;
+          const c$N = CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          });
           c.N = x;
-          Both(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)), ($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)));
+          Both(c$N, c$N);
           return c.N * 11 + x | 0;
         }
 
@@ -2599,13 +2597,7 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
         }
 
@@ -2613,11 +2605,7 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const reference = ($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c));
-          const value = reference.get() + x | 0;
-          reference.set(value);
+          c.N = c.N + x | 0;
           return c.N * 11 + (x + 1) | 0;
         }
 
@@ -2646,28 +2634,17 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
         }
 
         export function Run(x) {
           x |= 0;
-          let reference;
           const c = new C;
           c.N = x;
-          reference = ($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c));
+          c.N = c.N + 1 | 0;
           const n = c.N;
-          c.N = n + 1 | 0;
-          const value = reference.get();
-          return c.N * 11 + value | 0;
+          return c.N * 11 + n | 0;
         }
 
         """u8,
@@ -2696,7 +2673,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2709,9 +2686,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x | 0;
-          Swap(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)), CreateReference(() => x, $v => {
+          Swap(CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
           return c.N * 11 + x | 0;
@@ -2749,7 +2726,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2762,9 +2739,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          Set(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)), x + 1 | 0);
+          Set(CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }), x + 1 | 0);
           return c.N * 11 + x | 0;
         }
         function Set(m, v) {
@@ -2797,7 +2774,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2813,9 +2790,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const reference = Pass(($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c)));
+          const reference = Pass(CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          }));
           const value = reference.get();
           reference.set(value + 1 | 0);
           return c.N * 11 + x | 0;
@@ -2847,7 +2824,7 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2863,9 +2840,9 @@ public sealed class AliasingTests : SyntaxTest
           x |= 0;
           const c = new C;
           c.N = x;
-          const reference = ($r => CreateReference(() => $r.N, $v => {
-            $r.N = $v | 0;
-          }))(EnsureNotNull(c));
+          const reference = CreateReference(() => c.N, $v => {
+            c.N = $v | 0;
+          });
           const value2 = c.N + 1 | 0;
           c.N = value2;
           const value = Get(reference, value2);

@@ -249,8 +249,7 @@ public sealed class LambdaTests : SyntaxTest
           value.i = 0;
           while ((value.i | 0) < 3) {
             SetArrayElement(array, value.i, value.$callback0 ??= CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0), false);
-            const i = value.i;
-            value.i = i + 1 | 0;
+            value.i = value.i + 1 | 0;
           }
           return EnsureNotNull(GetArrayElement(array, 0, false))() * 10 + EnsureNotNull(GetArrayElement(array, 2, false))() | 0;
         }
@@ -297,8 +296,7 @@ public sealed class LambdaTests : SyntaxTest
           const array = Int32Array.of(x, x + 1);
           for (let i = 0; i < array.length; i++) {
             const value2 = new Probe$Closure0_0;
-            const value3 = array[i];
-            value2.n = value3;
+            value2.n = array[i];
             Add(value, CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0));
           }
           return EnsureNotNull(GetItem(value, 0))() * 10 + EnsureNotNull(GetItem(value, 1))() | 0;

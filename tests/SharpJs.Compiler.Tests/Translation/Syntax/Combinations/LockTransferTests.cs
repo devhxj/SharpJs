@@ -115,14 +115,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 if (x < 0) {
@@ -310,14 +311,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 if (x === i) {
@@ -505,14 +507,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 if (x !== i) {
@@ -700,14 +703,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 if (x === i) {
@@ -913,14 +917,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value5 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value5 = Read(value$ref);
               MonitorAcquire(value5);
               try {
                 try {
@@ -1123,14 +1128,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 const gate = value.gate;
@@ -1320,14 +1326,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 if (x >= 0 && i === 1) {
@@ -1520,14 +1527,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 const value3 = value;
@@ -1726,14 +1734,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value5 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value5 = Read(value$ref);
               MonitorAcquire(value5);
               try {
                 if (!x) {
@@ -1922,14 +1931,15 @@ public sealed class LockTransferTests : SyntaxTest
             arg0.get().sum = sum + 1 | 0;
             return arg0.get().gate;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.sum = 0;
           value.gate = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value4 = Read(CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }));
+              const value4 = Read(value$ref);
               MonitorAcquire(value4);
               try {
                 const value3 = value;

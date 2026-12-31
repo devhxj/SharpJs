@@ -100,6 +100,12 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     /// <summary>只有已验证结果协议的改写才可承诺引用结果非空。</summary>
     internal bool NonNullResult { get; set; }
 
+    /// <summary>只有对象的绑定能随声明一起捕获。结构体内部指针必须跟随外层引用的写回。</summary>
+    internal ILVariable? StableFieldReceiver => Operation is BoundMakeFieldRef
+        { ReceiverIsByRef: false, ReceiverIsValueType: false } &&
+        Children is [LdLoc { IsAddress: false, Variable: { StableObject: true } owner }] &&
+        (owner.Kind == VariableKind.Parameter || owner.DeclareAtStore) ? owner : null;
+
     /// <summary>只有从局部、参数或 this 开始的结构体字段链可安全地重复取址。</summary>
     internal bool HasDirectStructStorage => Operation switch
     {

@@ -18,7 +18,7 @@ public static partial class JsEmitter
             foreach (var plan in plans.Where(p => p.IsEntry))
             {
                 var worker = plan.Imports.PrepareWorker();
-                var fields = plan.Fields.Where(f => Shared(f.Assembly, f.Handle)).Select(f => f.JsName).ToArray();
+                var fields = plan.Fields.Where(f => Shared(f.Assembly, f.Handle)).ToArray();
                 if (fields.Length != 0) worker.ModuleFields(plan.Imports, fields);
                 if (plan.Initializers.Count != 0) plan.Imports.UseHelper(RuntimeOp.WorkerInitialize);
             }
@@ -105,6 +105,8 @@ public static partial class JsEmitter
         private readonly List<Node> members = [];
         private Identifier? container;
         private readonly Dictionary<(string Key, string Type), Expression> entries = [];
+        private readonly Dictionary<InputConversion, Identifier> fieldFactories = [];
+        private readonly Dictionary<(string Owner, string Name, string? Setter), Identifier> staticFactories = [];
         private readonly List<Statement> adapters = [];
 
         public static ArrayExpression Row(params Expression[] values) =>
@@ -114,14 +116,43 @@ public static partial class JsEmitter
 
         public string? StorageName(string name) => fields.Contains(name) ? container!.Name : null;
 
+        /// <summary>普通字段按存储转换复用引用工厂。接收者与最终键名在每次取址时传入，不捕获方法局部变量。</summary>
+        /// <remarks>仅适用于直接寻址且不需值复制或边界投影的字段。函数声明允许循环模块在初始化时提前取址。</remarks>
+        public Identifier FieldFactory(ModuleScope imports, InputConversion conversion, Func<Expression, Identifier, Expression> create)
+        {
+            if (fieldFactories.TryGetValue(conversion, out var known)) return known;
+            var name = imports.ReserveDeclaration("$ref$" + conversion);
+            var names = new JsNameScope(imports.Reserved);
+            var receiver = new Identifier(names.AllocateNumbered("$r"));
+            var key = new Identifier(names.AllocateNumbered("$key"));
+            var cell = create(new MemberExpression(receiver, key, computed: true, optional: false),
+                new Identifier(names.AllocateNumbered("$v")));
+            adapters.Add(FunctionOf(name, [receiver.Name, key.Name], BodyOf([new ReturnStatement(cell)])));
+            return fieldFactories[conversion] = new Identifier(name);
+        }
+
+        /// <summary>跨模块 setter、值复制和边界投影只依赖模块绑定。同名字段按分配后的存储对象和 setter 区分。</summary>
+        public Identifier StaticFactory(ModuleScope imports, string owner, string field, string? setter, Expression cell)
+        {
+            var identity = (owner, field, setter);
+            if (staticFactories.TryGetValue(identity, out var known)) return known;
+            var name = imports.ReserveDeclaration("$ref$" + field);
+            adapters.Add(FunctionOf(name, [], BodyOf([new ReturnStatement(cell)])));
+            return staticFactories[identity] = new Identifier(name);
+        }
+
         public void Storage(string key, Identifier owner, Expression[] slots) =>
             statics.Add(Row(Literal(key), owner, Row(slots)));
 
-        public void ModuleFields(ModuleScope imports, string[] names)
+        /// <summary>共享槽保存 CIL 值。只给公开投影字段登记双向转换，使普通访问与原子地址使用相同的字段契约。</summary>
+        public void ModuleFields(ModuleScope imports, FieldPlan[] plans)
         {
             container = new Identifier(imports.ReserveDeclaration("$fields"));
-            fields.UnionWith(names);
-            Storage("", container, [.. names.Select(name => Row(Literal(name), Literal(name)))]);
+            fields.UnionWith(plans.Select(plan => plan.JsName));
+            Storage("", container, [.. plans.Select(plan => plan.Marshal.StoresBoundaryValue
+                ? Row(Literal(plan.JsName), Literal(plan.JsName), imports.ProjectionCallback(plan.Marshal, inbound: true),
+                    imports.ProjectionCallback(plan.Marshal, inbound: false))
+                : Row(Literal(plan.JsName), Literal(plan.JsName)))]);
         }
 
         // 私有存储只需要一个数据属性。ESM 的公开 let 还要在本地写入和宿主同步点更新。
@@ -164,7 +195,11 @@ public static partial class JsEmitter
         public void Write(ModuleScope imports, ModuleDocument.Builder output, int index)
         {
             var peers = imports.WorkerPeers().ToArray();
-            if (Types.Count + entries.Count + statics.Count + Startup.Count + peers.Length == 0) return;
+            if (Types.Count + entries.Count + statics.Count + Startup.Count + peers.Length == 0)
+            {
+                if (adapters.Count != 0) output.Insert(index, [.. adapters]);
+                return;
+            }
             if (container != null)
                 adapters.Add(new VariableDeclaration(VariableDeclarationKind.Const,
                     NodeList.From(new VariableDeclarator(container, new ObjectExpression(NodeList.From(members.ToArray()))))));

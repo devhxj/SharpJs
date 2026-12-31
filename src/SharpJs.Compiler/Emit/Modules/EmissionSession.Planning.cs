@@ -42,6 +42,7 @@ public static partial class JsEmitter
             bool ambient = Reaches(RuntimeOp.SetAsyncLocal) || Reaches(RuntimeOp.SetSynchronizationContext);
             frontend.Bindings.Runtime!.RequiresContext = ambient;
             requirements.Workers = Reaches(RuntimeOp.DispatchWorker);
+            frontend.Bindings.Runtime.ComparesAddresses = Reaches(RuntimeOp.SameStorage);
             // 只有实际构造一次性源时，导出的 ValueTask 才可能需要主动转换为 Promise。
             // 先分配所有托管入口，避免跨文件调用按模块访问顺序看到不同的名字。
             frontend.UsesTaskSources = reachability.BoundReferences.Any(r => r.Binding.ExtraArguments.Payload == ImportPayload.ValueTaskSource);

@@ -378,8 +378,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           value.x = x;
           const array2 = Int32Array.of(value.x, 1, 2, value.x + 1);
           const array = ToArray(Select(array2, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -969,8 +968,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value3, 2);
           Add(value3, value.x + 1 | 0);
           const array = ToArray(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -1590,8 +1588,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           const value = new Probe$Closure1_0;
           value.x = x;
           const array = ToArray(Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -2113,8 +2110,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
             merged = Empty("System.Int32[]", $array$int32);
           }
           const array = ToArray(Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -2704,8 +2700,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           Add(value3, 2, "System.Int32");
           Add(value3, value.x + 1 | 0, "System.Int32");
           const array = ToArray(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -3245,8 +3240,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           value.x = x;
           const array2 = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
           const array = ToArray(Select(Reverse(array2), CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }
@@ -3765,8 +3759,7 @@ public sealed class QueryMaterializationTests : SyntaxTest
           value.x = x;
           const array2 = Int32Array.of(value.x, 2, 1);
           const array = ToArray(Select(array2, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1)), "System.Int32[]", $array$int32);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           if (!array.length) {
             return value.x;
           }

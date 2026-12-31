@@ -29,8 +29,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => y + value3.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -105,8 +104,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => (y | 0) > 0 ? value3.x : 0 - value3.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -187,8 +185,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => Math.Max$23282dbc94dbd584(value3.x, y), "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -280,8 +277,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return Sum(Select(array, CreateDelegate({}, v => v + y | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1)));
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -367,8 +363,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => value3.x + y & 255, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -453,8 +448,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return GetArrayElement(array, y & 1, false) | 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -567,8 +561,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return box.get_N();
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value4.x;
-          value4.x = x2 + 1 | 0;
+          value4.x = value4.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -671,8 +664,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => (y | 0) > 0 ? y : value3.x | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -748,8 +740,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => (y | 0) !== 0 && DivideInt32(value3.x, y) > 0 ? 1 : 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -829,8 +820,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return ((value4 ?? null) === null ? null : (value3 ?? null) === null ? null : value4 + value3 | 0) ?? 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value5.x;
-          value5.x = x2 + 1 | 0;
+          value5.x = value5.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -910,8 +900,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => MultiplyCheckedInt32(value3.x, y), "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -1003,8 +992,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
             return EnsureNotNull(f)(value3) + value4.x | 0;
           }, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value4.x;
-          value4.x = x2 + 1 | 0;
+          value4.x = value4.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -1096,8 +1084,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => IsInstance(Box("System.Int32", y, true), "System.Int32") === null ? y : value3.x, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 
@@ -1173,8 +1160,7 @@ public sealed class ExpressionTreeTests : SyntaxTest
           value3.x = x;
           const value = CreateDelegate({}, y => value3.x << y ^ y, "", "System.Func<System.Int32, System.Int32>", 1, 1);
           const value2 = value(0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
+          value3.x = value3.x + 1 | 0;
           return value2 * 11 + value(2) | 0;
         }
 

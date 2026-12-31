@@ -24,12 +24,16 @@ internal static partial class UnsafeModule
         return Reference(At(Locate(source, input), 0, output));
     }
 
+    /// <summary>借用的结构体视图通过属性读写原位置。方法内对 this 再取址时仍使用这段窗口。</summary>
+    private static ReinterpretedAddress? AliasOf(ManagedLayout info) =>
+        info.Alias ?? (info.FieldName is null && info.StorageOwner is { } owner ? MetadataModule.Read(owner).Alias : null);
+
     /// <summary>将多层重解释合并到原始存储。仅在读写时查值，取址允许位于数组末尾的下一个位置。</summary>
     private static ReinterpretedAddress Locate(object? source, BinaryLayout input)
     {
         if (JsRuntime.IsNullish(source)) throw new NullReferenceException();
         var info = MetadataModule.Read(source);
-        if (info.Alias != null) return info.Alias;
+        if (AliasOf(info) is { } alias) return alias;
         var state = new ReinterpretedAddress { Source = source, Input = input, Output = input, Offset = 0 };
         if (info.NativeAddress != null)
         {
@@ -93,6 +97,7 @@ internal static partial class UnsafeModule
 
     private static void AttachFields(object? result, ReinterpretedAddress state)
     {
+        MetadataModule.Define(result).Alias = state;
         if (state.Output.Tuple) result = ValueTupleModule.TupleItems(result);
         var fields = state.Output.Fields!;
         for (int i = 0; i < fields.Length; i++)

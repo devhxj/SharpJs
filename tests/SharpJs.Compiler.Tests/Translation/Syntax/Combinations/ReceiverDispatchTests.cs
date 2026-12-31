@@ -395,7 +395,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -413,9 +413,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -546,10 +544,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -1969,7 +1964,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1993,9 +1988,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -2140,10 +2133,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -3668,7 +3658,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3692,9 +3682,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -3839,10 +3827,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -5374,7 +5359,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5398,9 +5383,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -5547,10 +5530,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -6157,7 +6137,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor(seed) {
@@ -6176,9 +6156,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -6311,10 +6289,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -6937,7 +6912,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -6961,9 +6936,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -7108,10 +7081,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -7720,7 +7690,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7739,9 +7709,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          return EnsureNotNull(CreateReference(() => b, $v => {
-            b = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;
@@ -7876,10 +7844,7 @@ public sealed class ReceiverDispatchTests : SyntaxTest
         }
 
         function Call(b) {
-          let value = b.get();
-          return EnsureNotNull(CreateReference(() => value, $v => {
-            value = $v;
-          }).get()).$i$Example_Probe_2FI$Next(2);
+          return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export function Run(x) {
           x |= 0;

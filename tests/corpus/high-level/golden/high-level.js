@@ -212,8 +212,7 @@ export function Initializers(seed) {
   seed |= 0;
   order = 0;
   const point = new Point(seed, 0);
-  const value4 = Step(1);
-  point.X = value4 | 0;
+  point.X = Step(1) | 0;
   const value3 = Step(2);
   point.set_Y(value3);
   const array = Int32Array.of(Step(3), Step(4), Step(5));
@@ -379,8 +378,7 @@ export function Update(x, y) {
   x |= 0;
   y |= 0;
   const point = new Point(x, y);
-  const x3 = point.X;
-  point.X = x3 + y | 0;
+  point.X = point.X + y | 0;
   const y2 = point.get_Y();
   point.set_Y(Math.imul(y2, point.X));
   const x2 = point.X;

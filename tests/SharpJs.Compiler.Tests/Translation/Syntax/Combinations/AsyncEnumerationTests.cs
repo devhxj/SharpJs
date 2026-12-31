@@ -4973,15 +4973,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5065,15 +5064,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5159,15 +5157,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5253,15 +5250,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5353,15 +5349,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5451,15 +5446,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5558,15 +5552,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 
@@ -5650,15 +5643,14 @@ public sealed class AsyncEnumerationTests : SyntaxTest
         }
         function Values(x) {
           return { async *[Symbol.asyncIterator]() {
+            const value$ref = CreateReference(() => value, $v => {
+              value = Clone($v, value);
+            });
             let value = new Probe$Closure1_0;
             value.x = x | 0;
             await 0;
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
-            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }));
+            yield $local$Values$Next$1_0(value$ref);
+            yield $local$Values$Next$1_0(value$ref);
           } };
         }
 

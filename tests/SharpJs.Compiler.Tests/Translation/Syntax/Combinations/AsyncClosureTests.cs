@@ -1320,8 +1320,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   value2.x = x2 + 1 | 0;
-                  const value7 = x2 + this.y | 0;
-                  this._3C_3E7__wrap3 = value7;
+                  this._3C_3E7__wrap3 = x2 + this.y | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
@@ -9797,8 +9796,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   value2.x = x2 + 1 | 0;
-                  const value7 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x2, this.y]), 1) + this.y | 0;
-                  this._3C_3E7__wrap3 = value7;
+                  this._3C_3E7__wrap3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x2, this.y]), 1) + this.y | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
@@ -12827,10 +12825,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   value2.x = x2 + 1 | 0;
-                  const value8 = value2.x + this.y | 0;
-                  value2.x = value8;
-                  const value7 = x2 * 10 + value8 | 0;
-                  this._3C_3E7__wrap3 = value7;
+                  const value7 = value2.x + this.y | 0;
+                  value2.x = value7;
+                  this._3C_3E7__wrap3 = x2 * 10 + value7 | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;

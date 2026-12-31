@@ -577,13 +577,14 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i++) {
-            total = (total + Adjust(i, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + i + 1 | 0;
+            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -1169,13 +1170,14 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
-            total = (total + Adjust(i, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + i + 1 | 0;
+            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -1756,13 +1758,14 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
-            total = (total + Adjust(i, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + i + 1 | 0;
+            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -2415,14 +2418,15 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           let total2 = 0;
           for (let i = value.x; total2 < (i | 0); i = i - 1 | 0) {
-            total = (total + i + Adjust(total2, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + total2 + 1 | 0;
+            total = (total + i + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
             total2 = total2 + 1 | 0;
           }
           return total;
@@ -3099,6 +3103,9 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -3108,9 +3115,7 @@ public sealed class LoopTransferTests : SyntaxTest
             if (total2 >= (value.x | 0)) {
               break;
             }
-            total = (total + Adjust(total2, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + total2 + 1 | 0;
+            total = (total + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
           }
           return total;
         }
@@ -3776,15 +3781,16 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           let value2;
           value.x = x;
           let total = 0;
           let total2 = 0;
           do {
-            total = (total + Adjust(total2, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + total2 + 1 | 0;
+            total = (total + Adjust(total2, value$ref)) * 7 + total2 + 1 | 0;
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < (value.x | 0));
@@ -4399,13 +4405,14 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i++) {
-            total = (total + Adjust(i, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + i + 1 | 0;
+            total = (total + Adjust(i, value$ref)) * 7 + i + 1 | 0;
           }
           return total;
         }
@@ -5154,14 +5161,15 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const array = Int32Array.of(0, value.x, 1, value.x + 1, 2);
           for (const item of array) {
-            total = (total + Adjust(item, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + item + 1 | 0;
+            total = (total + Adjust(item, value$ref)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -6104,6 +6112,9 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -6116,9 +6127,7 @@ public sealed class LoopTransferTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value2)) {
               const value3 = GetCollectionEnumeratorCurrent(value2);
-              total = (total + Adjust(value3, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }))) * 7 + value3 + 1 | 0;
+              total = (total + Adjust(value3, value$ref)) * 7 + value3 + 1 | 0;
             }
             return total;
           } finally {
@@ -6785,14 +6794,15 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < (value.x | 0); j = j + 1 | 0) {
-              total = (total + i + Adjust(j, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              }))) * 7 + j + 1 | 0;
+              total = (total + i + Adjust(j, value$ref)) * 7 + j + 1 | 0;
             }
           }
           return total;
@@ -7526,13 +7536,14 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (const [item, item2] of [[value.x, 2], [0, 3], [1, value.x]]) {
-            total = (total + item2 + Adjust(item, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + item + 1 | 0;
+            total = (total + item2 + Adjust(item, value$ref)) * 7 + item + 1 | 0;
           }
           return total;
         }
@@ -8181,15 +8192,16 @@ public sealed class LoopTransferTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
           for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            total = (total + Adjust(ch, CreateReference(() => value, $v => {
-              value = Clone($v, value);
-            }))) * 7 + ch + 1 | 0;
+            total = (total + Adjust(ch, value$ref)) * 7 + ch + 1 | 0;
           }
           return total;
         }

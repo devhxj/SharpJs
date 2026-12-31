@@ -26,6 +26,9 @@ pub struct Slot {
     pub waiting: AtomicI32,
     pub monitor: AtomicI32,
     pub ticket: AtomicU64,
+    // Count distinct locks, not recursive entries. Only the running Worker
+    // uses this fast path. Forced exit still checks every owner in the table.
+    pub held: AtomicI32,
 }
 
 pub static SLOTS: [Slot; CAPACITY] = [const {
@@ -34,6 +37,7 @@ pub static SLOTS: [Slot; CAPACITY] = [const {
         waiting: AtomicI32::new(0),
         monitor: AtomicI32::new(0),
         ticket: AtomicU64::new(0),
+        held: AtomicI32::new(0),
     }
 }; CAPACITY];
 static NEXT: AtomicI32 = AtomicI32::new(0);
@@ -51,6 +55,17 @@ pub extern "C" fn thread_identity() -> i32 {
 
 pub fn slot(id: i32) -> &'static Slot {
     &SLOTS[id as usize % CAPACITY]
+}
+
+/// The broker removes the previous occupant's wait bit before reusing a slot.
+pub fn slot_bit(id: i32) -> u64 {
+    const { assert!(CAPACITY <= u64::BITS as usize) };
+    1 << (id as usize % CAPACITY)
+}
+
+pub fn running(id: i32) -> bool {
+    let state = slot(id).state.load(SeqCst);
+    id > MAIN && handle(state) == id && phase(state) == RUNNING
 }
 
 fn phase(state: i64) -> i32 {

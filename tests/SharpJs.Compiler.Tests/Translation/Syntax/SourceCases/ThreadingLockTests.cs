@@ -194,6 +194,9 @@ public sealed class ThreadingLockTests : SyntaxTest
 
         export function Run(x) {
           x |= 0;
+          const value2$ref = CreateReference(() => value2, $v => {
+            value2 = $v;
+          });
           let value2;
           const value = CreateLock();
           $exit0: for (let i = 0; i < x; i++) {
@@ -207,9 +210,7 @@ public sealed class ThreadingLockTests : SyntaxTest
               }
               x = x - 1 | 0;
             } finally {
-              DisposeScope(CreateReference(() => value2, $v => {
-                value2 = $v;
-              }));
+              DisposeScope(value2$ref);
             }
           }
           return x;

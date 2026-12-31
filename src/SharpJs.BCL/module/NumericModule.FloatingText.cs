@@ -26,7 +26,7 @@ internal static partial class NumericModule
     {
         string text = FormatWithProvider(value, SpanModule.SpanToString(format), provider, tag);
         bool ok = SpanModule.TryCopySpanTo(SpanModule.StringAsSpan(text), destination);
-        JsRuntime.SetRef(written, JsRuntime.ToI32Object(ok ? JsRuntime.StringLength(text) : 0));
+        JsRuntime.SetRef(written, ok ? JsRuntime.StringLength(text) : 0);
         return ok;
     }
 

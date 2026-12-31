@@ -23,7 +23,7 @@ foreach (var name in new[] { "host.mjs", "worker.mjs", "heap.mjs", "managed.mjs"
 foreach (var name in new[] { "check.mjs", "entries.mjs" }) Add($"{tests}/{name}");
 foreach (var file in Directory.EnumerateFiles(Path.Combine(root, tests, "bin/Release/js"), "*.js", SearchOption.AllDirectories))
     Add(Path.GetRelativePath(root, file));
-var expected = File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt")).Split(',').Select(int.Parse).ToArray();
+var expected = File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt")).Split(',').Select(long.Parse).ToArray();
 
 var builder = WebApplication.CreateSlimBuilder();
 builder.Logging.ClearProviders();

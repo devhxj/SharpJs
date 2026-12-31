@@ -34,7 +34,6 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
     private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
     private HashSet<ILVariable>? checkedReceivers;
-    private bool repeating;
 
     internal void Run(Flow body)
     {
@@ -70,10 +69,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     protected override void Visit(Flow? flow, Scope scope)
     {
         checkedReceivers?.Clear();
-        var outer = repeating;
-        repeating |= flow is For or ForEach or While or DoWhile or Forever or Dispatch;
         base.Visit(flow, scope);
-        repeating = outer;
         checkedReceivers?.Clear();
     }
 
@@ -140,10 +136,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             checkedReceivers?.Clear();
             var body = Child(scope);
             (lambdas ??= []).Add(body, lambda);
-            var outer = repeating;
-            repeating = true;
             Read(lambda.Body, body);
-            repeating = outer;
             checkedReceivers?.Clear();
             return;
         }
@@ -180,19 +173,16 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             return;
         }
         if (instruction is Instruction { Operation: BoundMakeRef address } && function.LocalStorage(address) is { } slot)
-        {
             Use(slot, scope);
-            slot.MayRepeatAddress |= repeating;
-        }
         foreach (var child in instruction.Children) Read(child, scope);
         // 必须在参数全部求值后登记。call 可把 null 传进方法体，只有要求判空的操作提供证据。
         if (instruction is Instruction { Operation: BoundArrayLength or BoundInvokeDelegate or
                 BoundLoadField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
                 BoundStoreField { ReceiverIsByRef: false, ReceiverIsValueType: false } or
+                BoundMakeFieldRef { ReceiverIsByRef: false, ReceiverIsValueType: false } or
                 BoundCall { DispatchSlot: null, Target: IrHostCallTarget { RequiresNullCheck: true } or
                     IrInstanceCallTarget { RequiresNullCheck: true, ReceiverIsByRef: false, ReceiverIsValueType: false } },
-                Children: [LdLoc { IsAddress: false, Variable: { AddressCount: 0, StackType: StackType.Object } receiver }, ..] } &&
-            (receiver.Kind == VariableKind.Parameter ? receiver.StoreCount == 0 : receiver.IsSingleDefinition))
+                Children: [LdLoc { IsAddress: false, Variable: { StableObject: true } receiver }, ..] })
             (checkedReceivers ??= []).Add(receiver);
     }
 

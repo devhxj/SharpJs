@@ -890,15 +890,16 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i++) {
             try {
               total = total + DivideInt32(6, i - 1 | 0) | 0;
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -1799,15 +1800,16 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
             try {
               total = total + DivideInt32(6, i - 1 | 0) | 0;
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -2708,15 +2710,16 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
             try {
               total = total + DivideInt32(6, i - 1 | 0) | 0;
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -3685,6 +3688,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -3693,9 +3699,7 @@ public sealed class LoopCatchTests : SyntaxTest
             total = total + i | 0;
             try {
               total = total + DivideInt32(6, total2 - 1 | 0) | 0;
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -4691,6 +4695,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -4702,9 +4709,7 @@ public sealed class LoopCatchTests : SyntaxTest
             }
             try {
               total = total + DivideInt32(6, total2 - 1 | 0) | 0;
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -5682,6 +5687,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           let value2;
           value.x = x;
@@ -5690,9 +5698,7 @@ public sealed class LoopCatchTests : SyntaxTest
           do {
             try {
               total = total + DivideInt32(6, total2 - 1 | 0) | 0;
-              total = total + Adjust(total2, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(total2, value$ref) | 0;
               total = total * 7 + total2 + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -6627,15 +6633,16 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
           for (let i = 0; i < (value.x | 0); i++) {
             try {
               total = total + DivideInt32(6, i - 1 | 0) | 0;
-              total = total + Adjust(i, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(i, value$ref) | 0;
               total = total * 7 + i + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -7695,6 +7702,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -7702,9 +7712,7 @@ public sealed class LoopCatchTests : SyntaxTest
           for (const item of array) {
             try {
               total = total + DivideInt32(6, item - 1 | 0) | 0;
-              total = total + Adjust(item, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(item, value$ref) | 0;
               total = total * 7 + item + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -8930,6 +8938,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -8944,9 +8955,7 @@ public sealed class LoopCatchTests : SyntaxTest
               const value3 = GetCollectionEnumeratorCurrent(value2);
               try {
                 total = total + DivideInt32(6, value3 - 1 | 0) | 0;
-                total = total + Adjust(value3, CreateReference(() => value, $v => {
-                  value = Clone($v, value);
-                })) | 0;
+                total = total + Adjust(value3, value$ref) | 0;
                 total = total * 7 + value3 + 1 | 0;
               } catch ($caught) {
                 if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -9927,6 +9936,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -9935,9 +9947,7 @@ public sealed class LoopCatchTests : SyntaxTest
               total = total + i | 0;
               try {
                 total = total + DivideInt32(6, j - 1 | 0) | 0;
-                total = total + Adjust(j, CreateReference(() => value, $v => {
-                  value = Clone($v, value);
-                })) | 0;
+                total = total + Adjust(j, value$ref) | 0;
                 total = total * 7 + j + 1 | 0;
               } catch ($caught) {
                 if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -10982,6 +10992,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -10989,9 +11002,7 @@ public sealed class LoopCatchTests : SyntaxTest
             total = total + item2 | 0;
             try {
               total = total + DivideInt32(6, item - 1 | 0) | 0;
-              total = total + Adjust(item, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(item, value$ref) | 0;
               total = total * 7 + item + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {
@@ -11938,6 +11949,9 @@ public sealed class LoopCatchTests : SyntaxTest
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
+          const value$ref = CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          });
           let value = new Probe$Closure0_0;
           value.x = x;
           let total = 0;
@@ -11946,9 +11960,7 @@ public sealed class LoopCatchTests : SyntaxTest
             const ch = _c1eba4adc0194ef4(text, i);
             try {
               total = total + DivideInt32(6, ch - 1 | 0) | 0;
-              total = total + Adjust(ch, CreateReference(() => value, $v => {
-                value = Clone($v, value);
-              })) | 0;
+              total = total + Adjust(ch, value$ref) | 0;
               total = total * 7 + ch + 1 | 0;
             } catch ($caught) {
               if (IsInstance($caught, "System.DivideByZeroException") !== null) {

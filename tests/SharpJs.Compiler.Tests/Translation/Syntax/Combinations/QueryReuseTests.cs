@@ -496,15 +496,13 @@ public sealed class QueryReuseTests : SyntaxTest
           value.x = x;
           const array = Int32Array.of(value.x, 1, 2, value.x + 1);
           const value2 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -1201,15 +1199,13 @@ public sealed class QueryReuseTests : SyntaxTest
           Add(value3, 2);
           Add(value3, value.x + 1 | 0);
           const value2 = Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -1945,15 +1941,13 @@ public sealed class QueryReuseTests : SyntaxTest
           const value = new Probe$Closure1_0;
           value.x = x;
           const value2 = Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -2624,15 +2618,13 @@ public sealed class QueryReuseTests : SyntaxTest
             merged = Empty("System.Int32[]", $array$int32);
           }
           const value2 = Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -3338,15 +3330,13 @@ public sealed class QueryReuseTests : SyntaxTest
           Add(value3, 2, "System.Int32");
           Add(value3, value.x + 1 | 0, "System.Int32");
           const value2 = Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -4002,15 +3992,13 @@ public sealed class QueryReuseTests : SyntaxTest
           value.x = x;
           const array = CreateArray(Int32Array, 3, "System.Int32", [value.x, 1, 2]);
           const value2 = Select(Reverse(array), CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;
@@ -4655,15 +4643,13 @@ public sealed class QueryReuseTests : SyntaxTest
           value.x = x;
           const array = Int32Array.of(value.x, 2, 1);
           const value2 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let result = 0;
           for (const item2 of value2) {
             result = item2;
             break;
           }
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           let total = 0;
           for (const item of value2) {
             total = total + item | 0;

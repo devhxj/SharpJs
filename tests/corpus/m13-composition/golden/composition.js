@@ -166,8 +166,7 @@ export function CapturedExpression(n) {
   value3.n = n;
   const value = CreateDelegate({}, i => i + value3.n | 0, "", "System.Func<System.Int32, System.Int32>", 1, 1);
   const value2 = value(2);
-  const n2 = value3.n;
-  value3.n = n2 + 4 | 0;
+  value3.n = value3.n + 4 | 0;
   return 100 * value2 + value(-1) | 0;
 }
 function CheckedAdd(left, right) {

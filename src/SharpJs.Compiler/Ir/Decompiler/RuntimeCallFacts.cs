@@ -16,6 +16,8 @@ internal sealed class RuntimeCallFacts(BindingTable? bindings)
     private Method? captureCallback;
     // 单独预览方法时没有整个应用的可达闭包，保守保留环境捕获。
     internal bool RequiresContext { get; set; } = true;
+    /// <summary>可达的地址比较需要跨方法识别同一位置。保留结构体内部指针链和字段的存储身份。</summary>
+    internal bool ComparesAddresses { get; set; } = true;
     internal bool IsIdentityCapture(BoundOperation operation) => !RequiresContext && captureCallback is { } capture &&
         operation is BoundCall { DispatchSlot: null, SpreadLast: false, CloneReturn: false,
             Target: IrModuleCallTarget target } && capture == new Method(target.Assembly, target.Handle);

@@ -57,8 +57,7 @@ public sealed class VarianceTests : SyntaxTest
           x = 0;
           $lambda$Run$0() {
             const c = new C;
-            const x = this.x;
-            c.N = x | 0;
+            c.N = this.x | 0;
             return c;
           }
         }

@@ -138,6 +138,23 @@ internal static class ILInlining
     internal static bool TryInline(ILInstruction consumer, ILVariable variable, ILInstruction value) =>
         FindLoadInNext(consumer, variable, value, 0);
 
+    /// <summary>声明位置和别名确定后，重新检查相邻的字段写入。此时才知道接收者的构造是否支配写入。</summary>
+    internal static void InlineFieldStores(StructuredMethodIr function, List<StLoc> stores)
+    {
+        for (int i = stores.Count - 1; i > 0; i--)
+        {
+            if (stores[i].Value is not Instruction { Operation: BoundStoreField } write ||
+                stores[i - 1] is not { Variable: { Kind: VariableKind.StackSlot, DeclareAtStore: true,
+                    IsSingleDefinition: true, LoadCount: 1, StackType: StackType.Int32 or StackType.Int64 or
+                        StackType.Float64 } slot, Value: not AssignmentResult } temp ||
+                !TryInline(write, slot, temp.Value)) continue;
+            stores.RemoveAt(i - 1);
+            slot.LoadCount = slot.StoreCount = 0;
+            slot.Definitions?.Clear();
+            function.Rewrites++;
+        }
+    }
+
     /// <summary>在结构恢复之后只合并仍会执行的相邻语句。失效的原基本块可能仍引用相同的变量，
     /// 不能据此扣减活动读点，或向已被分支和循环接管的出口移动求值。</summary>
     internal sealed class Neighbors(StructuredMethodIr function, Func<ILInstruction, bool> canDiscard) : LexicalFlowVisitor
@@ -272,6 +289,10 @@ internal static class ILInlining
         // ref 形参已经是稳定的引用单元。读取它的 setter 不会解引用目标，写入时才复制右值。
         BoundStoreIndirect when receiver is LdLoc
             { Variable: { Kind: VariableKind.Parameter, StackType: StackType.ManagedRef, AddressCount: 0 } } => false,
+        // 已构造的同一对象不会在赋值左侧判空失败。不能使用前一条语句解引用成功才获得的
+        // 非空事实，因为被内联的恰好可能就是那条语句，右值的副作用必须先于可能失败的判空。
+        BoundStoreField { ReceiverIsByRef: false, NeedsClone: false } when receiver is
+            LdLoc { IsAddress: false, Variable.StableObject: true } && ReferenceFacts.ConstructedType(receiver) != null => false,
         // 结构体局部、this 及其字段链均直接访问原存储。后续实参的整值写回也会更新该位置。
         BoundStoreField or BoundStoreIndirect or BoundCall { Target: IrInstanceCallTarget
             { DeclaredOnStruct: true, NativeReceiver: false, HasManagedOwner: true, ConstrainedNeedsBox: false } }

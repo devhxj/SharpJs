@@ -67,6 +67,14 @@ public sealed class WorkerTranslationTests : TranslationTest
         var result = Compile(Program);
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
         var module = Parse(result, "probe.js");
+        // 宿主已将缺失的共享地址归一化为 null，分支不应对同一局部再次补 ?? null。
+        var add = Functions(Parse(result, "bcl/InterlockedModule.js"))["Add"];
+        Assert.DoesNotContain("CreateStorageReference", Functions(Parse(result, "bcl/RuntimeModule.js")).Keys);
+        Assert.DoesNotContain(Nodes(add).OfType<VariableDeclarator>(), node => node.Init is Identifier);
+        Assert.Single(MemberCalls(add, "get"));
+        Assert.Single(MemberCalls(add, "set"));
+        Assert.DoesNotContain(Nodes(add).OfType<LogicalExpression>(), node =>
+            node.Operator == Acornima.Operator.NullishCoalescing && node.Left is Identifier && node.Right is NullLiteral);
         var register = ImportedName(module, "./bcl/WorkerModule.js", "Register");
         var call = Assert.Single(Calls(module, register));
         var callbacks = Assert.IsType<ArrayExpression>(call.Arguments[2]);
@@ -88,6 +96,87 @@ public sealed class WorkerTranslationTests : TranslationTest
                 assert.equal(Read(), Value);
                 assert.equal(Run(2), 23);
                 assert.throws(Schedule, /Install SharpJs.Threading.Wasm/);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task FieldReferencesUseStorageConversionsAndPreserveReceiverEvaluation()
+    {
+        var result = Compile("""
+            using System;
+            using System.Threading;
+            using SharpJs.Web;
+
+            [Chunk("peer.js")]
+            public static class Peer { public static uint Bits = uint.MaxValue; }
+
+            [Chunk("probe.js")]
+            public static class Probe
+            {
+                [Wire("$ref$Int32")] public static int Reads;
+                private sealed class State
+                {
+                    internal int Signed;
+                    internal uint Unsigned;
+                    internal bool Flag;
+                    internal void Step()
+                    {
+                        Interlocked.Increment(ref Signed);
+                        Interlocked.Decrement(ref Unsigned);
+                        Volatile.Write(ref Flag, true);
+                    }
+                }
+
+                private static State Pick(State input) { Reads++; return input; }
+                public static void Schedule() => new Thread(new State().Step).Start();
+                public static int Run([Wire("$ref$Boolean")] int seed)
+                {
+                    var state = new State();
+                    state.Step();
+                    ref int first = ref Pick(state).Signed;
+                    first += seed;
+                    if (!state.Flag || state.Unsigned != uint.MaxValue) return -1;
+                    Interlocked.Exchange(ref Peer.Bits, uint.MaxValue);
+                    if (Interlocked.CompareExchange(ref Peer.Bits, 9u, uint.MaxValue) != uint.MaxValue) return -2;
+                    try { Interlocked.Increment(ref Pick(null).Signed); }
+                    catch (NullReferenceException) { return state.Signed; }
+                    return -3;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Parse(result, "probe.js");
+        var address = ImportedName(module, "./bcl/WorkerModule.js", "FieldAddress");
+        var calls = Calls(module, address).ToArray();
+        string Factory(CallExpression call) => Assert.IsType<Identifier>(call.Arguments[2]).Name;
+        string FactoryFor(string name) => Assert.Single(calls
+            .Where(call => call.Arguments[1] is StringLiteral key && key.Value == name)
+            .Select(Factory).Distinct());
+
+        Assert.Equal(FactoryFor("Signed"), FactoryFor("Unsigned"));
+        Assert.NotEqual(FactoryFor("Signed"), FactoryFor("Flag"));
+        Assert.NotEqual("$ref$Int32", FactoryFor("Signed"));
+        Assert.NotEqual("$ref$Boolean", FactoryFor("Flag"));
+        Assert.NotEqual(FactoryFor("Unsigned"), FactoryFor("Bits"));
+        Assert.All(calls, call => Assert.Contains(Factory(call), Functions(module).Keys));
+        var step = Assert.Single(Nodes(module).OfType<MethodDefinition>(),
+            method => method.Key is Identifier { Name: "Step" });
+        Assert.Equal(3, Calls(step, address).Count());
+        Assert.All(Calls(step, address), call => Assert.IsType<ThisExpression>(call.Arguments[0]));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import { Run, $ref$Int32 as reads } from "./probe.js";
+                import { Bits } from "./peer.js";
+                import assert from "node:assert/strict";
+                assert.equal(Run(41), 42);
+                assert.equal(reads, 2);
+                assert.equal(Bits, 9);
+                assert.equal(Run(13), 14);
+                assert.equal(reads, 4);
                 """);
         }
         finally { dir.Delete(true); }

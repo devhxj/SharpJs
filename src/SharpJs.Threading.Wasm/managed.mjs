@@ -1,4 +1,41 @@
-import { modules } from "./heap.mjs";
+const declarations = Symbol.for("SharpJs.Threading.Modules.v2");
+const emptyModules = new Map();
+const catalogs = new WeakMap();
+
+function modules() {
+    return globalThis[declarations] ?? emptyModules;
+}
+
+// WorkerModule.Register appends one immutable declaration per evaluated URL.
+// Index only ESM identities here. Heap addresses, static initialization and
+// captured receivers belong to a particular installation or invocation.
+export function catalog() {
+    const source = modules();
+    let index = catalogs.get(source);
+    if (!index) {
+        index = { owners: new Map(), prototypes: new WeakMap(), methods: new Map(), readers: new Map(), depths: new Set() };
+        catalogs.set(source, index);
+    }
+    if (index.owners.size === source.size) return index;
+    for (const [href, api] of source) {
+        if (index.owners.has(href)) continue;
+        const owner = { href, api, types: new Map() };
+        index.owners.set(href, owner);
+        // Modules from one compilation share the BCL metadata and lock tables.
+        if (!index.readers.has(api.Read)) index.readers.set(api.Read, owner);
+        index.depths.add(api.Depth);
+        for (const row of api.Types) {
+            owner.types.set(row[0], row);
+            index.prototypes.set(row[1], { href, api, type: row[0] });
+        }
+        for (const [key, type, fn] of api.Entries) {
+            let methods = index.methods.get(key);
+            if (!methods) index.methods.set(key, methods = []);
+            methods.push({ href, api, type, fn });
+        }
+    }
+    return index;
+}
 
 // No Worker can load another Worker's ESM bindings. A module registers
 // explicit storage locations and runs each closed type initializer once in
@@ -25,7 +62,9 @@ export function createStatics(heap, thread, canBlock, blocking) {
         registered.set(declarations, state);
         try {
             for (const [type, owner, fields, defaults] of declarations.Statics) {
-                const key = JSON.stringify([url, type, fields]);
+                // Only storage names identify the layout. Projection callbacks
+                // belong to the current realm and never enter a directory key.
+                const key = JSON.stringify([url, type, fields.map(([name, storage]) => [name, storage])]);
                 for (const binding of heap.bindStatics(key, owner, fields, defaults)) {
                     bindings.push(binding);
                     if (binding.refresh) exported.push(binding.refresh);
@@ -86,23 +125,14 @@ export function createStatics(heap, thread, canBlock, blocking) {
 // Resolve the identity of the actual delegate implementation. Two independent
 // applications may define the same CLR type in different module graphs.
 export function capture(heap, binding, type, argument, context) {
-    let entry;
+    const method = catalog().methods.get(binding.Key)?.find(m => m.type === type && m.fn === binding.Entry);
+    if (!method) throw new TypeError("No registered Worker entry for this delegate");
+    const entry = { href: method.href, key: binding.Key, type, captured: binding.Captured };
     const values = [binding.Target, argument];
-    for (const [href, api] of modules()) {
-        const method = api.Entries.find(([key, tag, fn]) =>
-            key === binding.Key && tag === type && fn === binding.Entry);
-        if (method) {
-            entry = { href, key: binding.Key, type, captured: binding.Captured };
-            break;
-        }
-    }
-    if (!entry) throw new TypeError("No registered Worker entry for this delegate");
     // The key is a shared object. The map itself remains a per-job snapshot.
     if (context) for (const [key, value] of context) values.push(key, value);
     const inputs = heap.publish(values);
-    const dependencies = new Set(heap.dependencies);
-    dependencies.delete(entry.href);
-    return { entry, inputs, modules: [...dependencies] };
+    return { entry, inputs, modules: heap.dependencies };
 }
 
 export function invoke(heap, request, exports) {
@@ -112,12 +142,11 @@ export function invoke(heap, request, exports) {
         if (typeof fn !== "function") throw new TypeError("Missing Worker export " + entry.name);
         return fn(heap.decode(inputs[0]));
     }
-    const api = modules().get(entry.href);
-    const method = api?.Entries.find(([key, tag]) => key === entry.key && tag === entry.type);
+    const method = catalog().methods.get(entry.key)?.find(m => m.href === entry.href && m.type === entry.type);
     if (!method) throw new Error("Missing registered Worker method " + entry.key);
     const context = inputs.length > 2 ? new Map() : null;
     for (let i = 2; i < inputs.length; i += 2)
         context.set(heap.decode(inputs[i]), heap.decode(inputs[i + 1]));
-    const fn = entry.captured ? method[2].bind(null, heap.decode(inputs[0])) : method[2];
-    return api.Invoke(context, fn, heap.decode(inputs[1]));
+    const fn = entry.captured ? method.fn.bind(null, heap.decode(inputs[0])) : method.fn;
+    return method.api.Invoke(context, fn, heap.decode(inputs[1]));
 }

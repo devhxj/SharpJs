@@ -50,8 +50,9 @@ internal static class WorkerModule
     }
 
     /// <summary>在首次 .cctor 前保存零值。每个宿主从模板复制值类型，避免共享字段指向旧堆。</summary>
-    /// <remarks>编译器为每个类型发出 [类型键, 存储对象, 字段表]。登记时追加默认值工厂，
-    /// 仅在宿主第一次创建该类型的共享存储时调用。读取底层槽，不触发延迟初始化。</remarks>
+    /// <remarks>编译器为每个类型发出 [类型键, 存储对象, 字段表]。字段表以 [名称, 存储名] 开头，
+    /// 导出值表示不同的字段另附入站和出站转换。登记时追加默认值工厂，只在首次创建共享存储时调用。
+    /// 读取底层槽，不触发延迟初始化。共享槽保留供原子操作使用的 CIL 值。</remarks>
     private static unsafe void CaptureDefaults(object statics)
     {
         for (int i = 0; i < JsRuntime.Length(statics); i++)
@@ -83,13 +84,13 @@ internal static class WorkerModule
     private static object Define(object? value) => MetadataModule.Define(value);
     private static object Boxed(object? value) => JsRuntime.LiftBool(RuntimeModule.IsBox(value));
 
-    /// <summary>字段地址在共享前也能取得。保留接收者与最终字段名，原子操作时再查询当前存储位置。</summary>
+    /// <summary>编译器提供字段引用工厂。宿主按已发布的存储和工厂身份复用引用，避免循环内反复分配读写闭包。</summary>
+    /// <remarks>尚未发布及间接寻址的引用在原子操作时才解析最终存储。无宿主时保留同一工厂的读写语义。</remarks>
     [Jazor(Op.Import, RuntimeOp.WorkerFieldAddress)]
-    public static object? FieldAddress(object? cell, object receiver, string name, bool indirect)
-    {
-        if (ThreadingRuntime.Current is { } host) JsRuntime.BindField(host, cell, receiver, name, indirect);
-        return cell;
-    }
+    public static object? FieldAddress(object receiver, string name, object create, bool indirect = false) =>
+        ThreadingRuntime.Current is { } host
+            ? JsRuntime.FieldReference(host, receiver, name, create, indirect)
+            : JsRuntime.Invoke2(create, receiver, name);
 
     /// <summary>TypedArray 分配后不能替换底层缓冲区。可能跨线程发布的向量必须在首次分配时选择存储。</summary>
     [Jazor(Op.Import, RuntimeOp.WorkerVectorConstructor)]

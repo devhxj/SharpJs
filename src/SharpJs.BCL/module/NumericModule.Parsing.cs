@@ -51,7 +51,7 @@ internal static partial class NumericModule
     {
         bool valid = ReadNumber(text, style, provider, target, out var value);
         // 显式写零，包括失败前已经写过的 out 变量。无效样式在写入前抛出。
-        JsRuntime.SetRef(result, JsRuntime.RawNumber(!valid ? 0 : target == ParseTarget.Single ? (float)value : value));
+        JsRuntime.SetRef(result, !valid ? 0 : target == ParseTarget.Single ? (float)value : value);
         return valid;
     }
 

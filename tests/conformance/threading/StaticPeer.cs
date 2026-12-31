@@ -6,7 +6,12 @@ public static class StaticPeer
     private static Counter _counter;
 
     public static int Total = 1;
+    public static uint Mask = uint.MaxValue;
+    public static ulong Wide = 1UL << 33;
     public static int Read() => Total;
     public static int Bump() => ++Total;
     public static int BumpValue() => Interlocked.Increment(ref _counter.Value);
+    public static uint ReadMask() => Volatile.Read(ref Mask);
+    public static uint ExchangeMask() => Interlocked.Exchange(ref Mask, uint.MaxValue);
+    public static uint IncrementMask() => Interlocked.Increment(ref Mask);
 }

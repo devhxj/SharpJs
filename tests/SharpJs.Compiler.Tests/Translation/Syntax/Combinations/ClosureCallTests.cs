@@ -53,8 +53,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -88,8 +87,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -121,8 +119,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -174,12 +171,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -290,8 +286,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -416,8 +411,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -453,8 +447,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -488,8 +481,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -544,12 +536,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -667,8 +658,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -800,8 +790,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.x & 3;
           const value3 = value.$lambda$Run$0(value2);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -838,8 +827,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.x & 3;
           const value3 = value.$lambda$Run$0(value2);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -874,8 +862,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.x & 3;
           const value3 = value.$local$Run$Next$0(value2);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -931,12 +918,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -1053,8 +1039,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value2 = value.$local$Run$Make$0();
           const value3 = value.x & 3;
           const value4 = EnsureNotNull(value2)(value3);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value4 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -1183,8 +1168,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -1220,8 +1204,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -1255,8 +1238,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -1312,12 +1294,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -1433,8 +1414,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -1575,8 +1555,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -1617,8 +1596,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -1657,8 +1635,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -1724,12 +1701,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -1868,8 +1844,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -2033,8 +2008,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -2076,8 +2050,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -2117,8 +2090,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -2181,12 +2153,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -2322,8 +2293,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -2498,8 +2468,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -2551,8 +2520,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -2602,8 +2570,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -2678,12 +2645,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -2847,8 +2813,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3007,8 +2972,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3042,8 +3006,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3075,8 +3038,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -3128,12 +3090,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3244,8 +3205,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3366,8 +3326,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3401,8 +3360,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3434,8 +3392,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -3487,12 +3444,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3603,8 +3559,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3741,8 +3696,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3778,8 +3732,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -3813,8 +3766,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -3869,12 +3821,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -3992,8 +3943,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -4122,8 +4072,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4157,8 +4106,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4190,8 +4138,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -4243,12 +4190,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -4359,8 +4305,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -4481,8 +4426,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4516,8 +4460,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4549,8 +4492,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -4602,12 +4544,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -4718,8 +4659,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -4851,8 +4791,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4890,8 +4829,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -4927,8 +4865,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -4986,12 +4923,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -5115,8 +5051,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -5253,8 +5188,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -5290,8 +5224,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$lambda$Run$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$lambda$Run$0(2) * 10 + value.x | 0;
         }
 
@@ -5325,8 +5258,7 @@ public sealed class ClosureCallTests : SyntaxTest
           const value = new Probe$Closure0_0;
           value.x = x;
           const value2 = value.$local$Run$Next$0(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value2 * 100 + value.$local$Run$Next$0(2) * 10 + value.x | 0;
         }
 
@@ -5379,12 +5311,11 @@ public sealed class ClosureCallTests : SyntaxTest
           x |= 0;
           const value = new Probe$Closure0_0;
           value.x = x;
-          const x3 = value.x;
-          value.x = x3 + 1 | 0;
-          const value2 = value.$lambda$Run$0(x3);
-          const value3 = EnsureNotNull(value2)(0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
+          const value2 = value.$lambda$Run$0(x2);
+          const value3 = EnsureNotNull(value2)(0);
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
@@ -5500,8 +5431,7 @@ public sealed class ClosureCallTests : SyntaxTest
           value.x = x;
           const value2 = value.$local$Run$Make$0();
           const value3 = EnsureNotNull(value2)(0);
-          const x2 = value.x;
-          value.x = x2 + 1 | 0;
+          value.x = value.x + 1 | 0;
           return value3 * 100 + value2(2) * 10 + value.x | 0;
         }
 
