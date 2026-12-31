@@ -89,8 +89,9 @@ internal sealed partial class ILAstTranslation
         protected override IrInstruction VisitMakeRefAny(IL.MakeRefAny inst, List<StLoc> prefix)
         {
             var origin = owner.Origin(inst);
+            var type = VerifiedTypeToken.Resolve(owner.Types.Set, new TypeNameFormatter(owner.Types.Set), owner.Types.Close(inst.Type));
             return Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.MemoryMakeRefAny, 2, false), origin,
-                Read(inst.Argument, prefix), Constant(owner.Types.Tag(inst.Type), StackType.Object, origin));
+                Read(inst.Argument, prefix), TypeLiteral(type, origin));
         }
 
         protected override IrInstruction VisitRefAnyType(IL.RefAnyType inst, List<StLoc> prefix) =>

@@ -13,6 +13,105 @@ namespace SharpJs.Compiler.Tests;
 public sealed class ManagedFrameworkPipelineTests : TranslationTest
 {
     [Fact]
+    public void PrivateFieldWithoutTargetWritesDoesNotRequireBlockingCalls()
+    {
+        const string source = """
+            using System;
+            using System.Threading.Tasks;
+            [SharpJs.Web.Chunk("field.js")]
+            public static class Target
+            {
+                public static void Run()
+                {
+                    var service = new Service();
+                    service.Connect();
+                    service.Close();
+                }
+            }
+            public sealed class Service
+            {
+                private Task pending;
+                public void Connect()
+                {
+                    if (OperatingSystem.IsBrowser()) return;
+                    pending = Task.Delay(1);
+                }
+                public void Close()
+                {
+                    var item = pending;
+                    if (item != null)
+                    {
+                        pending = null;
+                        try { item.Wait(TimeSpan.FromSeconds(1)); }
+                        catch (Exception) { }
+                    }
+                }
+            }
+            """;
+        var result = Compile(source);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        foreach (var replacement in new[]
+        {
+            "public void Other() { pending = Task.Delay(5); }",
+            "public ref Task Address() => ref pending;",
+            "public class Nested { public void Other(Service s) { s.pending = Task.Delay(5); } }"
+        })
+        {
+            var rejected = Compile(source.Replace("private Task pending;", "private Task pending; " + replacement));
+            Assert.Contains(rejected.Diagnostics, d => d.Message.Contains("blocking-over-async"));
+        }
+    }
+
+    [Fact]
+    public async Task TargetConstantsControlReachableBlocksWithoutChangingApplicationQueries()
+    {
+        var result = Compile("""
+            using System;
+            using System.Threading.Tasks;
+            [SharpJs.Web.Chunk("target.js")]
+            public static class Target
+            {
+                static int calls;
+                static bool IsBrowser() { calls++; return false; }
+                public static int Branch()
+                {
+                    if (!OperatingSystem.IsBrowser()) Task.Delay(1).Wait();
+                    if (OperatingSystem.IsMacOS() || OperatingSystem.IsWindowsVersionAtLeast(10, 0, 15063)) Task.Delay(1).Wait();
+                    if (OperatingSystem.IsWindowsVersionAtLeast(++calls)) return -2;
+                    if (System.Runtime.Intrinsics.X86.Sse2.IsSupported) Task.Delay(1).Wait();
+                    if (IsBrowser()) return -1;
+                    return calls;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.DoesNotContain(result.Reachability.Methods, method => method.DisplayName.Contains("Task::"));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Branch } from "./target.js";
+                assert.equal(Branch(), 2);
+                assert.equal(Branch(), 4);
+                """);
+        }
+        finally { dir.Delete(true); }
+        var rejected = Compile("""
+            [SharpJs.Web.Chunk("target.js")]
+            public static class Target
+            {
+                public static void Branch(bool condition)
+                {
+                    if (System.OperatingSystem.IsBrowser() && condition)
+                        System.Threading.Tasks.Task.Delay(1).Wait();
+                }
+            }
+            """);
+        Assert.Contains(rejected.Diagnostics, d => d.Message.Contains("blocking-over-async"));
+    }
+
+    [Fact]
     public async Task BrowserGuardRunsInNode()
     {
         var result = Compile("""
@@ -519,19 +618,102 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
     }
 
     [Fact]
+    public async Task GenericTypeGuardsKeepOnlyProvenAlternativesPerInstantiation()
+    {
+        var result = Compile("""
+            using System.Runtime.CompilerServices;
+            [SharpJs.Web.Chunk("closed.mjs")]
+            public static class Guards
+            {
+                static int Read<T>(T value)
+                {
+                    if (typeof(T) == typeof(int)) return Unsafe.As<T, int>(ref value);
+                    if (typeof(T) != typeof(string)) return -1;
+                    return Unsafe.As<T, string>(ref value).Length;
+                }
+                public static int Run() => 100 * Read(7) + 10 * Read("abc") + Read(4d);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Run } from "./closed.mjs";
+                assert.equal(Run(), 729);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public void RuntimeTypeOperandCannotDischargeInvalidReferenceReinterpretation()
+    {
+        var result = Compile("""
+            using System.Runtime.CompilerServices;
+            [SharpJs.Web.Chunk("unknown.mjs")]
+            public static class Guards
+            {
+                static int Read<T>(T value, System.Type other)
+                {
+                    if (typeof(T) == other) return Unsafe.As<T, int>(ref value);
+                    return 0;
+                }
+                public static int Run(object input) => Read("abc", input.GetType());
+            }
+            """);
+        Assert.Empty(result.Files);
+        Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As"));
+    }
+
+    [Fact]
     public void CoreLibIntrinsicThrowStubIsNotAManagedFallback()
     {
         const string code = """
             [SharpJs.Web.Chunk("unsafe.mjs")]
             public static class Reinterpret
             {
-                public static float Bits(int x) => System.Runtime.CompilerServices.Unsafe.As<int, float>(ref x);
+                public static object Bits(object x) => System.Runtime.CompilerServices.Unsafe.As<object>(x);
             }
             """;
         var result = Compile(code);
         Assert.Empty(result.Files);
         Assert.Contains(result.Diagnostics, d => d.Id == "SJS0009" && d.Message.Contains("Unsafe::As") &&
             d.Message.Contains("异常占位体"));
+    }
+
+    [Fact]
+    public async Task ManagedReferencesPreserveIdentityAndReinterpretStorageOnlyWhenRequired()
+    {
+        var result = Compile("""
+            using System.Runtime.CompilerServices;
+            [SharpJs.Web.Chunk("addresses.mjs")]
+            public static class Addresses
+            {
+                private enum ShortCode : short { None }
+                public static float Bits(int x) => Unsafe.As<int, float>(ref x);
+                public static int Alias(short x) => (int)Unsafe.As<short, ShortCode>(ref x);
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var module = Assert.Single(result.Files, f => f.RelativePath == "addresses.mjs").Content;
+        Assert.Contains("./bcl/UnsafeModule.js", module);
+        Assert.Contains("Format: \"Int32\"", module);
+        Assert.Contains("Format: \"Float32\"", module);
+        Assert.Equal(2, module.Split("Size: 4").Length - 1);
+        Assert.DoesNotContain("\"Int16\"", module);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Bits, Alias } from "./addresses.mjs";
+                assert.equal(Bits(0x3f800000), 1);
+                assert.equal(Alias(-5), -5);
+                """);
+        }
+        finally { dir.Delete(true); }
     }
 
     [Fact]

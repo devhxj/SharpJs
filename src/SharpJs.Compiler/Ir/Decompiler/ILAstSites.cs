@@ -13,6 +13,10 @@ namespace SharpJs.Compiler.Ir;
 internal sealed class ILAstSites(AssemblySet set)
 {
     internal readonly List<(int Start, int End)> Blocks = [];
+    internal bool HasTypeTokens { get; private set; }
+    private Dictionary<int, int>? closedJumps;
+    internal void RecordJump(int end, int target) => (closedJumps ??= [])[end] = target;
+    internal int? ClosedJump(int end) => closedJumps != null && closedJumps.TryGetValue(end, out int target) ? target : null;
     internal readonly Dictionary<int, BoundBinary> Arithmetic = [];
     /// <summary>按原指令的结束偏移关联操作数。没有唯一来源时 Producer 为 -1，绑定使用 ILSpy 的合并类型。</summary>
     internal readonly record struct Input(int Consumer, int Producer, IL.StackType Type);
@@ -27,7 +31,7 @@ internal sealed class ILAstSites(AssemblySet set)
 
     // 只沿同一基本块内先写后读、未取址的唯一定义追溯。局部即便只有一次显式写入，
     // 另一个分支仍可能使用它的隐式 null 初值。ldftn 还必须只供这一次委托构造使用。
-    private static IL.ILInstruction Producer(IL.ILInstruction input, bool singleUse = false)
+    internal static IL.ILInstruction Producer(IL.ILInstruction input, bool singleUse = false)
     {
         while (input is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot or IL.VariableKind.Local,
             AddressCount: 0, StoreInstructions: [IL.StLoc { Parent: IL.Block block } write] } variable } &&
@@ -157,6 +161,9 @@ internal sealed class ILAstSites(AssemblySet set)
     {
         switch (node)
         {
+            case IL.LdTypeToken:
+                HasTypeTokens = true;
+                break;
             case IL.CallVirt { Arguments.Count: > 0 } call:
                 ObserveReceiver(call.EndILOffset, call.Arguments[0], call.Method);
                 break;

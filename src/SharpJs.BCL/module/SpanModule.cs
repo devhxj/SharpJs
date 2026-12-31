@@ -38,8 +38,9 @@ internal static partial class SpanModule
 
     internal static object? MakeSpan(object? array, int start, int length, bool text)
     {
+        // Span 和 ReadOnlySpan 是不可装箱的 ref struct。窗口本身没有可观察的对象身份，
+        // 实际元素类型、协变和读写布局由底层数组记录。不要为每个临时切片登记 WeakMap。
         var span = JsRuntime.NewObject();
-        MetadataModule.Define(span).TypeName = "System.ReadOnlySpan";
         JsRuntime.Set(span, "$arr", array);
         JsRuntime.SetInt32(span, "$start", start);
         JsRuntime.SetInt32(span, "$len", length);
@@ -55,7 +56,22 @@ internal static partial class SpanModule
 
     [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.Span`1", DefaultValueFor = "System.Span`1")]
     [Jazor(Op.Import, RuntimeOp.SpanEmpty, "System.ReadOnlySpan`1", DefaultValueFor = "System.ReadOnlySpan`1")]
-    public static object? CreateEmptySpan() => MakeSpan(JsRuntime.NewArray(), 0, 0, false);
+    public static object? CreateEmptySpan() => MakeSpan(null, 0, 0, false);
+
+    /// <summary>按引用创建单元素窗口。局部和字段没有底层数组，用访问器保留后续写回和地址身份。</summary>
+    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T&)", DifferentialCase = "TextWindows.Alias")]
+    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T&)", DifferentialCase = "TextWindows.Alias")]
+    public static object? Single(object? address)
+    {
+        if (address == null) return MakeSpan(null, 0, 1, false);
+        var storage = JsRuntime.Get(address, "$arr");
+        if (storage != null)
+            return MakeSpan(storage, JsRuntime.GetInt32(address, "$index"), 1, JsRuntime.Equal(JsRuntime.TypeOf(storage), "string"));
+        var array = JsRuntime.NewArray();
+        JsRuntime.DefineStorageField(array, "0", JsRuntime.Get(address, "get")!, JsRuntime.Get(address, "set")!);
+        MetadataModule.Define(array).SingleReference = address;
+        return MakeSpan(array, 0, 1, false);
+    }
 
     private const string WindowCase = "language:arrays/ArrayWindows.cs";
 
@@ -179,6 +195,20 @@ internal static partial class SpanModule
             false, JsRuntime.GetBoolean(s, "$str"));
     }
 
+    /// <summary>返回切片的起始位置。空切片仍可保留数组末端的地址，default 则是 null 引用。</summary>
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.InteropServices.MemoryMarshal::GetReference(System.Span<T>)",
+        DifferentialCase = "BinaryExamples.Offsets")]
+    [Jazor(Op.Import, "generic<1> T& System.Runtime.InteropServices.MemoryMarshal::GetReference(System.ReadOnlySpan<T>)",
+        DifferentialCase = "BinaryExamples.Offsets")]
+    public static object? FirstReference(object? span)
+    {
+        var s = RuntimeModule.Deref(span);
+        if (JsRuntime.IsNullish(s)) return null;
+        var array = JsRuntime.Get(s, "$arr");
+        if (JsRuntime.IsNullish(array)) return null;
+        return ArrayModule.ElementRef(array, JsRuntime.GetInt32(s, "$start"), false, JsRuntime.GetBoolean(s, "$str"));
+    }
+
     internal static object? CopyArraySlice(object? source, int start, int end)
     {
         var copy = JsRuntime.ArraySlice(source, start, end);
@@ -210,6 +240,7 @@ internal static partial class SpanModule
     }
 
     [Jazor(Op.Import, "System.ReadOnlySpan<char> System.MemoryExtensions::AsSpan(string)", DifferentialCase = "Ranges.CharSpanNullEmpty")]
+    [Jazor(Op.Import, "System.ReadOnlySpan<char> System.String::op_Implicit(string)", DifferentialCase = "TextWindows.Concat")]
     public static object? StringAsSpan(string? text)
         => StringAsSpanFrom(text, 0);
 

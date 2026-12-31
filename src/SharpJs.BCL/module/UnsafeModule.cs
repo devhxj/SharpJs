@@ -10,10 +10,18 @@ namespace SharpJs.BCL;
 /// JS 引擎可归一化 NaN 的载荷，不能用 Number 保存任意二进制数据。
 /// </remarks>
 [Chunk("bcl/UnsafeModule.js")]
-internal static class UnsafeModule
+internal static partial class UnsafeModule
 {
     // 实参在进入方法前已经求值。写入到读回之间没有回调或挂起点，可以复用模块私有的八字节缓冲区。
-    private static readonly DataView Bits = new(new ArrayBuffer(8), 0, 8);
+    private static DataView? _bits;
+    private static DataView Bits => _bits ??= new(new ArrayBuffer(8), 0, 8);
+
+    /// <summary>DataView 默认大端，首个有符号字直接给出符号，包括负零和宿主保留的 NaN 符号。</summary>
+    internal static bool DoubleSign(double value)
+    {
+        Bits.SetFloat64(0, value);
+        return Bits.GetInt32(0) < 0;
+    }
 
     /// <summary>按 binary32 舍入后读取全部 32 位，包括负零的符号位。</summary>
     [Jazor(Op.Import, "generic<2> int32 System.Runtime.CompilerServices.Unsafe::BitCast(float32)",

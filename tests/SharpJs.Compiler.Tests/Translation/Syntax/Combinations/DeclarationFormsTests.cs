@@ -280,11 +280,11 @@ public sealed class DeclarationFormsTests : SyntaxTest
         public static bool Run(int x) => (x < 0 ? typeof(string) : typeof(int)) == typeof(int);
         """,
         """
-        import { TypeHandle } from "./bcl/RuntimeModule.js";
+        import { TypeToken } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
           x |= 0;
-          return (x >= 0 ? TypeHandle("System.Int32") : TypeHandle("System.String")) === TypeHandle("System.Int32");
+          return (x >= 0 ? TypeToken("System.Int32", 1, 1) : TypeToken("System.String", 0, 0)) === TypeToken("System.Int32", 1, 1);
         }
 
         """u8,

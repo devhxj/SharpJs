@@ -47,7 +47,8 @@ internal static class MetadataModule
 
     /// <summary>托管实例按构造顺序登记。派生类完成基类构造后补齐实际类型和可分派接口。</summary>
     [Jazor(Op.Import, RuntimeOp.RegisterType)]
-    public static void RegisterType(object instance, Array<string> types, object prototype, object? copy, string? display = null)
+    public static void RegisterType(object instance, Array<string> types, object prototype, object? copy, string? display = null,
+        Array<string>? valueFields = null)
     {
         var layout = Define(instance);
         layout.TypeName = types[0];
@@ -55,6 +56,7 @@ internal static class MetadataModule
         layout.Types = types;
         layout.Copy = copy;
         layout.Prototype = prototype;
+        layout.ValueFields = valueFields;
     }
 
     /// <summary>擦除接收者的虚槽只能从登记的托管原型读取，不能触发任意宿主对象的 getter。</summary>
@@ -78,9 +80,13 @@ internal sealed class ManagedLayout : IShapeObject
     public string TypeName { get; set; } = null!;
     public string? DisplayName { get; set; }
     public string? TypeToken { get; set; }
+    public bool ValueType { get; set; }
+    public bool Primitive { get; set; }
     public object? DynamicClass { get; set; }
     public object? Types { get; set; }
     public object? Copy { get; set; }
+    /// <summary>浅复制需要独立存储的值字段，包含继承字段。object 字段中的箱仍保留身份。</summary>
+    public Array<string>? ValueFields { get; set; }
     public TaskCompletion? Task { get; set; }
     public ValueTaskSourceBinding? TaskSource { get; set; }
     public bool SkipContext { get; set; }
@@ -95,10 +101,15 @@ internal sealed class ManagedLayout : IShapeObject
     public object? HostConstructor { get; set; }
     public object? Dimensions { get; set; }
     public bool CopyElements { get; set; }
+    /// <summary>非泛型 Array.Clear 通过实际元素的初始化器恢复 default(T)，不调用显式无参构造函数。</summary>
+    public object? ElementFactory { get; set; }
     public bool NullableElement { get; set; }
     public bool InlineArray { get; set; }
     public int ByteStride { get; set; }
     public string? MemoryFormat { get; set; }
     public object? NumberElements { get; set; }
     public object? NativeAddress { get; set; }
+    public ReinterpretedAddress? Alias { get; set; }
+    /// <summary>由托管单元素引用创建的 Span 要在索引零和 GetReference 时交还同一个地址。</summary>
+    public object? SingleReference { get; set; }
 }

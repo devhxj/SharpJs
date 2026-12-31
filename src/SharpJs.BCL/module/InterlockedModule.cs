@@ -9,6 +9,16 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/InterlockedModule.js")]
 internal static class InterlockedModule
 {
+    // 泛型 Volatile 只允许引用类型。托管引用槽属于当前 JS agent，不能位于共享整型内存。
+    // 使用同一个 cell 的读写协议，保证所有实参完成求值后才访问被引用位置。
+    [Jazor(Op.Inline, "generic<1> T System.Threading.Volatile::Read(T&)", "(__arg1).get()",
+        DifferentialCase = "LibraryNumbers.Publish")]
+    public static extern object? ReadReference(object? cell);
+
+    [Jazor(Op.Inline, "generic<1> void System.Threading.Volatile::Write(T&, T)", "(__arg1).set(__arg2)",
+        DifferentialCase = "LibraryNumbers.Publish")]
+    public static extern void WriteReference(object? cell, object? value);
+
     [Jazor(Op.Import, "generic<1> T System.Threading.Interlocked::CompareExchange(T&, T, T)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
     [Jazor(Op.Import, "int8 System.Threading.Interlocked::CompareExchange(int8&, int8, int8)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]
     [Jazor(Op.Import, "uint8 System.Threading.Interlocked::CompareExchange(uint8&, uint8, uint8)", DifferentialCase = "language:m16-contracts/M16Exchange.cs")]

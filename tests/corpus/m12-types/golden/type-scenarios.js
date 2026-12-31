@@ -5,7 +5,7 @@ import { CreateException } from "./bcl/ExceptionModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
 import { LiftedAnd, LiftedOr, NullableValue } from "./bcl/NullableModule.js";
-import { Clone, CreateObject, CreateReference, IsInstance, ObjectString, ObjectType, TypeHandle } from "./bcl/RuntimeModule.js";
+import { Clone, CreateObject, CreateReference, IsInstance, ObjectString, ObjectType, TypeToken } from "./bcl/RuntimeModule.js";
 import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 import { TagTask, TaskFromResult } from "./bcl/TaskModule.js";
 
@@ -162,7 +162,7 @@ function Or(a, b) {
 }
 export function RuntimeType(text) {
   const value = text ? "x" : new Item;
-  return ObjectType(value) !== TypeHandle("Item<System.Int32>") ? -1 : _108a0cebdc4430d6(ObjectString(value));
+  return ObjectType(value) !== TypeToken("Item<System.Int32>", 0, 0) ? -1 : _108a0cebdc4430d6(ObjectString(value));
 }
 export function StructMatrix(value) {
   value |= 0;

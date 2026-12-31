@@ -174,6 +174,7 @@ internal enum RuntimeOp
     ObjectString = 1018,
     NullableRead = 1019,
     TagArray = 1020,
+    TypeToken = 1021,
     // 自举导入需要按闭合 T 的公开属性扩展可达闭包。
     JsonSerialize = 1530,
     CollectionGetEnumerator = 1100,
@@ -187,6 +188,8 @@ internal enum RuntimeOp
     CreateQuery = 1106,
     // 延迟投影只调用第二个实参，不观察委托身份。后两项分别表示筛选和索引。
     QueryProjection = 1107,
+    // Stack<T> 和 Queue<T> 的具体枚举器总是捕获版本，空集合的接口枚举器则独立于集合。
+    BufferGetEnumerator = 1108,
 
     TupleCreate = 1300,
     TupleGet = 1301,
@@ -232,6 +235,7 @@ internal enum RuntimeOp
     MemoryMark = 1621,
     MemoryRelease = 1622,
     MemoryReference = 1623,
+    MemoryStructSpan = 1624,
 
     DynamicRegisterType = 1700,
     DynamicBinary = 1701,
@@ -256,6 +260,7 @@ internal enum RuntimeOp
     InitializeArray = 1829,
     RegisterType = 1830,
     InitializeSpan = 1831,
+    MemberwiseClone = 1832,
 }
 
 /// <summary>区分数据存储、普通调用与经类型推断闭合的调用。等价签名优先选择非泛型成员。</summary>

@@ -30,30 +30,6 @@ internal static class DefaultInterpolatedStringHandlerModule
     public static void AppendFormattedSpanAlignedFormat(object? receiver, object? value, int alignment, string? format)
         => AppendAligned(receiver, SpanModule.SpanToString(value), alignment);
 
-    // JS toFixed rounds an exact midpoint away from zero. For binary
-    // floating point a decimal tie at d places is equivalent to x*2^(d+1)
-    // being an odd integer. Scaling by 10^d would create false ties.
-    private static string FormatFixed(double value, int digits)
-    {
-        if (digits < 0 || digits > 100) ExceptionModule.ThrowFormat("Format specifier was invalid.");
-        // toFixed 在 1e21 开始改用指数写法。此时所有有限 binary64 都是整数。
-        if (JsRuntime.IsFinite(value) && (value >= 1e21 || value <= -1e21))
-        {
-            string integral = JsRuntime.ObjectText(BigInt.From(value));
-            return digits == 0 ? integral : JsRuntime.Concat2(integral, JsRuntime.Concat2(".", JsRuntime.RepeatText("0", digits)));
-        }
-        string text = JsRuntime.ToFixed(value, digits);
-        if (!JsRuntime.IsFinite(value)) return text;
-        if (value == 0 && 1d / value < 0) return JsRuntime.Concat2("-", text);
-        int last = JsRuntime.StringLength(text) - 1;
-        int digit = JsRuntime.StringCharCodeAt(text, last);
-        if ((digit & 1) == 0) return text;
-        double scaled = value < 0 ? -value : value;
-        for (int i = 0; i <= digits; ++i) scaled *= 2;
-        if (scaled % 2 != 1) return text;
-        return JsRuntime.Concat2(JsRuntime.SliceText(text, 0, last), JsRuntime.FromCharCode(digit - 1));
-    }
-
     [Jazor(Op.Import, "generic<1> instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(T, int32, string)",
         DifferentialCase = "language:m15-text/M15FormatOverloads.cs")]
     [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted(string, int32, string)",
@@ -77,7 +53,17 @@ internal static class DefaultInterpolatedStringHandlerModule
         AppendLiteral(receiver, text);
     }
 
-    private static string ValueText(object? value, string? format)
+    /// <summary>无托管接口槽的装箱值与插值使用同一套格式规则。用户实现由虚分派优先调用。</summary>
+    [Jazor(Op.Import, "instance string System.IFormattable::ToString(string, System.IFormatProvider)",
+        DifferentialCase = "language:bcl/FormattableDispatch.cs")]
+    public static string FormatBox(object? receiver, string? format, object? provider)
+    {
+        var value = RuntimeModule.EnsureNotNull(receiver);
+        CultureInfoModule.RequireInvariant(provider);
+        return ValueText(value, format);
+    }
+
+    internal static string ValueText(object? value, string? format)
     {
         if (value is null) return "";
         var layout = MetadataModule.Read(value);
@@ -87,16 +73,8 @@ internal static class DefaultInterpolatedStringHandlerModule
         if (format is not null && JsRuntime.StringLength(format) > 0)
         {
             if (NumericModule.IntegerWidth(tag) != 0) return NumericModule.FormatInteger(item, format, tag);
-            int code = JsRuntime.StringCharCodeAt(format, 0);
-            int upper = code >= 'a' && code <= 'z' ? code - ('a' - 'A') : code;
-            if ((upper == 'F' || upper == 'E') &&
-                (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single")))
-            {
-                int precision = NumericModule.Precision(format);
-                double input = JsRuntime.ToNumber(RuntimeModule.HostValue(value));
-                if (upper == 'F') return FormatFixed(input, precision < 0 ? 2 : precision);
-                return JsRuntime.ToExponential(input, precision < 0 ? 6 : precision);
-            }
+            if (JsRuntime.Equal(tag, "System.Double") || JsRuntime.Equal(tag, "System.Single"))
+                return NumericModule.FormatNumber(item, format, tag);
         }
         return RuntimeModule.ValueToString(item, tag);
     }
@@ -112,6 +90,15 @@ internal static class DefaultInterpolatedStringHandlerModule
         JsRuntime.Set(state, "$parts", JsRuntime.NewArray());
         JsRuntime.SetInt32(state, "$len", 0);
         return state;
+    }
+
+    // 初始栈缓冲区只影响储存策略，生命周期完全归调用方。分块处理器不持有它的引用。
+    [Jazor(Op.Import, "instance void System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor(int32, int32, System.IFormatProvider, System.Span<char>)",
+        DifferentialCase = "NumericText.Interpolate")]
+    public static object? CreateWithBuffer(int literalLength, int formattedCount, object? provider, object? buffer)
+    {
+        CultureInfoModule.RequireInvariant(provider);
+        return Create(literalLength, formattedCount);
     }
 
     private static object InterpolatedState(object? receiver)

@@ -172,7 +172,7 @@ public static partial class IrBuilder
             case ILOpCode.Box or ILOpCode.Unbox or ILOpCode.Unbox_any or ILOpCode.Isinst or ILOpCode.Castclass:
                 return LowerTypeOperation(ref ctx, insn);
             default:
-                return LowerTerminator(ref ctx, insn, out terminator);
+                return LowerTerminator(ref ctx, insn, input.Sites.ClosedJump(insn.NextOffset), out terminator);
         }
     }
 

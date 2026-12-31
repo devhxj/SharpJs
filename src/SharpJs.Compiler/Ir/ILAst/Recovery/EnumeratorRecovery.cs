@@ -69,7 +69,7 @@ internal sealed partial class EnumeratorRecovery(StructuredMethodIr function)
         else
         {
             if (open is not { Operation: BoundDispatchCall { CloneReturn: false, DispatchSlot: null,
-                    RuntimeOperation: RuntimeOp.CollectionGetEnumerator }, Children: [_] } ||
+                    RuntimeOperation: RuntimeOp.CollectionGetEnumerator or RuntimeOp.BufferGetEnumerator }, Children: [_] } ||
                 release is not [{ Variable: null, Value: var close }] ||
                 !CursorCall(close, cursor, RuntimeOp.CollectionDispose)) return flow;
             loop = Loop(region.Body, cursor, origin.HasCleanup, source, out after);

@@ -81,7 +81,7 @@ internal static partial class ReachabilityAnalyzer
             foreach (var (item, sites) in _taskSites)
             {
                 if (sites.Results.Count == 0 && sites.Helpers.Count == 0) continue;
-                var original = session.BorrowInput(item.Assembly, item.Handle).Tree;
+                var original = session.BorrowInput(item.Assembly, item.Handle, item.Inst).Tree;
                 var owner = item;
                 RecoveredStateMachine? recovered = null;
                 if (_asyncEntries.TryGetValue(new(item.Assembly, item.Handle, item.Inst, item.DeclaringType), out var entry) &&
@@ -120,7 +120,7 @@ internal static partial class ReachabilityAnalyzer
             foreach (var (item, sites) in _taskSites)
             {
                 if (!sites.Effects.ContainsValue(TaskEffect.Continuation)) continue;
-                var tree = session.BorrowInput(item.Assembly, item.Handle).Tree;
+                var tree = session.BorrowInput(item.Assembly, item.Handle, item.Inst).Tree;
                 if (tree.Function == null) continue;
                 foreach (var call in tree.Function.Descendants.OfType<IL.CallInstruction>())
                 {

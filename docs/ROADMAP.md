@@ -17,6 +17,10 @@
 - [异步差分](../tests/corpus/runtime-async/)与[导出测试](../tests/SharpJs.Compiler.Tests/Translation/Methods/AsyncProtocolTests.cs)检查直接异步 CIL、传统状态机、原生 Promise、异常与清理顺序。[语言样本](../tests/conformance/language/audit/async/)另查 `WhenAll`、续体和上下文隔离。
 - [线程工作流](../.github/workflows/threading.yml)独立验证 [WASM 与 Worker](../tests/conformance/threading/README.md) 的体积、ABI、SDK 产物和浏览器执行。当前支持注册过的静态入口及显式共享槽。跨 Worker 的托管堆、线程池调度和主事件循环阻塞等待不在支持范围内。
 
+## AwAUI Browser 专题
+
+[AwAUI 专题计划](AwAUI.md)只替换官方 Browser 示例的 NetWasm 宿主和互操作。原版 WebGL2、Canvas 2D 基线及独立封送检查通过。`InputManager.CompletedEffect` 的 `Task.Result` 已通过完成性检查。完整翻译从 1,936 条错误降至第 30 轮的 335 条，尚未发射 JS。命令与证据见[实验记录](../tests/conformance/awaui/README.md)。
+
 ## 复现与验证命令
 
 从仓库根目录运行。改动编译器时，对比普通构建和带源码映射的构建。

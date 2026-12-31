@@ -6,6 +6,13 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir;
 
+/// <summary>ldtoken 的闭合类型身份。字段和方法句柄不携带类型分类。</summary>
+internal sealed record VerifiedTypeToken(string Tag, bool ValueType, bool Primitive)
+{
+    internal static VerifiedTypeToken Resolve(AssemblySet set, TypeNameFormatter formatter, TypeInfo type)
+        => new(TypeFacts.RuntimeTypeTag(type), TypeFacts.IsValueType(set, type, formatter), TypeFacts.IsPrimitiveValueType(type));
+}
+
 public static partial class IrBuilder
 {
     /// <summary>非泛型 Current 必须使用声明的元素表示。引用保持身份，可空值和枚举遵循普通装箱规则。</summary>
@@ -66,7 +73,12 @@ public static partial class IrBuilder
         var handle = instruction.Entity;
         string tag;
         if (handle.Kind is HandleKind.TypeDefinition or HandleKind.TypeReference or HandleKind.TypeSpecification)
-            tag = TypeFacts.RuntimeTypeTag(TokenResolver.TypeOf(ctx.OwnerAssembly, handle, ctx.Formatter, ctx.Inst));
+        {
+            var type = TokenResolver.TypeOf(ctx.OwnerAssembly, handle, ctx.Formatter, ctx.Inst);
+            var info = VerifiedTypeToken.Resolve(ctx.Set, ctx.Formatter, type);
+            ctx.Ops.Add(new IrLoadConst(ctx.Push(StackType.ValueType), StackType.ValueType, info));
+            return true;
+        }
         else
         {
             // Retain the defining image, token and closed context. Equal names

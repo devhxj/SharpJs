@@ -7,6 +7,18 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/QueueT1Module.js")]
 internal static class QueueT1Module
 {
+    [Jazor(Op.Import, "instance T[] System.Collections.Generic.Queue<T>::ToArray()",
+        Context = ImportContext.Sequence, DifferentialCase = "ListMutations.Queue")]
+    public static object ToArray(object? queue, string type, object factory)
+        => ArrayModule.SequenceToArray(CollectionModule.BufferItems(queue), type, factory);
+
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Queue<T>::Clear()", DifferentialCase = "ListMutations.Queue")]
+    public static void Clear(object? queue)
+    {
+        JsRuntime.Truncate(CollectionModule.BufferItems(queue));
+        CollectionModule.InvalidateCursors(queue);
+    }
+
     /// <summary>instance void System.Collections.Generic.Queue&lt;T&gt;::.ctor()</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Queue<T>::.ctor()",

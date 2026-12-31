@@ -46,7 +46,7 @@ public static partial class IrBuilder
                 var type = OperandType(ref ctx, insn);
                 var reference = ctx.Pop();
                 ctx.Ops.Add(new IrRuntimeCall(ctx.Push(StackType.ValueType), StackType.ValueType, RuntimeOp.MemoryMakeRefAny,
-                    [reference, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(type))]));
+                    [reference, LiteralArgument(ref ctx, VerifiedTypeToken.Resolve(ctx.Set, ctx.Formatter, type))]));
                 return true;
             }
             case ILOpCode.Refanytype:
@@ -110,11 +110,16 @@ public static partial class IrBuilder
             {
                 var args = ctx.PopArguments(2);
                 var element = ctx.Formatter.EnumStorage(match.Element!) ?? match.Element!;
-                if (!PrimitiveStorage.FromType(element).IsPrimitive)
+                var scalar = PrimitiveStorage.FromType(element);
+                var storage = scalar.IsPrimitive ? null :
+                    BinaryStorage.Describe(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, ctx.Session.MemberNames, ctx.Bindings, element);
+                if (!scalar.IsPrimitive && storage == null)
                     return ctx.Error(DiagnosticIds.UnsupportedIL, $"Unsupported pointer span element {element.Display}.");
                 int span = ctx.Push(StackType.ValueType, isStruct: true, exactType: parent);
-                ctx.Ops.Add(new IrRuntimeCall(span, StackType.ValueType, RuntimeOp.MemorySpanFromPointer, [.. args])
-                    { ElementTag = TypeFacts.RuntimeTypeTag(element) });
+                ctx.Ops.Add(storage == null
+                    ? new IrRuntimeCall(span, StackType.ValueType, RuntimeOp.MemorySpanFromPointer, [.. args])
+                        { ElementTag = TypeFacts.RuntimeTypeTag(element) }
+                    : new IrRuntimeCall(span, StackType.ValueType, RuntimeOp.MemoryStructSpan, [.. args]) { Storage = storage });
                 return create || StoreConstructedValue(ref ctx, parent);
             }
             case MemoryProtocol.GetPinnableReference:

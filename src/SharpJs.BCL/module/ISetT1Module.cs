@@ -18,6 +18,8 @@ internal static class ISetT1Module
         DifferentialCase = "Interfaces.SetOverHashSet")]
     public static bool Remove(object? self, object? item, string tag) => CollectionModule.CarrierSetRemove(self, item, tag);
 
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.IReadOnlySet<T>::Contains(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
+        DifferentialCase = "KeyOperations.Filter")]
     [Jazor(Op.Import, "instance bool System.Collections.Generic.ISet<T>::Contains(T)", ComparisonType = "T", Compare = ComparisonUse.Key,
         DifferentialCase = "Interfaces.SetOverHashSet")]
     public static bool Contains(object? self, object? item, string tag) => CollectionModule.CarrierSetContains(self, item, tag);

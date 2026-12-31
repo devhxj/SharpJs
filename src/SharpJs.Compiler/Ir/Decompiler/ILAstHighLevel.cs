@@ -239,11 +239,13 @@ internal sealed partial class ILAstTranslation
                     ? new LdLoc(variable, position) : new LdLoc(previous.Variable, previous.Origin);
             }
             if (owner.source.Recovery is not { } sites) throw new Rejected(inst, "missing assignment recovery");
-            // ILInlining can replace a dup temporary with the original byref
-            // after TransformAssignment. Its operator still owns the CIL range.
+            // ILInlining 可将 dup 临时量替换为原地址。窄整数的复合赋值还会吸收紧邻的
+            // conv.u1/conv.u2 等转换。只匹配原运算或运算加该转换的完整范围。
             if (!sites.Updates.TryGetValue(inst.Target, out var update) && !inst.ILRangeIsEmpty)
                 update = sites.Updates.Values.FirstOrDefault(u => !u.Operator.ILRangeIsEmpty &&
-                    u.Operator.StartILOffset == inst.StartILOffset && u.Operator.EndILOffset == inst.EndILOffset);
+                    u.Operator.StartILOffset == inst.StartILOffset && (u.Operator.EndILOffset == inst.EndILOffset ||
+                        u.Conversion is { ILRangeIsEmpty: false } conversionNode &&
+                        u.Operator.EndILOffset == conversionNode.StartILOffset && conversionNode.EndILOffset == inst.EndILOffset));
             if (update == null || owner.Site(update.Load) is not [var load] || owner.Site(update.Store) is not [var store] ||
                 owner.projection.Omitted.Contains(load) || owner.projection.Omitted.Contains(store))
                 throw new Rejected(inst, "compound assignment lost verified operation");

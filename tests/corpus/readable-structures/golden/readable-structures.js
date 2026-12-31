@@ -729,25 +729,23 @@ export function SharedCounterAliases(initial, left, right) {
   initial |= 0;
   left |= 0;
   right |= 0;
+  const counter$ref = CreateReference(() => counter, $v => {
+    counter = Clone($v, counter);
+  });
   let counter2 = new Counter;
   counter2.Value = initial;
   let counter = Clone(counter2);
-  return MutateSharedCounter(CreateReference(() => counter, $v => {
-    counter = Clone($v, counter);
-  }), CreateReference(() => counter, $v => {
-    counter = Clone($v, counter);
-  }), left, right) * 100 + counter.Value | 0;
+  return MutateSharedCounter(counter$ref, counter$ref, left, right) * 100 + counter.Value | 0;
 }
 export function SharedReferenceAliases(initial, added, replacement) {
   initial |= 0;
   added |= 0;
   replacement |= 0;
+  const accumulator$ref = CreateReference(() => accumulator, $v => {
+    accumulator = $v;
+  });
   let accumulator = Accumulator.$new(initial);
-  return ReplaceSharedAccumulator(CreateReference(() => accumulator, $v => {
-    accumulator = $v;
-  }), CreateReference(() => accumulator, $v => {
-    accumulator = $v;
-  }), added, replacement) * 100 + EnsureNotNull(accumulator).Initial | 0;
+  return ReplaceSharedAccumulator(accumulator$ref, accumulator$ref, added, replacement) * 100 + EnsureNotNull(accumulator).Initial | 0;
 }
 export function ShiftWide(value, count) {
   count |= 0;

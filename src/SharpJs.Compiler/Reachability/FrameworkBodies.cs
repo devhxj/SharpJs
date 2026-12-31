@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
+using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using IL = ICSharpCode.Decompiler.IL;
@@ -17,14 +18,15 @@ internal sealed class FrameworkBodies
 {
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, string), string?> decisions = [];
     private readonly HashSet<(LoadedAssembly, TypeDefinitionHandle, string)> owners = [];
-    private readonly HashSet<(LoadedAssembly, TypeDefinitionHandle, string)> layouts = [];
+    private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), MethodDispatch.Owner> layouts = [];
+    internal IEnumerable<MethodDispatch.Owner> Layouts => layouts.Values;
     private readonly HashSet<(LoadedAssembly, FieldDefinitionHandle, string)> fields = [];
 
     internal bool HasOwner(LoadedAssembly assembly, TypeDefinitionHandle type, string key) =>
         owners.Contains((assembly, type, key));
 
     internal bool HasLayout(LoadedAssembly assembly, TypeDefinitionHandle type, string key) =>
-        layouts.Contains((assembly, type, key));
+        layouts.ContainsKey((assembly, type, key));
 
     internal bool HasField(LoadedAssembly assembly, FieldDefinitionHandle field, string key) =>
         fields.Contains((assembly, field, key));
@@ -71,19 +73,39 @@ internal sealed class FrameworkBodies
         TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter)
     {
         var key = (assembly, handle, inst.Key);
-        if (layouts.Contains(key)) return true;
-        if (!TryDescribeLayout(set, bindings, assembly, handle, inst, formatter, out var instance)) return false;
-        foreach (var field in instance) fields.Add((assembly, field, key.Item3));
-        layouts.Add(key);
-        owners.Add(key);
+        if (layouts.ContainsKey(key)) return true;
+        var verified = new Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), (Instantiation Inst, FieldDefinitionHandle[] Fields)>();
+        if (!DescribeLayout(set, bindings, assembly, handle, inst, formatter, verified, 0, out _)) return false;
+        // 整个闭合布局验证通过后再登记。部分登记会使失败路径上的字段意外进入发射集合。
+        foreach (var (identity, instance) in verified)
+        {
+            foreach (var field in instance.Fields) fields.Add((identity.Item1, field, identity.Item3));
+            layouts.TryAdd(identity, new(identity.Item1, identity.Item2, instance.Inst));
+            owners.Add(identity);
+        }
         return true;
     }
 
     /// <summary>语义检查与默认值规划共用此证明。查询布局不改变可达性，只有 RegisterLayout 登记所需字段。</summary>
     internal static bool TryDescribeLayout(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
         TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter, out FieldDefinitionHandle[] instance)
+        => DescribeLayout(set, bindings, assembly, handle, inst, formatter, new(), 0, out instance);
+
+    // 普通结构体可按字段嵌套复制。引用字段、宿主载体及显式重叠布局不能借用这一证明。
+    // 闭合实参参与缓存键，允许 Wrapper<Wrapper<int>>，同时限制损坏元数据造成的无限递归。
+    private static bool DescribeLayout(AssemblySet set, BindingTable bindings, LoadedAssembly assembly,
+        TypeDefinitionHandle handle, Instantiation inst, TypeNameFormatter formatter,
+        Dictionary<(LoadedAssembly, TypeDefinitionHandle, string), (Instantiation Inst, FieldDefinitionHandle[] Fields)> verified, int depth,
+        out FieldDefinitionHandle[] instance)
     {
+        var key = (assembly, handle, inst.Key);
+        if (verified.TryGetValue(key, out var known))
+        {
+            instance = known.Fields;
+            return true;
+        }
         instance = [];
+        if (depth >= MemoryLayout.MaxLayoutDepth) return false;
         var reader = assembly.Metadata;
         var type = reader.GetTypeDefinition(handle);
         var owner = assembly.DefinitionType(handle) with { GenericArgs = inst.TypeArgs };
@@ -101,7 +123,17 @@ internal sealed class FrameworkBodies
             !FrameworkTypeInfo.IsCoreIdentity(set, assembly, parent, typeof(ValueType).FullName!))
             return false;
         instance = type.GetFields().Where(f => (reader.GetFieldDefinition(f).Attributes & FieldAttributes.Static) == 0).ToArray();
-        return instance.All(f => HasDirectRepresentation(set, reader.GetFieldDefinition(f).DecodeSignature(formatter, inst), formatter));
+        foreach (var field in instance)
+        {
+            var member = reader.GetFieldDefinition(field).DecodeSignature(formatter, inst);
+            if (HasDirectRepresentation(set, member, formatter)) continue;
+            if (!member.IsNamed || !TypeFacts.TryResolve(set, assembly, member, out var nested, out var definition) ||
+                !FrameworkAssembly.IsFramework(nested) || !TypeFacts.IsValueTypeDefinition(set, nested, definition, formatter) ||
+                !DescribeLayout(set, bindings, nested, definition, new(member.Args, []), formatter, verified, depth + 1, out _))
+                return false;
+        }
+        verified.Add(key, (inst, instance));
+        return true;
     }
 
     private static bool HasDirectRepresentation(AssemblySet set, TypeInfo type, TypeNameFormatter formatter)
@@ -150,16 +182,27 @@ internal sealed class FrameworkBodies
             !RegisterLayout(set, bindings, assembly, owner, typeInst, formatter))
             return "接收者需要运行时或宿主布局，不能读取 CLR 私有字段";
         // 已声明构造器的核心库异常有独立的 JS Error 表示，可以通过辅助方法的参数和返回值传播。
-        bool CanRepresent(TypeInfo type) => HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type) ||
-            type.IsNamed && type.Owner != null && TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def) &&
-            (BindingTable.IsRuntimeProjection(set, type) || FrameworkAssembly.IsFramework(asm) &&
-                RegisterLayout(set, bindings, asm, def, new(type.Args, []), formatter));
+        bool CanRepresent(TypeInfo type)
+        {
+            // 框架方法可像应用一样传递数值内存的指针。不能据此读取 CLR 对象头、方法表或含引用字段。
+            if (TypeShapeInfo.IsPointer(type) && type.Args is [var pointee])
+                return PrimitiveStorage.FromType(formatter.EnumStorage(pointee) ?? pointee).IsPrimitive;
+            if (TypeShapeInfo.IsByReference(type, out var element) || TypeShapeInfo.IsSZArray(type, out element))
+                return CanRepresent(element);
+            if (HasDirectRepresentation(set, type, formatter) || bindings.IsExceptionBase(type)) return true;
+            if (!type.IsNamed || type.Owner == null || !TypeFacts.TryResolve(set, type.Owner, type, out var asm, out var def))
+                return false;
+            // 方法的引用及局部仍使用调用方的已闭合表示。只有框架自身的托管布局需要额外登记。
+            if (!FrameworkAssembly.IsFramework(asm))
+                return TypeFacts.IsValueTypeDefinition(set, asm, def, formatter) && !TypeFacts.IsHostValue(set, type);
+            return BindingTable.IsRuntimeProjection(set, type) || RegisterLayout(set, bindings, asm, def, new(type.Args, []), formatter);
+        }
         var signature = method.DecodeSignature(formatter, inst);
         if (!CanRepresent(signature.ReturnType) || !signature.ParameterTypes.All(CanRepresent))
             return "框架方法的闭合签名缺少可用的值或引用表示";
         try
         {
-            var input = session.BorrowInput(assembly, handle);
+            var input = session.BorrowInput(assembly, handle, inst);
             var members = session.Members(assembly, owner, inst, formatter);
             if (!members.Locals(input.Body.LocalSignature).All(CanRepresent))
                 return "框架方法的局部量缺少可用的值或引用表示";

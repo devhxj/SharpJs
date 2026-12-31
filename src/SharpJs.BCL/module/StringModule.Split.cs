@@ -5,20 +5,41 @@ namespace SharpJs.BCL;
 
 internal static partial class StringModule
 {
-    // Trim、IsNullOrWhiteSpace、Split 和解析共用 CLR 的空白集合。
+    // Trim、IsNullOrWhiteSpace 和 Split 共用 CLR 的空白集合。
     private static bool IsWhite(int code)
         => code == ' ' || code == '\t' || code == '\n' || code == '\v' || code == '\f' || code == '\r' || code == 0xA0 ||
            code == 0x1680 || (code >= 0x2000 && code <= 0x200A) || code == 0x2028 || code == 0x2029 ||
            code == 0x202F || code == 0x205F || code == 0x3000 || code == 0x85;
 
     /// <summary>按 CLR 空白字符截取。JS trim 会移除 U+FEFF，却保留 U+0085。</summary>
-    internal static string Trim(string value)
+    internal static string Trim(string value) => TrimEdges(value, null, -1, true);
+
+    [Jazor(Op.Import, "instance string System.String::Trim(char[])", DifferentialCase = "TextWindows.Trim")]
+    public static string TrimSet(string text, object? chars) => TrimEdges(text, chars, -1, true);
+
+    [Jazor(Op.Import, "instance string System.String::TrimEnd(char[])", DifferentialCase = "TextWindows.Trim")]
+    public static string TrimEndSet(string text, object? chars) => TrimEdges(text, chars, -1, false);
+
+    [Jazor(Op.Import, "instance string System.String::TrimEnd()", DifferentialCase = "TextWindows.Trim")]
+    public static string TrimEnd(string text) => TrimEdges(text, null, -1, false);
+
+    [Jazor(Op.Import, "instance string System.String::TrimEnd(char)", DifferentialCase = "TextWindows.Trim")]
+    public static string TrimEndChar(string text, char value) => TrimEdges(text, null, value, false);
+
+    private static string TrimEdges(string value, object? separators, int single, bool leading)
     {
+        if (value == null) throw new NullReferenceException();
         var len = JsRuntime.StringLength(value);
         var start = 0;
-        while (start < len && IsWhite(JsRuntime.CharCodeAt(value, start))) start++;
+        if (leading)
+            while (start < len && SeparatorContains(separators, JsRuntime.CharCodeAt(value, start))) start++;
         var end = len;
-        while (end > start && IsWhite(JsRuntime.CharCodeAt(value, end - 1))) end--;
+        while (end > start)
+        {
+            int code = JsRuntime.CharCodeAt(value, end - 1);
+            if (single >= 0 ? single != code : !SeparatorContains(separators, code)) break;
+            end--;
+        }
         return start == 0 && end == len ? value : JsRuntime.SliceText(value, start, end - start);
     }
 

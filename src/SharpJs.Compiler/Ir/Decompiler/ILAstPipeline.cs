@@ -182,7 +182,8 @@ internal sealed partial class ILAstPipeline
     }
 
     public ILAstMethodResult Read(MethodDefinitionHandle method, bool raw = false, CancellationToken cancellationToken = default,
-        bool conservative = false, ILAstSites? sites = null, bool recoverStateMachine = false)
+        bool conservative = false, ILAstSites? sites = null, bool recoverStateMachine = false,
+        ClosedTypeBranches? closed = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var completed = ImmutableArray.CreateBuilder<string>();
@@ -217,6 +218,7 @@ internal sealed partial class ILAstPipeline
                 reader.Warnings.Clear();
                 reader.SequencePointCandidates.Clear();
             }
+            if (!raw && !recoverStateMachine) closed?.Apply(function, sites);
             // A single acyclic IL block has no joins, handlers or loop
             // boundaries to recover. Still run the library's inliner and
             // split reused locals. Never shortcut the inspection profile.

@@ -10,7 +10,7 @@ namespace SharpJs.BCL;
 /// </remarks>
 [Jazor(Op.Alias, "System.Collections.Generic.List<T>", "Array", Carrier = ValueCarrier.Array)]
 [SharpJs.Web.Chunk("bcl/ListT1Module.js")]
-internal static class ListT1Module
+internal static partial class ListT1Module
 {
     [Jazor(Op.Import, "instance T[] System.Collections.Generic.List<T>::ToArray()",
         Context = ImportContext.Sequence, DifferentialCase = "language:arrays/SequenceArrays.cs")]
@@ -29,13 +29,15 @@ internal static class ListT1Module
         return list;
     }
 
-    /// <summary>JS Array 的长度就是元素数。容量提示只做范围检查，不能提前创建空项。</summary>
+    /// <summary>容量与底层 JS Array 长度分开保存，不能提前创建空项。</summary>
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::.ctor(int32)",
         Context = ImportContext.Sequence, DifferentialCase = "language:collections/ListRanges.cs")]
     public static Array<object?> WithCapacity(int capacity, string types, object? box)
     {
         if (capacity < 0) throw new ArgumentOutOfRangeException("capacity");
-        return Create(types, box);
+        var list = Create(types, box);
+        CollectionModule.SetListCapacity(list, capacity);
+        return list;
     }
 
     [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::.ctor(System.Collections.Generic.IEnumerable<T>)",
@@ -72,6 +74,10 @@ internal static class ListT1Module
     {
         RuntimeModule.EnsureNotNull(list);
         if (JsRuntime.IsNullish(collection)) throw new ArgumentNullException("collection");
+        var source = CollectionModule.UnwrapCollectionView(collection);
+        if (CollectionModule.IsSequenceCarrier(source) || CollectionModule.IsBuffer(source) ||
+            CollectionModule.IsSetCarrier(source) || CollectionModule.IsDictionaryCarrier(source))
+            CollectionModule.GrowList(list, checked(JsRuntime.Length(list) + CollectionModule.CarrierCount(source)));
         if (JsRuntime.StrictEquals(list, collection))
         {
             int count = JsRuntime.Length(list);
@@ -149,6 +155,41 @@ internal static class ListT1Module
     public static void RemoveAt(object? list, int index)
         => CollectionModule.CarrierRemoveAt(list, index);
 
+    [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::RemoveRange(int32, int32)",
+        DifferentialCase = "ListMutations.Edit")]
+    public static void RemoveRange(object? list, int index, int count)
+        => CollectionModule.CarrierRemoveRange(list, index, count);
+
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.List<T>::Remove(T)", ComparisonType = "T",
+        Compare = ComparisonUse.Equality, DifferentialCase = "ListMutations.Edit")]
+    public static bool Remove(object? list, object? value, string tag)
+        => CollectionModule.CarrierRemove(list, value, tag);
+
+    [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Insert(int32, T)",
+        DifferentialCase = "ListMutations.Edit")]
+    public static void Insert(object? list, int index, object? value)
+        => CollectionModule.CarrierInsert(list, index, value);
+
+    /// <summary>按从左到右的顺序就地紧缩。回调只拿到值副本，抛出时保留已经完成的移动。</summary>
+    [Jazor(Op.Import, "instance int32 System.Collections.Generic.List<T>::RemoveAll(System.Predicate<T>)",
+        DifferentialCase = "ListMutations.Predicate")]
+    public static int RemoveAll(object? list, IInvocationCallback? predicate)
+    {
+        if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
+        if (JsRuntime.IsNullish(predicate)) throw new ArgumentNullException("match");
+        int write = 0;
+        for (int read = 0; read < JsRuntime.Length(list); ++read)
+        {
+            var value = RuntimeModule.ValueArgument(JsRuntime.GetIndex(list, read));
+            if (JsRuntime.Truthy(JsRuntime.Invoke1(predicate, value))) continue;
+            if (read != write) JsRuntime.SetIndex(list, write, JsRuntime.GetIndex(list, read));
+            write++;
+        }
+        int removed = JsRuntime.Length(list) - write;
+        CollectionModule.CarrierRemoveRange(list, write, removed);
+        return removed;
+    }
+
     /// <summary>instance void System.Collections.Generic.List&lt;T&gt;::Clear()</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.List<T>::Clear()",
@@ -161,4 +202,14 @@ internal static class ListT1Module
         DifferentialCase = "language:collections/ListSort.cs")]
     public static void Sort(object? list)
         => CollectionModule.SortCollection(list, null);
+
+    [Jazor(Op.Import, "instance void System.Collections.Generic.List<T>::Sort(System.Comparison<T>)",
+        DifferentialCase = "ListMutations.Order")]
+    public static void SortWith(object? list, IInvocationCallback? comparison)
+    {
+        if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
+        if (JsRuntime.IsNullish(comparison)) throw new ArgumentNullException("comparison");
+        try { CollectionModule.SortCollection(list, comparison); }
+        catch (Exception error) { throw new InvalidOperationException("Failed to compare two elements in the array.", error); }
+    }
 }

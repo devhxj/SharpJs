@@ -34,6 +34,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     private readonly Dictionary<ILVariable, (Scope First, Scope Common, StLoc? Initializer)> points = [];
     private Dictionary<Scope, ExpressionFactoryValue>? lambdas;
     private HashSet<ILVariable>? checkedReceivers;
+    private bool repeating;
 
     internal void Run(Flow body)
     {
@@ -69,7 +70,10 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
     protected override void Visit(Flow? flow, Scope scope)
     {
         checkedReceivers?.Clear();
+        var outer = repeating;
+        repeating |= flow is For or ForEach or While or DoWhile or Forever or Dispatch;
         base.Visit(flow, scope);
+        repeating = outer;
         checkedReceivers?.Clear();
     }
 
@@ -136,7 +140,10 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             checkedReceivers?.Clear();
             var body = Child(scope);
             (lambdas ??= []).Add(body, lambda);
+            var outer = repeating;
+            repeating = true;
             Read(lambda.Body, body);
+            repeating = outer;
             checkedReceivers?.Clear();
             return;
         }
@@ -172,8 +179,11 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
             checkedReceivers?.Clear();
             return;
         }
-        if (instruction is Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget target } })
-            Use(function.Locals[target.Index], scope);
+        if (instruction is Instruction { Operation: BoundMakeRef address } && function.LocalStorage(address) is { } slot)
+        {
+            Use(slot, scope);
+            slot.MayRepeatAddress |= repeating;
+        }
         foreach (var child in instruction.Children) Read(child, scope);
         // 必须在参数全部求值后登记。call 可把 null 传进方法体，只有要求判空的操作提供证据。
         if (instruction is Instruction { Operation: BoundArrayLength or BoundInvokeDelegate or

@@ -8,6 +8,14 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/KeyValuePairT2Module.js")]
 internal static class KeyValuePairT2Module
 {
+    [Jazor(Op.Import, "instance void System.Collections.Generic.KeyValuePair<K, V>::Deconstruct(K&, V&)",
+        DifferentialCase = "KeyOperations.Copy")]
+    public static void Deconstruct(object? pair, out object? key, out object? value)
+    {
+        key = GetKey(pair);
+        value = GetValue(pair);
+    }
+
     [Jazor(Op.Import, "instance void System.Collections.Generic.KeyValuePair<K, V>::.ctor(K, V)",
         DefaultValueFor = "System.Collections.Generic.KeyValuePair`2", DifferentialCase = "language:collections/KeyCollectionCopy.cs")]
     public static object? Create(object? key, object? value)

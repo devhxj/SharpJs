@@ -53,12 +53,22 @@ internal static partial class SpanModule
         {
             // .NET char 是一个 UTF-16 码元，不能按 JS 字符串迭代器的码点粒度复制。
             for (int i = 0; i < count; i++)
-                JsRuntime.SetIndexInt32(output, target + i, JsRuntime.CharCodeAt(input, start + i));
+                ArrayModule.WriteElement(output, target + i, false, JsRuntime.RawNumber(JsRuntime.CharCodeAt(input, start + i)));
         }
         else if (JsRuntime.IsBufferView(input) && JsRuntime.IsBufferView(output))
         {
             // 两个 TypedArray 即使身份不同也可能共享底层缓冲区。set 会处理这种重叠。
             ArrayModule.CopyView(output, target, input, start, count);
+        }
+        else if (MetadataModule.Read(input).Alias != null || MetadataModule.Read(output).Alias != null)
+        {
+            // 两次 Cast 可能创建不同窗口，却指向相互重叠的结构体字段。先复制全部源值，
+            // 防止后续写入影响尚未借用的字段。普通数组和 TypedArray 仍使用原地复制。
+            var snapshot = JsRuntime.NewArray();
+            for (int i = 0; i < count; i++)
+                JsRuntime.SetIndex(snapshot, i, RuntimeModule.Clone(ArrayModule.ReadElement(input, start + i, false)));
+            for (int i = 0; i < count; i++)
+                ArrayModule.WriteElement(output, target + i, MetadataModule.Read(output).CopyElements, JsRuntime.GetIndex(snapshot, i));
         }
         else
         {

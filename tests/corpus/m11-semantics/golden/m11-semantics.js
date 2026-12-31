@@ -455,23 +455,21 @@ function BumpByValue(counter) {
 export function ByRefAliases(initial, delta) {
   initial |= 0;
   delta |= 0;
+  const value$ref = CreateReference(() => value, $v => {
+    value = $v | 0;
+  });
   let value = initial;
-  Mutate(CreateReference(() => value, $v => {
-    value = $v | 0;
-  }), CreateReference(() => value, $v => {
-    value = $v | 0;
-  }), delta);
+  Mutate(value$ref, value$ref, delta);
   return value;
 }
 export function ByRefReferenceAliases(initial, replacement) {
   initial |= 0;
   replacement |= 0;
+  const sharedBox$ref = CreateReference(() => sharedBox, $v => {
+    sharedBox = $v;
+  });
   let sharedBox = new SharedBox(initial);
-  Replace(CreateReference(() => sharedBox, $v => {
-    sharedBox = $v;
-  }), CreateReference(() => sharedBox, $v => {
-    sharedBox = $v;
-  }), replacement);
+  Replace(sharedBox$ref, sharedBox$ref, replacement);
   return EnsureNotNull(sharedBox).Value;
 }
 export function ByRefReturnAndFinally() {
@@ -525,11 +523,12 @@ export function ConstrainedGenericInterface(seed) {
   })) * 100 + counter.Value | 0;
 }
 function CountMatches(value, count) {
+  const value$ref = CreateReference(() => value, $v => {
+    value = $v;
+  });
   let total = 0;
   for (let i = 0; i < (count | 0); i++) {
-    total = total + EnsureNotNull(CreateReference(() => value, $v => {
-      value = $v;
-    }).get()).$i$Example_IFirst$Read(i) | 0;
+    total = total + EnsureNotNull(value$ref.get()).$i$Example_IFirst$Read(i) | 0;
   }
   return total;
 }
@@ -754,14 +753,13 @@ export function LocalFunctionCombination(seed, delta) {
     Trace.Record(value);
     return arg1.get().total;
   }
+  const value$ref = CreateReference(() => value, $v => {
+    value = Clone($v, value);
+  });
   let value = new Semantics$Closure35_0;
   Trace.Reset();
   value.total = seed;
-  return Step(delta, CreateReference(() => value, $v => {
-    value = Clone($v, value);
-  })) * 1000 + Step(delta + 1 | 0, CreateReference(() => value, $v => {
-    value = Clone($v, value);
-  })) * 10 + value.total | 0;
+  return Step(delta, value$ref) * 1000 + Step(delta + 1 | 0, value$ref) * 10 + value.total | 0;
 }
 function Maybe(value) {
   if ((value | 0) >= 0) {

@@ -50,7 +50,7 @@ internal static class MemoryModule
         return start;
     }
 
-    private static MemoryRegion BufferAt(int address, int count)
+    internal static MemoryRegion BufferAt(int address, int count)
     {
         if (address == 0) throw new NullReferenceException();
         for (int i = MemoryMark() - 1; i >= 0; i--)
@@ -116,6 +116,21 @@ internal static class MemoryModule
             JsRuntime.IsNullish(ArrayModule.NumberElements(region.Bytes)))
             return SpanModule.MakeSpan(JsRuntime.View(constructor, region.Bytes, offset, count), 0, count, false);
         return WindowSpan(region, offset, count, size, format);
+    }
+
+    /// <summary>多字段元素沿用重解释窗口的访问协议，所有字段都指向原指针的字节区间。</summary>
+    [Jazor(Op.Import, RuntimeOp.MemoryStructSpan)]
+    public static object? StructSpan(object? pointer, int count, BinaryLayout item)
+    {
+        if (count < 0) throw new ArgumentOutOfRangeException("length");
+        if (count == 0) return SpanModule.CreateEmptySpan();
+        int address = JsRuntime.IntegerValue(pointer);
+        var region = BufferAt(address, checked(count * item.Size));
+        return UnsafeModule.Project(new ReinterpretedAddress
+        {
+            Source = UnsafeModule.Identity(region.Window), Offset = address - region.Start, NativeBase = region.Start,
+            Input = item, Output = item, Window = region.Window
+        }, count);
     }
 
     private static object? WindowSpan(MemoryRegion region, int offset, int count, int size, string format)
@@ -217,13 +232,13 @@ internal static class MemoryModule
     public static object? Utf8(string text) => SpanModule.SpanFromArray(JsRuntime.EncodeUtf8(text));
 
     [Jazor(Op.Import, RuntimeOp.MemoryMakeRefAny)]
-    public static object? MakeRefAny(object? reference, string typeTag)
+    public static object? MakeRefAny(object? reference, object typeHandle)
     {
         if (JsRuntime.IsNullish(reference)) throw new NullReferenceException();
         var typed = JsRuntime.NewObject();
         MetadataModule.Define(typed).TypeName = "System.TypedReference";
         JsRuntime.Set(typed, "$ref", reference);
-        JsRuntime.Set(typed, "$typeTag", typeTag);
+        JsRuntime.Set(typed, "$typeHandle", typeHandle);
         return typed;
     }
 
@@ -233,14 +248,14 @@ internal static class MemoryModule
         if (JsRuntime.IsNullish(typedReference)) throw new NullReferenceException();
         if (!JsRuntime.Equal(MetadataModule.Read(typedReference).TypeName, "System.TypedReference"))
             throw new ArgumentException("Operand must be a TypedReference.", "typedReference");
-        return JsRuntime.Get(typedReference, "$typeTag");
+        return JsRuntime.Get(typedReference, "$typeHandle");
     }
 
     [Jazor(Op.Import, RuntimeOp.MemoryRefAnyValue)]
     public static object? RefAnyValue(object? typedReference, string expectedTag)
     {
         if (JsRuntime.IsNullish(typedReference)) throw new NullReferenceException();
-        var actual = JsRuntime.GetText(typedReference, "$typeTag");
+        var actual = RuntimeModule.RuntimeTypeToken(RefAnyType(typedReference));
         if (!JsRuntime.Equal(actual, expectedTag)) throw new InvalidCastException();
         return JsRuntime.Get(typedReference, "$ref");
     }

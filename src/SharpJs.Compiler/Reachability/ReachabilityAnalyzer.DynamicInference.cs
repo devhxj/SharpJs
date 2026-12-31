@@ -72,7 +72,7 @@ internal static partial class ReachabilityAnalyzer
                     }
                     if (variable.StoreCount > 0) continue;
                 }
-                if (session.BorrowInput(caller.Assembly, caller.Handle).Tree.Function?.Method is not { } method) continue;
+                if (session.BorrowInput(caller.Assembly, caller.Handle, caller.Inst).Tree.Function?.Method is not { } method) continue;
                 var type = node switch
                 {
                     IL.Box box => box.Type,

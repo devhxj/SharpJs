@@ -1,4 +1,5 @@
 using SharpJs.BCL.Contracts;
+using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
@@ -12,6 +13,20 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/ReadOnlyCollectionT1Module.js")]
 internal static class ReadOnlyCollectionT1Module
 {
+    private static Map<string, object>? _empty;
+
+    /// <summary>每个闭合 T 共享一个不可变的空视图，独立于用户传入的空列表。</summary>
+    [Jazor(Op.Import, "System.Collections.ObjectModel.ReadOnlyCollection<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::get_Empty()",
+        Context = ImportContext.Sequence, DifferentialCase = "KeyOperations.Empty")]
+    public static object Empty(string types, object? box)
+    {
+        var table = _empty ??= new Map<string, object>();
+        if (table.Get(types) is { } value) return value;
+        var view = CollectionModule.CreateCollectionView(JsRuntime.NewArray(), types, box)!;
+        table.Set(types, view);
+        return view;
+    }
+
     [Jazor(Op.Import, "instance void System.Collections.ObjectModel.ReadOnlyCollection<T>::.ctor(System.Collections.Generic.IList<T>)",
         Note = "Live read-only view over a T[] or List<T> carrier.",
         Context = ImportContext.Sequence, DifferentialCase = "Interfaces.CollectionOverReadOnlyCollection")]

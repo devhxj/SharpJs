@@ -24,6 +24,14 @@ public static partial class IrBuilder
                         [address, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(payload))], StackType.Object, method.ReturnType);
                     return true;
                 }
+                if (!TypeFacts.IsValueType(ctx.Set, receiver, ctx.Formatter))
+                {
+                    // 引用类型 T 的 constrained. 持有对象所在的地址。ObjectString 在调用时读取
+                    // 该地址并走 Object 的虚槽，保留派生重写、字符串以及空接收者的异常。
+                    var address = ctx.Pop();
+                    AddRuntime(ref ctx, RuntimeOp.ObjectString, [address], StackType.Object, method.ReturnType);
+                    return true;
+                }
                 if (!TypeFacts.IsPrimitiveValueType(receiver)) return null;
                 var value = ctx.Pop(out var state);
                 value = ScalarReceiver(ref ctx, value, state, receiver);

@@ -361,16 +361,7 @@ internal static class CancellationTokenModule
         return error;
     }
 
-    private static object CreateDisposedError()
-    {
-        var types = new SharpJs.Web.Array<string>();
-        types.Push("System.ObjectDisposedException");
-        types.Push("System.InvalidOperationException");
-        types.Push("System.SystemException");
-        types.Push("System.Exception");
-        types.Push("System.Object");
-        return ExceptionModule.CreateException(types, "Cannot access a disposed object.", null, null);
-    }
+    private static object CreateDisposedError() => ExceptionModule.Disposed(null);
 
     private static void ThrowDisposed() => throw JsRuntime.AsException(CreateDisposedError());
 }

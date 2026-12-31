@@ -41,9 +41,13 @@ public sealed class M15ResolutionTests
         using var snapshot = resolver.BeginSnapshot();
         Assert.Null(resolver.Resolve(wrong));
         var image = Assert.IsType<PEFile>(resolver.Resolve(valid));
+        // 依赖尚未登记时，ILSpy 恢复的声明已经可以用 PE 自己的 reader 解码签名。
+        var borrowed = Assert.IsType<LoadedAssembly>(set.FindByPath(image.FileName));
+        Assert.Same(borrowed, set[borrowed.Metadata]);
         Assert.Single(set.Assemblies);
         Assert.Null(resolver.Resolve(wrong));
         var registered = set.LoadFile(image.FileName);
+        Assert.Same(borrowed, registered);
         Assert.Same(registered.PE, image.Reader);
         Assert.Same(image, resolver.Resolve(valid));
         Assert.Null(resolver.Resolve(wrong));

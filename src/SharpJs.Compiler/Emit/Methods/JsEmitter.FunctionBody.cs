@@ -63,6 +63,7 @@ public static partial class JsEmitter
         };
         writer.DeclareVariables(body, ir);
         writer.RenderFlow(body, function.Body!);
+        writer.DeclareAddresses(body, start);
         if (!iterator && writer.NeedsMemoryScope)
         {
             // ILSpy 可以把 RVA 指针折成 UTF-8 常量。只为仍分配地址的函数包裹 finally，

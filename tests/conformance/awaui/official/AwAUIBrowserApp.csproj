@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- AwAUI 浏览器应用：AwAUI.Browser.App 带上运行时、浏览器平台、WebGL/软件渲染与默认字体；AwAUI.Markup 编译 .awaui。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AwAUIBrowserApp</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- 引擎自带文字栈，不需要 ICU -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI.Browser.App" Version="0.4.0" />
+    <PackageReference Include="AwAUI.Markup" Version="0.4.0" />
+  </ItemGroup>
+</Project>

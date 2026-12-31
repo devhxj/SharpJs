@@ -30,7 +30,8 @@ internal static partial class CollectionModule
     internal static int Compare(object? comparer, object? left, object? right)
     {
         if (JsRuntime.IsNullish(comparer)) return DefaultCompare(left, right);
-        if (IsFunction(comparer)) return JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.Invoke2(comparer, left, right)));
+        if (IsFunction(comparer)) return JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.Invoke2(comparer,
+            RuntimeModule.ValueArgument(left), RuntimeModule.ValueArgument(right))));
         var compareMethod = JsRuntime.Get(comparer, "Compare");
         if (JsRuntime.IsNotNullish(compareMethod))
             return JsRuntime.ToInt32(JsRuntime.ToNumber(JsRuntime.Apply2(compareMethod, comparer, left, right)));

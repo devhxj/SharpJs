@@ -190,7 +190,44 @@ public static partial class IrBuilder
 
         // 只有自举实现接收附加常量。用户虚槽仍使用弹栈前保存的原始实参。
         var extra = binding.ExtraArguments;
-        if (extra.Payload == ImportPayload.PrimitiveReceiver)
+        if (extra.Payload == ImportPayload.ReferenceStorage)
+        {
+            if (parameters is not [var source] || !TypeShapeInfo.IsByReference(source, out var from) ||
+                !TypeShapeInfo.IsByReference(returnType, out var to))
+                return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "引用重解释要求源和目标均为托管引用");
+            var input = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(from) ?? from);
+            var output = PrimitiveStorage.FromType(ctx.Formatter.EnumStorage(to) ?? to);
+            // 同一种存储的引用保留原有地址和别名，包括枚举与其底层整数。不能只按宽度
+            // 消除转换，float 与 int、short 与 ushort 在读取时对相同位模式有不同解释。
+            if (FrameworkTypeInfo.SameType(ctx.Set, ctx.OwnerAssembly, from, to) ||
+                input.IsPrimitive && output.IsPrimitive && input.LoadCoercion == output.LoadCoercion &&
+                PrimitiveStorage.IsBoolean(from) == PrimitiveStorage.IsBoolean(to))
+                return LowerInline(ref ctx, insn, fullSig, "__arg1", args, returnType, false);
+            if (BinaryStorage.Describe(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, ctx.Session.MemberNames, ctx.Bindings, from) is not { } left ||
+                BinaryStorage.Describe(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, ctx.Session.MemberNames, ctx.Bindings, to) is not { } right)
+                return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "引用重解释需要已验证的连续存储布局");
+            target = target with { Storage = [left, right] };
+        }
+        else if (extra.Payload is ImportPayload.BinaryStorage or ImportPayload.DeclaringStorage)
+        {
+            var items = ctx.Members.Method(insn.Entity).MethodArgs;
+            if (extra.Payload == ImportPayload.DeclaringStorage)
+            {
+                if (declaringType?.Args is not [var element])
+                    return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "声明存储要求单参数闭合泛型类型");
+                items = [declaringType, element];
+                args = [.. args, LiteralArgument(ref ctx, TypeFacts.RuntimeTypeTag(element))];
+            }
+            var layouts = ImmutableArray.CreateBuilder<BinaryStorage>(items.Length);
+            foreach (var item in items)
+            {
+                if (BinaryStorage.Describe(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, ctx.Session.MemberNames, ctx.Bindings, item) is not { } storage)
+                    return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, $"二进制访问需要已验证的连续存储布局（{item.Display}）");
+                layouts.Add(storage);
+            }
+            target = target with { Storage = layouts.MoveToImmutable() };
+        }
+        else if (extra.Payload == ImportPayload.PrimitiveReceiver)
         {
             // 先求值格式等实参，再读接收者地址。后续实参可能已经改写了同一个变量。
             if (!hasReceiver || declaringType == null || !TypeFacts.IsPrimitiveValueType(declaringType))
@@ -260,7 +297,8 @@ public static partial class IrBuilder
         {
             // 工厂返回的载体要能通过声明类型和接口测试。类型身份包括 Nullable 外壳，
             // 比较时使用的载荷则与普通的闭合实参遵循同一规则。
-            var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, returnType, binding.ResultDefinition);
+            var graph = TypeFacts.FactoryTypes(ctx.Set, ctx.OwnerAssembly, ctx.Formatter, returnType, binding.ResultDefinition,
+                extra.Payload == ImportPayload.Sequence ? declaringType : null);
             if (graph == null)
                 return ctx.CallError(insn, fullSig, DiagnosticIds.InvalidContractArgument, "无法解析工厂与返回值匹配的闭合类型");
             var tags = TypeFacts.ProjectTypeTags(ctx.Set, ctx.Formatter, graph, ctx.Scope.TypeTests,
@@ -278,7 +316,7 @@ public static partial class IrBuilder
         }
         else if (extra.Payload == ImportPayload.ResultDefault)
         {
-            bool copy = TypeFacts.NeedsValueCopy(ctx.Set, returnType, ctx.Formatter);
+            bool copy = TypeFacts.NeedsValueCopy(ctx.Set, BindingEntry.ResultStorage(returnType), ctx.Formatter);
             args = [.. args, LiteralArgument(ref ctx, copy ? 1 : 0)];
         }
         if (binding.Comparison is { } comparison)

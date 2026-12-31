@@ -133,6 +133,8 @@ public static partial class JsEmitter
                 return DispatchWithFallback(call, slot, instruction, InvokeCarrier);
 
             var children = instruction.Children;
+            if (call.Storage is { } layout)
+                return imports.RuntimeCall(operation, [.. Arguments(instruction, 0), imports.StorageDescriptor(layout)]);
             if (call.ElementTag is { } tag)
             {
                 if (operation == RuntimeOp.MemoryRvaPointer)

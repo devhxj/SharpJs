@@ -7,6 +7,13 @@ internal static partial class StringModule
 {
     internal static string OrdinalUpper(string text) => ChangeCase(text, upper: true, ordinal: true);
 
+    [Jazor(Op.Import, "instance int32 System.String::GetHashCode(System.StringComparison)", DifferentialCase = "TextWindows.Hash")]
+    public static int Hash(string text, int comparison)
+    {
+        if (text == null) throw new NullReferenceException();
+        return HashCodeModule.TextHash(IgnoreCase(comparison) ? OrdinalUpper(text) : text);
+    }
+
     [Snippet(@"/^[\x00-\x7f]*$/.test(__arg1)")]
     private static extern bool IsAscii(string text);
 
@@ -46,12 +53,99 @@ internal static partial class StringModule
         DifferentialCase = "language:audit/text/StringOrdinal.cs")]
     public static bool ContainsComparison(string text, string value, int comparison)
     {
+        CheckSearch(text, value);
+        return IgnoreCase(comparison) ? JsRuntime.Includes(OrdinalUpper(text), OrdinalUpper(value)) : JsRuntime.Includes(text, value);
+    }
+
+    private static void CheckSearch(string text, string value)
+    {
         if (JsRuntime.IsNullish(text)) throw new NullReferenceException();
         if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("value");
-        if (comparison == (int)StringComparison.Ordinal) return JsRuntime.Includes(text, value);
-        if (comparison == (int)StringComparison.OrdinalIgnoreCase) return JsRuntime.Includes(OrdinalUpper(text), OrdinalUpper(value));
+    }
+
+    // JS 的 localeCompare 不能指定与 .NET 相同的排序表，也不能用它推算子串长度。
+    private static bool IgnoreCase(int comparison)
+    {
+        if (comparison == (int)StringComparison.Ordinal) return false;
+        if (comparison == (int)StringComparison.OrdinalIgnoreCase) return true;
         if (comparison < 0 || comparison > (int)StringComparison.OrdinalIgnoreCase)
             throw new ArgumentException("Invalid comparison type.");
         throw new NotSupportedException("Culture-sensitive string search.");
     }
+
+    [Jazor(Op.Import, "instance bool System.String::Equals(string)", DifferentialCase = "OrdinalText.Equal")]
+    public static bool Equal(string text, string? other)
+    {
+        if (JsRuntime.IsNullish(text)) throw new NullReferenceException();
+        return JsRuntime.Equal(text, other);
+    }
+
+    [Jazor(Op.Import, "instance bool System.String::Equals(string, System.StringComparison)",
+        DifferentialCase = "OrdinalText.EqualsWithMode")]
+    public static bool EqualsComparison(string text, string? value, int comparison)
+    {
+        if (JsRuntime.IsNullish(text)) throw new NullReferenceException();
+        return StaticEqualsComparison(text, value, comparison);
+    }
+
+    [Jazor(Op.Import, "bool System.String::Equals(string, string, System.StringComparison)",
+        DifferentialCase = "OrdinalText.StaticEquals")]
+    public static bool StaticEqualsComparison(string? text, string? value, int comparison)
+    {
+        var fold = IgnoreCase(comparison);
+        if (JsRuntime.Equal(text, value)) return true;
+        if (!fold || JsRuntime.IsNullish(text) || JsRuntime.IsNullish(value)) return false;
+        return JsRuntime.Equal(OrdinalUpper(text!), OrdinalUpper(value!));
+    }
+
+    [Jazor(Op.Import, "instance bool System.String::StartsWith(string, System.StringComparison)",
+        DifferentialCase = "OrdinalText.Edges")]
+    public static bool StartsWithComparison(string text, string value, int comparison)
+    {
+        CheckSearch(text, value);
+        return IgnoreCase(comparison) ? JsRuntime.StartsWith(OrdinalUpper(text), OrdinalUpper(value)) : JsRuntime.StartsWith(text, value);
+    }
+
+    [Jazor(Op.Import, "instance bool System.String::EndsWith(string, System.StringComparison)",
+        DifferentialCase = "OrdinalText.Edges")]
+    public static bool EndsWithComparison(string text, string value, int comparison)
+    {
+        CheckSearch(text, value);
+        return IgnoreCase(comparison) ? JsRuntime.EndsWith(OrdinalUpper(text), OrdinalUpper(value)) : JsRuntime.EndsWith(text, value);
+    }
+
+    [Jazor(Op.Import, "instance int32 System.String::IndexOf(string, System.StringComparison)",
+        DifferentialCase = "OrdinalText.Find")]
+    public static int IndexOfComparison(string text, string value, int comparison)
+    {
+        CheckSearch(text, value);
+        return IndexOfCore(text, value, comparison);
+    }
+
+    [Jazor(Op.Import, "instance int32 System.String::IndexOf(string, int32, System.StringComparison)",
+        DifferentialCase = "OrdinalText.FindFrom")]
+    public static int IndexOfFrom(string text, string value, int start, int comparison)
+    {
+        CheckSearch(text, value);
+        return IndexOfRange(text, value, start, JsRuntime.StringLength(text) - start, comparison);
+    }
+
+    [Jazor(Op.Import, "instance int32 System.String::IndexOf(string, int32, int32, System.StringComparison)",
+        DifferentialCase = "OrdinalText.FindInRange")]
+    public static int IndexOfWithin(string text, string value, int start, int count, int comparison)
+    {
+        CheckSearch(text, value);
+        return IndexOfRange(text, value, start, count, comparison);
+    }
+
+    private static int IndexOfRange(string text, string value, int start, int count, int comparison)
+    {
+        CheckRange(text, start, count);
+        // 先切片，再做大小写变换。边界可能恰好在代理对中间。
+        var relative = IndexOfCore(JsRuntime.SliceText(text, start, count), value, comparison);
+        return relative < 0 ? -1 : start + relative;
+    }
+
+    private static int IndexOfCore(string text, string value, int comparison)
+        => IgnoreCase(comparison) ? JsRuntime.StringIndexOf(OrdinalUpper(text), OrdinalUpper(value)) : JsRuntime.StringIndexOf(text, value);
 }

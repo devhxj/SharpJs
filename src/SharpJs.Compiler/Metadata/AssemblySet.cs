@@ -72,6 +72,9 @@ public sealed class AssemblySet : IDisposable
             return null;
         }
         _byPath.Add(path, loaded);
+        // ILSpy 可能先借用 PE，再由闭合分支分析读取其 MethodDef 签名。签名解码需要
+        // 按 reader 找回声明映像，此时它还不一定是程序实际可达的程序集。
+        _byReader.Add(loaded.Metadata, loaded);
         return loaded;
     }
 
@@ -80,7 +83,6 @@ public sealed class AssemblySet : IDisposable
         if (Find(loaded.Name) is { } existing) return existing;
         loaded.EntryAssemblyName = _assemblies.Count == 0 ? loaded.Name : Main.Name;
         _byName.Add(loaded.Name, _assemblies.Count);
-        _byReader.Add(loaded.Metadata, loaded);
         _assemblies.Add(loaded);
         return loaded;
     }

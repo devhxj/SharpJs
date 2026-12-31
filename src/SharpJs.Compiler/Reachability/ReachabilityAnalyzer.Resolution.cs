@@ -1,6 +1,7 @@
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Reachability;
@@ -20,6 +21,13 @@ internal static partial class ReachabilityAnalyzer
             var signatureContext = call.Context;
             var signature = call.Signature;
             var receiver = opcode == ILOpCode.Callvirt ? constrainedType : null;
+            bool IsMemoryOperation()
+            {
+                var memory = MemoryCallMatcher.Match(set, parentType, name, signature);
+                if (memory is { Protocol: MemoryProtocol.SpanFromPointer, Element: { } storage })
+                    RecordConstructedDefault(storage, item.Module);
+                return memory.Protocol != MemoryProtocol.None;
+            }
             // 矩形数组的 .ctor 只存在于 TypeSpec 上。它和 newarr 一样需要元素的默认值依赖。
             if (opcode == ILOpCode.Newobj && TypeShapeInfo.TryGetArray(parentType, out var element, out var rank) && rank > 1)
             {
@@ -54,6 +62,7 @@ internal static partial class ReachabilityAnalyzer
                     return null;
                 }
                 if (direct.RawOperation is not (null or RuntimeOp.ObjectString)) return null;
+                if (IsMemoryOperation()) return null;
                 return new ResolvedMethod(from, method, signatureContext, call.DirectOwner);
             }
 
@@ -75,6 +84,9 @@ internal static partial class ReachabilityAnalyzer
 
             // VM 原语没有需要扫描的框架实现。ObjectString 仍要登记 ToString 槽，保留用户重写。
             if (lookup.RawOperation is not (null or RuntimeOp.ObjectString)) return null;
+            // Span 指针构造、固定和 ArgIterator 由同一个内存协议在验证阶段接管。
+            // 扫描其 VM 私有实现会引入无关的原生依赖，尤其是 varargs 的平台诊断。
+            if (IsMemoryOperation()) return null;
             if (lookup.RawOperation == RuntimeOp.ObjectString && receiver != null &&
                 NullableTypeInfo.TryGetUnderlying(set, receiver, out var payload))
             {
@@ -130,6 +142,13 @@ internal static partial class ReachabilityAnalyzer
             if (lookup.Entry is not { Status: BindingStatus.Bound } binding) return;
             RecordTaskEffect(item, site, binding, lookup.Signature);
             var signature = call.Signature;
+            if (binding.ExtraArguments.Payload is ImportPayload.ReferenceStorage or ImportPayload.BinaryStorage)
+                foreach (var argument in call.MethodArgs) RecordConstructedDefault(argument, item.Module);
+            if (binding.ExtraArguments.Payload == ImportPayload.DeclaringStorage)
+            {
+                RecordConstructedDefault(call.Parent, item.Module);
+                foreach (var argument in call.Parent.Args) RecordConstructedDefault(argument, item.Module);
+            }
             if (binding.ExtraArguments.Payload == ImportPayload.FormatValue)
                 DiscoverText(signature.ParameterTypes[0], item.Module);
             if (binding.ExtraArguments.Payload == ImportPayload.ResultFactory)

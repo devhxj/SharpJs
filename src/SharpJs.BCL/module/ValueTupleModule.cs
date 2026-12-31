@@ -60,7 +60,7 @@ internal static class ValueTupleModule
     }
 
     // WebIDL 的键值迭代器直接返回 JS 数组。读取、赋值与取址必须引用同一份元素存储。
-    private static object? TupleItems(object? receiver)
+    internal static object? TupleItems(object? receiver)
     {
         var value = RuntimeModule.Deref(receiver);
         return JsRuntime.IsArray(value) ? value : JsRuntime.Get(value, "$items");

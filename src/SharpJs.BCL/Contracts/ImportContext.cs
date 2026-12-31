@@ -6,7 +6,7 @@ internal enum ImportContext
     None,
     /// <summary>集合身份和元素装箱信息。向量结果接收数组工厂，异步向量另接收边界投影。</summary>
     Sequence,
-    /// <summary>闭合返回类型的默认值和复制标志。</summary>
+    /// <summary>闭合返回类型的默认值和复制标志。返回托管引用时按其指向的存储类型计算。</summary>
     ResultDefault,
     /// <summary>接收者或静态方法首个输入的闭合元素默认值，例如 Span&lt;T&gt;.Clear() 需要 default(T)。</summary>
     ElementDefault,
@@ -19,7 +19,13 @@ internal enum ImportContext
     /// <summary>按首个形参的闭合 IValueTaskSource 接口传入状态、注册和取值三个回调槽。</summary>
     ValueTaskSource,
     /// <summary>首个委托参数接收已完成的前置任务。结果投影由返回的 Task&lt;T&gt; 的 T 决定。</summary>
-    TaskContinuation
+    TaskContinuation,
+    /// <summary>对一对托管引用提供源和目标的完整字段布局。枚举使用实际底层类型。</summary>
+    ReferenceStorage,
+    /// <summary>按泛型方法实参顺序提供每个类型的托管二进制布局，供按字节读写和窗口转换使用。</summary>
+    BinaryStorage,
+    /// <summary>传入单参数泛型声明的元素类型标签、完整值布局和元素布局。按位运算与元素读取共用该描述。</summary>
+    DeclaringStorage
 }
 
 /// <summary>比较入口实际执行的运算。可进入引用数组集合入口的实现还需保留对象相等重写。</summary>

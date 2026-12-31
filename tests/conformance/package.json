@@ -1,0 +1,11 @@
+{
+  "name": "sharpjs-conformance",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@thi.ng/simd": "1.0.61"
+  },
+  "devDependencies": {
+    "numpy-ts": "1.8.0"
+  }
+}

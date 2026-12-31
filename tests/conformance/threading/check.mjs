@@ -97,6 +97,8 @@ export async function check(options, expected) {
     const probe = await runtime.load(new URL("./bin/Release/js/threads.js", import.meta.url));
     assert(probe.IsBrowser() === true, "browser target on the main thread");
     assert(await runtime.start(probe.IsBrowser).done === true, "browser target in a Worker");
+    assert(probe.BrowserTarget() === true, "target OS and processor count on the main thread");
+    assert(await runtime.start(probe.BrowserTarget).done === true, "target OS and processor count in a Worker");
     runtime.enter(9);
     assert(!await runtime.start(probe.TryContended).done, "ref lockTaken changed on timeout");
     runtime.exit(9);

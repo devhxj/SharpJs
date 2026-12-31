@@ -86,6 +86,23 @@ internal static class HashSetT1Module
     public static bool Remove(object? set, object? item, string tag)
         => CollectionModule.CarrierSetRemove(set, item, tag);
 
+    /// <summary>按有效槽位遍历。谓词可能先删除当前元素，只有随后实际删除成功时才计数。</summary>
+    [Jazor(Op.Import, "instance int32 System.Collections.Generic.HashSet<T>::RemoveWhere(System.Predicate<T>)",
+        ComparisonType = "T", Compare = ComparisonUse.Key, DifferentialCase = "KeyOperations.Filter")]
+    public static int RemoveWhere(object? set, IInvocationCallback? match, string tag)
+    {
+        if (set is null) throw new NullReferenceException();
+        if (match is null) throw new ArgumentNullException("match");
+        int removed = 0;
+        for (int i = KeyCollectionModule.NextKeyIndex(set, 0); i >= 0; i = KeyCollectionModule.NextKeyIndex(set, i + 1))
+        {
+            var item = RuntimeModule.ValueArgument(JsRuntime.GetIndex(JsRuntime.Get(set, "$keys"), i));
+            if (JsRuntime.Truthy(JsRuntime.Invoke1(match, RuntimeModule.ValueArgument(item))) && Remove(set, item, tag))
+                removed++;
+        }
+        return removed;
+    }
+
     /// <summary>instance int32 System.Collections.Generic.HashSet&lt;T&gt;::get_Count()</summary>
     [Jazor(Op.Import,
         "instance int32 System.Collections.Generic.HashSet<T>::get_Count()",

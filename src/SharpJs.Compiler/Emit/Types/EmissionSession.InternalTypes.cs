@@ -190,6 +190,8 @@ public static partial class JsEmitter
         private void BuildClasses(IEnumerable<InternalTypePlan> types, Dictionary<string, ModuleEmitPlan> plans)
         {
             var instances = PlanNativeConstructors(types);
+            var cloneTypes = reachability.BoundReferences.Any(static entry => entry.Binding.RuntimeOperation == RuntimeOp.MemberwiseClone)
+                ? types.ToDictionary(static t => t.Key, StringComparer.Ordinal) : null;
             foreach (var item in types)
             {
                 if (!catalog.TypeOwners.TryGetValue(item.Key, out var target)) continue;
@@ -224,6 +226,20 @@ public static partial class JsEmitter
                     Expression[] registration = [new ThisExpression(), tags, Member(new Identifier(jsClass), "prototype"),
                         isStruct ? Member(new Identifier(jsClass), "$copy") : Null()];
                     if (display != displayTag) registration = [.. registration, Literal(display)];
+                    if (!isStruct && cloneTypes != null)
+                    {
+                        // 通过基类调用 MemberwiseClone 也必须按运行时派生类型复制所有值字段。
+                        // 使用原字段分配结果，隐藏字段和装箱引用不依赖 JS 值的形状。
+                        var fields = new List<Expression?>();
+                        for (var owner = item; owner != null; owner = owner.BaseKey is { } key ? cloneTypes.GetValueOrDefault(key) : null)
+                            foreach (var field in owner.InstanceFields)
+                                if (field.IsStruct) fields.Add(Literal(field.JsName));
+                        if (fields.Count != 0)
+                        {
+                            if (display == displayTag) registration = [.. registration, Null()];
+                            registration = [.. registration, new ArrayExpression(NodeList.From(fields))];
+                        }
+                    }
                     constructorBody.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration)));
                 }
                 foreach (var sf in staticFields)

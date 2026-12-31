@@ -35,18 +35,27 @@ internal static partial class CollectionModule
             ? JsRuntime.Invoke1(adapt, cursor) : cursor;
     }
 
-    /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
-    /// <remarks>只读视图共享底层集合的版本，但仍按视图的闭合元素类型装箱。数组没有版本。</remarks>
-    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Stack`1/Enumerator<T> System.Collections.Generic.Stack<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
-    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Queue`1/Enumerator<T> System.Collections.Generic.Queue<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
+    /// <summary>直接取得的值类型枚举器在集合为空时仍捕获版本号。</summary>
+    [Jazor(Op.Import, RuntimeOp.BufferGetEnumerator, "instance System.Collections.Generic.Stack`1/Enumerator<T> System.Collections.Generic.Stack<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
+    [Jazor(Op.Import, RuntimeOp.BufferGetEnumerator, "instance System.Collections.Generic.Queue`1/Enumerator<T> System.Collections.Generic.Queue<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
+    public static object? GetBufferEnumerator(object? source) => OpenCollectionEnumerator(source);
+
+    /// <summary>空栈和队列通过 IEnumerable 取得的空游标不再观察后续写入。</summary>
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.List`1/Enumerator<T> System.Collections.Generic.List<T>::GetEnumerator()", DifferentialCase = "language:collections/ListForeach.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Dictionary`2/Enumerator<K, V> System.Collections.Generic.Dictionary<K, V>::GetEnumerator()", DifferentialCase = "language:collections/DictionaryForeach.cs")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Dictionary`2/KeyCollection/Enumerator<K, V> System.Collections.Generic.Dictionary`2/KeyCollection<K, V>::GetEnumerator()", DifferentialCase = "DictionaryViews.Inspect")]
+    [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.Dictionary`2/ValueCollection/Enumerator<K, V> System.Collections.Generic.Dictionary`2/ValueCollection<K, V>::GetEnumerator()", DifferentialCase = "DictionaryViews.Inspect")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.HashSet`1/Enumerator<T> System.Collections.Generic.HashSet<T>::GetEnumerator()", DifferentialCase = "language:collections/CustomComparers.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.ObjectModel.ReadOnlyCollection<T>::GetEnumerator()", DifferentialCase = "language:collections/BufferOrder.cs")]
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.Generic.IEnumerator<T> System.Collections.Generic.IEnumerable<T>::GetEnumerator()", DifferentialCase = "language:arrays/ArrayAsIEnumerable.cs")]
     // 非泛型枚举的值类型装箱由 GetCollectionEnumeratorCurrentObject 在读取时完成。
     [Jazor(Op.Import, RuntimeOp.CollectionGetEnumerator, "instance System.Collections.IEnumerator System.Collections.IEnumerable::GetEnumerator()", DifferentialCase = "Interfaces.EnumerableNonGenericFirst")]
     public static object? GetCollectionEnumerator(object? source)
+        => OpenCollectionEnumerator(IsBuffer(source) && BufferItems(source).Length == 0 ? new Array<object?>() : source);
+
+    /// <summary>把 JS 迭代器包装为带 Current 和版本快照的 CLR 枚举器。</summary>
+    /// <remarks>只读视图共享底层集合的版本，但仍按视图的闭合元素类型装箱。数组没有版本。</remarks>
+    private static object? OpenCollectionEnumerator(object? source)
     {
         if (IteratorState(source) is { } state)
             return JsRuntime.InvokeMethod2(state, "$open", source, state);
@@ -61,6 +70,7 @@ internal static partial class CollectionModule
         MetadataModule.Define(enumerator).Types = types;
         var storage = UnwrapView(source);
         JsRuntime.Set(enumerator, "$source", storage);
+        if (IsKeyProjection(source)) JsRuntime.Set(enumerator, "$projection", source);
         // 宿主迭代器只承诺标准协议。闭合元素类型和版本从私有登记表读取。
         if (CarrierKind(source) != null)
         {
@@ -175,7 +185,7 @@ internal static partial class CollectionModule
         var source = CheckedSource(e);
         if (!IsSequenceCarrier(source) && !IsDictionaryCarrier(source) && !IsSetCarrier(source) && State(source)?.Buffer == null)
             throw new NotSupportedException();
-        JsRuntime.Set(e, "$cursor", GetIterator(source));
+        JsRuntime.Set(e, "$cursor", GetIterator(JsRuntime.Get(e, "$projection") ?? source));
         JsRuntime.Set(e, "$current", JsRuntime.Undefined());
         JsRuntime.SetBoolean(e, "$valid", false);
     }

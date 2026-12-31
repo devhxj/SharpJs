@@ -56,6 +56,7 @@ public static partial class JsEmitter
                         MakeReference(ResolveReference(field), r.NeedsClone, r.Marshal)));
                 case BoundMakeRef r:
                     var reference = MakeReference(ResolveReference(r.Target), r.NeedsClone, r.Marshal);
+                    if (function.LocalStorage(r) is { } slot) return writer.FrameReference(slot, reference);
                     return r.Target is IrNamedReferenceTarget named &&
                         imports.FieldInitializer(null, named.Name, function.Method.OwnerModule) is { } address
                         ? new SequenceExpression(NodeList.From<Expression>(Invoke(address), reference)) : reference;

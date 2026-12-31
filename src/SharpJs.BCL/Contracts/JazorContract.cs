@@ -93,7 +93,8 @@ internal sealed class JazorAttribute : Attribute
     /// <summary>根据实际调用点的返回类型或首个数组实参生成上下文。</summary>
     public ImportContext Context { get; set; }
 
-    /// <summary>工厂实际创建的核心库类型。开放泛型定义由闭合结果类型提供实参。</summary>
+    /// <summary>工厂实际创建的核心库类型。普通工厂使用返回类型实参，
+    /// Sequence 视图工厂使用所属类型的完整实参，并验证结果实现声明的序列接口。</summary>
     public Type? FactoryType { get; set; }
 
     /// <summary>输出默认值对应的类型变量。实现必须以 out 接收相应实参。</summary>

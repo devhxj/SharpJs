@@ -211,14 +211,15 @@ internal static class TypeFacts
 
     /// <summary>用声明返回值的实参闭合工厂类型。工厂可以返回接口，实际对象必须实现该闭合接口。</summary>
     internal static IEnumerable<TypeInfo>? FactoryTypes(AssemblySet set, LoadedAssembly owner, TypeNameFormatter formatter,
-        TypeInfo result, string? implementation)
+        TypeInfo result, string? implementation, TypeInfo? sequenceOwner = null)
     {
         if (!TryResolve(set, owner, result, out var image, out var handle)) return null;
         if (implementation == null || FrameworkTypeInfo.IsCoreIdentity(set, owner, result, implementation))
             return AssignableTypes(set, image, handle, formatter, result.Args);
+        var arguments = sequenceOwner?.Args ?? result.Args;
         if (!FrameworkTypeInfo.TryFindCoreType(set, implementation, out var factory, out var definition) ||
-            factory.Metadata.GetTypeDefinition(definition).GetGenericParameters().Count != result.Args.Length) return null;
-        var graph = AssignableTypes(set, factory, definition, formatter, result.Args).ToArray();
+            factory.Metadata.GetTypeDefinition(definition).GetGenericParameters().Count != arguments.Length) return null;
+        var graph = AssignableTypes(set, factory, definition, formatter, arguments).ToArray();
         return graph.Any(type => FrameworkTypeInfo.SameType(set, owner, type, result)) ? graph : null;
     }
 

@@ -18,6 +18,16 @@ internal static partial class CollectionModule
     internal const string SetKind = "set", DictionaryKind = "dictionary";
 
     internal const string PairKind = "pair";
+    private const string KeyView = "keys", ValueView = "values";
+
+    internal static bool IsKeyProjection(object? value) =>
+        JsRuntime.Equal(CarrierKind(value), KeyView) || JsRuntime.Equal(CarrierKind(value), ValueView);
+
+    internal static void RegisterKeyProjection(object view, object? storage, bool keys, string types, object? box)
+    {
+        RegisterSequence(view, keys ? KeyView : ValueView, types, box);
+        State(view)!.Source = storage;
+    }
 
     private static WeakMap<object, CollectionState>? _carriers;
 
@@ -49,14 +59,40 @@ internal static partial class CollectionModule
     internal static void RegisterListCarrier(object list, string types, object? box)
     {
         RegisterSequence(list, ListKind, types, box);
+        State(list)!.Capacity = JsRuntime.Length(list);
+    }
+
+    /// <summary>List 的 Capacity 可由应用观察。长度继续由 JS Array 持有，容量变化不改变枚举版本。</summary>
+    internal static int ListCapacity(object? list)
+    {
+        RequireListCarrier(list);
+        return State(list)!.Capacity;
+    }
+
+    internal static void SetListCapacity(object? list, int capacity)
+    {
+        RequireListCarrier(list);
+        if (capacity < JsRuntime.Length(list)) throw new ArgumentOutOfRangeException("value");
+        State(list)!.Capacity = capacity;
+    }
+
+    internal static int GrowList(object? list, int minimum)
+    {
+        int capacity = ListCapacity(list);
+        if (minimum <= capacity) return capacity;
+        // 遵循 List<T>.GetNewCapacity 的初次分配和加倍规则，避免大容量翻倍时的整数溢出。
+        int next = capacity == 0 ? 4 : capacity > 0x7FFFFFC7 / 2 ? 0x7FFFFFC7 : capacity * 2;
+        if (next < minimum) next = minimum;
+        State(list)!.Capacity = next;
+        return next;
     }
 
     /// <summary>列表构造与 ToList 共用一次枚举和元素复制。两个入口的空参数名由 API 声明决定。</summary>
     internal static Array<object?> MaterializeList(object? source, string types, object? box, string parameter)
     {
         if (JsRuntime.IsNullish(source)) throw new ArgumentNullException(parameter);
-        var list = EnumerableModule.ReadValues(source);
-        RegisterListCarrier(list, types, box);
+        var list = ListT1Module.Create(types, box);
+        ListT1Module.AddRange(list, source);
         return list;
     }
 
@@ -90,7 +126,7 @@ internal static partial class CollectionModule
     internal static object? UnwrapView(object? value)
     {
         var kind = CarrierKind(value);
-        if (JsRuntime.Equal(kind, CollectionView) || JsRuntime.Equal(kind, DictionaryView)) return ViewSource(value);
+        if (JsRuntime.Equal(kind, CollectionView) || JsRuntime.Equal(kind, DictionaryView) || IsKeyProjection(value)) return ViewSource(value);
         return value;
     }
 
@@ -192,6 +228,7 @@ internal static partial class CollectionModule
     internal static void CarrierAdd(object? list, object? item)
     {
         RequireListCarrier(list);
+        GrowList(list, JsRuntime.Length(list) + 1);
         JsRuntime.Push(list, item);
         MarkChanged(list);
     }
@@ -200,13 +237,15 @@ internal static partial class CollectionModule
     internal static bool CarrierContains(object? sequence, object? item, string tag) =>
         CarrierIndexOf(sequence, item, tag) >= 0;
 
-    private static int CarrierIndexOf(object? sequence, object? item, string tag)
+    internal static int CarrierIndexOf(object? sequence, object? item, string tag, bool reverse = false)
     {
         if (JsRuntime.IsNullish(sequence)) throw new NullReferenceException();
         bool objects = RuntimeModule.IsReferenceArray(sequence);
         sequence = ManagedElements(sequence);
-        for (int i = 0; i < JsRuntime.Length(sequence); i++)
+        int count = JsRuntime.Length(sequence);
+        for (int offset = 0; offset < count; offset++)
         {
+            int i = reverse ? count - offset - 1 : offset;
             var value = JsRuntime.GetIndex(sequence, i);
             // Array.IndexOf 对 null 直接找空槽，不会执行元素的 Equals(null)。
             if (JsRuntime.IsNullish(item) ? JsRuntime.IsNullish(value) :
@@ -216,7 +255,7 @@ internal static partial class CollectionModule
     }
 
     /// <summary>只删除第一个匹配项，与 List&lt;T&gt;.Remove 一致。</summary>
-    private static bool CarrierRemove(object? list, object? item, string tag)
+    internal static bool CarrierRemove(object? list, object? item, string tag)
     {
         RequireListCarrier(list);
         var index = CarrierIndexOf(list, item, tag);
@@ -234,11 +273,24 @@ internal static partial class CollectionModule
         MarkChanged(list);
     }
 
+    /// <summary>空范围不改变版本。先核实区间，避免 JS splice 把过大的索引截到末尾。</summary>
+    internal static void CarrierRemoveRange(object? list, int index, int count)
+    {
+        RequireListCarrier(list);
+        if (index < 0) throw new ArgumentOutOfRangeException("index");
+        if (count < 0) throw new ArgumentOutOfRangeException("count");
+        if (index > JsRuntime.Length(list) - count) throw new ArgumentException("Invalid offset and length.");
+        if (count == 0) return;
+        JsRuntime.SpliceRemove(list, index, count);
+        MarkChanged(list);
+    }
+
     /// <summary>插入允许等于 Count 的下标，与 List&lt;T&gt;.Insert 一致。</summary>
     internal static void CarrierInsert(object? list, int index, object? item)
     {
         RequireListCarrier(list);
         if (index < 0 || index > JsRuntime.Length(list)) throw new ArgumentOutOfRangeException("index");
+        GrowList(list, JsRuntime.Length(list) + 1);
         JsRuntime.SpliceInsert(list, index, item);
         MarkChanged(list);
     }
@@ -281,7 +333,7 @@ internal static partial class CollectionModule
     private static bool CarrierIsReadOnly(object? collection)
     {
         if (JsRuntime.IsNullish(collection)) throw new NullReferenceException();
-        return IsCollectionView(collection) || IsDictionaryView(collection) || IsArrayCarrier(collection);
+        return IsCollectionView(collection) || IsDictionaryView(collection) || IsKeyProjection(collection) || IsArrayCarrier(collection);
     }
 
     internal static bool CarrierSetContains(object? set, object? item, string tag)
@@ -325,6 +377,9 @@ internal static partial class CollectionModule
     {
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
         var source = UnwrapView(self);
+        if (IsKeyProjection(self))
+            return JsRuntime.Equal(CarrierKind(self), KeyView) ? DictionaryT2Module.ContainsKey(source, item, tag)
+                : KeyCollectionModule.ContainsValue(source, item, tag);
         if (IsSetCarrier(source)) return CarrierSetContains(source, item, tag);
         if (IsDictionaryCarrier(source)) return DictionaryT2Module.MatchDictionaryPair(source, item, false);
         return CarrierContains(source, item, tag);
@@ -344,7 +399,7 @@ internal static partial class CollectionModule
             DictionaryT2Module.Add(self, KeyValuePairT2Module.GetKey(item), KeyValuePairT2Module.GetValue(item), types[0]);
             return;
         }
-        if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
+        if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         CarrierAdd(self, item);
     }
 
@@ -353,7 +408,7 @@ internal static partial class CollectionModule
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
         if (IsSetCarrier(self)) CarrierSetClear(self);
         else if (IsDictionaryCarrier(self)) DictionaryT2Module.Clear(self);
-        else if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
+        else if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         else CarrierClear(self);
     }
 
@@ -362,7 +417,7 @@ internal static partial class CollectionModule
         if (JsRuntime.IsNullish(self)) throw new NullReferenceException();
         if (IsSetCarrier(self)) return CarrierSetRemove(self, item, tag);
         if (IsDictionaryCarrier(self)) return DictionaryT2Module.MatchDictionaryPair(self, item, true);
-        if (IsDictionaryView(self)) throw new NotSupportedException("Collection is read-only.");
+        if (IsDictionaryView(self) || IsKeyProjection(self)) throw new NotSupportedException("Collection is read-only.");
         return CarrierRemove(self, item, tag);
     }
 
@@ -370,7 +425,8 @@ internal static partial class CollectionModule
     {
         var source = UnwrapView(self);
         if (IsSetCarrier(source) || IsDictionaryCarrier(source))
-            KeyCollectionModule.CopyKeyEntries(source, array, arrayIndex, JsRuntime.GetInt32(source, "$count"));
+            KeyCollectionModule.CopyKeyEntries(source, array, arrayIndex, JsRuntime.GetInt32(source, "$count"),
+                IsKeyProjection(self) ? JsRuntime.ObjectText(JsRuntime.Get(self, "$field")) : null);
         else CarrierCopyTo(source, array, arrayIndex);
     }
 

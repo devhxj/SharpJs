@@ -288,6 +288,8 @@ public static partial class JsEmitter
                     if (target.OpensIterator) requirements.OpensIterators = true;
                     if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (target.ArrayFactory is { } factory) CollectArray(factory, 1);
+                    foreach (var storage in target.Storage)
+                        if (storage.Format == null) CollectDefault(storage.Type);
                     if (target.ValueProjection is { } resultProjection) CollectProjection(resultProjection);
                     break;
                 case BoundCall { Target: IrModuleCallTarget { IsCrossModule: true, FromModulePath: { } target, JsName: var name } }:
@@ -302,6 +304,7 @@ public static partial class JsEmitter
                     else if (inst.RequiresNullCheck && !inst.ReceiverIsValueType) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundRuntimeCall rc:
+                    if (rc.Storage is { Format: null } binaryLayout) CollectDefault(binaryLayout.Type);
                     if (rc.Operation == RuntimeOp.SuspendAwaiter) UseHelper(RuntimeOp.AwaiterPromise);
                     if (rc.Operation == RuntimeOp.AwaitTask)
                     {

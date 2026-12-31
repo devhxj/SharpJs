@@ -136,10 +136,39 @@ internal static partial class RuntimeModule
     // Exception.GetType 是隐藏 Object.GetType 的转发方法，两个声明都返回同一运行时类型句柄。
     [Jazor(Op.Import, "instance System.Type System.Exception::GetType()", DifferentialCase = "Exceptions.ExceptionType")]
     [Jazor(Op.Import, "instance System.Type System.Object::GetType()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    public static object ObjectType(object? value) => TypeHandle(TypeNameOf(value));
+    public static object ObjectType(object? value)
+    {
+        var target = Deref(value);
+        string name = TypeNameOf(target);
+        if (!IsBox(target) && JsRuntime.IsNullish(MetadataModule.Read(target).Copy)) return TypeHandle(name);
+        return TypeToken(name, 1, IsPrimitiveBox(name) ? 1 : 0);
+    }
 
-    [Jazor(Op.Import, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    public static object TypeHandle(string token)
+    /// <summary>装箱值没有 ldtoken 站点。只接受 CLR 基元对应的完整装箱标签，枚举和数值结构体均不属于基元。</summary>
+    private static bool IsPrimitiveBox(string tag) =>
+        JsRuntime.Equal(tag, "System.Boolean") || JsRuntime.Equal(tag, "System.Char") ||
+        JsRuntime.Equal(tag, "System.Byte") || JsRuntime.Equal(tag, "System.SByte") ||
+        JsRuntime.Equal(tag, "System.Int16") || JsRuntime.Equal(tag, "System.UInt16") ||
+        JsRuntime.Equal(tag, "System.Int32") || JsRuntime.Equal(tag, "System.UInt32") ||
+        NumericModule.IsSignedWide(tag) || NumericModule.IsUnsignedWide(tag) ||
+        JsRuntime.Equal(tag, "System.Single") || JsRuntime.Equal(tag, "System.Double");
+
+    /// <summary>ldtoken 与装箱值都指向同一个按闭合身份驻留的 Type。分类由验证器传入，不能从泛型名推断。</summary>
+    [Jazor(Op.Import, RuntimeOp.TypeToken)]
+    public static object TypeToken(string name, int valueType, int primitive)
+    {
+        var type = TypeHandle(name);
+        var layout = MetadataModule.Define(type);
+        layout.ValueType = valueType != 0;
+        layout.Primitive = primitive != 0;
+        return type;
+    }
+
+    [Jazor(Op.Inline, "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)", "__arg1",
+        DifferentialCase = "language:objects-members/ObjectGetType.cs")]
+    public static extern object? FromHandle(object? handle);
+
+    internal static object TypeHandle(string token)
     {
         if (_runtimeTypes is null) _runtimeTypes = new Map<string, object>();
         var cached = _runtimeTypes.Get(token);
@@ -153,11 +182,19 @@ internal static partial class RuntimeModule
     }
 
     [Jazor(Op.Import, "instance System.RuntimeTypeHandle System.Type::get_TypeHandle()", DifferentialCase = "language:objects-members/ObjectGetType.cs")]
-    public static string RuntimeTypeToken(object? type)
+    public static object GetHandle(object? type)
     {
         if (JsRuntime.IsNullish(type)) throw new NullReferenceException();
-        return MetadataModule.Read(type).TypeToken!;
+        return type!;
     }
+
+    internal static string RuntimeTypeToken(object? type) => MetadataModule.Read(GetHandle(type)).TypeToken!;
+
+    [Jazor(Op.Import, "instance bool System.Type::get_IsValueType()", DifferentialCase = "TypeCategories.Category")]
+    public static bool IsRuntimeValueType(object? type) => MetadataModule.Read(GetHandle(type)).ValueType;
+
+    [Jazor(Op.Import, "instance bool System.Type::get_IsPrimitive()", DifferentialCase = "TypeCategories.Category")]
+    public static bool IsRuntimePrimitive(object? type) => MetadataModule.Read(GetHandle(type)).Primitive;
 
     // RuntimeTypeHandle operators compare a token with an object. A string
     // containing the same spelling as a token is never a boxed handle.

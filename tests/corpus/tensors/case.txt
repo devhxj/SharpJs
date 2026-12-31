@@ -1,0 +1,30 @@
+assembly: Tensors.dll
+module: Tensors
+# @scenario tensors.single.empty | Empty windows leave both guards and the rest of the buffer intact.
+call Single(0)
+# @scenario tensors.single.tail | The scalar tail fits inside a sliced destination.
+call Single(3)
+# @scenario tensors.single.vector | A single f32x4 operation ends at the guard.
+call Single(4)
+# @scenario tensors.single.mixed | Two full vectors precede the scalar remainder.
+call Single(9)
+# @scenario tensors.generic.single | The closed generic float overloads support both in-place operands.
+call GenericSingle(5)
+# @scenario tensors.generic.double | Double precision keeps a low bit that would be lost in float.
+call Double(5)
+# @scenario tensors.error.length | Input length mismatch takes precedence over a short destination.
+call Overlap(2, 1, 1)
+# @scenario tensors.error.capacity | Check capacity before overlap without writing to the destination.
+call Overlap(3, 1, 2)
+# @scenario tensors.overlap.left | A shifted write over the first input is forbidden.
+call Overlap(3, 1, 3)
+# @scenario tensors.overlap.right | A shifted write over the second input is forbidden.
+call Overlap(3, 6, 3)
+# @scenario tensors.overlap.extra | Even unused destination capacity participates in the overlap test.
+call Overlap(3, 5, 4)
+# @scenario tensors.adjacent | A destination ending at the second input is valid.
+call Overlap(3, 5, 3)
+# @scenario tensors.same | Same-start overlap is allowed with extra capacity.
+call Overlap(3, 0, 5)
+# @scenario tensors.evaluation | Three observed arguments are evaluated once in declaration order.
+call Evaluation()

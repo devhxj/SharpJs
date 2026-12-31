@@ -13,6 +13,9 @@ internal static class CultureInfoModule
 
     [Jazor(Op.Import, "System.Globalization.CultureInfo System.Globalization.CultureInfo::get_InvariantCulture()",
         DifferentialCase = "language:bcl/DecimalRounding.cs")]
+    [Jazor(Op.Import, "System.Globalization.CultureInfo System.Globalization.CultureInfo::get_CurrentCulture()",
+        Note = "SharpJs uses the invariant formatting environment for the current execution.",
+        DifferentialCase = "language:bcl/CurrentFormatting.cs")]
     public static object InvariantCulture() => _invariant ??= JsRuntime.NewObject();
 
     internal static void RequireInvariant(object? provider)

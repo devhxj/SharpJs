@@ -4,6 +4,10 @@ namespace SharpJs.BCL;
 
 internal static partial class JsRuntime
 {
+    // 结构体引用允许随后取得字段地址，不能把字段暂时复制到普通 JS 数据属性。
+    [Snippet("Object.defineProperty(__arg1, __arg2, { enumerable: true, configurable: true, get: __arg3, set: __arg4 })")]
+    internal static extern void DefineStorageField(object? target, string name, object read, object write);
+
     [Snippet("(__arg1).set((__arg3).subarray(__arg4, __arg5), __arg2)")]
     internal static extern void CopyView(object? destination, int target, object? source, int start, int end);
 

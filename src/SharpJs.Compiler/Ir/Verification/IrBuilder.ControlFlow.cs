@@ -9,7 +9,7 @@ namespace SharpJs.Compiler.Ir;
 public static partial class IrBuilder
 {
     // 抛出和异常处理结束的副作用由 IrOp 表示。IrReturn(null) 在这里封闭块，阻止产生普通后继。
-    private static bool LowerTerminator(ref LowerContext ctx, IlInstruction insn, out IrTerminator? terminator)
+    private static bool LowerTerminator(ref LowerContext ctx, IlInstruction insn, int? closedTarget, out IrTerminator? terminator)
     {
         terminator = null;
         var m = insn.OpCode.IsBranch() ? insn.OpCode.GetLongBranch() : insn.OpCode;
@@ -66,6 +66,12 @@ public static partial class IrBuilder
             case ILOpCode.Brtrue or ILOpCode.Brfalse:
             {
                 var cond = ctx.Pop(out var condState);
+                // ILSpy 已删去未选中的块。原 CIL 仍要弹出条件操作数，只连接已证明的后继。
+                if (closedTarget is { } selected)
+                {
+                    terminator = new IrJump(ctx.BlockIdByOffset[selected]);
+                    return true;
+                }
                 var target = ctx.BlockIdByOffset[(int)insn.Integer];
                 var fallthrough = ctx.BlockIdByOffset[insn.NextOffset];
                 terminator = new IrBranchIf(cond, m == ILOpCode.Brtrue, target, fallthrough, condState.Type);
@@ -76,6 +82,11 @@ public static partial class IrBuilder
             {
                 var right = ctx.Pop(out var rightState);
                 var left = ctx.Pop(out var leftState);
+                if (closedTarget is { } selected)
+                {
+                    terminator = new IrJump(ctx.BlockIdByOffset[selected]);
+                    return true;
+                }
                 var target = ctx.BlockIdByOffset[(int)insn.Integer];
                 var fallthrough = ctx.BlockIdByOffset[insn.NextOffset];
                 terminator = new IrBranchCmp(left, right, leftState.Type == rightState.Type ? leftState.Type : StackType.Object, comparison, target, fallthrough);

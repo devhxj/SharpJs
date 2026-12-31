@@ -220,17 +220,17 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, IsInstance, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(v) {
-            return TypeHandle("System.Int32") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 1;
           }
           Pick$416a14e01842ed39(v) {
-            return TypeHandle("System.String") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 2;
           }
         }
 
@@ -280,14 +280,14 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, IsInstance, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(v) {
-            return TypeHandle("System.Int32") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 1;
           }
         }
 
@@ -335,20 +335,20 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, IsInstance, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(v) {
-            return TypeHandle("System.Int16") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 2;
           }
           Pick$c4761a9982c271ec(v) {
-            return TypeHandle("System.Int32") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 1;
           }
           Pick$af3fe63a358e8bb8(v) {
-            return TypeHandle("System.Int64") !== TypeHandle("System.Int32") ? 2 : 1;
+            return 2;
           }
         }
 

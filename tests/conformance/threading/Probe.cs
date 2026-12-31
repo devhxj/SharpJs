@@ -6,6 +6,12 @@ public static class Probe
 
     public static bool IsBrowser() => OperatingSystem.IsBrowser();
 
+    public static bool BrowserTarget() =>
+        OperatingSystem.IsOSPlatform("Browser") && !OperatingSystem.IsOSPlatform("Linux") &&
+        !OperatingSystem.IsWindows() && !OperatingSystem.IsWindowsVersionAtLeast(10) &&
+        !OperatingSystem.IsIOS() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsMacCatalyst() &&
+        !OperatingSystem.IsAndroid() && !OperatingSystem.IsLinux() && Environment.ProcessorCount == 1;
+
     public static void Increment()
     {
         var words = Storage.Words;

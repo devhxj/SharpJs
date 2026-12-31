@@ -28,6 +28,7 @@ internal static class JsGlobal
 /// <summary>Shared by the metadata compiler and the source analyzer. No Roslyn or assembly state.</summary>
 internal sealed class InlineTemplate(Expression root)
 {
+    internal bool? BooleanConstant => root is BooleanLiteral literal ? literal.Value : null;
     internal bool IsIdentity => root is Identifier { Name: FirstArgument };
     internal bool ProducesPrimitive => JsGlobal.ConvertsToPrimitive(root);
     private const string ArgumentPrefix = "__arg";

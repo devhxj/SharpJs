@@ -1,0 +1,19 @@
+[package]
+name = "sharpjs-simd-wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license-file = "../../LICENSE"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# 仅用于比较组合计算与逐向量调用的开销，不进入 BCL。
+measure = []
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

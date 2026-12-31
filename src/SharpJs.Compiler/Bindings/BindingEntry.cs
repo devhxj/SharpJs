@@ -56,9 +56,13 @@ public sealed record BindingEntry(
     /// <summary>生成器核对开放签名。可达性与调用验证按同一来源构造闭合的返回、输入元素或输出默认值。</summary>
     internal TypeInfo? DefaultArgumentType(TypeInfo result, System.Collections.Immutable.ImmutableArray<TypeInfo> parameters,
         TypeInfo? receiver = null) =>
-        ExtraArguments.Payload == ImportPayload.ResultDefault ? result :
+        ExtraArguments.Payload == ImportPayload.ResultDefault ? ResultStorage(result) :
         ExtraArguments.Payload == ImportPayload.ElementDefault ? (receiver ?? parameters[0]).Args[0] :
         OutDefault is { } index && TypeShapeInfo.IsByReference(parameters[index], out var element) ? element : null;
+
+    /// <summary>引用返回值的初始化与复制均针对引用所指的值，引用本身不能按值复制。</summary>
+    internal static TypeInfo ResultStorage(TypeInfo result) =>
+        TypeShapeInfo.IsByReference(result, out var value) ? value : result;
     /// <summary>以原始 CIL 栈表示传给运行时，选定接收者前不转换参数。</summary>
     internal bool RawStack { get; init; }
     internal string? DefaultValueFor { get; init; }

@@ -208,6 +208,10 @@ internal static partial class ReachabilityAnalyzer
                 if (_dynamicRequests.Count == 0) break;
                 DiscoverDynamicMembers();
             }
+            // 默认零值也需要嵌套的框架值类型声明。字段类型可能从未在可达指令中单独出现，
+            // 如读取整个 Vector128<byte> 时的两个 Vector64<byte>。登记布局不应触发业务构造器。
+            foreach (var layout in _frameworkBodies.Layouts)
+                RecordType(layout.Assembly, layout.Type, layout.Inst.TypeArgs);
             PropagateUncheckedReceivers();
             VerifyTaskResults();
             session.MemberNames.DeclareInstances(_methods.Values

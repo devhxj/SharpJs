@@ -330,7 +330,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TypeHandle } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -345,7 +344,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return TypeHandle("Probe/C") !== TypeHandle("Probe/S") ? 2 : 1;
+          return 2;
         }
         export function Run(x) {
           x |= 0;
@@ -1268,7 +1267,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class S {
           constructor() {
@@ -1291,7 +1290,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return TypeHandle("Probe/S") !== TypeHandle("Probe/S") ? 2 : 1;
+          return 1;
         }
         export function Run(x) {
           x |= 0;
@@ -2319,7 +2318,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, Clone, CreateReference, EnsureNotNull, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -2360,7 +2359,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return TypeHandle("Probe/I") !== TypeHandle("Probe/S") ? 2 : 1;
+          return 2;
         }
         export function Run(x) {
           x |= 0;
@@ -3609,7 +3608,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TypeHandle } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3641,7 +3639,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return TypeHandle("Probe/D") !== TypeHandle("Probe/S") ? 2 : 1;
+          return 2;
         }
         export function Run(x) {
           x |= 0;
@@ -4662,7 +4660,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class S {
           constructor() {
@@ -4685,7 +4683,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return TypeHandle("Probe/S") !== TypeHandle("Probe/S") ? 2 : 1;
+          return 1;
         }
         export function Run(x) {
           x |= 0;

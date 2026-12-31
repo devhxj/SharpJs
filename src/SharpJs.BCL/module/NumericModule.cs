@@ -9,10 +9,56 @@ internal static partial class NumericModule
 {
     [Jazor(Op.Import, "instance string System.Int32::ToString(System.IFormatProvider)",
         DifferentialCase = "language:bcl/DecimalRounding.cs")]
+    [Jazor(Op.Import, "instance string System.Int64::ToString(System.IFormatProvider)",
+        DifferentialCase = "LibraryNumbers.Format")]
+    [Jazor(Op.Import, "instance string System.UInt16::ToString(System.IFormatProvider)", DifferentialCase = "LibraryNumbers.Unsigned")]
+    [Jazor(Op.Import, "instance string System.UInt64::ToString(System.IFormatProvider)", DifferentialCase = "LibraryNumbers.Unsigned")]
     public static string IntegerText(object? receiver, object? provider)
     {
         CultureInfoModule.RequireInvariant(provider);
         return JsRuntime.ObjectText(RuntimeModule.Deref(receiver));
+    }
+
+    [Jazor(Op.Import, "instance int32 System.Int32::CompareTo(int32)", DifferentialCase = "LibraryNumbers.Compare")]
+    [Jazor(Op.Import, "instance int32 System.Int64::CompareTo(int64)", DifferentialCase = "LibraryNumbers.Compare")]
+    public static int CompareSigned(object? left, double right)
+    {
+        var value = JsRuntime.ToNumber(RuntimeModule.Deref(left));
+        return value < right ? -1 : value > right ? 1 : 0;
+    }
+
+    // 字节比较返回实际差值，范围足以放入 int。宽整数减法则可能溢出。
+    [Jazor(Op.Inline, "instance int32 System.Byte::CompareTo(uint8)", "__arg1 - __arg2", DifferentialCase = "LibraryNumbers.CompareByte")]
+    public static extern int CompareByte(byte left, byte right);
+
+    [Jazor(Op.Inline, "instance bool System.Byte::Equals(uint8)", "__arg1 === __arg2", DifferentialCase = "LibraryNumbers.CompareByte")]
+    public static extern bool ByteEquals(byte left, byte right);
+
+    [Jazor(Op.Inline, "instance bool System.Int16::Equals(int16)", "__arg1 === __arg2", DifferentialCase = "LibraryNumbers.Signed")]
+    public static extern bool Int16Equals(short left, short right);
+
+    [Jazor(Op.Inline, "instance bool System.Int32::Equals(int32)", "__arg1 === __arg2", DifferentialCase = "LibraryNumbers.Equal")]
+    public static extern bool Int32Equals(int left, int right);
+
+    [Jazor(Op.Inline, "instance bool System.IntPtr::Equals(native int)", "__arg1 === __arg2", DifferentialCase = "NumericText.Native")]
+    public static extern bool NativeEquals(nint left, nint right);
+
+    [Jazor(Op.Inline, "instance void System.IntPtr::.ctor(int32)", "__arg1", DifferentialCase = "NumericText.Native")]
+    [Jazor(Op.Inline, "instance void System.IntPtr::.ctor(int64)", "__arg1", DifferentialCase = "NumericText.Native")]
+    public static extern nint NativeInteger(long value);
+
+    [Jazor(Op.Import, "System.ValueTuple<int32, int32> System.Int32::DivRem(int32, int32)", DifferentialCase = "NumericText.Quotient")]
+    public static (int Quotient, int Remainder) DivRem(int left, int right)
+    {
+        int quotient = DivideInt32(left, right);
+        return (quotient, left - quotient * right);
+    }
+
+    [Jazor(Op.Import, "instance int32 System.UInt32::CompareTo(uint32)", DifferentialCase = "LibraryNumbers.Unsigned")]
+    public static int CompareUInt32(object? receiver, uint right)
+    {
+        uint left = (uint)JsRuntime.IntegerValue(RuntimeModule.Deref(receiver));
+        return left < right ? -1 : left > right ? 1 : 0;
     }
 
     // 实例相等和顺序遵循 CLR 浮点比较器，两个 NaN 相等且排在其他数之前。CIL 的 == 仍遵循 IEEE 754。

@@ -30,10 +30,11 @@ internal static partial class BindingDeclarationReader
             throw new InvalidDataException($"ComparisonType requires a comparison operation or comparer and vice versa for {key}.");
         if (extra && (op != Op.Import || field != null))
             throw new InvalidDataException($"{context} and other argument options require Import methods for {key}.");
-        // 只有序列可以携带比较上下文。TryGet 一类入口可以同时传输出默认值和键类型，
+        // 序列和返回槽的默认值可携带比较上下文。TryGet 一类入口可以同时传输出默认值和键类型，
         // 但不能再请求结果上下文或比较器槽。默认值工厂自身也不能递归请求这些实参。
-        if (hasFactory && (context != ImportContext.None || variable != null || output != null) ||
-            context is not (ImportContext.None or ImportContext.Sequence) && variable != null ||
+        if (hasFactory && (context is not (ImportContext.None or ImportContext.Sequence) || variable != null || output != null) ||
+            context is not (ImportContext.None or ImportContext.Sequence or ImportContext.ResultDefault) && variable != null ||
+            context == ImportContext.ResultDefault && hasComparer ||
             output != null && (context != ImportContext.None || hasComparer) ||
             hasComparer && arguments.Comparison == ComparisonUse.Hash || extra && defaultType != null)
             throw new InvalidDataException($"{context}, factory, output and comparison options require separate Import methods for {key}.");
@@ -103,16 +104,21 @@ internal static partial class BindingDeclarationReader
         {
             // 只在已加载的核心库中验证开放定义，绝不按特性字符串加载外部程序集。
             if (factoryType is not Metadata.TypeInfo { Source: TypeSource.Other } named ||
-                !TypeName.TryParse(named.Display, out var type) || !type.IsSimple ||
+                !TypeName.TryParse(named.Display, out var type) || !(type.IsSimple || type.IsNested && !type.IsConstructedGenericType) ||
                 !FrameworkAssembly.IsFramework(type.AssemblyName?.Name) ||
                 typeof(object).Assembly.GetType(type.FullName) is not { IsClass: true } factory ||
-                factory.GetGenericArguments().Length != result.Args.Length ||
                 result.Suffix.Length != 0 || result.Args.Length > 1 || target.TypeVariables.Contains(result.Base) ||
-                PrimitiveSignature.Code(result.Base) != default || expectsVoid || returnsVoid ||
-                !Strings(1 + result.Args.Length))
-                throw new InvalidDataException($"FactoryType requires a core class with matching arity, a named result and trailing type tags for {key}.");
-            resultDefinition = factory.FullName;
-            return new(ImportPayload.ResultType);
+                PrimitiveSignature.Code(result.Base) != default || expectsVoid || returnsVoid)
+                throw new InvalidDataException($"FactoryType requires a core class and a named result for {key}.");
+            resultDefinition = factory.FullName!.Replace('+', '/');
+            if (context == ImportContext.None)
+            {
+                if (factory.GetGenericArguments().Length != result.Args.Length || !Strings(1 + result.Args.Length))
+                    throw new InvalidDataException($"FactoryType requires matching arity and trailing type tags for {key}.");
+                return new(ImportPayload.ResultType);
+            }
+            if (receiver != 1 || factory.GetGenericArguments().Length != target.DeclaringType.Args.Length)
+                throw new InvalidDataException($"Sequence factory requires the complete declaring type arguments for {key}.");
         }
         switch (context)
         {
@@ -140,6 +146,26 @@ internal static partial class BindingDeclarationReader
                     !Take(PrimitiveTypeCode.String) || !Marker(parameters[count], typeof(BoundaryProjection)))
                     throw new InvalidDataException($"ValueTaskSource requires a matching source, token, three callback slots and a result projection for {key}.");
                 return new(ImportPayload.ValueTaskSource);
+            case ImportContext.ReferenceStorage:
+                if (receiver != 0 || target.GenericArity != 2 || missingValue ||
+                    target.Parameters is not [{ Suffix: "&", Args.Length: 0 } operand] ||
+                    result is not { Suffix: "&", Args.Length: 0 } || operand.Base == result.Base ||
+                    !target.TypeVariables.Contains(operand.Base) || !target.TypeVariables.Contains(result.Base) ||
+                    parameters.Length != count + 2 || !Marker(parameters[count], typeof(BinaryLayout)) ||
+                    !Marker(parameters[count + 1], typeof(BinaryLayout)))
+                    throw new InvalidDataException($"ReferenceStorage requires two distinct byref type variables and two BinaryLayout parameters for {key}.");
+                return new(ImportPayload.ReferenceStorage);
+            case ImportContext.BinaryStorage:
+                if (receiver != 0 || target.GenericArity == 0 || missingValue || parameters.Length != count + target.GenericArity ||
+                    !parameters.Skip(count).All(parameter => Marker(parameter, typeof(BinaryLayout))))
+                    throw new InvalidDataException($"BinaryStorage requires a BinaryLayout for each method type argument for {key}.");
+                return new(ImportPayload.BinaryStorage);
+            case ImportContext.DeclaringStorage:
+                if (constructor || target.GenericArity != 0 || target.DeclaringType.Args.Length != 1 || missingValue ||
+                    parameters.Length != count + 3 || !Take(PrimitiveTypeCode.String) ||
+                    !Marker(parameters[count], typeof(BinaryLayout)) || !Marker(parameters[count + 1], typeof(BinaryLayout)))
+                    throw new InvalidDataException($"DeclaringStorage requires one declaring type argument and trailing (string, BinaryLayout, BinaryLayout) for {key}.");
+                return new(ImportPayload.DeclaringStorage);
             case ImportContext.PrimitiveReceiver:
                 if (receiver != 1 || !PrimitiveSignature.IsValue(PrimitiveSignature.Code(target.DeclaringType.Base)) ||
                     target.DeclaringType is not { Args.Length: 0, Suffix.Length: 0 } || missingValue || !Strings(1))
@@ -162,10 +188,12 @@ internal static partial class BindingDeclarationReader
                     throw new InvalidDataException($"ArrayElement requires a vector input and trailing string for {key}.");
                 return new(ImportPayload.ArrayElement);
             case ImportContext.ResultDefault:
-                if (constructor || result.Base == "void" || result.Suffix.EndsWith('&') || result.Suffix.EndsWith('*') ||
-                    returnsVoid || parameters.Length != count + 2 || !Take(PrimitiveTypeCode.Object) || !Take(PrimitiveTypeCode.Int32))
-                    throw new InvalidDataException($"ResultDefault requires a value result and trailing (object, int) for {key}.");
-                return new(ImportPayload.ResultDefault);
+                if (constructor || result.Base == "void" || result.Suffix.TrimEnd('&').EndsWith('*') ||
+                    returnsVoid || !Take(PrimitiveTypeCode.Object) || !Take(PrimitiveTypeCode.Int32))
+                    throw new InvalidDataException($"ResultDefault requires a value or managed reference result and (object, int) for {key}.");
+                arguments = arguments with { Payload = ImportPayload.ResultDefault };
+                label = nameof(ImportContext.ResultDefault);
+                break;
             case ImportContext.Sequence:
                 // 异步序列工厂分配的是任务内的向量，开放的外层 Task 不接受元素布局。
                 bool asyncVector = result is { Suffix.Length: 0, Args: [var payload] } &&

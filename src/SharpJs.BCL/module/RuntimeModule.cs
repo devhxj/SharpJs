@@ -7,6 +7,37 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/RuntimeModule.js")]
 internal static partial class RuntimeModule
 {
+    /// <summary>建立同一原型的独立对象，不运行用户构造器。复制描述符不会调用用户访问器。</summary>
+    [Jazor(Op.Import, RuntimeOp.MemberwiseClone, "instance object System.Object::MemberwiseClone()",
+        DifferentialCase = "ShallowCopies.Copy")]
+    public static object CopyInstance(object instance)
+    {
+        if (instance is null) throw new NullReferenceException();
+        var layout = MetadataModule.Read(instance);
+        if (layout.Copy != null) return Clone(instance)!;
+        var result = CopyProperties(instance);
+        var fields = layout.ValueFields;
+        if (fields != null)
+        {
+            for (int i = 0; i < fields.Length; i++)
+            {
+                var key = fields[i];
+                JsRuntime.Set(result, key, Clone(JsRuntime.Get(instance, key)));
+            }
+        }
+        // 仅复用声明信息。任务状态、身份哈希和其他实例数据不随浅复制共享。
+        var copy = MetadataModule.Define(result);
+        copy.TypeName = layout.TypeName;
+        copy.Types = layout.Types;
+        copy.Prototype = layout.Prototype;
+        copy.DisplayName = layout.DisplayName;
+        copy.ValueFields = fields;
+        return result;
+    }
+
+    [Snippet("Object.create(Object.getPrototypeOf(__arg1), Object.getOwnPropertyDescriptors(__arg1))")]
+    private static extern object CopyProperties(object instance);
+
     // The JS host has no managed stack reservation API. Recursive entry
     // into the generated method is subject to the host's stack limit.
     [Jazor(Op.Import, "void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()", DifferentialCase = "language:m13-control/M13InitializerRecursion.cs")]

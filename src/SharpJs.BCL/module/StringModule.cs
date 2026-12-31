@@ -122,6 +122,26 @@ internal static partial class StringModule
     public static string _850320c7647fe9a4(string? a, string? b, string? c, string? d)
         => JsRuntime.Concat2(JsRuntime.Concat2(a, b), JsRuntime.Concat2(c, d));
 
+    /// <summary>按源序列顺序消费一次，null 元素占一个空字段。枚举结束或抛出时均释放游标。</summary>
+    [Jazor(Op.Import, "string System.String::Join(string, System.Collections.Generic.IEnumerable<string>)",
+        DifferentialCase = "ListMutations.Join")]
+    public static string JoinStrings(string? separator, object? values)
+    {
+        if (JsRuntime.IsNullish(values)) throw new ArgumentNullException("values");
+        var cursor = CollectionModule.GetIterator(values);
+        var parts = new SharpJs.Web.Array<string>();
+        try
+        {
+            while (true)
+            {
+                var step = JsRuntime.Next(cursor);
+                if (JsRuntime.GetBoolean(step, "done")) return parts.Join(separator ?? "");
+                parts.Push(JsRuntime.GetText(step, "value") ?? "");
+            }
+        }
+        finally { JsRuntime.CloseIterator(cursor); }
+    }
+
     /// <summary>string System.String::Join(string, string[])</summary>
     [Jazor(Op.Import,
         "string System.String::Join(string, string[])",

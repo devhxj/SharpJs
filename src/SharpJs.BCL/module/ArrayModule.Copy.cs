@@ -5,6 +5,25 @@ namespace SharpJs.BCL;
 
 internal static partial class ArrayModule
 {
+    /// <summary>按调用点的 T 分配新向量，复制完成后才替换调用方的数组引用。</summary>
+    /// <remarks>原数组可能是协变的派生类型数组。等长时保留它的身份，其他情况下
+    /// 即使新长度为零也要新建数组，否则旧别名或 Array.Empty 的共享身份会被观察到。</remarks>
+    [Jazor(Op.Import, "generic<1> void System.Array::Resize(T[]&, int32)",
+        Context = ImportContext.GenericVector, DifferentialCase = "language:audit/storage/ResizeVector.cs")]
+    public static void Resize(ref object? array, int newSize, string type, object factory)
+    {
+        if (newSize < 0) throw new ArgumentOutOfRangeException("newSize");
+        var source = array;
+        if (source != null && JsRuntime.Length(source) == newSize) return;
+        var result = JsRuntime.AllocateVector(factory, newSize);
+        if (source != null)
+        {
+            int length = JsRuntime.Length(source);
+            CopyVectorElements(source, 0, result, length < newSize ? length : newSize, false);
+        }
+        array = result;
+    }
+
     [Jazor(Op.Import, RuntimeOp.ArraySlice, "generic<1> T[] System.Runtime.CompilerServices.RuntimeHelpers::GetSubArray(T[], System.Range)",
         Context = ImportContext.Sequence, DifferentialCase = "Ranges.ArrayRange")]
     public static object? GetSubArray(object? array, object? range, string type, object factory)
@@ -48,8 +67,11 @@ internal static partial class ArrayModule
         WeakMap<object, object>? arrays = null)
     {
         if (JsRuntime.IsNullish(value)) return value;
-        if (JsRuntime.IsNotNullish(MetadataModule.Read(value).TypeName))
-            return RuntimeModule.CastClass(value, type);
+        var knownType = MetadataModule.Read(value).TypeName;
+        // 重复交付的同类型向量已经完成入口验证。只有不同声明（例如 string[] 作为
+        // object[] 传入）才需要继续核对协变和接口，不能给原数组重新贴上目标类型。
+        if (JsRuntime.IsNotNullish(knownType))
+            return JsRuntime.Equal(knownType, type) ? value : RuntimeModule.CastClass(value, type);
 
         if (copy)
         {
@@ -115,16 +137,21 @@ internal static partial class ArrayModule
     {
         if (length == 0) return Empty(type, factory);
         var result = JsRuntime.AllocateVector(factory, length);
+        CopyVectorElements(source, start, result, length, owned);
+        return result;
+    }
+
+    private static void CopyVectorElements(object? source, int start, object result, int length, bool owned)
+    {
         if (JsRuntime.IsBufferView(source) && JsRuntime.IsBufferView(result))
         {
             CopyView(result, 0, source, start, length);
-            return result;
+            return;
         }
         // 缓冲区已在推进游标前保留独立的值副本，转移到新数组时可以直接使用。
         bool copy = !owned && MetadataModule.Read(result).CopyElements;
         for (int i = 0; i < length; i++)
-            WriteElement(result, i, copy, JsRuntime.GetIndex(source, start + i));
-        return result;
+            WriteElement(result, i, copy, ReadElement(source, start + i, false));
     }
 
     /// <summary>同布局的视图使用重叠安全复制。宽整数在地址空间和数值向量之间按元素转换。</summary>

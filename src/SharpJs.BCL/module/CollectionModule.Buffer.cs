@@ -7,6 +7,7 @@ internal sealed class CollectionState : IShapeObject
 {
     public string? Kind { get; set; }
     public int Version { get; set; }
+    public int Capacity { get; set; }
     public object? Source { get; set; }
     public Array<object?>? Buffer { get; set; }
     public int Position { get; set; }

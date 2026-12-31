@@ -5,6 +5,14 @@ namespace SharpJs.BCL;
 
 internal static partial class ExceptionModule
 {
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Text.EncoderFallbackException::.ctor()",
+        DifferentialCase = "TextCodecs.Custom")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.Text.DecoderFallbackException::.ctor()",
+        DifferentialCase = "TextCodecs.Custom")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.InvalidDataException::.ctor(string)",
+        DifferentialCase = "LibraryBuffers.InvalidData")]
+    [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.IO.InvalidDataException::.ctor(string, System.Exception)",
+        DifferentialCase = "LibraryBuffers.InvalidData")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ApplicationException::.ctor()",
         DifferentialCase = "ExceptionConstructors.CreateApplicationException")]
     [Jazor(Op.Compile, RuntimeOp.NewException, "instance void System.ApplicationException::.ctor(string)",
@@ -178,7 +186,17 @@ internal static partial class ExceptionModule
     public static string GetExceptionMessage(Error ex)
     {
         if (ex is null) throw new NullReferenceException();
-        return ex.Message ?? "";
+        var message = ex.Message ?? "";
+        var tag = MetadataModule.Read(ex).TypeName;
+        if (JsRuntime.Equal(tag, "System.ObjectDisposedException"))
+        {
+            var name = ObjectName(ex);
+            if (JsRuntime.Truthy(name)) return message + "\nObject name: '" + name + "'.";
+        }
+        if (JsRuntime.Equal(tag, "System.Runtime.CompilerServices.SwitchExpressionException") &&
+            UnmatchedValue(ex) is { } value)
+            return message + "\nUnmatched value was " + RuntimeModule.ObjectString(value) + ".";
+        return message;
     }
 
     [Jazor(Op.Import, "instance System.Exception System.Exception::get_InnerException()",

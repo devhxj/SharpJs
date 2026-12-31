@@ -7,6 +7,25 @@ namespace SharpJs.BCL;
 [SharpJs.Web.Chunk("bcl/StackT1Module.js")]
 internal static class StackT1Module
 {
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Stack<T>::.ctor(int32)",
+        Context = ImportContext.Sequence, DifferentialCase = "ListMutations.Stack")]
+    public static object WithCapacity(int capacity, string types, object? box)
+    {
+        if (capacity < 0) throw new ArgumentOutOfRangeException("capacity");
+        return CollectionModule.CreateBuffer(true, types, box);
+    }
+
+    [Jazor(Op.Import, "instance bool System.Collections.Generic.Stack<T>::TryPop(T&)",
+        OutDefault = "T", DifferentialCase = "ListMutations.Stack")]
+    public static bool TryPop(object? stack, out object? item, object? missing)
+    {
+        var items = CollectionModule.BufferItems(stack);
+        if (items.Length == 0) { item = missing; return false; }
+        item = items.Pop();
+        CollectionModule.InvalidateCursors(stack);
+        return true;
+    }
+
     /// <summary>instance void System.Collections.Generic.Stack&lt;T&gt;::.ctor()</summary>
     [Jazor(Op.Import,
         "instance void System.Collections.Generic.Stack<T>::.ctor()",
@@ -30,6 +49,15 @@ internal static class StackT1Module
     public static void _31fb240944c67ed1(object? stack, object? item)
     {
         CollectionModule.AppendBuffer(stack, item);
+    }
+
+    /// <summary>即使栈已空，Clear 也会使持有栈版本的枚举器失效。</summary>
+    [Jazor(Op.Import, "instance void System.Collections.Generic.Stack<T>::Clear()",
+        DifferentialCase = "LibraryBuffers.ResetStack")]
+    public static void Clear(object? stack)
+    {
+        JsRuntime.Truncate(CollectionModule.BufferItems(stack));
+        CollectionModule.InvalidateCursors(stack);
     }
 
     /// <summary>instance T System.Collections.Generic.Stack&lt;T&gt;::Pop()</summary>

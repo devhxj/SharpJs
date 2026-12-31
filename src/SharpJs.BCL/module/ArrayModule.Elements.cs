@@ -29,6 +29,7 @@ internal static partial class ArrayModule
         {
             layout.ElementBox = elemTag;
             layout.CopyElements = true;
+            layout.ElementFactory = initializer;
         }
         else if (!nativeValue)
         {
@@ -96,6 +97,11 @@ internal static partial class ArrayModule
     /// <remarks>结构体元素可能正作为 this 执行。引用数组中的箱只拥有对象身份，不能作为写回目标。</remarks>
     internal static void WriteElement(object? array, int index, bool copy, object? value)
     {
+        if (MetadataModule.Read(array).Alias != null)
+        {
+            JsRuntime.InvokeMethod2(array, "set", JsRuntime.RawNumber(index), value);
+            return;
+        }
         if (JsRuntime.IsDataWindow(array))
         {
             var layout = MetadataModule.Read(array);
@@ -124,6 +130,7 @@ internal static partial class ArrayModule
 
     internal static unsafe object? ElementRef(object? array, int index, bool cloneStruct, bool readOnlyText)
     {
+        if (index == 0 && MetadataModule.Read(array).SingleReference is { } single) return single;
         // Span 与内联数组的取址经过擦除，复制事实仍在底层存储上。元组的每个字段则有自己的标记。
         if (!cloneStruct && !readOnlyText) cloneStruct = MetadataModule.Read(array).CopyElements;
         var get = JsRuntime.BindElement(JsRuntime.Function(&ReadElement), array, index, readOnlyText);
@@ -142,6 +149,8 @@ internal static partial class ArrayModule
     internal static object? ReadElement(object? array, int index, bool readOnlyText)
     {
         if (readOnlyText) return JsRuntime.ToI32Object(JsRuntime.CharCodeAt(array, index));
+        if (MetadataModule.Read(array).Alias != null)
+            return JsRuntime.InvokeMethod1(array, "get", JsRuntime.RawNumber(index));
         if (JsRuntime.IsDataWindow(array))
         {
             var layout = MetadataModule.Read(array);

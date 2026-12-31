@@ -21,6 +21,52 @@ public static partial class JsEmitter
         private readonly List<Identifier> activeHandlers = [];
         private readonly JsNameScope scope = new(imports.Reserved);
         private Dictionary<string, string>? synthetic;
+        private Dictionary<ILVariable, List<Expression>>? addresses;
+
+        /// <summary>同一调用帧的 ldloca 和 ldarga 共享一个引用。只有实际传出地址时才生成闭包。</summary>
+        /// <remarks>被直接解引用的操作在表达式降级时已消除。getter 和 setter 只捕获位置，
+        /// 不提前读取可能尚未初始化的局部。递归调用和每个迭代器分别建立自己的单元。</remarks>
+        public Expression FrameReference(ILVariable variable, Expression cell)
+        {
+            if (variable.AddressCount <= 1 && !variable.MayRepeatAddress) return cell;
+            addresses ??= [];
+            if (!addresses.TryGetValue(variable, out var uses)) addresses.Add(variable, uses = []);
+            uses.Add(cell);
+            return cell;
+        }
+
+        public void DeclareAddresses(StatementBuilder body, int start)
+        {
+            if (addresses == null) return;
+            var cells = new List<VariableDeclarator>();
+            var rewrite = new AddressUses();
+            foreach (var (variable, uses) in addresses)
+            {
+                // 一部分取址已在直接成员访问中消除。单次传出仍保留在原来的求值位置。
+                if (uses.Count == 1 && !variable.MayRepeatAddress) continue;
+                var name = scope.AllocateNumbered(variable.Name + "$ref");
+                cells.Add(new VariableDeclarator(new Identifier(name), uses[0]));
+                foreach (var use in uses) rewrite.Names.Add(use, name);
+            }
+            if (cells.Count == 0) return;
+            for (int i = start; i < body.Items.Count; i++)
+                body.Items[i] = (Statement)rewrite.Visit(body.Items[i]);
+            body.Items.Insert(start, new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(cells)));
+        }
+
+        // 按当前帧亲自生成的节点身份替换，嵌套函数中同名的变量与导入均不参与匹配。
+        private sealed class AddressUses : AstRewriter
+        {
+            internal readonly Dictionary<Expression, string> Names = new(ReferenceEqualityComparer.Instance);
+            public override object Visit(Node node)
+            {
+                if (node is Expression expression && Names.TryGetValue(expression, out var name))
+                    return new Identifier(name) { UserData = node.UserData };
+                var changed = (Node)base.Visit(node)!;
+                if (changed != node) changed.UserData = node.UserData;
+                return changed;
+            }
+        }
 
         /// <summary>按协议中的变量角色复用名称。声明与使用可能分别由控制流和表达式发射器产生。</summary>
         public Identifier Temporary(string role)

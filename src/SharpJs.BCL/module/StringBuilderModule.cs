@@ -29,6 +29,40 @@ internal static class StringBuilderModule
     [Snippet("String((__arg1) | 0)")]
     private static extern string FormatI32(int value);
 
+    [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(char, int32)", DifferentialCase = "TextWindows.Builder")]
+    public static object AppendRepeated(object builder, char value, int count)
+    {
+        if (builder == null) throw new NullReferenceException();
+        if (count < 0 || count > int.MaxValue - GetLen(builder)) throw new ArgumentOutOfRangeException("repeatCount");
+        return _7c5a93b3187a7702(builder, StringModule.Repeat(value, count));
+    }
+
+    [Jazor(Op.Import, "instance char System.Text.StringBuilder::get_Chars(int32)", DifferentialCase = "TextWindows.Builder")]
+    public static char Character(object builder, int index)
+    {
+        if (builder == null) throw new NullReferenceException();
+        if (index < 0 || index >= GetLen(builder)) throw new IndexOutOfRangeException();
+        // 从尾块向前走，避免为检查最后一个字符而反复合并整个缓冲区。
+        var parts = GetParts(builder);
+        int end = GetLen(builder);
+        for (int i = parts.Length - 1; i >= 0; i--)
+        {
+            string part = parts[i];
+            end -= JsRuntime.StringLength(part);
+            if (index >= end) return (char)JsRuntime.CharCodeAt(part, index - end);
+        }
+        throw new IndexOutOfRangeException();
+    }
+
+    [Jazor(Op.Import, "instance string System.Text.StringBuilder::ToString(int32, int32)", DifferentialCase = "TextWindows.Builder")]
+    public static string TextRange(object builder, int start, int length)
+    {
+        if (builder == null) throw new NullReferenceException();
+        if (start < 0 || start > GetLen(builder)) throw new ArgumentOutOfRangeException("startIndex");
+        if (length < 0 || length > GetLen(builder) - start) throw new ArgumentOutOfRangeException("length");
+        return JsRuntime.SliceText(GetParts(builder).Join(""), start, length);
+    }
+
     /// <summary>instance void System.Text.StringBuilder::.ctor()</summary>
     [Jazor(Op.Import,
         "instance void System.Text.StringBuilder::.ctor()",
@@ -36,6 +70,15 @@ internal static class StringBuilderModule
         DifferentialCase = "Collections.StringBuilderOps")]
     public static object _9fa8913f0a8e5a50()
         => CreateEmpty();
+
+    /// <summary>容量提示不产生字符。分块存储按 Append 的实际输入分配。</summary>
+    [Jazor(Op.Import, "instance void System.Text.StringBuilder::.ctor(int32)",
+        DifferentialCase = "LibraryBuffers.Builder")]
+    public static object CreateWithCapacity(int capacity)
+    {
+        if (capacity < 0) throw new ArgumentOutOfRangeException("capacity");
+        return CreateEmpty();
+    }
 
     /// <summary>instance void System.Text.StringBuilder::.ctor(string)</summary>
     [Jazor(Op.Import,
@@ -85,6 +128,23 @@ internal static class StringBuilderModule
     {
         if (sb is null) throw new NullReferenceException();
         return value is null ? sb : _7c5a93b3187a7702(sb, value.ToString());
+    }
+
+    /// <summary>先验证范围，再修改分块和长度。null 字符串只接受空范围。</summary>
+    [Jazor(Op.Import, "instance System.Text.StringBuilder System.Text.StringBuilder::Append(string, int32, int32)",
+        DifferentialCase = "LibraryBuffers.AppendRange")]
+    public static object AppendRange(object builder, string? value, int start, int count)
+    {
+        if (builder is null) throw new NullReferenceException();
+        if (start < 0) throw new ArgumentOutOfRangeException("startIndex");
+        if (count < 0) throw new ArgumentOutOfRangeException("count");
+        if (value is null)
+        {
+            if (start == 0 && count == 0) return builder;
+            throw new ArgumentNullException("value");
+        }
+        if (start > JsRuntime.StringLength(value) - count) throw new ArgumentOutOfRangeException("startIndex");
+        return _7c5a93b3187a7702(builder, JsRuntime.SliceText(value, start, count));
     }
 
     /// <summary>instance System.Text.StringBuilder System.Text.StringBuilder::Append(int32)</summary>

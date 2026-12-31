@@ -39,7 +39,8 @@ public static partial class IrBuilder
             return true;
         }
         if (FrameworkAssembly.IsFramework(fieldAsm) &&
-            ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, site.Context.Key) != true)
+            (ctx.Scope.FrameworkBodies?.HasField(fieldAsm, fieldHandle, site.Context.Key) != true ||
+             op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda && VectorStorage.IsWordPair(fieldAsm, declaringType, fieldType)))
             return ctx.Error(DiagnosticIds.UnmappedApi,
                 $"{ctx.Display} 在 IL_{insn.Offset:X4} 访问 {fieldAsm.TypeName(declaringType)}::{fieldName} 时缺少兼容的字段布局或存储适配。");
         if (op is ILOpCode.Ldfld or ILOpCode.Stfld or ILOpCode.Ldflda)

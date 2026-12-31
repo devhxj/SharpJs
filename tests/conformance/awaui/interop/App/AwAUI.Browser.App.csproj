@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Host.props" />
+  <ItemGroup>
+    <PackageReference Include="AwAUI" Version="0.4.0" />
+    <ProjectReference Include="../Browser/AwAUI.Browser.csproj" />
+    <ProjectReference Include="../WebGL/AwAUI.Rhi.WebGL.csproj" />
+    <Compile Include="$(HostSource)/src/Browser/AwAUI.Browser.App/BrowserAppBuilder.cs" />
+    <EmbeddedResource Include="$(HostSource)/AwAUI.Browser.App.NotoSans-Regular.ttf"
+                      LogicalName="AwAUI.Browser.App.NotoSans-Regular.ttf" />
+  </ItemGroup>
+</Project>

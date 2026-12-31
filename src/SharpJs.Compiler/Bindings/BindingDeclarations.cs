@@ -10,7 +10,8 @@ public enum BindingKind { Import, Inline, Alias, Compile, Reject }
 internal enum ImportPayload
 {
     None, Sequence, ResultDefault, ElementDefault, ResultType, ArrayFactory, GenericVector, AsyncArrayFactory,
-    ArrayElement, ProjectValue, FormatValue, ResultFactory, PrimitiveReceiver, ValueTaskSource, TaskContinuation
+    ArrayElement, ProjectValue, FormatValue, ResultFactory, PrimitiveReceiver, ValueTaskSource, TaskContinuation,
+    ReferenceStorage, BinaryStorage, DeclaringStorage
 }
 
 /// <summary>声明对应的参数布局。验证、可达性和优化共用相同的比较操作及尾部参数数量。</summary>
@@ -99,7 +100,7 @@ internal sealed class BindingDeclarations
     {
         foreach (var member in Members)
         {
-            if (member.Operation != RuntimeOp.CollectionGetEnumerator) continue;
+            if (member.Operation is not (RuntimeOp.CollectionGetEnumerator or RuntimeOp.BufferGetEnumerator)) continue;
             if (!SignatureTemplate.TryParse(member.Signature, true, out var method))
                 throw new InvalidDataException(member.Signature);
             yield return method.ReturnType.Base;

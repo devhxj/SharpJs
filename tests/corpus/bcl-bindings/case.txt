@@ -435,3 +435,426 @@ call EmptySpanChecks
 call SpanToArraySum
 # @scenario bcl-bindings.spans.spanfromctor | Spans.SpanFromCtor() matches CoreCLR for the recorded call.
 call SpanFromCtor
+module: SingleMath
+# @scenario bcl-bindings.single.floor | Negative values round down.
+call Floor(-1.25)
+# @scenario bcl-bindings.single.ceiling | Positive values round up.
+call Ceiling(2.5)
+# @scenario bcl-bindings.single.truncate | Truncation rounds toward zero.
+call Truncate(-3.75)
+# @scenario bcl-bindings.single.sqrt | A non-integral root is rounded to single before widening.
+call Sqrt(2)
+# @scenario bcl-bindings.single.exp | Exponentiation rounds to single before widening.
+call Exp(1)
+# @scenario bcl-bindings.single.sin | Negative sine retains its sign.
+call Sin(-0.5)
+# @scenario bcl-bindings.single.cos | Cosine is rounded before widening.
+call Cos(0.5)
+# @scenario bcl-bindings.single.acos | The inverse cosine handles a negative input.
+call Acos(-0.5)
+# @scenario bcl-bindings.single.atan2 | The arguments determine the quadrant in y,x order.
+call Atan2(1, -2)
+# @scenario bcl-bindings.single.pow | A non-integer exponent produces a single-precision root.
+call Pow(2, 0.5)
+# @scenario bcl-bindings.single.limits | Unit bases with non-finite exponents return one.
+call Limits()
+module: LibraryBuffers
+# @scenario bcl-bindings.buffers.append | Append inserts only the requested substring.
+call AppendRange("XYZ", 1, 2)
+# @scenario bcl-bindings.buffers.append-null | A null input permits an empty range.
+call AppendRange(null, 0, 0)
+# @scenario bcl-bindings.buffers.append-overflow | A range crossing the end is invalid.
+call AppendRange("abc", 2, 2147483647)
+# @scenario bcl-bindings.buffers.range | Default structs are independent and a prior reference still observes its slot.
+call ClearRange(1, 2)
+# @scenario bcl-bindings.buffers.noop | An empty range can start after the last element.
+call ClearRange(3, 0)
+# @scenario bcl-bindings.buffers.bad-range | Reject an invalid range without adding its endpoints.
+call ClearRange(2, 2147483647)
+# @scenario bcl-bindings.buffers.all | Clear restores numeric, boolean, reference and nullable defaults.
+call ClearAll()
+# @scenario bcl-bindings.buffers.stack | Clear invalidates an active stack iterator and removes the contents.
+call ResetStack(true)
+# @scenario bcl-bindings.buffers.empty-stack | An empty interface enumerator remains independent of later writes.
+call ResetStack(false)
+# @scenario bcl-bindings.buffers.direct | The concrete enumerator observes a version change on an empty stack.
+call ClearEmpty()
+# @scenario bcl-bindings.buffers.builder | Initial capacity is independent of text length.
+call Builder(1)
+# @scenario bcl-bindings.buffers.builder-zero | Zero capacity accepts appends.
+call Builder(0)
+# @scenario bcl-bindings.buffers.builder-negative | Negative capacity is rejected.
+call Builder(-1)
+# @scenario bcl-bindings.buffers.invalid | InvalidDataException retains the supplied message.
+call InvalidData(false)
+# @scenario bcl-bindings.buffers.inner | InvalidDataException retains its original cause by identity.
+call InvalidData(true)
+module: OrdinalText
+# @scenario bcl-bindings.ordinal.equal | Instance equality treats null as distinct.
+call Equal("a", null)
+# @scenario bcl-bindings.ordinal.fold | Final sigma and capital sigma compare equal when folded.
+call EqualsWithMode("ς", "Σ", 5)
+# @scenario bcl-bindings.ordinal.strict | Ordinal equality preserves case.
+call EqualsWithMode("x", "X", 4)
+# @scenario bcl-bindings.ordinal.nulls | Two null string references compare equal.
+call StaticEquals(null, null, 5)
+# @scenario bcl-bindings.ordinal.invalid-mode | Even equal references require a valid mode.
+call StaticEquals(null, null, 8)
+# @scenario bcl-bindings.ordinal.edges | Match both ends ignoring case.
+call Edges("AbXaB", "ab", 5)
+# @scenario bcl-bindings.ordinal.case-sensitive-edges | Only the prefix matches exactly.
+call Edges("AbXaB", "Ab", 4)
+# @scenario bcl-bindings.ordinal.find | Search after a surrogate pair gives the UTF-16 index.
+call Find("😀Ab", "aB", 5)
+# @scenario bcl-bindings.ordinal.no-expansion | Folding does not expand sharp S.
+call Find("aßb", "SS", 5)
+# @scenario bcl-bindings.ordinal.null-needle | A null search value is rejected.
+call Find("abc", null, 4)
+# @scenario bcl-bindings.ordinal.from | A nonzero offset excludes earlier matches.
+call FindFrom("abAB", "ab", 1)
+# @scenario bcl-bindings.ordinal.range | A match crossing the end of the range is excluded.
+call FindInRange("abab", "ab", 1, 2)
+# @scenario bcl-bindings.ordinal.empty-range | The empty string matches at the end.
+call FindInRange("abc", "", 3, 0)
+# @scenario bcl-bindings.ordinal.character | The same character occurs at both ends.
+call Character("x1x", 120)
+# @scenario bcl-bindings.ordinal.surrogate | A single high surrogate can be found by code unit.
+call Character("😀", 55357)
+# @scenario bcl-bindings.ordinal.empty | An empty string never contains a null character.
+call Character("", 0)
+# @scenario bcl-bindings.ordinal.replace | A dollar character is inserted literally.
+call Replace("x&xx")
+# @scenario bcl-bindings.ordinal.char-from | A character search skips earlier occurrences.
+call CharacterFrom("x1x", 1)
+# @scenario bcl-bindings.ordinal.char-bad-start | A negative start is invalid.
+call CharacterFrom("x1x", -1)
+# @scenario bcl-bindings.ordinal.char-range | The range end is exclusive.
+call CharacterRange("x1x", 1, 1)
+# @scenario bcl-bindings.ordinal.char-bad-count | Counts cannot run past the end.
+call CharacterRange("x1x", 1, 3)
+module: TypeCategories
+# @scenario bcl-bindings.types.closed | Primitive, reference, nullable, enum, generic struct, array and native integer categories.
+call Category()
+# @scenario bcl-bindings.types.boxed | Runtime categories remain available through an erased object argument.
+call Boxes()
+# @scenario bcl-bindings.types.identity | A boxed generic value and its type handle share the same closed type identity.
+call Handle()
+module: ReferenceStorage
+# @scenario bcl-bindings.reference.enum | A byte and its enum alias share the original address.
+call EnumAlias(1)
+# @scenario bcl-bindings.reference.bits | Reinterpretation reads the latest bits and writes back through the same address.
+call Reinterpret(1065353216)
+# @scenario bcl-bindings.reference.low | A low byte write preserves high bytes.
+call ChangeByte(305419896, 0)
+# @scenario bcl-bindings.reference.array | An unaligned short reference aliases two adjacent bytes.
+call ArrayAlias()
+# @scenario bcl-bindings.reference.skip | SkipInit evaluates the address once without storing.
+call SkipInit()
+# @scenario bcl-bindings.reference.asref | The mutable reference retains the original address.
+call AsRef(8)
+module: VectorCapabilities
+# @scenario bcl-bindings.hardware.packed | Unaligned vector loads and stores preserve every byte, copy independence and neighboring sentinels.
+call Packed()
+# @scenario bcl-bindings.hardware.words | Bitwise operators preserve both words, including a low bit next to a high sign bit.
+call Masks()
+# @scenario bcl-bindings.hardware.numerics-masks | Numerics bitwise operators retain both the first and fourth words independent of hardware width.
+call NumericsMasks()
+# @scenario bcl-bindings.hardware.text | Format signed, unsigned and floating point lanes in order at each fixed vector width.
+call Text()
+# @scenario bcl-bindings.hardware.lanes | Arithmetic on adjacent floating point lanes survives packing and extraction.
+call Lanes()
+# @scenario bcl-bindings.hardware.features | The reported acceleration and x86 feature dependencies are internally consistent.
+call Validate()
+module: LibraryNumbers
+# @scenario bcl-bindings.numbers.compare | Comparison does not subtract overflowing endpoints.
+call Compare(-2147483648, 2147483647)
+# @scenario bcl-bindings.numbers.same | Equal operands compare to zero for both widths.
+call Compare(5, 5)
+# @scenario bcl-bindings.numbers.byte | Byte comparison returns a difference.
+call CompareByte(0, 255)
+# @scenario bcl-bindings.numbers.byte-equal | Byte equality reads the same unsigned value.
+call CompareByte(255, 255)
+# @scenario bcl-bindings.numbers.format | Invariant provider preserves negative integer digits.
+call Format(-1234567890123L)
+module: BinaryExamples
+# @scenario bcl-bindings.binary.write | Read nested unaligned fields through a span and verify the raw bytes and sentinels.
+call ReadWrite()
+# @scenario bcl-bindings.binary.pointer-alias | An unaligned native address observes writes through a byref, while a loaded copy stays independent.
+call PointerReadWrite()
+# @scenario bcl-bindings.binary.marshal | A span write is visible to an unaligned read after a byte edit.
+call Marshal(4)
+# @scenario bcl-bindings.binary.short | Short destinations fail before the first store.
+call Marshal(3)
+# @scenario bcl-bindings.binary.alias | A scalar alias of a struct observes intervening writes and updates the original fields.
+call Alias()
+# @scenario bcl-bindings.binary.fields | A nested field alias stays live across whole-field assignments and a copied value is independent.
+call NestedAlias()
+# @scenario bcl-bindings.binary.scalar | A chained byte alias preserves the full size of the original scalar storage.
+call ScalarAlias()
+# @scenario bcl-bindings.binary.offsets | Computed references preserve origin, signed byte offsets, element stride and one-past-end identity.
+call Offsets()
+# @scenario bcl-bindings.binary.bytes | Projected byte views share mutable structs and handle overlapping copies across distinct windows.
+call AsBytes()
+# @scenario bcl-bindings.binary.cast | Unaligned views of different widths share storage and truncate a trailing partial element.
+call Cast()
+# @scenario bcl-bindings.binary.pointer-span | A non-aligned struct pointer window aliases stack bytes and a read-only window.
+call PointerSpan(2)
+# @scenario bcl-bindings.binary.pointer-empty | No element is touched in a zero-length window.
+call PointerSpan(0)
+# @scenario bcl-bindings.binary.pointer-invalid | The constructor rejects a negative length before accessing memory.
+call PointerSpan(-1)
+# @scenario bcl-bindings.binary.tuple-span | Primitive tuple slots are shared by offset, ordered by size and stable within one size.
+call TupleSpan()
+module: LibraryNumbers
+# @scenario bcl-bindings.numbers.tuples | Size of primitive auto-layout tuples includes alignment without assuming field offsets.
+call TupleWidths()
+# @scenario bcl-bindings.numbers.publish | Reference Volatile preserves array identity and permits clearing the slot.
+call Publish()
+# @scenario bcl-bindings.numbers.signed | Signed 16-bit equality compares the sign-extended values.
+call Signed(-32768, -32768)
+# @scenario bcl-bindings.numbers.signed-different | Opposite signs with identical low bits remain distinct.
+call Signed(-1, 32767)
+# @scenario bcl-bindings.numbers.equal | Int32 typed equality keeps all bits.
+call Equal(-2147483648, 0)
+# @scenario bcl-bindings.numbers.unsigned | Ordering crosses the uint32 sign boundary and formatting widens the high-bit value.
+call Unsigned(65535, 4294967295)
+# @scenario bcl-bindings.numbers.unsigned-high | Unsigned comparison cannot use signed subtraction.
+call Unsigned(4294967295, 1)
+module: ExceptionValues
+# @scenario bcl-bindings.exception.disposed | The object name is distinct from the exception message.
+call Disposed("stream")
+# @scenario bcl-bindings.exception.disposed-null | A null object name becomes the empty string without a message suffix.
+call Disposed(null)
+# @scenario bcl-bindings.exception.unmatched | Switch expression exceptions retain the unmatched object through a catch.
+call Unmatched("missing")
+# @scenario bcl-bindings.exception.unmatched-null | A null unmatched value has no printable suffix.
+call Unmatched(null)
+module: ShallowCopies
+# @scenario bcl-bindings.copy.members | A derived object retains its prototype, its boxes and its reference fields while value fields are independent.
+call Copy()
+module: DictionaryViews
+# @scenario bcl-bindings.dictionary.project | Views keep identity and observe removal, slot reuse and value replacement.
+call Inspect()
+# @scenario bcl-bindings.dictionary.version | A key enumerator observes insertion after acquisition.
+call Modify()
+# @scenario bcl-bindings.dictionary.interface | Keys use the dictionary comparer, values their own comparer and both projections are read-only.
+call Interface()
+module: LazyValues
+# @scenario bcl-bindings.lazy.create | A factory publishes one object with stable identity.
+call Read(0)
+# @scenario bcl-bindings.lazy.failure | The same factory exception is rethrown without a retry.
+call Read(1)
+# @scenario bcl-bindings.lazy.recursion | Recursive access fails before invoking the factory a second time.
+call Read(2)
+# @scenario bcl-bindings.lazy.null | A null result is successfully published and cached.
+call Read(3)
+module: TextCodecs
+# @scenario bcl-bindings.codec.chars | UTF-16 char windows use code-unit indexes.
+call Characters(1)
+# @scenario bcl-bindings.codec.range | An invalid char window is rejected before reading.
+call Characters(3)
+# @scenario bcl-bindings.codec.utf8 | UTF-8 preserves a leading BOM, CJK text and a supplementary character.
+call UTF8()
+# @scenario bcl-bindings.codec.ascii | ASCII uses question marks for non-ASCII code units and bytes.
+call Ascii()
+# @scenario bcl-bindings.codec.encoder | Default replacement handles unpaired surrogates.
+call Custom(false, true)
+# @scenario bcl-bindings.codec.decoder | Default replacement handles malformed byte sequences.
+call Custom(false, false)
+# @scenario bcl-bindings.codec.encoder-strict | Strict encoding rejects unpaired surrogates.
+call Custom(true, true)
+# @scenario bcl-bindings.codec.decoder-strict | Strict decoding rejects malformed input.
+call Custom(true, false)
+# @scenario bcl-bindings.codec.slice | Slices skip bytes before the start index.
+call Slice(2)
+# @scenario bcl-bindings.codec.slice-invalid | Byte windows fail on excessive length.
+call Slice(4)
+# @scenario bcl-bindings.codec.windows | Span encoding and decoding use sliced endpoints and capacity in bytes.
+call Windows(7)
+# @scenario bcl-bindings.codec.windows-short | An incomplete output buffer fails before a partial supplementary character is returned.
+call Windows(6)
+# @scenario bcl-bindings.codec.pointer | Pointer overloads read the pinned input and write UTF-16 code units to stack storage.
+call Pointer()
+module: ListMutations
+# @scenario bcl-bindings.list.capacity | Interface insertion grows capacity and changes to capacity keep the current cursor valid.
+call Capacity(1, 7, 8)
+# @scenario bcl-bindings.list.capacity-small | Ensuring a smaller capacity keeps the buffer and trimming observes the threshold.
+call Capacity(0, 2, 3)
+# @scenario bcl-bindings.list.capacity-invalid | A negative minimum fails before changing capacity.
+call Capacity(3, -1, 8)
+# @scenario bcl-bindings.list.capacity-shrink | Capacity cannot shrink below Count.
+call Capacity(3, 3, 1)
+# @scenario bcl-bindings.list.search | Search duplicate keys and stop predicates on the first match.
+call Search(2)
+# @scenario bcl-bindings.list.missing | Return the complement of the insertion point.
+call Search(4)
+# @scenario bcl-bindings.list.ranges | Sort with a comparer, insert the list into itself and convert an independent reversed subrange.
+call Ranges(1, 3)
+# @scenario bcl-bindings.list.copy-invalid | List.CopyTo rejects invalid source ranges.
+call Ranges(2, 3)
+# @scenario bcl-bindings.list.stack | A failed TryPop clears the output after a successful pop.
+call Stack(1)
+# @scenario bcl-bindings.list.stack-negative | A negative initial capacity is rejected.
+call Stack(-1)
+# @scenario bcl-bindings.list.queue | A FIFO snapshot is independent of a later Clear.
+call Queue()
+# @scenario bcl-bindings.list.edit | Removing the first duplicate and an interior range preserves order.
+call Edit(1, 2)
+# @scenario bcl-bindings.list.empty | An empty range at the end changes nothing.
+call Edit(4, 0)
+# @scenario bcl-bindings.list.long | An excessive range fails before mutation.
+call Edit(3, 2147483647)
+# @scenario bcl-bindings.list.predicate | Stable in-place compaction returns the number removed.
+call Predicate()
+# @scenario bcl-bindings.list.order | Comparison callbacks see left and right in the correct order.
+call Order(false)
+# @scenario bcl-bindings.list.order-throws | A throwing comparison is wrapped by the sort.
+call Order(true)
+# @scenario bcl-bindings.list.join | Null items retain their separator positions.
+call Join("::")
+# @scenario bcl-bindings.list.join-null | A null separator contributes no text.
+call Join(null)
+module: NumericText
+# @scenario bcl-bindings.numbers.native | Both native integer constructors preserve signed values.
+call Native(-23, -23)
+# @scenario bcl-bindings.numbers.wide | Distinct high words remain distinct on the 64-bit target.
+call Native(1, 4294967297)
+# @scenario bcl-bindings.numbers.quotient | Signed quotient and remainder preserve operand order.
+call Quotient(-27, 5)
+# @scenario bcl-bindings.numbers.quotient-zero | Division by zero throws before tuple construction.
+call Quotient(10, 0)
+# @scenario bcl-bindings.numbers.angle | The argument is evaluated once before returning sine and cosine.
+call Angle(0.5)
+# @scenario bcl-bindings.numbers.multiply | A binary fraction has the same fused and separate result.
+call MultiplyAdd(1.25, 2.5, -1)
+# @scenario bcl-bindings.numbers.int | The negative Int32 endpoint is accepted.
+call Signed("  -2147483648 ", 7)
+# @scenario bcl-bindings.numbers.int-over | The adjacent positive number fits only in Int64.
+call Signed("+2147483648", 7)
+# @scenario bcl-bindings.numbers.null | A null input clears both out variables.
+call Signed(null, 7)
+# @scenario bcl-bindings.numbers.space | Unicode whitespace beyond NumberStyles is rejected.
+call Signed(" 12", 7)
+# @scenario bcl-bindings.numbers.hex | A high sign bit depends on target width.
+call Signed("FFFFFFFF", 515)
+# @scenario bcl-bindings.numbers.binary | Binary syntax accepts leading zeroes.
+call Unsigned("#0001001", 1027)
+# @scenario bcl-bindings.numbers.rgba | An unprefixed hexadecimal value fills all 32 bits.
+call Unsigned("#ff0011ee", 515)
+# @scenario bcl-bindings.numbers.overflow | A 33rd bit exceeds the destination.
+call Unsigned("#100000000", 515)
+# @scenario bcl-bindings.numbers.invalid-style | Hex digits cannot be combined with a leading sign.
+call Signed("7", 516)
+# @scenario bcl-bindings.numbers.float | Invariant notation permits sign, decimal point and exponent.
+call Float(" -.25e+2 ", 167)
+# @scenario bcl-bindings.numbers.group | Grouped numbers use an explicit style.
+call Float("1,025.25", 231)
+# @scenario bcl-bindings.numbers.bad-group | Plain Float excludes grouping.
+call Float("1,025.25", 167)
+# @scenario bcl-bindings.numbers.bad-prefix | Decimal parsing rejects JS radix prefixes.
+call Float("0x10", 167)
+# @scenario bcl-bindings.numbers.empty | An empty input never succeeds as zero.
+call Float("", 167)
+# @scenario bcl-bindings.numbers.exponent | An incomplete exponent fails at the end of the input.
+call Float("1e+", 167)
+# @scenario bcl-bindings.numbers.parse | Parse observes the source span offset.
+call Parse("X1.25e-1")
+# @scenario bcl-bindings.numbers.parse-error | Parse rejects trailing content with FormatException.
+call Parse("X2px")
+module: NumericText
+# @scenario bcl-bindings.numbers.defaults | The receiver determines the unsigned sign and shortest round-trippable digits.
+call Defaults(4294967295, 0.1, 0.00001)
+# @scenario bcl-bindings.numbers.custom | Optional digits round a midpoint away from zero.
+call Format(1.005, "0.##")
+# @scenario bcl-bindings.numbers.custom-zero | Trailing zeroes disappear only for optional places.
+call Format(-0.001, "0.00##")
+# @scenario bcl-bindings.numbers.custom-carry | Decimal rounding may carry into a new integer position.
+call Format(9.999, "0.##")
+# @scenario bcl-bindings.numbers.custom-small | A small negative magnitude retains its sign when rounded to zero.
+call Format(-0.000001, "0.####")
+# @scenario bcl-bindings.numbers.general | General format uses the explicit number of significant digits.
+call Format(1234.5, "G3")
+# @scenario bcl-bindings.numbers.roundtrip | Round-trip format preserves the exponent sign and minimum width.
+call Format(0.000001, "R")
+# @scenario bcl-bindings.numbers.exponential | An exponential format preserves requested case and three exponent digits.
+call Format(-1250, "E3")
+# @scenario bcl-bindings.numbers.tie | Fixed-point format rounds exact midpoints to even.
+call Format(1.125, "F2")
+# @scenario bcl-bindings.numbers.bad-spec | An invalid standard format fails explicitly.
+call Format(1, "Q2")
+# @scenario bcl-bindings.numbers.vector | Each vector lane honors the type and format.
+call Vector()
+# @scenario bcl-bindings.numbers.interpolation | An explicit stack buffer and invariant provider retain all text.
+call Interpolate(1.256)
+# @scenario bcl-bindings.numbers.buffer | Formatting into a slice leaves neighboring characters untouched.
+call Buffer(4)
+# @scenario bcl-bindings.numbers.buffer-short | Failed writes clear the character count and preserve the destination.
+call Buffer(2)
+module: TextWindows
+# @scenario bcl-bindings.text.characters | IndexOfAny matches a low surrogate at its code-unit offset.
+call Characters(false)
+# @scenario bcl-bindings.text.empty-set | Empty IndexOfAny keys do not select whitespace.
+call Characters(true)
+# @scenario bcl-bindings.text.insert | Insertion at the end preserves a supplementary scalar.
+call Insert(3, "z")
+# @scenario bcl-bindings.text.insert-invalid | An index beyond the last code unit is rejected.
+call Insert(4, "x")
+# @scenario bcl-bindings.text.insert-null | A null insertion fails.
+call Insert(0, null)
+# @scenario bcl-bindings.text.copy | CopyTo uses destination and source windows.
+call Copy(2)
+# @scenario bcl-bindings.text.copy-short | Short sources fail with an argument range error.
+call Copy(4)
+# @scenario bcl-bindings.text.normalize | Canonical decomposition preserves compatibility characters.
+call Normalize(2)
+# @scenario bcl-bindings.text.compatibility | Compatibility decomposition expands circled digits.
+call Normalize(6)
+# @scenario bcl-bindings.text.invalid-scalar | An isolated surrogate is rejected during normalization.
+call Normalize(-1)
+# @scenario bcl-bindings.text.invalid-form | An unknown normalization form is rejected.
+call Normalize(99)
+# @scenario bcl-bindings.text.trim | Trim and TrimEnd honor the supplied set.
+call Trim(false)
+# @scenario bcl-bindings.text.trim-empty | An empty trim set uses the managed whitespace table.
+call Trim(true)
+# @scenario bcl-bindings.text.hash | Ordinal hashes agree whenever the corresponding values agree.
+call Hash("Hello-é")
+# @scenario bcl-bindings.text.builder | Indexed access and ranges use the concatenation of all chunks.
+call Builder(3, 1)
+# @scenario bcl-bindings.text.repeat-neg | A negative repeat count fails before appending.
+call Builder(-1, 0)
+# @scenario bcl-bindings.text.builder-end | Indexing at the end fails even if there are no repeated characters.
+call Builder(0, 5)
+# @scenario bcl-bindings.text.encode | Encoding offsets count UTF-16 units on input and bytes on output.
+call Encode(2)
+# @scenario bcl-bindings.text.encode-short | A short byte destination fails.
+call Encode(3)
+module: TextWindows
+# @scenario bcl-bindings.text.single-ref | Mutable and readonly single-element spans alias the original local.
+call Alias(2)
+# @scenario bcl-bindings.text.concat | Concatenate UTF-16 slices and an enumerable containing a null.
+call Concat()
+module: TextWindows
+# @scenario bcl-bindings.text-windows.address-identity | Repeated local addresses alias and identical values in distinct frames do not.
+call AddressIdentity(42)
+# @scenario bcl-bindings.text-windows.loop-address | One address site keeps the same parameter across loop iterations.
+call LoopAddress(12)
+module: KeyOperations
+# @scenario bcl-bindings.key.copy | Dictionary copy keeps its own contents and new comparer.
+call Copy(false)
+# @scenario bcl-bindings.key.conflict | Reindexing duplicate keys throws at the second insert.
+call Copy(true)
+# @scenario bcl-bindings.key.remove | A removed slot preserves the old value before reuse.
+call Remove(true)
+# @scenario bcl-bindings.key.missing | A missed remove writes the default to the out slot.
+call Remove(false)
+# @scenario bcl-bindings.key.filter | Hash set removal visits occupied slots.
+call Filter(false)
+# @scenario bcl-bindings.key.reentrant | A predicate removing a key does not count as a second removal.
+call Filter(true)
+module: KeyOperations
+# @scenario bcl-bindings.key.slot | CollectionsMarshal returns a live dictionary slot and a null reference for a miss.
+call RefSlot()
+module: KeyOperations
+# @scenario bcl-bindings.key.empty | ReadOnlyCollection caches an empty instance per closed type.
+call Empty()

@@ -22,7 +22,7 @@ internal static partial class ReachabilityAnalyzer
             ILAstSession.MethodInput input;
             try
             {
-                input = session.BorrowInput(item.Assembly, item.Handle);
+                input = session.BorrowInput(item.Assembly, item.Handle, item.Inst);
             }
             catch (BadImageFormatException exception)
             {

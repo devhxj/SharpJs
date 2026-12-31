@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using ICSharpCode.Decompiler.Metadata;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Dispatching;
 using SharpJs.Compiler.Il;
 using SharpJs.Compiler.Metadata;
@@ -14,9 +15,12 @@ internal sealed class ILAstSession : IDisposable
     private readonly ILSpyImageResolver resolver;
     private readonly bool symbols;
     private readonly bool execution;
+    private readonly BindingTable? bindings;
+    private readonly PrivateFieldFacts? privateFields;
     private readonly Dictionary<LoadedAssembly, ILAstPipeline> pipelines = [];
     private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle, Instantiation), MemberContext> contexts = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), MethodInput> pending = [];
+    private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, Instantiation), MethodInput> closedInputs = [];
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), (IlMethodBody Body, ILAstSites Sites)> genericSites = [];
     private readonly Dictionary<LoadedAssembly, string> symbolWarnings = [];
     private readonly List<MetadataReaderProvider> readers = [];
@@ -24,9 +28,11 @@ internal sealed class ILAstSession : IDisposable
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), RecoveredStateMachine?> stateMachines = [];
     private bool disposed;
 
-    public ILAstSession(AssemblySet set, bool symbols = false, bool execution = false)
+    public ILAstSession(AssemblySet set, bool symbols = false, bool execution = false, BindingTable? bindings = null)
     {
         this.set = set;
+        this.bindings = bindings;
+        if (bindings != null) privateFields = new(this, set, bindings);
         Shapes = new ShapeProjection(this, set);
         MemberNames = new Emit.TypeMemberNames(set);
         Structs = new Emit.StructProjection(set, MemberNames);
@@ -74,9 +80,21 @@ internal sealed class ILAstSession : IDisposable
         return input;
     }
 
+    /// <summary>闭合类型判断可能改变原始可达块。对应实例不能复用开放定义的指令范围。</summary>
+    internal MethodInput BorrowInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst)
+    {
+        var input = BorrowInput(assembly, method);
+        if (inst.IsEmpty || !input.Sites.HasTypeTokens || input.Sites.Blocks.Count < 2) return input;
+        var key = (assembly, method, inst);
+        if (!closedInputs.TryGetValue(key, out var closed))
+            closedInputs.Add(key, closed = ReadInput(assembly, method, inst));
+        return closed;
+    }
+
     /// <summary>首个绑定者取走分析阶段的树。同一定义的其他闭合实例只重建可变树，复用变换前记录的站点。</summary>
     internal MethodInput TakeInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation inst)
     {
+        if (!inst.IsEmpty && closedInputs.Remove((assembly, method, inst), out var closed)) return closed;
         var key = (assembly, method);
         if (!inst.IsEmpty && genericSites.TryGetValue(key, out var shared))
             return new(shared.Body, shared.Sites, Read(assembly, method));
@@ -88,10 +106,10 @@ internal sealed class ILAstSession : IDisposable
         return input;
     }
 
-    private MethodInput ReadInput(LoadedAssembly assembly, MethodDefinitionHandle method)
+    private MethodInput ReadInput(LoadedAssembly assembly, MethodDefinitionHandle method, Instantiation? inst = null)
     {
         var sites = new ILAstSites(set);
-        var tree = Read(assembly, method, sites: sites);
+        var tree = Read(assembly, method, sites: sites, instance: inst);
         // 读取失败时没有可靠的部分范围。原始解码仍可提供精确的坏令牌或截断位置。
         var body = new IlMethodBody(assembly, method, tree.CompletedStages.IsEmpty ? null : sites.Blocks);
         return new MethodInput(body, sites, tree);
@@ -122,7 +140,7 @@ internal sealed class ILAstSession : IDisposable
     /// <summary>读取并变换方法体。成功返回 ILSpy 树并不保证目标访问器能翻译所有节点。</summary>
     public ILAstMethodResult Read(LoadedAssembly assembly, MethodDefinitionHandle method, bool raw = false,
         CancellationToken cancellationToken = default, bool conservative = false, ILAstSites? sites = null,
-        bool recoverStateMachine = false)
+        bool recoverStateMachine = false, Instantiation? instance = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
@@ -148,7 +166,9 @@ internal sealed class ILAstSession : IDisposable
                 return new(method, null, [], [], new ILAstFailure("Metadata", null, ex.Message));
             }
         }
-        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites, recoverStateMachine);
+        var result = pipeline.Read(method, raw, cancellationToken, conservative, sites, recoverStateMachine,
+            bindings == null && instance is not { IsEmpty: false } ? null :
+                new ClosedTypeBranches(new ILSpySignature(set, instance ?? Instantiation.Empty), assembly, bindings, privateFields));
         return symbolWarnings.TryGetValue(assembly, out var warning)
             ? result with { Warnings = result.Warnings.Insert(0, warning) }
             : result;
@@ -179,6 +199,7 @@ internal sealed class ILAstSession : IDisposable
         stateMachines.Clear();
         pending.Clear();
         genericSites.Clear();
+        closedInputs.Clear();
         contexts.Clear();
         pipelines.Clear();
         symbolWarnings.Clear();

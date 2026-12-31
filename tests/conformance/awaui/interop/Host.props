@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <Version>0.4.0</Version>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0626</NoWarn>
+    <!-- 使用上游为静态模块宿主准备的开关，只排除两处 JSHost.ImportAsync。 -->
+    <DefineConstants>$(DefineConstants);AWAUI_NETWASM</DefineConstants>
+    <HostSource>$(MSBuildThisFileDirectory)../obj/interop</HostSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(HostSource)/src/Shared/Polyfills/HashCodeCompat.cs" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../../src/SharpJs.Web/SharpJs.Web.csproj" />
+  </ItemGroup>
+  <Target Name="CheckHostSources" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(HostSource)/Callbacks.g.cs')"
+           Text="Run dotnet run --file tests/conformance/awaui/prepare-interop.cs -c Release from the repository root first." />
+  </Target>
+</Project>

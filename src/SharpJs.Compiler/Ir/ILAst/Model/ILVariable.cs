@@ -30,6 +30,8 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     public StackType StackType { get; } = type;
     public int Index { get; } = index;
     public int LoadCount, StoreCount, AddressCount;
+    /// <summary>即使只有一个取址点，循环回边或委托再次执行也可观察同一帧内的地址身份。</summary>
+    public bool MayRepeatAddress;
     /// <summary>只读元素或长度的使用数。与 LoadCount 相等时，初始化后的数组未被写入、取址或传出。</summary>
     internal int ArrayReadCount;
     // 多段生存期可能共用同一取址槽。只有 ILSpy 对所有段都证明先写后读时才省略隐式初值。

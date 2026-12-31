@@ -71,7 +71,7 @@ internal static partial class ReachabilityAnalyzer
                 return owner;
             }
 
-            foreach (var (node, operation) in session.BorrowInput(site.Assembly, site.Handle).Tree.Dependencies.DynamicSites)
+            foreach (var (node, operation) in session.BorrowInput(site.Assembly, site.Handle, site.Inst).Tree.Dependencies.DynamicSites)
             {
                 // 即使实值为 null，binder 指定的静态类型也参与引用转换。登记签名而非猜测实例原型。
                 if (node is IL.DynamicInstruction instruction)

@@ -13,6 +13,15 @@ internal static partial class MathModule
     [Jazor(Op.Inline, "float64 System.Math::Abs(float64)", "Math.abs(__arg1)", DifferentialCase = "MathOps.DoubleOps")]
     public static extern double Absolute(double value);
 
+    /// <summary>保留 Math.Round 的托管舍入算法。只读符号位，避免用 ulong 往返破坏 x 的低位。</summary>
+    [Jazor(Op.Import, "float64 System.Math::CopySign(float64, float64)",
+        DifferentialCase = "language:audit/numeric/CopySign.cs")]
+    public static double CopySign(double x, double y)
+    {
+        double magnitude = Math.Abs(x);
+        return UnsafeModule.DoubleSign(y) ? -magnitude : magnitude;
+    }
+
     [Jazor(Op.Import, "int64 System.Math::Abs(int64)", DifferentialCase = "MathOps.LongAbsMin")]
     [Jazor(Op.Import, "native int System.Math::Abs(native int)", DifferentialCase = "MathOps.AbsNative")]
     public static double AbsoluteInteger(double value)

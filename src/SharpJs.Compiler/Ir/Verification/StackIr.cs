@@ -104,6 +104,8 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     internal PrimitiveTypeCode PrimitiveReceiver { get; init; }
     /// <summary>自举实现按实际长度分配返回向量，布局由该调用的闭合结果提供。</summary>
     internal IrArrayLayout? ArrayFactory { get; init; }
+    /// <summary>闭合的二进制读写布局。仅在最终调用仍可观察时生成对应的字段表和默认值工厂。</summary>
+    internal ImmutableArray<BinaryStorage> Storage { get; init; } = [];
     /// <summary>完成异步操作时交给 JS 的值。托管等待器保留同一任务中的原始载荷。</summary>
     internal MarshalSpec? ValueProjection { get; init; }
     /// <summary>实现以托管存储调用的回调。位置按实际适配参数排列，实例接收者占首位。</summary>
@@ -281,6 +283,9 @@ public sealed record IrCall(int? ResultSlot, StackType? ResultType, IrCallTarget
 /// <summary>已验证的自举操作。操作身份只在编译器与 BCL 之间传递。</summary>
 internal sealed record IrRuntimeCall(int? ResultSlot, StackType? ResultType, RuntimeOp Operation, ImmutableArray<int> ArgSlots, bool CloneReturn = false) : IrOp
 {
+    /// <summary>不能由单个 TypedArray 表示的连续元素的已验证布局。发射时与绑定共用描述符。</summary>
+    internal BinaryStorage? Storage { get; init; }
+
     /// <summary>复合存储的取址操作与普通取址共享闭合表示，其他调用留空。</summary>
     internal StackType? ValueStorage { get; init; }
 

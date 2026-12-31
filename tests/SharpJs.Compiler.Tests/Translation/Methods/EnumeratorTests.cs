@@ -31,7 +31,8 @@ public sealed class EnumeratorTests : TranslationTest
             Assert.Single(Calls(runtime["MoveNextCollectionEnumerator"], "CheckedSource"));
             Assert.Single(Calls(runtime["CheckedSource"], "CheckVersion"));
             Assert.Single(Calls(runtime["ResetCollectionEnumerator"], "GetIterator"));
-            Assert.Single(Calls(runtime["GetCollectionEnumerator"], "UnwrapView"));
+            Assert.Single(Calls(runtime["GetCollectionEnumerator"], "OpenCollectionEnumerator"));
+            Assert.Single(Calls(runtime["OpenCollectionEnumerator"], "UnwrapView"));
             Assert.Single(Nodes(runtime["GetIterator"]).OfType<MemberExpression>(),
                 m => m is { Object: Identifier { Name: "Symbol" }, Property: Identifier { Name: "iterator" } });
             CheckListFactory("ListT1Module", "FromSource", "collection");

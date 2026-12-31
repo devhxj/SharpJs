@@ -141,7 +141,7 @@ internal abstract record BoundOperation
             { DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length },
         IrRuntimeCall op => new BoundRuntimeCall(op.ResultType, op.Operation, op.ArgSlots.Length, op.CloneReturn)
         {
-            TaskType = op.TaskType, ElementTag = op.ElementTag, ValueStorage = op.ValueStorage,
+            TaskType = op.TaskType, ElementTag = op.ElementTag, ValueStorage = op.ValueStorage, Storage = op.Storage,
             CallbackSlot = op.CallbackSlot, NotificationSlot = op.NotificationSlot,
             DispatchSlot = op.DispatchSlot, SlotArity = op.SlotArgSlots.IsDefaultOrEmpty ? 0 : op.SlotArgSlots.Length
         },
@@ -295,6 +295,8 @@ internal sealed record BoundRuntimeCall(StackType? ResultType, RuntimeOp Operati
 {
     /// <inheritdoc cref="IrRuntimeCall.ValueStorage"/>
     internal StackType? ValueStorage { get; init; }
+    /// <inheritdoc cref="IrRuntimeCall.Storage"/>
+    internal BinaryStorage? Storage { get; init; }
 
     /// <summary>复合存储的取址与读取共享位置操作数。元组取址末尾的复制标记只供写回使用。</summary>
     internal (RuntimeOp Operation, int Arity)? StorageRead => Operation switch

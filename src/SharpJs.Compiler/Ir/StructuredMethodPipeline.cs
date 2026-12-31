@@ -27,7 +27,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
         foreach (var (method, body) in finalized) instances.Observe(method, body.Tree);
     }
     internal IReadOnlyDictionary<string, string[]>? DelegateConversions { get; set; }
-    private readonly ILAstSession session = new(set, execution: true);
+    private readonly ILAstSession session = new(set, execution: true, bindings: bindings);
     internal HashSet<IrMethod> NativeIterators { get; } = new(ReferenceEqualityComparer.Instance);
     public void Dispose() => session.Dispose();
     private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle), HashSet<IrModuleCallTarget>> called = [];
@@ -263,7 +263,7 @@ internal sealed class StructuredMethodPipeline(AssemblySet set, BindingTable? bi
             bool? managedAsync = input.AsyncResult == null ? null : RequiresManagedAsync(input, isExport);
             // 拒绝后的访问器可能已消费部分节点。重试时复用绑定证明，单独读取保守配置的树。
             tree = Translate(method.Tree, bound, plan, trace, ILAstPipeline.ExecutionProfile, managedAsync)
-                ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true),
+                ?? Translate(session.Read(input.Assembly, input.MethodHandle, conservative: true, instance: input.Instantiation),
                     bound, plan, trace, ILAstPipeline.ExecutionProfile + "-conservative", managedAsync)
                 ?? throw new TranslationFailure($"{input.DisplayName} (0x{MetadataTokens.GetToken(input.MethodHandle):X8}) — " +
                     string.Join(" | ", trace.Decisions));

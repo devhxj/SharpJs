@@ -46,6 +46,7 @@
     <Project Path="tests/corpus/scenario-int64/scenario-int64.csproj" />
     <Project Path="tests/corpus/scenario-slices/scenario-slices.csproj" />
     <Project Path="tests/corpus/scenario-storage/scenario-storage.csproj" />
+    <Project Path="tests/corpus/tensors/Tensors.csproj" />
     <Project Path="tests/corpus/scenario-uint64/scenario-uint64.csproj" />
     <Project Path="tests/conformance/real-library/RealLibrary/RealLibrary.csproj" />
     <Project Path="tests/conformance/real-library/RealLibraryCompare/RealLibraryCompare.csproj" />

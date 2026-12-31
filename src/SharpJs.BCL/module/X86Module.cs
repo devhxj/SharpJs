@@ -16,6 +16,15 @@ internal static class X86Module
     [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Bmi1/X64::get_IsSupported()", "false", DifferentialCase = "language:audit/boundary/TrailingBits.cs")]
     [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.X86Base::get_IsSupported()", "false", DifferentialCase = "MathOps.Log2Bits32")]
     [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.X86Base/X64::get_IsSupported()", "false", DifferentialCase = "MathOps.Log2Bits64")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Sse::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Sse2::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Ssse3::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Sse41::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Avx::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Avx2::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Fma::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Avx512BW::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
+    [Jazor(Op.Inline, "bool System.Runtime.Intrinsics.X86.Avx512Vbmi::get_IsSupported()", "false", DifferentialCase = "VectorCapabilities.Validate")]
     public static extern bool IsSupported();
 
     [Jazor(Op.Import, "uint32 System.Runtime.Intrinsics.X86.Popcnt::PopCount(uint32)", DifferentialCase = "MathOps.PopCount32")]

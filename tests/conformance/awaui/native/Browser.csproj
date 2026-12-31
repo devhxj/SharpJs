@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SharpJsEmitOutDir>bin/$(Configuration)/wwwroot</SharpJsEmitOutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 原版应用独立构建。仅浏览器宿主由同版本的互操作副本提供。 -->
+    <Compile Include="Entry.cs" />
+    <Compile Include="../obj/interop/Callbacks.g.cs" />
+    <ProjectReference Include="../official/AwAUIBrowserApp.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../interop/App/AwAUI.Browser.App.csproj" />
+    <ProjectReference Include="../../../../src/SharpJs.Web/SharpJs.Web.csproj" />
+  </ItemGroup>
+  <Target Name="CopyBrowserEntry" AfterTargets="SharpJsEmit">
+    <Copy SourceFiles="../official/wwwroot/index.html;main.js;../obj/interop/js/awaui-browser.js;../obj/interop/js/awaui-webgl.js"
+          DestinationFolder="$(SharpJsEmitOutDir)" />
+  </Target>
+  <Import Project="../../../../src/SharpJs.Sdk/bin/$(Configuration)/net11.0/SharpJs.targets" />
+</Project>

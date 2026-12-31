@@ -18,6 +18,8 @@ public static partial class JsEmitter
                 if (signature != null) args[index] = ImportedCallback(imports, args[index], signature);
         if (target is IrBoundCallTarget { ArrayFactory: { } layout })
             args = [.. args, Literal(layout.ElemTypeTag + "[]"), imports.ArrayFactory(layout)];
+        if (target is IrBoundCallTarget { Storage.Length: > 0 } binary)
+            args = [.. args, .. binary.Storage.Select(imports.StorageDescriptor)];
         if (target is IrBoundCallTarget { ValueProjection: { } projection })
             args = [.. args, imports.ProjectionCallback(projection, inbound: false)];
         Expression value = target switch

@@ -42,6 +42,14 @@ public static partial class JsEmitter
                 if (isVt && !isStatic) moduleImports.UseHelper(RuntimeOp.CopyValue);
                 var jsName = frontend.Session.MemberNames.Field(asm, fh, typeInst.TypeArgs);
                 var fields = isStatic ? staticFields : instanceFields;
+                if (!isStatic && VectorStorage.IsWordPair(asm, type.Handle, fType))
+                {
+                    var (low, high) = VectorStorage.Words(jsName);
+                    var word = formatter.GetPrimitiveType(PrimitiveTypeCode.Int32);
+                    fields.Add(new(fh, low, word, false, false));
+                    fields.Add(new(fh, high, word, false, false));
+                    continue;
+                }
                 fields.Add(new InternalFieldPlan(fh, jsName, fType, isVt, plan.RequiresConstruction));
             }
 

@@ -124,6 +124,7 @@ public static partial class JsEmitter
 
         plan.Imports.WriteArrayFactories(output);
         plan.Imports.WriteEnumTables(output);
+        plan.Imports.WriteStorageDescriptors(output);
         var document = output.Build(plan.ModulePath, plan.HasTopLevelAwait, globalModule);
         if (!plan.IsEntry || plan.HasInitializer || plan.Fields.Count == 0) return document;
         var defaults = plan.Fields.Where(field => !field.IsPublic && !field.IsLiteral && !field.IsStruct &&

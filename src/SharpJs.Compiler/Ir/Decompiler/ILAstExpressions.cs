@@ -133,9 +133,20 @@ internal sealed partial class ILAstTranslation
         protected override ILInstruction VisitLdTypeToken(IL.LdTypeToken inst, List<StLoc> prefix) => Token(inst);
         protected override ILInstruction VisitLdMemberToken(IL.LdMemberToken inst, List<StLoc> prefix) => Token(inst);
 
-        private Instruction Token(IL.ILInstruction node) =>
-            owner.Site(node) is [BoundLoadConst token] ? Operation(token, owner.Origin(node)) :
+        private Instruction Token(IL.ILInstruction node)
+        {
+            if (owner.Site(node) is not [BoundLoadConst token])
                 throw new Rejected(node, "missing verified metadata handle");
+            var origin = owner.Origin(node);
+            return token.Value is VerifiedTypeToken type ? TypeLiteral(type, origin) : Operation(token, origin);
+        }
+
+        // RuntimeTypeHandle 与 Type 共享闭合身份。ldtoken 和 mkrefany 按同一套元数据登记分类。
+        private static Instruction TypeLiteral(VerifiedTypeToken type, SourcePosition? origin) =>
+            Operation(new BoundRuntimeCall(StackType.ValueType, RuntimeOp.TypeToken, 3, false), origin,
+                Constant(type.Tag, StackType.Object, origin),
+                Constant(type.ValueType ? 1 : 0, StackType.Int32, origin),
+                Constant(type.Primitive ? 1 : 0, StackType.Int32, origin));
 
         protected override ILInstruction VisitCkfinite(IL.Ckfinite inst, List<StLoc> prefix) =>
             Apply(inst, new BoundRuntimeCall(null, RuntimeOp.CheckFinite, 1, false), [inst.Argument], prefix);

@@ -41,9 +41,28 @@ internal static partial class KeyCollectionModule
         return storage;
     }
 
+    /// <summary>Keys 与 Values 是各自唯一的只读视图。枚举每次查询当前槽位，避免缓存可过期的数组。</summary>
+    internal static unsafe object? Project(object? storage, bool keys, string types, object? box)
+    {
+        if (storage is null) throw new NullReferenceException();
+        string key = keys ? "$keyView" : "$valueView";
+        if (JsRuntime.Get(storage, key) is { } current) return current;
+        var view = JsRuntime.NewObject();
+        CollectionModule.RegisterKeyProjection(view, storage, keys, types, box);
+        JsRuntime.Set(view, "$field", keys ? "$keys" : "$values");
+        JsRuntime.SetIterator(view, JsRuntime.BindReceiver(JsRuntime.Function(&OpenKeyCursor), view));
+        JsRuntime.Set(storage, key, view);
+        return view;
+    }
+
     private static unsafe object? OpenKeyCursor(object? storage)
     {
         var cursor = JsRuntime.NewObject();
+        if (CollectionModule.IsKeyProjection(storage))
+        {
+            JsRuntime.Set(cursor, "field", JsRuntime.Get(storage, "$field"));
+            storage = CollectionModule.ViewSource(storage);
+        }
         JsRuntime.Set(cursor, "storage", storage);
         CollectionModule.CaptureVersion(cursor, storage);
         JsRuntime.SetInt32(cursor, "index", 0);
@@ -59,11 +78,13 @@ internal static partial class KeyCollectionModule
         int index = NextKeyIndex(storage, JsRuntime.GetInt32(cursor, "index"));
         if (index < 0) return EnumerableModule.CursorResult(true, JsRuntime.Undefined());
         JsRuntime.SetInt32(cursor, "index", index + 1);
-        return EnumerableModule.CursorResult(false, KeyEntryAt(storage, index));
+        var field = JsRuntime.Get(cursor, "field");
+        return EnumerableModule.CursorResult(false, JsRuntime.IsNullish(field) ? KeyEntryAt(storage, index)
+            : JsRuntime.GetIndex(JsRuntime.Get(storage, JsRuntime.ObjectText(field)), index));
     }
 
     // 枚举和 CopyTo 按相同顺序跳过空闲槽。直接读取槽位，不能再次调用用户的散列或相等方法。
-    private static int NextKeyIndex(object? storage, int start)
+    internal static int NextKeyIndex(object? storage, int start)
     {
         var keys = JsRuntime.Get(storage, "$keys");
         var next = JsRuntime.Get(storage, "$next");
@@ -95,7 +116,7 @@ internal static partial class KeyCollectionModule
     }
 
     /// <summary>按指定的上限复制。HashSet 允许 count 超过已有元素数，但仍按请求的 count 验证目标容量。</summary>
-    internal static void CopyKeyEntries(object? storage, object? array, int arrayIndex, int count)
+    internal static void CopyKeyEntries(object? storage, object? array, int arrayIndex, int count, string? field = null)
     {
         if (JsRuntime.IsNullish(storage)) throw new NullReferenceException();
         if (JsRuntime.IsNullish(array)) throw new ArgumentNullException("array");
@@ -113,8 +134,18 @@ internal static partial class KeyCollectionModule
         {
             index = NextKeyIndex(storage, index + 1);
             if (index < 0) break;
-            ArrayModule.StoreElement(array, arrayIndex + i, copy, KeyEntryAt(storage, index));
+            var item = field == null ? KeyEntryAt(storage, index) : JsRuntime.GetIndex(JsRuntime.Get(storage, field), index);
+            ArrayModule.StoreElement(array, arrayIndex + i, copy, item);
         }
+    }
+
+    /// <summary>Values 使用值类型的默认比较，不能复用字典的键比较器。</summary>
+    internal static bool ContainsValue(object? storage, object? item, string tag)
+    {
+        var values = JsRuntime.Get(storage, "$values");
+        for (int i = NextKeyIndex(storage, 0); i >= 0; i = NextKeyIndex(storage, i + 1))
+            if (RuntimeModule.ValueEquals(JsRuntime.GetIndex(values, i), item, tag)) return true;
+        return false;
     }
 
     /// <summary>从源序列按值插入。比较器抛错时也要关闭源迭代器。</summary>
