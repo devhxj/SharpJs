@@ -255,13 +255,13 @@ public sealed class SdkIntegrationTests
         try
         {
             // 只使用本轮打包的文件。独立缓存避免命中已还原的同名 SDK。
-            const string version = "1.1.0-local";
+            const string version = "0.1.0-local";
             var feed = root.CreateSubdirectory("feed").FullName;
             var cache = root.CreateSubdirectory("packages").FullName;
             foreach (var name in new[] { "SharpJs.Sdk", "SharpJs.Web" })
             {
                 var source = Path.Combine(RepoRoot, "src", name);
-                var pack = RunDotnet($"pack \"{source}\" -c {Configuration} --no-build --nologo -p:PackageVersion={version} -o \"{feed}\"");
+                var pack = RunDotnet($"pack \"{source}\" -c {Configuration} --no-build --nologo -p:MinVerVersionOverride={version} -o \"{feed}\"");
                 Assert.True(pack.ExitCode == 0, pack.Stdout + pack.Stderr);
                 using var package = ZipFile.OpenRead(Path.Combine(feed, $"{name}.{version}.nupkg"));
                 CheckPackageNotices(package, name);

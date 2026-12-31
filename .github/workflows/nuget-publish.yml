@@ -1,0 +1,62 @@
+name: Pack NuGet Dry Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to pack, defaults to the current branch"
+        required: false
+        type: string
+
+env:
+  SHARPJS_PACKAGE_OUTPUT: artifacts/packages/${{ github.run_id }}-${{ github.run_attempt }}
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Pack packages
+        shell: pwsh
+        run: |
+          dotnet run --file ./scripts/csharp/publish-nuget.cs -- `
+            --configuration Release `
+            --output-directory $env:SHARPJS_PACKAGE_OUTPUT `
+            --skip-push
+
+      - name: Discover package version
+        id: package
+        shell: pwsh
+        run: |
+          $nupkg = Get-ChildItem (Join-Path $env:SHARPJS_PACKAGE_OUTPUT 'SharpJs.Sdk.*.nupkg') -Exclude '*.snupkg' |
+              Sort-Object LastWriteTimeUtc -Descending |
+              Select-Object -First 1
+          if (-not $nupkg) { throw "No SharpJs.Sdk nupkg found in $env:SHARPJS_PACKAGE_OUTPUT." }
+          $version = $nupkg.BaseName.Substring('SharpJs.Sdk.'.Length)
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: List package artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem $env:SHARPJS_PACKAGE_OUTPUT | Select-Object Name, Length
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: SharpJs.${{ steps.package.outputs.version }}.dry-run.nupkg
+          path: ${{ env.SHARPJS_PACKAGE_OUTPUT }}/*
+          if-no-files-found: error

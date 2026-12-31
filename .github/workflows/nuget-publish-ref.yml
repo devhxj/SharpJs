@@ -1,0 +1,209 @@
+name: Publish NuGet From Ref
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: "Git ref to publish from, for example v0.1.0"
+        required: true
+        type: string
+      dry_run:
+        description: "Pack only, do not push to nuget.org"
+        required: false
+        default: false
+        type: boolean
+
+env:
+  SHARPJS_PACKAGE_OUTPUT: artifacts/packages
+
+permissions:
+  contents: write
+  id-token: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    environment: production
+    env:
+      NUGET_USER: ${{ secrets.NUGET_USER }}
+
+    steps:
+      - name: Resolve release ref
+        id: release_ref
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $releaseRef = '${{ inputs.release_ref }}'
+            $dryRun = '${{ inputs.dry_run }}'
+          } else {
+            $releaseRef = '${{ github.ref_name }}'
+            $dryRun = 'false'
+          }
+
+          if ([string]::IsNullOrWhiteSpace($releaseRef)) {
+            throw 'Release ref could not be resolved.'
+          }
+
+          $publishEnabled = $dryRun -ne 'true'
+          $createRelease = $publishEnabled -and $releaseRef.StartsWith('v', [System.StringComparison]::Ordinal)
+          $packageVersion = if ($releaseRef.StartsWith('v', [System.StringComparison]::Ordinal)) { $releaseRef.Substring(1) } else { '' }
+          $isPrerelease = $packageVersion.Contains('-', [System.StringComparison]::Ordinal)
+          $safeRef = $releaseRef -replace '[^A-Za-z0-9._-]', '-'
+
+          "release_ref=$releaseRef" >> $env:GITHUB_OUTPUT
+          "safe_ref=$safeRef" >> $env:GITHUB_OUTPUT
+          "package_version=$packageVersion" >> $env:GITHUB_OUTPUT
+          "is_prerelease=$($isPrerelease.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "publish_enabled=$($publishEnabled.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "create_release=$($createRelease.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout requested ref
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ steps.release_ref.outputs.release_ref }}
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Verify curated release notes
+        shell: pwsh
+        run: dotnet run --file ./scripts/csharp/verify-release-notes.cs -- --tag '${{ steps.release_ref.outputs.release_ref }}'
+
+      - name: Build and test solution
+        shell: pwsh
+        run: |
+          dotnet build SharpJs.slnx -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test --solution SharpJs.slnx -c Release --no-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Pack packages
+        shell: pwsh
+        run: |
+          dotnet run --file ./scripts/csharp/publish-nuget.cs -- `
+            --configuration Release `
+            --output-directory $env:SHARPJS_PACKAGE_OUTPUT `
+            --package-version '${{ steps.release_ref.outputs.package_version }}' `
+            --skip-push
+
+      - name: Verify packaged Greetings sample
+        shell: pwsh
+        run: |
+          dotnet build samples/Greetings -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $output = node samples/Greetings/demo.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($output.Trim() -ne 'Hello, Ada') {
+            throw "Unexpected Greetings output: $output"
+          }
+
+      - name: Discover package version
+        id: package
+        shell: pwsh
+        run: |
+          $nupkg = Get-ChildItem (Join-Path $env:SHARPJS_PACKAGE_OUTPUT 'SharpJs.Sdk.*.nupkg') -Exclude '*.snupkg' |
+              Sort-Object LastWriteTimeUtc -Descending |
+              Select-Object -First 1
+          if (-not $nupkg) { throw "No SharpJs.Sdk nupkg found in $env:SHARPJS_PACKAGE_OUTPUT." }
+          $version = $nupkg.BaseName.Substring('SharpJs.Sdk.'.Length)
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: List package artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem $env:SHARPJS_PACKAGE_OUTPUT | Select-Object Name, Length
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: SharpJs.${{ steps.package.outputs.version }}.${{ steps.release_ref.outputs.safe_ref }}.nupkg
+          path: ${{ env.SHARPJS_PACKAGE_OUTPUT }}/*
+          if-no-files-found: error
+
+      - name: Ensure publish auth is configured
+        if: ${{ steps.release_ref.outputs.publish_enabled == 'true' }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_USER))
+          {
+              throw 'Configure the NuGet trusted-publishing user before publishing to nuget.org.'
+          }
+
+      - name: NuGet trusted publishing login
+        if: ${{ steps.release_ref.outputs.publish_enabled == 'true' && env.NUGET_USER != '' }}
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push package with trusted publishing
+        if: ${{ steps.release_ref.outputs.publish_enabled == 'true' && steps.nuget_login.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $packages = Get-ChildItem (Join-Path $env:SHARPJS_PACKAGE_OUTPUT '*.nupkg') -Exclude '*.snupkg' | Sort-Object Name
+          if (-not $packages) { throw "No packages found in $env:SHARPJS_PACKAGE_OUTPUT." }
+          foreach ($pkg in $packages) {
+            dotnet nuget push $pkg.FullName --api-key '${{ steps.nuget_login.outputs.NUGET_API_KEY }}' --source 'https://api.nuget.org/v3/index.json' --timeout 1800 --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Push to GitHub Packages
+        if: ${{ steps.release_ref.outputs.publish_enabled == 'true' }}
+        shell: pwsh
+        run: |
+          $packages = Get-ChildItem (Join-Path $env:SHARPJS_PACKAGE_OUTPUT '*.nupkg') -Exclude '*.snupkg' | Sort-Object Name
+          if (-not $packages) { throw "No packages found in $env:SHARPJS_PACKAGE_OUTPUT." }
+          foreach ($pkg in $packages) {
+            dotnet nuget push $pkg.FullName --api-key '${{ secrets.GITHUB_TOKEN }}' --source 'https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json' --skip-duplicate
+          }
+
+      - name: Generate release notes
+        if: ${{ steps.release_ref.outputs.create_release == 'true' }}
+        id: release_notes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path 'artifacts' -Force | Out-Null
+          $notesPath = Join-Path (Resolve-Path 'artifacts') 'release-notes.md'
+          dotnet run --file ./scripts/csharp/release-notes.cs -- `
+            --tag '${{ steps.release_ref.outputs.release_ref }}' `
+            --repository '${{ github.repository }}' |
+            Set-Content -LiteralPath $notesPath -Encoding UTF8
+          "notes_path=$notesPath" >> $env:GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        if: ${{ steps.release_ref.outputs.create_release == 'true' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = '${{ steps.release_ref.outputs.release_ref }}'
+          $notesPath = '${{ steps.release_notes.outputs.notes_path }}'
+          $isPrerelease = '${{ steps.release_ref.outputs.is_prerelease }}' -eq 'true'
+
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $releaseArguments = @('release', 'edit', $tag, '--repo', '${{ github.repository }}', '--title', $tag, '--notes-file', $notesPath)
+            if ($isPrerelease) {
+              $releaseArguments += '--prerelease'
+              $releaseArguments += '--latest=false'
+            } else {
+              $releaseArguments += '--latest'
+            }
+            gh @releaseArguments
+          } else {
+            $releaseArguments = @('release', 'create', $tag, '--repo', '${{ github.repository }}', '--title', $tag, '--notes-file', $notesPath)
+            if ($isPrerelease) {
+              $releaseArguments += '--prerelease'
+            } else {
+              $releaseArguments += '--latest'
+            }
+            gh @releaseArguments
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

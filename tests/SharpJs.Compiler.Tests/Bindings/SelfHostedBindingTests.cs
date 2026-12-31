@@ -467,7 +467,7 @@ public sealed class SelfHostedBindingTests
         var appPath = fixture.WriteAssembly("NumberConversionUser", b =>
         {
             var webAssembly = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("SharpJs.Web"),
-                new Version(1, 0, 0, 0), default, default, 0, default);
+                typeof(SharpJs.Web.ChunkAttribute).Assembly.GetName().Version ?? new Version(0, 1, 0, 0), default, default, 0, default);
             var number = b.AddTypeRef(webAssembly, "SharpJs.Web", "Number");
             var toSigned = b.AddMemberRef(number, "op_Explicit", b.MethodSig(false, 0,
                 result => result.Type().Int64(), parameter => parameter.Type(number, isValueType: true)));
@@ -550,7 +550,8 @@ public sealed class SelfHostedBindingTests
 
         var appPath = fixture.WriteAssembly("WebIdlUser", b =>
         {
-            var webAsm = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("SharpJs.Web"), new Version(1, 0, 0, 0), default, default, 0, default);
+            var webAsm = b.Metadata.AddAssemblyReference(b.Metadata.GetOrAddString("SharpJs.Web"),
+                typeof(SharpJs.Web.ChunkAttribute).Assembly.GetName().Version ?? new Version(0, 1, 0, 0), default, default, 0, default);
             var urlRef = b.AddTypeRef(webAsm, "SharpJs.Web", "URL");
             var urlCtor = b.AddMemberRef(urlRef, ".ctor", b.VoidMethodSig(true, 0, p => p.String(), p => p.String()));
             var urlHref = b.AddMemberRef(urlRef, "get_Href", b.MethodSig(true, 0, r => r.Type().String()));

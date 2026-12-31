@@ -82,12 +82,12 @@ node samples/Greetings/demo.mjs
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="SharpJs.Sdk" Version="1.1.0" />
+  <Sdk Name="SharpJs.Sdk" Version="0.1.0" />
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SharpJs.Web" Version="1.1.0" />
+    <PackageReference Include="SharpJs.Web" Version="0.1.0" />
   </ItemGroup>
 </Project>
 ```
