@@ -95,6 +95,26 @@ public sealed class JsTypeMappingTests : TranslationTest
     }
 
     [Fact]
+    public Task WideArithmeticKeepsNativeRoundingAtTheIntermediateResult() =>
+        CompareExports("""
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Probe
+            {
+                public static int Within(int x) => (int)((x + (1L << 52)) - (1L << 52));
+                public static int Across(int x) => (int)((x + (1L << 53)) - (1L << 53));
+            }
+            """, [-1, 0, 1, 2, 3], module =>
+            {
+                Assert.Empty(module.Body.OfType<ImportDeclaration>());
+                Assert.Empty(Nodes(module).OfType<CallExpression>());
+            },
+            // At 2^53 the representable positive offsets are even. Ties round to the even significand.
+            new Dictionary<string, Func<int, (int Clr, int Number)>>
+            {
+                ["Across"] = x => (x, x switch { 1 => 0, 3 => 4, _ => x })
+            });
+
+    [Fact]
     public async Task BigIntegerAndDateTimeKeepExactCarriersWhileTicksReturnANumber()
     {
         var result = Compile("""
@@ -104,6 +124,7 @@ public sealed class JsTypeMappingTests : TranslationTest
             public static class Entry
             {
                 public static BigInteger Increment(BigInteger n) => n + BigInteger.One;
+                public static BigInteger Difference(BigInteger x, BigInteger offset) => (x + offset) - offset;
                 public static BigInteger Zero() => default;
                 public static DateTime Maximum() => DateTime.MaxValue;
                 public static long Ticks(DateTime date) => date.Ticks;
@@ -120,8 +141,9 @@ public sealed class JsTypeMappingTests : TranslationTest
         {
             await Execute(directory, result, """
                 import assert from "node:assert/strict";
-                import { Increment, Zero, Maximum, Ticks } from "./exact.js";
+                import { Increment, Difference, Zero, Maximum, Ticks } from "./exact.js";
                 assert.equal(Increment(2n ** 160n), 2n ** 160n + 1n);
+                assert.equal(Difference(1n, 2n ** 53n), 1n);
                 assert.equal(Zero(), 0n);
                 assert.equal(Maximum(), 3155378975999999999n);
                 assert.equal(Ticks(Maximum()), Number(3155378975999999999n));

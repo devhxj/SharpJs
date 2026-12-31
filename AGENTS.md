@@ -2,6 +2,8 @@
 
 ## Architecture and hardcoding
 
+**翻译以 C# 语义为依据，以两端共同可表示的值为边界。** 当前版本在 C# 基础类型与对应 JS 表示的重合范围内，尽量保持语义和执行行为一致。判断时要考虑输入、影响结果的中间值和输出。优先生成简洁、可读的原生 JS。超出共同范围时，按实际 JS 表示验证，禁止仅为抹平固有的值域、精度或舍入差异引入辅助方法、包装或特殊分派。更严格的模拟留待未来评估。
+
 新增任何 C# 特性（Attribute）前，先说明用途、使用方和现有元数据无法表达的原因，取得用户明确确认后再实现。公开、内部及由生成器引入的特性都适用。
 
 **不保留兼容行为。** 契约或实现规则变更时，一次性迁移声明、生成器、消费方、测试和文档，删除旧入口、别名、隐式推断、双轨解析和兼容回退。发现无法满足新契约的用法时给出明确诊断，禁止静默切换语义。
@@ -12,7 +14,7 @@ JS 值对象由 `[Shape]` 或 `IShapeObject` 显式标识。两种写法共用�
 
 无参 `[Chunk]` 按程序集、命名空间和 Portable PDB 源文档组织文件。同一文件的入口共用名称分配，重载族和初始化器按声明类型隔离。已绑定的 CIL 调用直达实现。外部入口按映射后的 JS 参数序列分组，存在多个组时才生成签名分派。
 
-普通整数含 `long`、`ulong`、原生整数和 128 位整数，内部和对外均使用 `number`。显式 `BigInteger` 和 `SharpJs.Web.BigInt` 使用 `bigint`。对精度、范围或舍入的固有差异，记录具体输入与两端预期并验证真实 JS 结果，避免为逐位对齐引入额外运行时或特殊分派。`decimal` 在重载选择中归入 `Number`，实际参数、返回值和声明继续使用十进制载体。
+普通整数含 `long`、`ulong`、原生整数和 128 位整数，内部和对外均使用 `number`。显式 `BigInteger` 和 `SharpJs.Web.BigInt` 使用 `bigint`。`decimal` 在重载选择中归入 `Number`，实际参数、返回值和声明继续使用十进制载体。
 
 **Solve problems through architecture. Avoid hardcoding wherever possible.** Apply this principle to new features, bug fixes, and refactoring across the repository.
 
@@ -75,6 +77,8 @@ Keep `GOAL.md`, `ROADMAP.md`, `HANDOFF.md`, and `README.md` in Chinese; `README.
 For C# samples use fenced `csharp` blocks, four-space indentation, PascalCase for types and methods, and camelCase for locals, following GOAL Appendix A. Use `js` and `ts` fences for emitted output and declarations. No formatter or linter is configured.
 
 ## Testing and Verification
+
+差分测试默认逐项对照 CoreCLR。由基础类型表示引起的固有差异，须记录具体输入、原因和两端的独立预期，并验证重合范围内的相邻用例。不得用全局容差或跳过断言来掩盖错译。
 
 Verification is defined in GOAL §10 and tracked in [ROADMAP.md](ROADMAP.md): two-way differential (CoreCLR vs SharpJs under Node), independent ildasm comparison, IL byte round trips and ILSpy structure checks, module-graph isomorphism, `.d.ts` consistency, loud failure, TLA-in-cycle, per-API binding differentials, and targeted/fuzz tests added per milestone.
 

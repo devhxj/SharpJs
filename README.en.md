@@ -130,6 +130,8 @@ Use `[Wire("default")]` for a default import. The host resolves package names. P
 
 ## Support and limitations
 
+**SharpJs aims to preserve C# semantics and runtime behavior where both the C# type and its JavaScript representation can express the same values.** This includes intermediate results. The current version favors concise, readable JavaScript and does not generate extra helpers to emulate C# precision or range beyond that overlap. See [type mappings and an example](GOAL.md#43-编组表边界默认值o3-已关闭).
+
 SharpJs starts at the entry points and compiles reachable methods in your application, its dependencies and the .NET base class library. Some .NET APIs are still unsupported. See [framework support](docs/CIL-FIRST.md#框架-il-的当前边界) and [test results](HANDOFF.md) for details.
 
 | Topic | Behavior |
