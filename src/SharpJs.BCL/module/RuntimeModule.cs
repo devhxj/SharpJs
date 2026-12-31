@@ -72,10 +72,12 @@ internal static partial class RuntimeModule
             JsRuntime.Set(boxed, "value", Clone(value));
         }
         // 元组等自带复制操作的值也会装箱。经 object 调用比较和散列时仍要识别这些值。
-        if (_boxes is null) _boxes = JsRuntime.NewWeakSet();
-        JsRuntime.SetAdd(_boxes!, boxed);
+        MarkBox(boxed);
         return boxed;
     }
+
+    /// <summary>分配与跨 Worker 恢复使用同一份箱身份，避免根据业务字段推断装箱。</summary>
+    internal static void MarkBox(object? boxed) => JsRuntime.SetAdd(_boxes ??= JsRuntime.NewWeakSet(), boxed);
 
     internal static bool IsReferenceArray(object? value) => MetadataModule.Read(value).ReferenceType is not null;
 

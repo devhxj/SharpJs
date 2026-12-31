@@ -66,6 +66,15 @@ internal sealed record ModuleDocument(
 
         public void BlankLine() => _prefix += "\n";
 
+        public int Count => _body.Count;
+
+        /// <summary>方法降级后才知道使用的 Worker 入口。必须在执行应用初始化器以前登记。</summary>
+        public void Insert(int index, IReadOnlyList<Statement> statements)
+        {
+            _body.InsertRange(index, statements);
+            _trivia = _trivia?.ToDictionary(p => p.Key < index ? p.Key : p.Key + statements.Count, p => p.Value);
+        }
+
         public void Add(Statement statement)
         {
             if (_prefix.Length != 0)

@@ -47,7 +47,7 @@ internal static partial class MonitorModule
         RequireOwnership(IsEntered(key));
         var host = ThreadingRuntime.Current;
         int slot = JsRuntime.MonitorId(host, key);
-        // 普通对象不可能有另一个 Worker 的等待者。Pulse 不积累信号。
+        // 尚未发布的本地对象没有跨 Worker 的等待者。Pulse 不积累信号。
         if (slot >= 0) JsRuntime.PulseMonitor(host!, slot, all);
     }
 }

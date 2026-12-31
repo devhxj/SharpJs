@@ -76,11 +76,13 @@ public static partial class JsEmitter
     private static Statement InitializeType(string jsClass) =>
         new NonSpecialExpressionStatement(Invoke(Member(new Identifier(jsClass), "$ensureInitialized")));
 
+    private static string InitializedStorage(string name) => "$storage" + name;
+
     // Static accessors also cover indirect accesses. A setter runs after its
     // argument has been evaluated, as required for stsfld.
     private static void AddInitializedField(List<Node> members, string jsClass, InternalFieldPlan field)
     {
-        var storage = "$storage" + field.JsName;
+        var storage = InitializedStorage(field.JsName);
         var value = Member(new Identifier(jsClass), storage);
         members.Add(FieldOf(storage, field.RequiresConstruction ? Null() : field.InitExpression, isStatic: true));
         members.Add(MethodOf(field.JsName, [], BodyOf([
@@ -94,17 +96,24 @@ public static partial class JsEmitter
     // 每个闭合类型拥有自己的入口。先把入口换成空操作，递归进入只看到已经写入的字段。
     // 捕获所有 JS 异常，失败时把入口换成重抛同一个包装异常的闭包，不能重试用户代码。
     private static void AddLazyInitializer(List<Node> members, string jsClass, string displayTag,
-        List<InternalFieldPlan> fields, FunctionBody body, ModuleScope imports)
+        List<InternalFieldPlan> fields, FunctionBody body, ModuleScope imports, string? sharedKey)
     {
         var owner = new Identifier(jsClass);
         // Struct defaults may require a class declared later in the same module.
         // Allocate them on first access, before the first user instruction.
         var defaults = fields.Where(field => field.RequiresConstruction).Select(field =>
-            new NonSpecialExpressionStatement(Assign(Member(owner, "$storage" + field.JsName), field.InitExpression)));
+            new NonSpecialExpressionStatement(Assign(Member(owner, InitializedStorage(field.JsName)), field.InitExpression)));
 
         var entry = Member(owner, "$ensureInitialized");
-        members.Add(MethodOf("$ensureInitialized", [], Once(entry, displayTag,
-            BodyOf([.. defaults, .. body.Body]), imports), isStatic: true));
+        var initializer = BodyOf([.. defaults, .. body.Body]);
+        if (sharedKey != null) initializer = imports.SharedInitializer(sharedKey, initializer);
+        var once = Once(entry, displayTag, initializer, imports);
+        if (sharedKey == null)
+            members.Add(MethodOf("$ensureInitialized", [], once, isStatic: true));
+        else
+            // 缓存的 ESM 仍保留上一个宿主写入的空操作或重抛闭包。新堆必须从首次访问重新开始。
+            imports.WorkerModule!.Startup.Add(new NonSpecialExpressionStatement(Assign(entry,
+                new ArrowFunctionExpression(NodeList.Empty<Node>(), once, false, false))));
     }
 
     /// <summary>递归进入时只观察已经写入的状态。失败后保留同一个包装异常，防止再次运行用户代码。</summary>

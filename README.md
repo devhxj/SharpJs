@@ -59,6 +59,7 @@ C# 字符串插值将 `null` 视为空字符串。生成的 `name ?? ""` 保留�
 - 📝 **TypeScript 声明** — 为 `.js` 生成 `.d.ts`，为 `.mjs` 生成 `.d.mts`，方便编辑器提示参数和返回类型。
 - 🔍 **源码调试** — 生成 Source Map 后，可以在浏览器开发者工具中[为 C# 源码设置断点](docs/SDK.md#源码调试)。
 - ⚙️ **构建集成** — [SharpJs.Sdk](docs/SDK.md#构建约定) 提供 Roslyn 分析器和 MSBuild 任务，支持增量构建、发布和清理。
+- **异步与线程** — 普通异步调用使用 Promise。安装[线程宿主](tests/conformance/threading/README.md)后，`Thread` 和 `ThreadPool` 可跨 Worker 共享托管数据。用 `runMain` 在应用入口同步等待，页面仍可响应。
 
 ## 快速开始
 

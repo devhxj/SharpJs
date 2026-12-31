@@ -7,7 +7,8 @@ namespace SharpJs.BCL;
 internal sealed class DelegateBinding : IShapeObject
 {
     public object? Target { get; set; }
-    public object? StaticEntry { get; set; }
+    public bool Captured { get; set; }
+    public object? Entry { get; set; }
     public string Key { get; set; } = null!;
     public Array<string>? Conversions { get; set; }
     public Array<object?> Invocations { get; set; } = null!;
@@ -24,8 +25,9 @@ internal static class DelegateModule
     private static DelegateBinding? Binding(object? function) =>
         _bindings == null ? null : JsRuntime.GetIdentity(_bindings, function);
 
-    /// <summary>仅把无绑定接收者的原始函数交给线程宿主。宿主再按装载时登记的 ESM 导出身份核实。</summary>
-    internal static object? StaticEntry(object? function) => Binding(function)?.StaticEntry;
+    /// <summary>Worker 通过方法身份取得本地实现。捕获的目标单独发布，不能序列化 JS 函数或根据 target 是否为 null 猜测绑定。</summary>
+    internal static DelegateBinding? WorkerEntry(object? function) =>
+        Binding(function) is { } binding && binding.Invocations.Length == 1 ? binding : null;
 
     /// <summary>每次返回新的托管向量。替换向量中的项不能改写多播委托持有的调用列表。</summary>
     [Jazor(Op.Import, "instance System.Delegate[] System.Delegate::GetInvocationList()", Context = ImportContext.Sequence,
@@ -52,7 +54,7 @@ internal static class DelegateModule
         list.Push(invoker);
         return DecorateDelegate(invoker, new DelegateBinding
         {
-            Target = target, StaticEntry = captured == 0 ? fn : null, Key = key,
+            Target = target, Captured = captured != 0, Entry = fn, Key = key,
             Conversions = conversions, Invocations = list
         }, typeTag);
     }

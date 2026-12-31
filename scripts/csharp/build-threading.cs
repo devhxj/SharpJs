@@ -12,7 +12,7 @@ Run("cargo", "build", "--locked", "--release", "-Zbuild-std=core", "--target-dir
 Run("wasm-opt", "--version");
 Run("wasm-opt", "--all-features", "-Oz", binary, "-o", wasm);
 Console.WriteLine($"cargo release {new FileInfo(binary).Length} bytes");
-foreach (var name in new[] { "threading.wasm", "host.mjs", "worker.mjs" })
+foreach (var name in new[] { "threading.wasm", "host.mjs", "worker.mjs", "heap.mjs", "managed.mjs", "pool.mjs" })
 {
     var file = Path.Combine(output, name);
     if (file != wasm) File.Copy(Path.Combine(root, name), file, overwrite: true);

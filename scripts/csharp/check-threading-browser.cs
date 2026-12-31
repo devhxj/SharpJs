@@ -19,11 +19,11 @@ var root = Path.GetFullPath(Path.Combine(AppContext.GetData("EntryPointFileDirec
 const string release = "src/SharpJs.Threading.Wasm/target/release";
 const string tests = "tests/conformance/threading";
 var files = new Dictionary<string, string>(StringComparer.Ordinal);
-foreach (var name in new[] { "host.mjs", "worker.mjs", "threading.wasm" }) Add($"{release}/{name}");
+foreach (var name in new[] { "host.mjs", "worker.mjs", "heap.mjs", "managed.mjs", "pool.mjs", "threading.wasm" }) Add($"{release}/{name}");
 foreach (var name in new[] { "check.mjs", "entries.mjs" }) Add($"{tests}/{name}");
 foreach (var file in Directory.EnumerateFiles(Path.Combine(root, tests, "bin/Release/js"), "*.js", SearchOption.AllDirectories))
     Add(Path.GetRelativePath(root, file));
-var expected = int.Parse(File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt")));
+var expected = File.ReadAllText(Path.Combine(root, tests, "bin/Release/net11.0/reference.txt")).Split(',').Select(int.Parse).ToArray();
 
 var builder = WebApplication.CreateSlimBuilder();
 builder.Logging.ClearProviders();

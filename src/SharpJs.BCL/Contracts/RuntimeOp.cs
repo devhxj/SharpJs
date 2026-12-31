@@ -261,6 +261,12 @@ internal enum RuntimeOp
     RegisterType = 1830,
     InitializeSpan = 1831,
     MemberwiseClone = 1832,
+    /// <summary>线程调度由绑定声明识别。仅可达的调度入口需要发布模块布局和回调。</summary>
+    DispatchWorker = 1900,
+    RegisterWorkerModule = 1901,
+    WorkerFieldAddress = 1902,
+    WorkerVectorConstructor = 1903,
+    WorkerInitialize = 1904,
 }
 
 /// <summary>区分数据存储、普通调用与经类型推断闭合的调用。等价签名优先选择非泛型成员。</summary>

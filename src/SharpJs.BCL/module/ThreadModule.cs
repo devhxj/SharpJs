@@ -12,6 +12,7 @@ internal sealed class ThreadBinding(int id) : IShapeObject
     public object? Entry { get; set; }
     public object? Handle { get; set; }
     public bool Parameterized { get; set; }
+    public bool Pooled { get; set; }
 }
 
 /// <summary>在已安装的线程宿主上调度独立 ESM 入口。普通 Task 调度与此模块无关。</summary>
@@ -30,10 +31,20 @@ internal static class ThreadModule
     }
 
     [Jazor(Op.Import, "System.Threading.Thread System.Threading.Thread::get_CurrentThread()", DifferentialCase = Probe)]
-    public static ThreadBinding Current() => _current ??= Bind(ThreadingRuntime.Current?.Id ?? 1);
+    public static ThreadBinding Current()
+    {
+        if (_current != null) return _current;
+        var host = ThreadingRuntime.Current;
+        var current = Bind(host?.Id ?? 1);
+        current.Pooled = host?.IsThreadPoolThread ?? false;
+        return _current = current;
+    }
 
     [Jazor(Op.Import, "instance int32 System.Threading.Thread::get_ManagedThreadId()", DifferentialCase = Probe)]
     public static int ManagedThreadId(ThreadBinding thread) => thread.Id;
+
+    [Jazor(Op.Import, "instance bool System.Threading.Thread::get_IsThreadPoolThread()", DifferentialCase = WorkerModule.Probe)]
+    public static bool IsThreadPoolThread(ThreadBinding thread) => thread.Pooled;
 
     [Jazor(Op.Import, "int32 System.Environment::get_CurrentManagedThreadId()", DifferentialCase = Probe)]
     public static int CurrentManagedThreadId() => Current().Id;
@@ -63,19 +74,13 @@ internal static class ThreadModule
     public static void StartWithState(ThreadBinding thread, object? state)
     {
         if (!thread.Parameterized) throw new InvalidOperationException("This thread has no state parameter.");
-        // 字符串保持原值。结构化克隆会丢失装箱身份和托管原型，不能把副本伪装成共享的 CLR 引用。
-        if (state != null && !JsRuntime.Equal(JsRuntime.TypeOf(state), "string"))
-            throw new NotSupportedException("Thread state must be a string or null. Use shared slots for mutable data.");
         Launch(thread, state);
     }
 
     private static void Launch(ThreadBinding thread, object? state)
     {
         if (thread.Prepared == null) throw new ThreadStateException();
-        var entry = DelegateModule.StaticEntry(thread.Entry);
-        if (entry == null || !JsRuntime.AcceptsThreadEntry(thread.Prepared, entry))
-            throw new NotSupportedException("A Thread requires a single static module export loaded by the installed runtime.");
-        thread.Handle = JsRuntime.StartThread(thread.Prepared, entry, state);
+        thread.Handle = WorkerModule.Dispatch(thread.Prepared, thread.Entry, state, true, false);
         thread.Prepared = null;
         thread.Entry = null;
     }

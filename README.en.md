@@ -59,6 +59,7 @@ C# string interpolation treats `null` as an empty string. The generated expressi
 - 📝 **TypeScript declarations** — SharpJs pairs `.js` with `.d.ts` and `.mjs` with `.d.mts` so editors can show parameter and return types.
 - 🔍 **Source maps** — [Set breakpoints in C#](docs/SDK.md#源码调试) from your browser's developer tools.
 - ⚙️ **Build integration** — [SharpJs.Sdk](docs/SDK.md#构建约定) includes a Roslyn analyzer and an MSBuild task for incremental builds, publishing and cleanup.
+- **Async and threading** — Ordinary async calls use Promises. With the [threading host](tests/conformance/threading/README.md) installed, `Thread` and `ThreadPool` can share managed data across Workers. Use `runMain` for synchronous waits in the application entry point while keeping the page responsive.
 
 ## Quick start
 

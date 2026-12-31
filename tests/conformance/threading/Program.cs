@@ -5,8 +5,15 @@ if (Probe.IsBrowser()) throw new InvalidOperationException("Unexpected browser h
 int value = Probe.Run();
 if (value != 12_000) throw new InvalidOperationException($"CoreCLR threading probe failed ({value})");
 if (await Entry.Run(7) != 1007) throw new InvalidOperationException("CoreCLR dispatcher probe failed");
-File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "reference.txt"), value.ToString());
-Console.WriteLine($"CoreCLR threads={value}");
+var shared = SharedProbe.Share();
+var pool = SharedProbe.Pool();
+if (SharedProbe.RecursivePool() != 42) throw new InvalidOperationException("CoreCLR nested ThreadPool probe failed");
+if (shared != 3043 || pool != 357) throw new InvalidOperationException($"CoreCLR shared={shared}, pool={pool}");
+var statics = StaticProbe.Run();
+if (statics != 1002) throw new InvalidOperationException($"CoreCLR static fields={statics}");
+var reference = $"{value},{shared},{pool},{statics}";
+File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "reference.txt"), reference);
+Console.WriteLine($"CoreCLR threads,shared,pool,statics={reference}");
 
 internal static class Storage
 {

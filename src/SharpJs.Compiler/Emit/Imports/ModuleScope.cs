@@ -25,6 +25,8 @@ public static partial class JsEmitter
         public IReadOnlyDictionary<string, List<string>> PrimitiveInterfaces { get; set; } =
             new Dictionary<string, List<string>>();
         public bool OpensIterators { get; set; }
+        public bool Workers { get; set; }
+        public Dictionary<string, WorkerPlan> WorkerModules { get; } = new(ModuleOutputPath.Comparer);
         public HashSet<IrMethod> ManagedIterators { get; } = new(ReferenceEqualityComparer.Instance);
         // 依赖闭包收敛后，按闭合声明统一决定构造入口。跨模块的 newobj 与类声明必须同步。
         public HashSet<(string Type, string Factory)> NativeConstructors { get; } = [];
@@ -42,6 +44,7 @@ public static partial class JsEmitter
         public LocalFunctions? NestedFunctions { get; private set; }
         public IReadOnlySet<(LoadedAssembly, MethodDefinitionHandle)>? UncheckedReceivers { get; init; }
         public StructuredMethodPipeline Frontend => frontend;
+        public bool UsesWorkers => requirements.Workers;
         public Dictionary<IrMethod, ExceptionPlan?> ExceptionPlans { get; } = new(ReferenceEqualityComparer.Instance);
         private readonly ModuleImports _imports = new(fromModulePath);
         public IReadOnlySet<string> Declarations => _imports.DeclaredNames;

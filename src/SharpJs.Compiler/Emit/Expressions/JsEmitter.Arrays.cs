@@ -50,6 +50,8 @@ public static partial class JsEmitter
         ArrayExpression? elements = null)
     {
         Expression ctor = layout.TypedArrayCtor is { } name ? Global(name) : Null();
+        if (imports.UsesWorkers && layout.TypedArrayCtor != null)
+            ctor = imports.RuntimeCall(RuntimeOp.WorkerVectorConstructor, ctor);
         // 每个元素按声明独立构造。没有 JS 类的值也复用隐式字段和局部的默认值工厂。
         Expression initializer = layout.ElementDefault is { } element
             ? new ArrowFunctionExpression(NodeList.Empty<Node>(), imports.Initializer(element), true, false) : (Expression?)elements ?? Null();

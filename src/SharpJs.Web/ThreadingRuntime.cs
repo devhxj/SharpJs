@@ -1,7 +1,7 @@
 namespace SharpJs.Web;
 
 /// <summary>访问由 SharpJs.Threading.Wasm 宿主显式安装的共享数据区。</summary>
-/// <remarks>每个 Worker 独立装载模块。跨 Worker 传递槽号，普通托管对象和静态字段仍属于各自的 JS 堆。</remarks>
+/// <remarks>线程入口、工作项和捕获的对象使用同一共享存储。页面负责调度，需同步等待的应用入口由 runMain 执行。</remarks>
 [Realm]
 public sealed class ThreadingRuntime
 {
@@ -10,7 +10,7 @@ public sealed class ThreadingRuntime
     /// <summary>当前执行环境的线程宿主。没有安装时为 null，读取本身不会加载 WASM。</summary>
     public static extern ThreadingRuntime? Current
     {
-        [Snippet("globalThis[Symbol.for('SharpJs.Threading.v1')] ?? null")]
+        [Snippet("globalThis[Symbol.for('SharpJs.Threading.v2')] ?? null")]
         get;
     }
 
@@ -29,6 +29,10 @@ public sealed class ThreadingRuntime
     /// <summary>当前宿主是否允许同步等待。页面主事件循环只能轮询。</summary>
     [Wire("canBlock")]
     public extern bool CanBlock { get; }
+
+    /// <summary>此执行环境是否为复用的线程池 Worker。</summary>
+    [Wire("pooled")]
+    public extern bool IsThreadPoolThread { get; }
 
     /// <summary>当前线程在这次运行时实例内的身份。主线程为 1。</summary>
     [Wire("id")]

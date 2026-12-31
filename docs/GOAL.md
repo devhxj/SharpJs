@@ -24,7 +24,7 @@ ILSpy 负责还原方法结构，Acornima 用于构造和输出 JavaScript。模
 
 ## 2. 目标、非目标与延期项
 
-编译从公开入口和初始化开始。相同输入、工具链和选项应生成逐字节一致的文件。当前不支持动态加载程序集、`Reflection.Emit`、跨 Worker 共享托管堆、阻塞主事件循环或无法验证的裸指针访问。完整反射、动态绑定、任意表达式树执行和原生依赖适配仍待评估（O9、O10）。
+编译从公开入口和初始化开始。相同输入、工具链和选项应生成逐字节一致的文件。需要同步等待的程序可以在[应用 Worker](#661-独立-worker-和共享内存) 中运行。当前不支持动态加载程序集、`Reflection.Emit`、阻塞页面主事件循环或无法验证的裸指针访问。完整反射、动态绑定、任意表达式树执行和原生依赖适配仍待评估（O9、O10）。
 
 ## 3. 核心设计决策（ADR）
 
@@ -198,7 +198,13 @@ ILSpy 还原求值栈与控制流。SharpJs 从可达块读取依赖，按原始
 
 #### 6.6.1 独立 Worker 和共享内存
 
-显式安装 [SharpJs.Threading.Wasm](../src/SharpJs.Threading.Wasm/) 后，`Thread.Start` 可调用已注册模块的静态导出。每个 Worker 有独立的模块实例和 JS 堆。`ThreadingRuntime.Current` 提供共享整数槽及锁令牌，原子访问和等待唤醒由 WASM 实现。主事件循环只能轮询，只有 Worker 可以阻塞等待。线程宿主不调度 `Task` 或模拟 .NET 线程池。构建与验证见[线程回归](../tests/conformance/threading/README.md)。
+安装 [SharpJs.Threading.Wasm](../src/SharpJs.Threading.Wasm/) 后，`runtime.runMain(url, name, argument)` 在独立 Worker 内加载并执行应用入口。应用可以同步执行 `Thread.Join`、竞争锁和 `Monitor.Wait`。浏览器页面或 Node 主循环异步接收结果，期间继续处理绘制、定时器、线程启动和唤醒。主循环可以无竞争地获取锁、重入或调用 `Join(0)` 轮询。可能阻塞的等待会明确失败。上述安排不改变 `Task.Wait` 限制和 `Task<T>.Result` 的完成性证明。
+
+- **共享存储**由宿主管理。首次发布时检查对象图，为支持的托管字段、数组元素和引用分配共享地址，保留别名和循环引用。各环境使用本地原型和方法访问同一存储。编译器登记闭合类型和回调，私有方法、实例方法和捕获闭包无须额外导出。应用静态字段按模块和闭合类型共享，初始化只执行一次，失败会保留。`[ThreadStatic]`、编译器生成的委托缓存和框架内部状态留在本地。
+- **同步原语**由 Rust `no_std` 模块和共享内存提供。ABI 2 管理线程句柄、递归锁、等待队列、原子整数槽和取消唤醒。JS 宿主负责创建、回收 Worker 以及共享字段的原子操作。`ThreadingRuntime.Current` 提供显式数据区和锁令牌。
+- **线程池**在宿主队列中复用 Worker。普通 `QueueUserWorkItem` 捕获执行上下文，`UnsafeQueueUserWorkItem` 跳过捕获。所有工作线程都阻塞且仍有排队工作时，宿主可在容量内增加临时 Worker。普通 `Task` 和续体仍由 Promise 调度。
+
+共享堆有容量限制。宿主在工作结束后调用 `collect()` 回收不可达对象，数值数组的底层存储保留到卸载。任意 JS 函数、宿主资源和未登记的运行时对象无法直接作为共享数据发布。部署方法、使用边界和跨引擎实测见[线程回归](../tests/conformance/threading/README.md)。
 
 ### 6.7 字符串与数组
 

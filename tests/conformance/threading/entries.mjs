@@ -1,4 +1,4 @@
-const runtime = globalThis[Symbol.for("SharpJs.Threading.v1")];
+const runtime = globalThis[Symbol.for("SharpJs.Threading.v2")];
 
 export function increment(n) {
     for (let i = 0; i < n; ++i) {
@@ -8,6 +8,41 @@ export function increment(n) {
         finally { runtime.exit(0); }
     }
     return runtime.id;
+}
+
+export function updateGraph(root) {
+    if (root !== root.self || root.a !== root.b || root.items[0] !== root.a ||
+        root.a.text !== "你好\ud800" || root.large !== 1n << 110n ||
+        !Number.isNaN(root.nan) || !Object.is(root.zero, -0) || root.flag !== true ||
+        root.missing !== undefined || root.nothing !== null)
+        throw new Error("a shared field lost its value or identity");
+    root.b.text += "!";
+    root.items[1] = { owner: root, alias: root.items[0] };
+    root.large++;
+}
+
+export async function holdPool() {
+    runtime.exchange(35, 1);
+    while (runtime.read(35) === 1 && !runtime.cancellationRequested)
+        await new Promise(resolve => setTimeout(resolve, 1));
+    return runtime.id;
+}
+
+export function launchChild(state) {
+    runtime.start(writeLater, state);
+    return 7;
+}
+
+export async function writeLater(state) {
+    // The creator can return before its child starts. Only the broker can
+    // wait for this child once the creating realm has been terminated.
+    await new Promise(resolve => setTimeout(resolve, 20));
+    state.result = 42;
+}
+
+export function publishAgain(state) {
+    state.total++;
+    return state;
 }
 
 export function listen(index) {

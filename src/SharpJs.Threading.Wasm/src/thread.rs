@@ -57,6 +57,10 @@ fn phase(state: i64) -> i32 {
     (state & (CANCEL - 1)) as i32
 }
 
+pub fn idle() -> bool {
+    SLOTS.iter().all(|slot| phase(slot.state.load(SeqCst)) == 0)
+}
+
 fn handle(state: i64) -> i32 {
     (state as i32) >> ID_SHIFT
 }

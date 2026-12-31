@@ -15,9 +15,24 @@ function instance(id) {
 }
 
 const host = instance(1);
-assert.equal(host.abi_version(), 1);
+assert.equal(host.abi_version(), 2);
 assert.equal(host.thread_capacity(), 64);
-assert.equal(host.monitor_capacity(), 256);
+assert.equal(host.monitor_slots(), 256);
+assert.equal(host.monitor_capacity(), 4352);
+assert.equal(host.monitor_for_object(0), -1);
+assert.equal(host.monitor_for_object(-1), -1);
+const first = host.monitor_for_object(1);
+assert(first >= host.monitor_slots());
+const collision = host.monitor_for_object(4097);
+assert.notEqual(collision, first);
+assert.equal(host.monitor_for_object(1), first);
+assert.equal(host.monitor_key(first), 1);
+assert.equal(host.monitor_collect(0), -1);
+assert.equal(host.monitor_collect(first), 1);
+assert.equal(host.monitor_key(first), 0);
+assert.equal(host.monitor_for_object(4097), collision);
+assert.equal(host.monitor_for_object(8193), first);
+assert.equal(host.monitor_end_job(), -1);
 assert.equal(host.words_len(), 1024);
 assert.equal(host.thread_start(), -1);
 assert.throws(() => host.atomic_load(host.words_len()), WebAssembly.RuntimeError);
@@ -39,6 +54,7 @@ assert.equal(host.monitor_exit(0), 1);
 
 for (let i = 0; i < 1000; ++i) assert.equal(host.thread_identity(), 2 + i);
 const handles = Array.from({ length: host.thread_capacity() }, () => host.thread_create());
+assert.equal(host.monitor_collect(first), -1);
 assert.equal(new Set(handles).size, handles.length);
 assert.equal(host.thread_create(), -5);
 const replacements = [];
@@ -86,6 +102,14 @@ for (const next of replacements) {
 const owner = host.thread_create();
 const worker = instance(owner);
 assert.equal(worker.thread_start(), 1);
+assert.equal(worker.monitor_for_object(8193), first);
+assert.equal(worker.monitor_collect(first), -1);
+assert.equal(worker.monitor_enter(first, 0), 1);
+assert.equal(host.monitor_enter(first, 0), 0);
+assert.equal(worker.monitor_end_job(), -3);
+assert.equal(worker.monitor_end_job(), 1);
+assert.equal(host.monitor_enter(first, 0), 1);
+assert.equal(host.monitor_exit(first), 1);
 const child = worker.thread_create();
 assert.equal(host.thread_child(owner, child % handles.length), child);
 assert.equal(host.thread_child(owner + 1, child % handles.length), 0);
@@ -115,4 +139,4 @@ for (let i = 0; i <= handles.length; ++i) {
     assert.equal(handle.join(0), true);
     assert.equal(runtime.pending.length, 0);
 }
-console.log("ABI 1 PASS capacity=64 reuse=64 startupFailures=65");
+console.log("ABI 2 PASS capacity=64 reuse=64 startupFailures=65 objectMonitors=true");

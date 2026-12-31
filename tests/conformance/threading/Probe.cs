@@ -1,8 +1,8 @@
 [SharpJs.Web.Chunk("threads.js")]
 public static class Probe
 {
-    private static Thread? _child;
-    private static void PrivateEntry() { }
+    // 这个句柄只由启动它的宿主保存，用来在卸载之后再次查询。
+    [ThreadStatic] private static Thread? _child;
 
     public static bool IsBrowser() => OperatingSystem.IsBrowser();
 
@@ -163,14 +163,9 @@ public static class Probe
             try { signal.Join(); return -2; }
             catch (NotSupportedException) { }
         }
-        try { new Thread(Signal).Start(new object()); return -3; }
+        try { new Thread(Signal).Start(new TaskCompletionSource<int>().Task); return -3; }
         catch (NotSupportedException) { }
-        int seen = 0;
-        try { new Thread(() => seen++).Start(); return -4; }
-        catch (NotSupportedException) { }
-        try { new Thread(PrivateEntry).Start(); return -5; }
-        catch (NotSupportedException) { }
-        return seen;
+        return 0;
     }
 
     public static bool JoinedAfterUninstall() => _child != null && !_child.IsAlive && _child.Join(10);

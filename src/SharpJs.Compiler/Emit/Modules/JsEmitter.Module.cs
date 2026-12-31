@@ -28,28 +28,47 @@ public static partial class JsEmitter
             output.Add(statement);
             output.BlankLine();
         }
-
         foreach (var statement in plan.StaticDefaults) output.Add(statement);
         foreach (var field in plan.Fields) AddField(field);
+        var worker = plan.Imports.WorkerModule;
+        void AddInitializer(Statement statement)
+        {
+            if (worker == null) output.Add(statement);
+            else worker.Startup.Add(statement);
+        }
+        FunctionBody Initializer(IrMethod cctor)
+        {
+            var body = RenderIrBody(cctor, plan.Imports, false);
+            var owner = cctor.OwnerModule!;
+            return plan.IsEntry && plan.Imports.UsesWorkers
+                ? plan.Imports.SharedInitializer(TypePlan.InternalTypeKey(owner.Assembly, owner.TypeHandle, []), body)
+                : body;
+        }
         // 所有构造器入口都必须在第一次调用之前就绪，递归访问另一个入口时允许看到已写入的字段。
         foreach (var cctor in plan.Initializers)
         {
             if (plan.Imports.InitializerEntry(cctor) is not { } entry) continue;
-            var body = Once(entry, cctor.OwnerModule!.TypeName, RenderIrBody(cctor, plan.Imports, false), plan.Imports);
+            var body = Once(entry, cctor.OwnerModule!.TypeName, Initializer(cctor), plan.Imports);
             var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), body, expression: false, async: false);
-            output.Add(new VariableDeclaration(VariableDeclarationKind.Let, NodeList.From(new VariableDeclarator(entry, arrow))));
+            output.Add(new VariableDeclaration(VariableDeclarationKind.Let,
+                NodeList.From(new VariableDeclarator(entry, worker == null ? arrow : null))));
+            if (worker != null) worker.Startup.Add(new NonSpecialExpressionStatement(Assign(entry, arrow)));
         }
-        foreach (var statement in plan.TypeInitializers) output.Add(statement);
+        var registrationPoint = output.Count;
+        foreach (var statement in plan.TypeInitializers) AddInitializer(statement);
 
         void AddField(FieldPlan field)
         {
             Expression init = field.Literal ?? plan.Imports.Initializer(field.Type, field.Marshal);
             if (field.Marshal.StoresBoundaryValue && field.Literal != null)
                 init = plan.Imports.WrapOutbound(field.Literal, field.Marshal);
-            var declaration = new VariableDeclaration(
-                field.IsLiteral ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
-                NodeList.From(new[] { new VariableDeclarator(new Identifier(field.JsName), init) }));
-            AddMember(declaration, field.JsName, plan.IsEntry && field.IsPublic);
+            if (plan.Imports.WorkerModule?.AddField(plan.Imports, field, init) != true)
+            {
+                var declaration = new VariableDeclaration(
+                    field.IsLiteral ? VariableDeclarationKind.Const : VariableDeclarationKind.Let,
+                    NodeList.From(new[] { new VariableDeclarator(new Identifier(field.JsName), init) }));
+                AddMember(declaration, field.JsName, plan.IsEntry && field.IsPublic);
+            }
 
             // 导入方可请求非公开 setter。保留其局部声明，统一在末尾导出，避免改变公开声明。
             if (field.SetterName is not { } setterName) return;
@@ -58,10 +77,11 @@ public static partial class JsEmitter
             {
                 // 参数不得遮住赋值目标。即使字段本身就叫 $v，跨模块写入也必须更新模块绑定。
                 var input = new Identifier(new JsNameScope(plan.Imports.Reserved).AllocateNumbered("$v"));
+                var target = plan.Imports.ModuleField(null, field.JsName);
                 Expression assigned = field.IsStruct
-                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, input, new Identifier(field.JsName))
+                    ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, input, target)
                     : plan.Imports.CoerceForField(input, field.Marshal);
-                var write = new NonSpecialExpressionStatement(Assign(new Identifier(field.JsName), assigned));
+                var write = new NonSpecialExpressionStatement(Assign(target, assigned));
                 var body = plan.Imports.FieldInitializer(null, field.JsName, null) is { } entry
                     ? BodyOf([new NonSpecialExpressionStatement(Invoke(entry)), write]) : BodyOf([write]);
                 var setter = FunctionOf(setterName, [input.Name], body);
@@ -73,14 +93,15 @@ public static partial class JsEmitter
             plan.StaticDefaults.Count != 0 || plan.TypeInitializers.Count != 0;
         foreach (var cctor in plan.Initializers)
         {
-            var wait = plan.HasTopLevelAwait && cctor == plan.Initializers[^1];
+            var wait = worker == null && plan.HasTopLevelAwait && cctor == plan.Initializers[^1];
             if (plan.Imports.InitializerEntry(cctor) is { } entry)
-                output.Add(new NonSpecialExpressionStatement(wait ? new AwaitExpression(Invoke(entry)) : Invoke(entry)));
+                AddInitializer(new NonSpecialExpressionStatement(wait ? new AwaitExpression(Invoke(entry)) : Invoke(entry)));
             else
-                output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.Imports,
+                AddInitializer(InvokeInitializer(Initializer(cctor), plan.Imports,
                     plan.IsEntry ? cctor.OwnerModule!.TypeName : null, wait));
         }
-        if (plan.Initializers.Count == 0 && plan.HasTopLevelAwait)
+        // 线程宿主的启动回调须同步完成。模块的等待点仍留在 ESM 顶层，供依赖环检查和加载器观察。
+        if (plan.HasTopLevelAwait && (worker != null || plan.Initializers.Count == 0))
         {
             output.Add(new NonSpecialExpressionStatement(
                 new AwaitExpression(Invoke(Member(Global("Promise"), "resolve")))));
@@ -122,6 +143,7 @@ public static partial class JsEmitter
             output.Add(new ExportNamedDeclaration(null, NodeList.From(specifiers), null, NodeList.Empty<ImportAttribute>()));
         }
 
+        worker?.Write(plan.Imports, output, registrationPoint);
         plan.Imports.WriteArrayFactories(output);
         plan.Imports.WriteEnumTables(output);
         plan.Imports.WriteStorageDescriptors(output);

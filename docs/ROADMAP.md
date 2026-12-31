@@ -15,7 +15,7 @@
 
 - [任务完成性](../tests/Infrastructure/TaskResultCases.cs)由编译器与分析器共用正反例，覆盖别名、分支合流、异常路径、重赋值、续体和私有方法。未证明全部调用方安全时仍报告 `SJS0009`。
 - [异步差分](../tests/corpus/runtime-async/)与[导出测试](../tests/SharpJs.Compiler.Tests/Translation/Methods/AsyncProtocolTests.cs)检查直接异步 CIL、传统状态机、原生 Promise、异常与清理顺序。[语言样本](../tests/conformance/language/audit/async/)另查 `WhenAll`、续体和上下文隔离。
-- [线程工作流](../.github/workflows/threading.yml)独立验证 [WASM 与 Worker](../tests/conformance/threading/README.md) 的体积、ABI、SDK 产物和浏览器执行。当前支持注册过的静态入口及显式共享槽。跨 Worker 的托管堆、线程池调度和主事件循环阻塞等待不在支持范围内。
+- [线程工作流](../.github/workflows/threading.yml)独立验证 [WASM 与 Worker](../tests/conformance/threading/README.md) 的体积、ABI 2、SDK 产物和浏览器执行。回归覆盖共享对象图与静态字段、线程池复用和阻塞补偿、应用入口同步等待、主事件循环响应、卸载重装及空闲回收。后续需验证长期运行时的数值数组存储回收、更多框架对象布局和大规模争用。
 
 ## AwAUI Browser 专题
 

@@ -112,6 +112,7 @@ public static partial class JsEmitter
 
         internal void CollectArray(IrArrayLayout layout, int rank)
         {
+            if (UsesWorkers && layout.TypedArrayCtor != null) UseHelper(RuntimeOp.WorkerVectorConstructor);
             UseHelper(IrArrayLayout.Allocation(rank));
             if (layout.ElementBox != null || !ArrayTags(layout, rank).IsEmpty) UseHelper(RuntimeOp.TagArray);
             if (layout.ElementBox is IrBuilder.EnumDescriptor) UseHelper(RuntimeOp.EnumToString);
@@ -205,16 +206,20 @@ public static partial class JsEmitter
                     break;
                 case BoundMakeRef r:
                     UseHelper(RuntimeOp.ManagedReference);
+                    if (UsesWorkers && r.Target is IrMemberReferenceTarget or IrNamedReferenceTarget)
+                        UseHelper(RuntimeOp.WorkerFieldAddress);
                     if (r.TypeKey is { } rtj) UseType(rtj);
                     break;
                 case BoundMakeModuleFieldRef r:
                     UseHelper(RuntimeOp.ManagedReference);
-                    _imports.AddPeer(r.FromModulePath, r.JsName);
+                    if (UsesWorkers) UseHelper(RuntimeOp.WorkerFieldAddress);
+                    CollectModuleField(r.FromModulePath, r.JsName);
                     if (r.SetterName is { } setter)
                         _imports.AddPeer(r.FromModulePath, setter);
                     break;
                 case BoundMakeFieldRef mf:
                     UseHelper(RuntimeOp.ManagedReference);
+                    if (UsesWorkers) UseHelper(RuntimeOp.WorkerFieldAddress);
                     if (mf.FieldIsStruct)
                     {
                         UseHelper(RuntimeOp.CopyValue);
@@ -229,7 +234,7 @@ public static partial class JsEmitter
                     UseType(sti);
                     break;
                 case BoundLoadStaticField { IsCrossModule: true, FromModulePath: { } target, JsName: var name }:
-                    _imports.AddPeer(target, name);
+                    CollectModuleField(target, name);
                     break;
                 case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, SetterName: { } setterName }:
                     _imports.AddFieldStore(target, setterName);

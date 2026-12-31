@@ -152,9 +152,9 @@ public sealed class M5BindingAndMsBuildTests
             caseSteps.Add("language:" + rel);
         }
         // 线程差分需要显式共享的 WASM 内存和独立 Worker，不能通过进程内的单个 Node 上下文运行。
-        var threadingProbe = Path.Combine(testsRoot, "conformance", "threading", "Probe.cs");
-        Assert.True(File.Exists(threadingProbe));
-        caseSteps.Add("threading:" + Path.GetFileName(threadingProbe));
+        var threadingRoot = Path.Combine(testsRoot, "conformance", "threading");
+        foreach (var probe in Directory.EnumerateFiles(threadingRoot, "*Probe.cs"))
+            caseSteps.Add("threading:" + Path.GetFileName(probe));
 
         var bclPath = BindingScanner.FindBclPath();
         Assert.NotNull(bclPath);

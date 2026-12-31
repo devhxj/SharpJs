@@ -1,0 +1,113 @@
+using SharpJs.BCL.Contracts;
+using SharpJs.Web;
+
+namespace SharpJs.BCL;
+
+/// <summary>每个 ESM 在自己的执行环境登记本地函数和原型。跨 Worker 传递的仅有声明身份和共享存储地址。</summary>
+/// <remarks>布局、装箱、锁深度和执行上下文分别由原有的自举模块持有，宿主不通过对象属性猜测身份。</remarks>
+internal sealed class WorkerDeclarations : IShapeObject
+{
+    public object Types { get; init; } = null!;
+    public object Entries { get; init; } = null!;
+    public object Statics { get; init; } = null!;
+    public object Peers { get; init; } = null!;
+    public object? Startup { get; init; }
+    public object Read { get; init; } = null!;
+    public object Define { get; init; } = null!;
+    public object Boxed { get; init; } = null!;
+    public object MarkBox { get; init; } = null!;
+    public object Depth { get; init; } = null!;
+    public object Invoke { get; init; } = null!;
+}
+
+/// <summary>Thread 和 ThreadPool 的共同边界。只有可达的线程调度才请求编译器生成登记表。</summary>
+[Chunk("bcl/WorkerModule.js")]
+internal static class WorkerModule
+{
+    internal const string Probe = "threading:SharedProbe.cs";
+
+    [Jazor(Op.Import, RuntimeOp.RegisterWorkerModule)]
+    public static unsafe void Register(string url, object types, object entries, object statics, object peers, object? startup)
+    {
+        CaptureDefaults(statics);
+        var declarations = new WorkerDeclarations
+        {
+            Types = types,
+            Entries = entries,
+            Statics = statics,
+            Peers = peers,
+            Startup = startup,
+            Read = JsRuntime.Function(&Read),
+            Define = JsRuntime.Function(&Define),
+            Boxed = JsRuntime.Function(&Boxed),
+            MarkBox = JsRuntime.Function(&RuntimeModule.MarkBox),
+            Depth = JsRuntime.Function(&MonitorModule.PublishingDepth),
+            Invoke = JsRuntime.Function<Map<object, object?>?>(&ContextModule.RunWorker)
+        };
+        JsRuntime.RegisterWorkers(url, declarations);
+        if (ThreadingRuntime.Current is { } host) JsRuntime.RegisterStatics(host, url, declarations);
+        else if (startup != null) JsRuntime.Invoke1(startup, null);
+    }
+
+    /// <summary>在首次 .cctor 前保存零值。每个宿主从模板复制值类型，避免共享字段指向旧堆。</summary>
+    /// <remarks>编译器为每个类型发出 [类型键, 存储对象, 字段表]。登记时追加默认值工厂，
+    /// 仅在宿主第一次创建该类型的共享存储时调用。读取底层槽，不触发延迟初始化。</remarks>
+    private static unsafe void CaptureDefaults(object statics)
+    {
+        for (int i = 0; i < JsRuntime.Length(statics); i++)
+        {
+            var row = JsRuntime.GetIndex(statics, i);
+            var owner = JsRuntime.GetIndex(row, 1);
+            var fields = JsRuntime.GetIndex(row, 2)!;
+            var read = JsRuntime.BindReceiver(JsRuntime.Function(&ReadDefault), owner);
+            var defaults = JsRuntime.ProjectArray(fields, read);
+            JsRuntime.Push(row, JsRuntime.BindReceiver(JsRuntime.Function(&CopyDefaults), defaults));
+        }
+    }
+
+    private static object? ReadDefault(object? owner, object? field) =>
+        RuntimeModule.ValueArgument(JsRuntime.Get(owner, JsRuntime.GetStringAt(field, 1)!));
+
+    private static unsafe object CopyDefaults(object? values) =>
+        JsRuntime.ProjectArray(values!, JsRuntime.Function(&RuntimeModule.ValueArgument));
+
+    /// <summary>各 Worker 共用类型初始化状态。没有安装线程宿主时，模块自身负责单次求值。</summary>
+    [Jazor(Op.Import, RuntimeOp.WorkerInitialize)]
+    public static void Initialize(string url, string type, object body)
+    {
+        if (ThreadingRuntime.Current is { } host) JsRuntime.InitializeShared(host, url, type, body);
+        else JsRuntime.Invoke1(body, null);
+    }
+
+    private static object Read(object? value) => MetadataModule.Read(value);
+    private static object Define(object? value) => MetadataModule.Define(value);
+    private static object Boxed(object? value) => JsRuntime.LiftBool(RuntimeModule.IsBox(value));
+
+    /// <summary>字段地址在共享前也能取得。保留接收者与最终字段名，原子操作时再查询当前存储位置。</summary>
+    [Jazor(Op.Import, RuntimeOp.WorkerFieldAddress)]
+    public static object? FieldAddress(object? cell, object receiver, string name, bool indirect)
+    {
+        if (ThreadingRuntime.Current is { } host) JsRuntime.BindField(host, cell, receiver, name, indirect);
+        return cell;
+    }
+
+    /// <summary>TypedArray 分配后不能替换底层缓冲区。可能跨线程发布的向量必须在首次分配时选择存储。</summary>
+    [Jazor(Op.Import, RuntimeOp.WorkerVectorConstructor)]
+    public static object VectorConstructor(object ctor) =>
+        ThreadingRuntime.Current is { } host ? JsRuntime.WorkerVector(host, ctor) : ctor;
+
+    /// <summary>只有提交成功才消耗 Thread 的启动资格。回调注册处捕获执行上下文，UnsafeQueue 跳过捕获。</summary>
+    [Jazor(Op.Import, RuntimeOp.DispatchWorker)]
+    public static object Dispatch(object? prepared, object? callback, object? state, bool flow, bool preferLocal)
+    {
+        if (callback == null) throw new ArgumentNullException("callBack");
+        var host = ThreadingRuntime.Current ?? throw new NotSupportedException("Install SharpJs.Threading.Wasm before dispatching work.");
+        var entry = DelegateModule.WorkerEntry(callback) ??
+            throw new NotSupportedException("A Worker requires one registered managed method.");
+        var context = flow ? ContextModule.Capture().Entries : null;
+        var result = JsRuntime.DispatchWorker(host, prepared, entry, MetadataModule.Read(callback).TypeName, state, context, preferLocal);
+        var error = JsRuntime.GetText(result, "error");
+        if (error != null) throw new NotSupportedException(error);
+        return JsRuntime.Get(result, "handle")!;
+    }
+}

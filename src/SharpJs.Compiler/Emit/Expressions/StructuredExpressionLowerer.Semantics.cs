@@ -27,7 +27,7 @@ public static partial class JsEmitter
                 case BoundLoadException: return writer.Temporary(CaughtException);
                 case BoundLoadStaticField f:
                     var loaded = Clone(f.IsInternalTypeField ? Member(new Identifier(imports.TypeName(f.InternalTypeKey!)), f.JsName)
-                        : new Identifier(imports.ModuleMember(f.FromModulePath, f.JsName)), f.NeedsClone);
+                        : imports.ModuleField(f.FromModulePath, f.JsName), f.NeedsClone);
                     if (f.Projection != null) loaded = imports.WrapInboundExpr(loaded, f.Projection) ?? loaded;
                     return !f.IsInternalTypeField && imports.FieldInitializer(f.FromModulePath, f.JsName, function.Method.OwnerModule) is { } read
                         ? new SequenceExpression(NodeList.From<Expression>(Invoke(read), loaded)) : loaded;
@@ -39,11 +39,11 @@ public static partial class JsEmitter
                         // stsfld 消耗已经求值的实参。先保存它，再进入目标类型的构造器，不能交换两个副作用。
                         var input = writer.Temporary("$value");
                         var body = new SequenceExpression(NodeList.From<Expression>(Invoke(write),
-                            WriteStorage(new Identifier(f.JsName), input, f.NeedsClone, f.FieldMarshal, instruction.Children[0])));
+                            WriteStorage(imports.ModuleField(null, f.JsName), input, f.NeedsClone, f.FieldMarshal, instruction.Children[0])));
                         return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(input), body, true, false), Child(0));
                     }
                     return WriteStorage(f.IsInternalTypeField ? Member(new Identifier(imports.TypeName(f.InternalTypeKey!)), f.JsName)
-                        : new Identifier(f.JsName), Child(0), f.NeedsClone, f.FieldMarshal, instruction.Children[0]);
+                        : imports.ModuleField(null, f.JsName), Child(0), f.NeedsClone, f.FieldMarshal, instruction.Children[0]);
                 case BoundLoadField f:
                     return Clone(Member(Receiver(f.ReceiverIsByRef, f.ReceiverIsValueType), f.FieldJsName), f.NeedsClone);
                 case BoundStoreField f:
@@ -53,19 +53,20 @@ public static partial class JsEmitter
                     // 即使接收方从不读引用，ldsflda 也要先触发初始化。常量初始化的类只有普通字段。
                     return new SequenceExpression(NodeList.From<Expression>(
                         ResolveReference(field),
-                        MakeReference(ResolveReference(field), r.NeedsClone, r.Marshal)));
+                        MakeStaticReference(r)));
                 case BoundMakeRef r:
-                    var reference = MakeReference(ResolveReference(r.Target), r.NeedsClone, r.Marshal);
+                    var reference = MakeStaticReference(r);
                     if (function.LocalStorage(r) is { } slot) return writer.FrameReference(slot, reference);
                     return r.Target is IrNamedReferenceTarget named &&
                         imports.FieldInitializer(null, named.Name, function.Method.OwnerModule) is { } address
                         ? new SequenceExpression(NodeList.From<Expression>(Invoke(address), reference)) : reference;
                 case BoundMakeModuleFieldRef r:
-                    Expression targetField = new Identifier(imports.ModuleMember(r.FromModulePath, r.JsName));
+                    var storage = imports.ModuleField(r.FromModulePath, r.JsName);
+                    Expression targetField = storage;
                     if (r.Projection != null) targetField = imports.WrapInboundExpr(targetField, r.Projection) ?? targetField;
                     var getter = new ArrowFunctionExpression(NodeList.Empty<Node>(), targetField, true, false);
                     var setter = r.SetterName is { } name ? new Identifier(imports.ModuleMember(r.FromModulePath, name)) : Global("undefined");
-                    var cell = imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter);
+                    var cell = BindFieldAddress(imports.RuntimeCall(RuntimeOp.ManagedReference, getter, setter), storage);
                     return imports.FieldInitializer(r.FromModulePath, r.JsName, function.Method.OwnerModule) is { } ensure
                         ? new SequenceExpression(NodeList.From<Expression>(Invoke(ensure), cell)) : cell;
                 case BoundMakeFieldRef f:
@@ -145,6 +146,18 @@ public static partial class JsEmitter
             }
         }
 
+        private Expression MakeStaticReference(BoundMakeRef operation)
+        {
+            var target = ResolveReference(operation.Target);
+            var cell = MakeReference(target, operation.NeedsClone, operation.Marshal);
+            return operation.Target is IrNamedReferenceTarget or IrMemberReferenceTarget ? BindFieldAddress(cell, target) : cell;
+        }
+
+        private Expression BindFieldAddress(Expression cell, Expression target) =>
+            imports.UsesWorkers && target is MemberExpression { Object: var owner, Property: Identifier name }
+                ? imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, cell, owner, Literal(name.Name), ExprBoolean(false))
+                : cell;
+
         private Expression MakeFieldReference(BoundMakeFieldRef field, Expression value)
         {
             // Capture a class object once. For an interior managed pointer, capture
@@ -152,6 +165,9 @@ public static partial class JsEmitter
             var receiver = new Identifier("$r");
             Expression target = field.ReceiverIsByRef ? Invoke(Member(receiver, "get")) : receiver;
             var reference = MakeReference(Member(target, field.FieldJsName), field.FieldIsStruct, field.Marshal);
+            if (imports.UsesWorkers)
+                reference = imports.RuntimeCall(RuntimeOp.WorkerFieldAddress, reference, receiver, Literal(field.FieldJsName),
+                    ExprBoolean(field.ReceiverIsByRef));
             return Invoke(new ArrowFunctionExpression(NodeList.From<Node>(receiver), reference, true, false), value);
         }
 

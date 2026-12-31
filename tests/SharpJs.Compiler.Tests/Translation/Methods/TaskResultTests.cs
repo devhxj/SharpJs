@@ -57,6 +57,8 @@ public sealed class TaskResultTests : TranslationTest
                 var result = CompileCase(dir, name, maps, "audit/async", runtimeAsync: direct);
                 Assert.Equal(usesContext, result.GeneratedModules.Paths.Contains("bcl/ContextModule.js"));
                 Assert.DoesNotContain("bcl/ThreadModule.js", result.GeneratedModules.Paths);
+                Assert.DoesNotContain("bcl/WorkerModule.js", result.GeneratedModules.Paths);
+                Assert.DoesNotContain("bcl/ThreadPoolModule.js", result.GeneratedModules.Paths);
                 await Expect(dir, result, offset, scale: scale);
             }
         }

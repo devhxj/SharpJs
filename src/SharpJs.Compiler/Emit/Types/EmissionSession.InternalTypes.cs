@@ -27,6 +27,7 @@ public static partial class JsEmitter
             public HashSet<string> Users { get; } = new(StringComparer.Ordinal);
             public List<(IrMethod Method, bool IsCctor, string? Factory)> Methods { get; } = [];
             public Initialization Initializer { get; private set; }
+            public bool SharedInitializer { get; set; }
             public bool RegistersInstances => HasLayout &&
                 !Type.Assembly.Metadata.GetTypeDefinition(Type.Handle).Attributes.HasFlag(System.Reflection.TypeAttributes.Abstract);
             public bool RegisterDynamicType { get; private set; }
@@ -269,12 +270,14 @@ public static partial class JsEmitter
                     if (isCctor)
                     {
                         var initializer = RenderIrBody(ir, moduleImports, isExport: false);
-                        if (item.Initializer == Initialization.StaticBlock)
+                        if (item.Initializer == Initialization.StaticBlock && !item.SharedInitializer)
                             members.Add(new StaticBlock(initializer.Body));
                         else if (lazy)
-                            AddLazyInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports);
+                            AddLazyInitializer(members, jsClass, displayTag, staticFields, initializer, moduleImports,
+                                item.SharedInitializer ? item.Key : null);
                         else
-                            plan.TypeInitializers.Add(InvokeInitializer(initializer, moduleImports, displayTag));
+                            plan.TypeInitializers.Add(InvokeInitializer(item.SharedInitializer
+                                ? moduleImports.SharedInitializer(item.Key, initializer) : initializer, moduleImports, displayTag));
                         continue;
                     }
 

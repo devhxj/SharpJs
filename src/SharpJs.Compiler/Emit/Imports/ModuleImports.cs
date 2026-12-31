@@ -150,6 +150,25 @@ internal sealed class ModuleImports(string fromModulePath)
         exports.Add(symbol);
     }
 
+    /// <summary>文件归属确定后将跨模块字段引用归入共享存储，同时保留引用它的作用域，避免参数遮蔽导入。</summary>
+    public void ResolveStorage(Func<string, string, string?> resolve)
+    {
+        foreach (var (path, exports) in _peerExports)
+        {
+            var source = "./" + path;
+            var names = _imports[Specifier(source)];
+            foreach (var symbol in exports.ToArray())
+            {
+                if (resolve(path, symbol) is not { } storage) continue;
+                exports.Remove(symbol);
+                names.Remove(symbol);
+                exports.Add(storage);
+                names.Add(storage);
+                if (_uses.Remove((source, symbol), out var users)) Users(source, storage).UnionWith(users);
+            }
+        }
+    }
+
     /// <summary>只有被恢复的状态机独占的引用，才可以从类方法归入入口的词法作用域。</summary>
     internal bool ReferencedOnlyBy(string symbol, IrMethod resume) =>
         _uses.TryGetValue(("./" + fromModulePath, symbol), out var callers) &&

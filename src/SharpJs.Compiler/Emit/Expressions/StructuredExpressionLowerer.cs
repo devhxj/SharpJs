@@ -558,7 +558,7 @@ public static partial class JsEmitter
             IrLocalReferenceTarget local => Variable(function.Locals[local.Index]),
             IrThisReferenceTarget => new ThisExpression(),
             IrParameterReferenceTarget parameter => Variable(function.Parameters[parameter.Index]),
-            IrNamedReferenceTarget named => new Identifier(named.Name),
+            IrNamedReferenceTarget named => imports.ModuleField(null, named.Name),
             IrMemberReferenceTarget member => Member(new Identifier(imports.TypeName(member.ReceiverTypeKey)), member.MemberName),
             _ => throw new InvalidOperationException($"Unknown reference target {target.GetType().Name}.")
         };

@@ -10,17 +10,93 @@ struct Monitor {
     depth: AtomicI32,
 }
 
-static LOCKS: [Monitor; 256] = [const {
+// Public slots and object identities have disjoint address spaces. Object
+// offsets never change within an arena. Claiming the same empty bucket with
+// CAS makes concurrent first acquisitions resolve to exactly one monitor.
+const EXPLICIT: usize = 256;
+const OBJECTS: usize = 4096;
+static KEYS: [AtomicI32; OBJECTS] = [const { AtomicI32::new(0) }; OBJECTS];
+static LOCKS: [Monitor; EXPLICIT + OBJECTS] = [const {
     Monitor {
         owner: AtomicI32::new(0),
         depth: AtomicI32::new(0),
     }
-}; 256];
+}; EXPLICIT + OBJECTS];
 static TICKET: AtomicU64 = AtomicU64::new(0);
 
 #[unsafe(no_mangle)]
 pub extern "C" fn monitor_capacity() -> usize {
     LOCKS.len()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn monitor_slots() -> usize {
+    EXPLICIT
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn monitor_for_object(key: i32) -> i32 {
+    if key <= 0 {
+        return INVALID;
+    }
+    loop {
+        let mut vacant = None;
+        for step in 0..OBJECTS {
+            let index = (key as usize + step) % OBJECTS;
+            let old = KEYS[index].load(SeqCst);
+            if old == key {
+                return (EXPLICIT + index) as i32;
+            }
+            if old <= 0 {
+                // A removed entry can precede a live, colliding key. Only an
+                // unused bucket lets us stop looking for the original slot.
+                vacant.get_or_insert((index, old));
+                if old == 0 {
+                    break;
+                }
+            }
+        }
+        let Some((index, old)) = vacant else {
+            return LIMIT;
+        };
+        if KEYS[index]
+            .compare_exchange(old, key, SeqCst, SeqCst)
+            .is_ok()
+        {
+            return (EXPLICIT + index) as i32;
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn monitor_key(index: usize) -> i32 {
+    if caller() != MAIN || !(EXPLICIT..LOCKS.len()).contains(&index) {
+        return INVALID;
+    }
+    KEYS[index - EXPLICIT].load(SeqCst).max(0)
+}
+
+/// Only the broker can prove a key unreachable, after retiring every Worker.
+/// A surviving key must keep its slot even when its probe chain is shortened.
+#[unsafe(no_mangle)]
+pub extern "C" fn monitor_collect(index: usize) -> i32 {
+    if monitor_key(index) <= 0 || !thread::idle() {
+        return INVALID;
+    }
+    unlock(&LOCKS[index]);
+    KEYS[index - EXPLICIT].store(-1, SeqCst);
+    1
+}
+
+/// A pool thread keeps its handle across jobs. Never pass a previous job's
+/// lock ownership to the next callback. The host retires an unbalanced Worker.
+#[unsafe(no_mangle)]
+pub extern "C" fn monitor_end_job() -> i32 {
+    let id = caller();
+    if id == MAIN {
+        return INVALID;
+    }
+    if abandon(id) { NOT_OWNER } else { 1 }
 }
 
 fn unlock(lock: &Monitor) {

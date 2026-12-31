@@ -3,7 +3,7 @@ using SharpJs.Web;
 
 namespace SharpJs.BCL;
 
-/// <summary>按锁对象的真实身份选择本地重入计数或共享 Monitor。普通 JS 对象只属于当前堆。</summary>
+/// <summary>按锁对象的真实身份选择本地重入计数或共享 Monitor。首次发布前持有的锁需要转移重入深度。</summary>
 [SharpJs.Web.Chunk("bcl/MonitorModule.js")]
 internal static partial class MonitorModule
 {
@@ -11,6 +11,15 @@ internal static partial class MonitorModule
     // 其重入深度只能按值保存，最后一次 Exit 必须删除对应的键。
     private static WeakMap<object, int>? _references;
     private static Map<object, int>? _primitives;
+
+    /// <summary>发布事务先查询持锁深度，成功建立同深度的共享锁之后才可清除本地记录。</summary>
+    internal static object? PublishingDepth(object? key, object? commit)
+    {
+        if (_references == null) return JsRuntime.ToI32Object(0);
+        int depth = JsRuntime.MonitorDepth(_references, key);
+        if (depth > 0 && JsRuntime.Truthy(commit)) JsRuntime.RemoveMonitor(_references, key);
+        return JsRuntime.ToI32Object(depth);
+    }
 
     private static object Depths(object? key)
     {

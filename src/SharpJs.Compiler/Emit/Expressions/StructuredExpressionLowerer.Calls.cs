@@ -14,7 +14,10 @@ public static partial class JsEmitter
             var target = Lower(binding.Children[0]);
             var method = binding.Method;
             if (method.IsVirtual && !KnownNonNull(binding.Children[0])) target = imports.RuntimeCall(RuntimeOp.NullCheck, target);
-            return CreateDelegate(binding.Creation, target, InvocationAdapter(method, binding.Creation.Boundary),
+            var callback = InvocationAdapter(method, binding.Creation.Boundary);
+            if (imports.WorkerModule is { } workers)
+                callback = workers.RegisterEntry(imports, method.MethodKey, binding.Creation.TypeTag, callback);
+            return CreateDelegate(binding.Creation, target, callback,
                 Literal(method.MethodKey), Integer(method.Arity));
         }
 

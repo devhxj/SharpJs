@@ -61,6 +61,10 @@ internal static class ContextModule
     [Jazor(Op.Import, "System.Threading.ExecutionContext System.Threading.ExecutionContext::Capture()", DifferentialCase = FlowCase)]
     public static LogicalContext Capture() => Execution ?? (_empty ??= new LogicalContext(null));
 
+    /// <summary>一个工作项的逻辑作用域。复用 Worker 时不能把上个回调安装的调度器或 AsyncLocal 带给下个回调。</summary>
+    internal static object? RunWorker(Map<object, object?>? entries, object? callback, object? state) =>
+        Invoke(entries == null ? null : new LogicalContext(entries), null, callback!, state, null);
+
     [Jazor(Op.Import, "instance System.Threading.ExecutionContext System.Threading.ExecutionContext::CreateCopy()", DifferentialCase = FlowCase)]
     public static LogicalContext Copy(LogicalContext captured) => captured;
 

@@ -72,6 +72,7 @@ public static partial class JsEmitter
                 AssignTypes(modulePlans, types, generatedPaths);
                 if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
                 plansByPath = modulePlans.ToDictionary(p => p.ModulePath, ModuleOutputPath.Comparer);
+                if (requirements.Workers) PrepareWorkerModules(modulePlans, types, plansByPath);
                 FinalizeMethods(modulePlans, types, plansByPath);
                 // Include 仅在已知方法、类型或类型测试集合严格增长时返回 true。
             } while (graph.Include(requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));

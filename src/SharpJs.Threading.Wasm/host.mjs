@@ -1,6 +1,9 @@
-// ABI 1 uses a bounded shared data area and a private stack for each instance.
-// Only module URLs, export names and transferable inputs cross the Worker boundary.
-const identity = Symbol.for("SharpJs.Threading.v1");
+import { createArena, createHeap } from "./heap.mjs";
+import { capture, createStatics, invoke } from "./managed.mjs";
+import { createPool } from "./pool.mjs";
+
+// ABI 2 isolates managed storage from the WASM lock table and private stacks.
+const identity = Symbol.for("SharpJs.Threading.v2");
 const main = 1;
 const completed = 3;
 const faulted = 4;
@@ -34,7 +37,7 @@ function checked(code) {
 }
 
 export async function createThreading({ wasm = new URL("./threading.wasm", import.meta.url),
-                                        Worker = globalThis.Worker } = {}) {
+                                        Worker = globalThis.Worker, poolSize = 4, heapBytes = 8 * 1024 * 1024 } = {}) {
     if (globalThis.crossOriginIsolated === false || typeof SharedArrayBuffer === "undefined")
         throw new Error("Shared WebAssembly memory requires a cross-origin isolated page (COOP and COEP)");
     if (typeof Worker !== "function") throw new Error("No Worker constructor was supplied");
@@ -45,16 +48,18 @@ export async function createThreading({ wasm = new URL("./threading.wasm", impor
     }
     const module = wasm instanceof WebAssembly.Module ? wasm : await WebAssembly.compile(wasm);
     const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
-    return attach(module, memory, main, main, Worker).runtime;
+    return attach({ module, memory, arena: createArena(heapBytes), handleId: main, id: main, Worker, poolSize }).runtime;
 }
 
 // Every Worker gets a fresh JS heap and module graph. Sharing a WebAssembly.Module
 // reuses the compiled code without sharing its mutable globals or its stack.
-export function attach(module, memory, handleId, id, Worker, broker) {
+export function attach({ module, memory, arena, handleId, id, Worker, port: broker, poolSize, pooled = false }) {
     const env = { memory, thread_id: () => handleId, now_ms: () => performance.now() };
     const abi = new WebAssembly.Instance(module, { env }).exports;
-    if (abi.abi_version() !== 1) throw new Error("Unsupported SharpJs threading ABI");
+    if (abi.abi_version() !== 2) throw new Error("Unsupported SharpJs threading ABI");
     const count = abi.thread_capacity();
+    if (!broker && (!Number.isInteger(poolSize) || poolSize < 1 || poolSize >= count))
+        throw new RangeError("poolSize must leave at least one thread slot for the application");
     if (handleId !== main) {
         const stack = abi.__heap_base.value + ((handleId % count) + 1) * 8192;
         if (stack > memory.buffer.byteLength) throw new RangeError("Insufficient Worker stack space");
@@ -67,10 +72,26 @@ export function attach(module, memory, handleId, id, Worker, broker) {
     const entries = new WeakMap();
     const active = new Map();
     const workers = new Map();
+    const reservations = new WeakMap();
     const word = i => index(i, words.length);
+    const heap = createHeap(arena, words, {
+        explicit: key => keys.get(key),
+        monitor,
+        forObject: key => checked(abi.monitor_for_object(key)),
+        acquire: slot => checked(abi.monitor_enter(slot, 0)),
+        collect(live) {
+            for (let slot = abi.monitor_slots(); slot < abi.monitor_capacity(); ++slot) {
+                const key = abi.monitor_key(slot);
+                if (key > 0 && !live.has(key)) checked(abi.monitor_collect(slot));
+            }
+        }
+    });
+    const pool = broker ? null : createPool(poolSize, openPoolThread, resultOf);
+    const statics = createStatics(heap, handleId, handleId !== main, blocking);
+    let disposal, collecting = false;
 
     function monitor(slot) {
-        index(slot, abi.monitor_capacity());
+        index(slot, abi.monitor_slots());
         let key = monitors.get(slot);
         if (!key) {
             key = Object.freeze(Object.create(null));
@@ -83,8 +104,14 @@ export function attach(module, memory, handleId, id, Worker, broker) {
     // Preserve the exact thrown object across managed catch/rethrow. An
     // unrelated exception with the same numeric code remains a fault.
     const interruptions = new WeakSet();
+    function blocking(ms, action) {
+        if (!pooled || ms === 0) return action();
+        broker.postMessage({ blocked: true });
+        try { return action(); }
+        finally { broker.postMessage({ blocked: false }); }
+    }
     function wait(slot, ms = -1, createException) {
-        const result = abi.monitor_wait(index(slot, abi.monitor_capacity()), timeout(ms));
+        const result = blocking(ms, () => abi.monitor_wait(index(slot, abi.monitor_capacity()), timeout(ms)));
         if (result !== cancellation) return !!checked(result);
         const error = createException ? createException() : new DOMException("Worker canceled", "AbortError");
         interruptions.add(error);
@@ -92,8 +119,14 @@ export function attach(module, memory, handleId, id, Worker, broker) {
     }
 
     async function load(url) {
+        ensureActive();
         const href = new URL(url).href;
         const exports = await import(href);
+        ensureActive();
+        if (globalThis[identity] === runtime) {
+            statics.load(href);
+            statics.refresh();
+        }
         for (const [name, fn] of Object.entries(exports))
             if (typeof fn === "function") entries.set(fn, { href, name });
         return exports;
@@ -102,18 +135,71 @@ export function attach(module, memory, handleId, id, Worker, broker) {
     // Allocating a managed Thread must not occupy one of the finite slots
     // until Start. The public ID is independent of the recyclable ABI slot.
     function prepare() {
+        ensureActive();
         const next = checked(abi.thread_identity());
-        let started = false;
-        return Object.freeze({
+        const prepared = Object.freeze({
             id: next,
-            accepts: fn => globalThis[identity] === runtime && entries.has(fn),
             start(fn, argument) {
-                if (started) throw new Error("Thread was already started");
-                const handle = launch(next, fn, argument);
-                started = true;
-                return handle;
+                return start(prepared, exported(fn, argument));
             }
         });
+        reservations.set(prepared, next);
+        return prepared;
+    }
+
+    function ensureActive() {
+        if (disposal) throw new Error("Threading runtime has been uninstalled");
+        if (collecting) throw new Error("Threading runtime is collecting shared objects");
+    }
+
+    function idle() {
+        return !broker && !active.size && !pool.busy && ![...workers.values()].some(worker => !worker.pooled);
+    }
+
+    function exported(fn, argument) {
+        ensureActive();
+        const entry = entries.get(fn);
+        if (!entry) throw new TypeError("Thread entry must be a static export loaded by this runtime");
+        return { entry, inputs: heap.publish([argument]), modules: [...heap.dependencies] };
+    }
+
+    function start(prepared, request) {
+        ensureActive();
+        const next = reservations.get(prepared);
+        if (!next) throw new Error("Thread already started or belongs to a different runtime");
+        const handle = launch(next, request);
+        reservations.delete(prepared);
+        return handle;
+    }
+
+    function dispatch(prepared, binding, type, state, context, preferLocal) {
+        try {
+            ensureActive();
+            const request = capture(heap, binding, type, state, context);
+            if (prepared) return { handle: start(prepared, request) };
+            if (broker) broker.postMessage({ enqueue: request, preferLocal });
+            else pool.submit(request, null, true);
+            return { handle: true };
+        } catch (error) {
+            return { error: String(error) };
+        }
+    }
+
+    function resultOf(response) {
+        statics.refresh();
+        if (response.status === canceled) throw new DOMException("Worker canceled", "AbortError");
+        if (response.status !== completed || response.error)
+            throw new Error(response.error || "Worker exited while holding a monitor");
+        return response.address === undefined ? response.value : heap.decode(response.address);
+    }
+
+    function openPoolThread(reply, blocked, exit) {
+        const id = checked(abi.thread_identity());
+        const handleId = checked(abi.thread_create());
+        return spawn({ handleId, id, pooled: true }, response => {
+            checked(abi.thread_release(handleId));
+            exit(response);
+        }, { reply, blocked });
     }
 
     // Always construct Workers on the host's event loop. A Worker calling
@@ -130,7 +216,7 @@ export function attach(module, memory, handleId, id, Worker, broker) {
             const worker = workers.get(child);
             if (worker) {
                 worker.orphan = true;
-                if (failed) worker.stop(null, new Error("Parent Worker failed"));
+                if (failed) worker.fail(new Error("Parent Worker failed"));
             } else {
                 if (abi.thread_state(child) < completed) checked(abi.thread_exit(child, faulted));
                 checked(abi.thread_release(child));
@@ -138,11 +224,18 @@ export function attach(module, memory, handleId, id, Worker, broker) {
         }
     }
 
-    function spawn(request, complete) {
+    function spawn(request, complete, channel) {
         const child = request.handleId;
         const { port1, port2 } = new MessageChannel();
-        let worker, stopping = false;
-        const record = { stop, orphan: false };
+        let worker, closed, stopping = false;
+        const record = {
+            id: child, orphan: false, pooled: !!channel,
+            closed: new Promise(resolve => { closed = resolve; }),
+            stop: response => stop(response ?? { handleId: child, status: completed }),
+            fail: error => stop(null, error),
+            send: job => port1.postMessage(job),
+            cancel: () => !stopping && !!checked(abi.thread_cancel(child))
+        };
         workers.set(child, record);
         async function stop(response, error) {
             if (stopping) return;
@@ -157,10 +250,12 @@ export function attach(module, memory, handleId, id, Worker, broker) {
             if (response?.handleId !== child || ![completed, faulted, canceled].includes(response.status))
                 error ??= new Error("Invalid Worker response");
             const status = checked(abi.thread_exit(child, error ? faulted : response.status));
+            if (status !== completed) statics.abandon(child);
             workers.delete(child);
             orphanChildren(child, status !== completed);
             if (record.orphan) checked(abi.thread_release(child));
-            complete(error ? { handleId: child, error: String(error) } : response);
+            complete({ ...response, handleId: child, status, error: error ? String(error) : response.error });
+            closed();
         }
         port1.onmessage = ({ data }) => {
             if (stopping) return;
@@ -170,7 +265,10 @@ export function attach(module, memory, handleId, id, Worker, broker) {
                     reply.postMessage(response);
                     reply.close();
                 });
-            } else stop(data);
+            } else if (data.enqueue) pool.submit(data.enqueue, data.preferLocal ? child : null, true);
+            else if (channel && typeof data.blocked === "boolean") channel.blocked(data.blocked);
+            else if (channel && data.job && data.handleId === child) channel.reply(data);
+            else stop(data);
         };
         port1.onmessageerror = () => stop(null, new Error("Worker response cannot be cloned"));
         try {
@@ -185,18 +283,16 @@ export function attach(module, memory, handleId, id, Worker, broker) {
                 worker.once("error", error => stop(null, error));
                 worker.once("exit", () => stop(null, new Error("Worker exited unexpectedly")));
             }
-            worker.postMessage({ module, memory, ...request, port: port2 }, [port2]);
+            worker.postMessage({ module, memory, arena, ...request, port: port2 }, [port2]);
         } catch (error) {
             port2.close();
-            stop(null, error);
+            // Let the pool finish registering the slot before we signal failure.
+            queueMicrotask(() => stop(null, error));
         }
+        return record;
     }
 
-    function launch(next, fn, argument) {
-        const entry = entries.get(fn);
-        if (!entry) throw new TypeError("Thread entry must be a static export loaded by this runtime");
-        if (argument != null && !["string", "number", "boolean", "bigint"].includes(typeof argument))
-            throw new TypeError("Thread arguments must be primitive values. Use shared slots for mutable data");
+    function launch(next, task) {
         const child = checked(abi.thread_create());
         let result;
         let resolve;
@@ -210,7 +306,7 @@ export function attach(module, memory, handleId, id, Worker, broker) {
             join(ms = -1) {
                 timeout(ms);
                 if (result !== undefined) return true;
-                if (!checked(abi.thread_join(child, ms))) return false;
+                if (!checked(blocking(ms, () => abi.thread_join(child, ms)))) return false;
                 observe();
                 return true;
             },
@@ -223,6 +319,7 @@ export function attach(module, memory, handleId, id, Worker, broker) {
             if (status >= completed) {
                 result = status;
                 checked(abi.thread_release(child));
+                statics.refresh();
             }
             return status;
         }
@@ -230,14 +327,12 @@ export function attach(module, memory, handleId, id, Worker, broker) {
         function finish(message) {
             observe();
             active.delete(child);
-            if (message?.handleId !== child) reject(new Error("Invalid Worker response"));
-            else if (result === completed && message.error) reject(new Error(message.error));
-            else if (result === completed) resolve(message.value);
-            else if (result === canceled) reject(new DOMException("Worker canceled", "AbortError"));
-            else reject(new Error(message.error || "Worker exited while holding a monitor"));
+            if (message?.handleId !== child) return reject(new Error("Invalid Worker response"));
+            try { resolve(resultOf({ ...message, status: result })); }
+            catch (error) { reject(error); }
         }
 
-        const request = { handleId: child, id: next, entry, argument };
+        const request = { handleId: child, id: next, ...task };
         active.set(child, handle);
         if (broker) {
             const { port1, port2 } = new MessageChannel();
@@ -247,41 +342,132 @@ export function attach(module, memory, handleId, id, Worker, broker) {
         return handle;
     }
 
+    // A foreground thread can enqueue work and a queued item can start a
+    // foreground thread. Observe both in the same turn before reporting idle.
+    async function drain() {
+        if (broker) throw new Error("Only the host can drain Workers");
+        do {
+            const foreground = [...workers.values()].filter(worker => !worker.pooled);
+            await Promise.all(foreground.map(worker => worker.closed));
+            await pool.waitForIdle();
+        } while (!idle());
+        statics.refresh();
+        pool.reportFailures();
+    }
+
+    // Keep Window and Node's event loop available to process child requests,
+    // timers and rendering. Even module initialization runs in this Worker.
+    async function runMain(url, name, argument, { signal } = {}) {
+        if (broker) throw new Error("Only the host can run the application entry");
+        signal?.throwIfAborted();
+        const entry = { href: new URL(url).href, name };
+        const handle = start(prepare(), { entry, inputs: heap.publish([argument]), modules: [...heap.dependencies] });
+        const cancel = () => handle.cancel();
+        signal?.addEventListener("abort", cancel, { once: true });
+        try {
+            // A failed entry may still have descendants or queued callbacks.
+            // Observe both outcomes before the caller can reuse the runtime.
+            const [app, work] = await Promise.allSettled([handle.done, drain()]);
+            if (app.status === "rejected") {
+                if (work.status === "rejected") {
+                    const errors = work.reason instanceof AggregateError ? work.reason.errors : [work.reason];
+                    throw new AggregateError([app.reason, ...errors], app.reason.message, { cause: app.reason });
+                }
+                throw app.reason;
+            }
+            if (work.status === "rejected") throw work.reason;
+            return app.value;
+        } finally {
+            signal?.removeEventListener("abort", cancel);
+        }
+    }
+
+    const atoms = Array.from(words, (_, i) => ({
+        read: () => abi.atomic_load(i),
+        add: n => abi.atomic_add(i, n),
+        exchange: n => abi.atomic_exchange(i, n),
+        compareExchange: (n, expected) => abi.atomic_compare_exchange(i, n, expected)
+    }));
+
     const runtime = Object.freeze({
-        id, words, load, prepare, monitor,
+        id, words, load, prepare, monitor, pooled, dispatch, runMain,
+        bindField: heap.bindField, vector: heap.vector,
+        register: statics.register, initialize: statics.initialize,
         canBlock: handleId !== main,
         start: (fn, argument) => prepare().start(fn, argument),
+        queue(fn, argument) {
+            if (broker) throw new Error("Use ThreadPool.QueueUserWorkItem inside a Worker");
+            return pool.submit(exported(fn, argument));
+        },
+        drain,
+        // End the remaining idle realms before tracing. An idle Worker can
+        // still retain managed references in its ThreadStatic fields.
+        async collect() {
+            ensureActive();
+            if (!idle()) throw new Error("Cannot collect while Workers are running");
+            collecting = true;
+            try {
+                await pool.trim();
+                if (workers.size) throw new Error("Unexpected Worker during shared collection");
+                return heap.collect();
+            } finally { collecting = false; }
+        },
+        get pool() { return pool?.stats; },
+        get heapBytesUsed() { return heap.bytes; },
         get pending() { return [...active.values()]; },
         get cancellationRequested() { return !!abi.cancellation_requested(); },
-        monitorId: key => keys.get(key) ?? -1,
-        wordIndex(view, offset) {
-            if (!(view instanceof Int32Array) || view.buffer !== words.buffer) return -1;
+        monitorId: key => keys.get(key) ?? heap.monitorId(key),
+        address(cell) {
+            const view = cell?.$arr;
+            if (!(view instanceof Int32Array) || view.buffer !== words.buffer) return heap.address(cell);
             // A sliced Span can start at a nonzero byte offset. Never expose
             // an atomic operation on runtime state or a private stack.
-            return word((view.byteOffset - words.byteOffset) / 4 + index(offset, view.length));
+            return atoms[word((view.byteOffset - words.byteOffset) / 4 + index(cell.$index, view.length))];
         },
         read: i => abi.atomic_load(word(i)),
         add: (i, n) => abi.atomic_add(word(i), n),
         exchange: (i, n) => abi.atomic_exchange(word(i), n),
         compareExchange: (i, n, expected) => abi.atomic_compare_exchange(word(i), n, expected),
-        enter: (i, ms = -1) => !!checked(abi.monitor_enter(index(i, abi.monitor_capacity()), timeout(ms))),
+        enter(i, ms = -1) {
+            index(i, abi.monitor_capacity());
+            timeout(ms);
+            // Do not schedule compensation for uncontended or recursive entry.
+            if (pooled && ms !== 0 && checked(abi.monitor_enter(i, 0))) return true;
+            return !!checked(blocking(ms, () => abi.monitor_enter(i, ms)));
+        },
         exit: i => checked(abi.monitor_exit(index(i, abi.monitor_capacity()))),
         owns: i => !!checked(abi.monitor_is_entered(index(i, abi.monitor_capacity()))),
         wait,
         pulse: (i, all = false) => checked(abi.monitor_pulse(index(i, abi.monitor_capacity()), all)),
         install() {
+            ensureActive();
             if (globalThis[identity] && globalThis[identity] !== runtime)
                 throw new Error("A different SharpJs threading runtime is already installed");
             Object.defineProperty(globalThis, identity, { value: runtime, configurable: true });
             return runtime;
         },
-        uninstall() {
-            if (active.size || workers.size) throw new Error("Cannot uninstall while Workers are running");
-            if (globalThis[identity] === runtime) delete globalThis[identity];
+        async uninstall() {
+            if (disposal) return disposal;
+            if (collecting || !idle())
+                throw new Error("Cannot uninstall while Workers are running");
+            disposal = pool.shutdown().finally(() => {
+                statics.detach();
+                if (globalThis[identity] === runtime) delete globalThis[identity];
+            });
+            return disposal;
         }
     });
     return {
         runtime,
+        shared: heap.shared,
+        async execute(request) {
+            const exports = await load(request.entry.href);
+            for (const url of request.modules) await load(url);
+            if (!runtime.cancellationRequested) return invoke(heap, request, exports);
+        },
+        balanced() {
+            if (abi.monitor_end_job() !== 1) throw new Error("ThreadPool callback exited while holding a monitor");
+        },
         interrupted: error => interruptions.has(error),
         begin: () => {
             const result = abi.thread_start();

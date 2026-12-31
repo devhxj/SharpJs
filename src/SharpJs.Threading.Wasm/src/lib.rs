@@ -1,6 +1,5 @@
-//! SharpJs threading ABI 1. All shared state lives in zero-initialized atomic
-//! storage. There is no allocator. Each Worker instantiates the same module
-//! with a different thread identity and its own reserved stack.
+//! SharpJs threading ABI 2. The host owns the managed arena and work queues.
+//! Synchronization, per-thread state and private stacks live in this memory.
 #![no_std]
 #![feature(stdarch_wasm_atomic_wait)]
 
@@ -35,7 +34,7 @@ fn caller() -> i32 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn abi_version() -> i32 {
-    1
+    2
 }
 
 struct Deadline(f64);
