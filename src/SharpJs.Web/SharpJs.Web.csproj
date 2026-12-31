@@ -4,8 +4,13 @@
     <RootNamespace>SharpJs.Web</RootNamespace>
     <AssemblyName>SharpJs.Web</AssemblyName>
     <!-- 主版本声明契约代际，次版本只允许向后兼容的增量。重编和补丁不改变声明身份。 -->
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
     <Description>Framework-agnostic ES2022 JavaScript host projection and binding contract attributes for SharpJs.</Description>
     <NoWarn>$(NoWarn);CS0626;CS0824;IDE0130</NoWarn>
   </PropertyGroup>
+  <Target Name="_PreserveWebContractAssemblyVersion" AfterTargets="MinVer">
+    <PropertyGroup>
+      <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
 </Project>

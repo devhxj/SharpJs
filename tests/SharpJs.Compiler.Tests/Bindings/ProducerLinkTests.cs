@@ -99,11 +99,11 @@ public sealed class ProducerLinkTests : TranslationTest
     }
 
     [Theory]
-    [InlineData("1.0.40.0", true, false)]
-    [InlineData("1.1.40.0", true, true)]
-    [InlineData("1.5.0.0", true, true)]
-    [InlineData("2.0.0.0", true, false)]
-    [InlineData("1.1.0.0", false, false)]
+    [InlineData("0.0.40.0", true, false)]
+    [InlineData("0.1.40.0", true, true)]
+    [InlineData("0.5.0.0", true, true)]
+    [InlineData("1.0.0.0", true, false)]
+    [InlineData("0.1.0.0", false, false)]
     public void ApplicationPlatformRequiresCompatibleVersionAndPublicProtocol(string version, bool complete, bool accepted)
     {
         var directory = Directory.CreateTempSubdirectory();

@@ -74,7 +74,7 @@ internal sealed class AssemblyBuilder
 
         var attrAsm = _metadata.AddAssemblyReference(
             _metadata.GetOrAddString("SharpJs.Web"),
-            new Version(1, 0, 0, 0),
+            typeof(SharpJs.Web.ChunkAttribute).Assembly.GetName().Version ?? new Version(0, 1, 0, 0),
             default,
             default,
             0,
