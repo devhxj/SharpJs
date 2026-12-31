@@ -19,12 +19,12 @@ public sealed class ExtensionMemberTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return get_Twice(x);
         }
         export function get_Twice(n) {
-          n = n | 0;
-          return Math.imul(n, 2);
+          n |= 0;
+          return n * 2 | 0;
         }
 
         """u8,
@@ -45,11 +45,11 @@ public sealed class ExtensionMemberTests : SyntaxTest
         """,
         """
         export function Next(n) {
-          n = n | 0;
+          n |= 0;
           return n + 1 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Next(x);
         }
 
@@ -74,11 +74,10 @@ public sealed class ExtensionMemberTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Bump(n) {
-          const value = n.get();
-          n.set(value + 1 | 0);
+          n.set(n.get() + 1 | 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Bump(CreateReference(() => x, $v => {
             x = $v | 0;
           }));
@@ -106,11 +105,8 @@ public sealed class ExtensionMemberTests : SyntaxTest
         import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          return get_FirstItem(array);
+          x |= 0;
+          return get_FirstItem(CreateArray(Int32Array, 2, "System.Int32", [x, 2]));
         }
         export function get_FirstItem(values) {
           return GetArrayElement(values, 0, false);
@@ -138,7 +134,7 @@ public sealed class ExtensionMemberTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return get_Size(x >= 0 ? "hi" : null);
         }
         export function get_Size(s) {
@@ -173,17 +169,17 @@ public sealed class ExtensionMemberTests : SyntaxTest
         """,
         """
         export function Add(n, m) {
-          n = n | 0;
-          m = m | 0;
+          n |= 0;
+          m |= 0;
           return n + m | 0;
         }
         export function Add$b77319ee7ca2cdea(n, m) {
-          n = n | 0;
-          return (n + (m | 0) | 0) + 1 | 0;
+          n |= 0;
+          return n + (m | 0) + 1 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(Add(x, 2), 10) + Add$b77319ee7ca2cdea(x, 2) | 0;
+          x |= 0;
+          return Add(x, 2) * 10 + Add$b77319ee7ca2cdea(x, 2) | 0;
         }
 
         """u8,

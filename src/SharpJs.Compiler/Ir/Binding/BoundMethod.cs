@@ -9,7 +9,8 @@ namespace SharpJs.Compiler.Ir;
 // translator gets a method signature, source positions and bindings by IL site.
 internal sealed record MethodSignature(string DisplayName, bool IsInstance, TypeInfo ReturnType,
     MarshalSpec ReturnMarshal, ImmutableArray<IrParameter> Parameters, ImmutableArray<IrLocal> Locals,
-    ImmutableArray<IrExceptionRegion> ExceptionRegions, SourceSymbols.MethodPoints? Symbols);
+    ImmutableArray<IrExceptionRegion> ExceptionRegions, SourceSymbols.MethodPoints? Symbols,
+    Modules.ModuleRecord? OwnerModule = null);
 
 /// <summary>把验证后的操作投影为按 CIL 偏移索引的、无栈槽的方法语义。</summary>
 /// <remarks>
@@ -56,7 +57,7 @@ internal sealed class BoundMethod
     {
         if (input.Context is { } set) Types = new(set, input.Instantiation);
         Signature = new(input.DisplayName, input.IsInstance, input.ReturnType, input.ReturnMarshal,
-            input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols);
+            input.Parameters, input.Locals, input.ExceptionRegions, input.Symbols, input.OwnerModule);
         RemovedLocal = projection?.RemovedLocal;
         Sites.EnsureCapacity(includedSites?.Count ?? input.Blocks.Sum(block => block.Ops.Length));
         foreach (var block in input.Blocks)

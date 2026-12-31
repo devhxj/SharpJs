@@ -188,14 +188,10 @@ internal static partial class NumericModule
     public static double FloatToUInt64(double x) =>
         SharpJs.Web.Number.IsNaN(x) || x <= 0 ? 0 : Signed(JsRuntime.Trunc(x));
 
-    // CoreCLR saturates to the target width before placing the bits on the I4 stack.
-    [Jazor(Op.Import, RuntimeOp.ConvFloatI4)]
-    public static int FloatToInt32(double x, double min, double max)
-    {
-        if (x < min) return JsRuntime.ToInt32(min);
-        if (x > max) return JsRuntime.ToInt32(max);
-        return JsRuntime.ToInt32(x); // Also truncates fractions and maps NaN to zero.
-    }
+    // 先按目标宽度饱和，再以 i4 的位模式截断小数。NaN 经 min/max 仍为 NaN，| 0 将其置零。
+    [Jazor(Op.Inline, RuntimeOp.ConvFloatI4)]
+    [Snippet("Math.min(Math.max(__arg1, __arg2), __arg3) | 0")]
+    internal static extern int FloatToInt32(double x, double min, double max);
 
     [Jazor(Op.Import, RuntimeOp.ConvOvf)]
     public static double ConvertChecked(double value, double min, double max, bool wide, bool exclusiveLimit)

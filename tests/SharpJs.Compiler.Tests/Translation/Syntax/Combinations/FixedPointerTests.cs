@@ -18,23 +18,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Int8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Int8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Int8") | 0;
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -61,23 +56,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Int8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Int8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Int8") | 0;
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -104,23 +94,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Int8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Int8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Int8") | 0;
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -146,23 +131,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0), MemoryLoad(value2, 1, "Int8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Int8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Int8") | 0;
+              MemoryStore(value2 + (1 + (x & 1)), MemoryLoad(value2, 1, "Int8"), 1, "Int8");
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -188,19 +168,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -231,25 +206,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i, MemoryLoad(value2 + (i - 1 | 0), 1, "Int8"), 1, "Int8");
               }
-              return (Math.imul(MemoryLoad(value2, 1, "Int8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Int8") | 0;
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -276,26 +246,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
+            const array = Int8Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 1, "Int8");
               const value = reference.get();
-              reference.set((value + 1 | 0) << 24 >> 24);
-              return (Math.imul(MemoryLoad(value3, 1, "Int8"), 11) + Math.imul(MemoryLoad(value3 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value3 + 2, 1, "Int8") | 0;
+              reference.set(value + 1 << 24 >> 24);
+              return MemoryLoad(value3, 1, "Int8") * 11 + MemoryLoad(value3 + 1, 1, "Int8") * 3 + MemoryLoad(value3 + 2, 1, "Int8") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -316,32 +281,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (sbyte* p = a)
             {
                 sbyte* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int8Array, 4, "System.SByte", null);
-            array[0] = x << 24 >> 24;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 24 >> 24;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Int8Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 1, 1, "Int8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value3, 1, "Int8"), 11) + Math.imul(MemoryLoad(value3 + 1, 1, "Int8"), 3) | 0) + MemoryLoad(value3 + 2, 1, "Int8") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1), 1, "Int8"), 1, "Int8");
+              return MemoryLoad(value2, 1, "Int8") * 11 + MemoryLoad(value2 + 1, 1, "Int8") * 3 + MemoryLoad(value2 + 2, 1, "Int8") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -365,23 +324,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Uint8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -408,23 +362,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Uint8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -451,23 +400,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 1, MemoryLoad(value2, 1, "Uint8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -493,23 +437,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0), MemoryLoad(value2, 1, "Uint8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value2, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
+              MemoryStore(value2 + (1 + (x & 1)), MemoryLoad(value2, 1, "Uint8"), 1, "Int8");
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -535,19 +474,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -578,25 +512,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i, MemoryLoad(value2 + (i - 1 | 0), 1, "Uint8"), 1, "Int8");
               }
-              return (Math.imul(MemoryLoad(value2, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value2 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -623,26 +552,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
+            const array = Uint8Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 1, "Uint8");
               const value = reference.get();
-              reference.set((value + 1 | 0) & 255);
-              return (Math.imul(MemoryLoad(value3, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value3 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value3 + 2, 1, "Uint8") | 0;
+              reference.set(value + 1 & 255);
+              return MemoryLoad(value3, 1, "Uint8") * 11 + MemoryLoad(value3 + 1, 1, "Uint8") * 3 + MemoryLoad(value3 + 2, 1, "Uint8") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -663,32 +587,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (byte* p = a)
             {
                 byte* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-            array[0] = x & 255;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 255;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Uint8Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 1, 1, "Uint8"), 1, "Int8");
-              return (Math.imul(MemoryLoad(value3, 1, "Uint8"), 11) + Math.imul(MemoryLoad(value3 + 1, 1, "Uint8"), 3) | 0) + MemoryLoad(value3 + 2, 1, "Uint8") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1), 1, "Uint8"), 1, "Int8");
+              return MemoryLoad(value2, 1, "Uint8") * 11 + MemoryLoad(value2 + 1, 1, "Uint8") * 3 + MemoryLoad(value2 + 2, 1, "Uint8") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -712,23 +630,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Int16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Int16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -755,23 +668,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Int16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Int16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -798,23 +706,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Int16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Int16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -840,23 +743,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 2, MemoryLoad(value2, 2, "Int16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Int16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 2, MemoryLoad(value2, 2, "Int16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -882,19 +780,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -925,25 +818,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 2, MemoryLoad(value2 + (i - 1 | 0) * 2, 2, "Int16"), 2, "Int16");
               }
-              return (Math.imul(MemoryLoad(value2, 2, "Int16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -970,26 +858,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
+            const array = Int16Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 2, "Int16");
               const value = reference.get();
-              reference.set((value + 1 | 0) << 16 >> 16);
-              return (Math.imul(MemoryLoad(value3, 2, "Int16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Int16") | 0;
+              reference.set(value + 1 << 16 >> 16);
+              return MemoryLoad(value3, 2, "Int16") * 11 + MemoryLoad(value3 + 2, 2, "Int16") * 3 + MemoryLoad(value3 + 2 * 2, 2, "Int16") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -1010,32 +893,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (short* p = a)
             {
                 short* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int16Array, 4, "System.Int16", null);
-            array[0] = x << 16 >> 16;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) << 16 >> 16;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Int16Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 2, 2, "Int16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value3, 2, "Int16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Int16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Int16") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 2, 2, "Int16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Int16") * 11 + MemoryLoad(value2 + 2, 2, "Int16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Int16") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -1059,23 +936,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1102,23 +974,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1145,23 +1012,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1187,23 +1049,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1229,19 +1086,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -1272,25 +1124,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 2, MemoryLoad(value2 + (i - 1 | 0) * 2, 2, "Uint16"), 2, "Int16");
               }
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1317,26 +1164,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 2, "Uint16");
               const value = reference.get();
-              reference.set((value + 1 | 0) & 65535);
-              return (Math.imul(MemoryLoad(value3, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
+              reference.set(value + 1 & 65535);
+              return MemoryLoad(value3, 2, "Uint16") * 11 + MemoryLoad(value3 + 2, 2, "Uint16") * 3 + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -1357,32 +1199,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (ushort* p = a)
             {
                 ushort* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.UInt16", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Uint16Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value3, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 2, 2, "Uint16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -1406,23 +1242,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1449,23 +1280,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1492,23 +1318,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1534,23 +1355,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 2, MemoryLoad(value2, 2, "Uint16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1576,19 +1392,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -1619,25 +1430,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 2, MemoryLoad(value2 + (i - 1 | 0) * 2, 2, "Uint16"), 2, "Int16");
               }
-              return (Math.imul(MemoryLoad(value2, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value2 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1664,26 +1470,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
+            const array = Uint16Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 2, "Uint16");
               const value = reference.get();
-              reference.set((value + 1 | 0) & 65535);
-              return (Math.imul(MemoryLoad(value3, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
+              reference.set(value + 1 & 65535);
+              return MemoryLoad(value3, 2, "Uint16") * 11 + MemoryLoad(value3 + 2, 2, "Uint16") * 3 + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -1704,32 +1505,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (char* p = a)
             {
                 char* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint16Array, 4, "System.Char", null);
-            array[0] = x & 65535;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = (x + 1 | 0) & 65535;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Uint16Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 2, 2, "Uint16"), 2, "Int16");
-              return (Math.imul(MemoryLoad(value3, 2, "Uint16"), 11) + Math.imul(MemoryLoad(value3 + 2, 2, "Uint16"), 3) | 0) + MemoryLoad(value3 + 2 * 2, 2, "Uint16") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 2, 2, "Uint16"), 2, "Int16");
+              return MemoryLoad(value2, 2, "Uint16") * 11 + MemoryLoad(value2 + 2, 2, "Uint16") * 3 + MemoryLoad(value2 + 2 * 2, 2, "Uint16") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -1753,23 +1548,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1796,23 +1586,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1839,23 +1624,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1881,23 +1661,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -1923,19 +1698,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -1966,25 +1736,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 4, MemoryLoad(value2 + (i - 1 | 0) * 4, 4, "Int32"), 4, "Int32");
               }
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2011,26 +1776,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Int32Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 4, "Int32");
               const value = reference.get();
               reference.set(value + 1 | 0);
-              return (Math.imul(MemoryLoad(value3, 4, "Int32"), 11) + Math.imul(MemoryLoad(value3 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value3, 4, "Int32") * 11 + MemoryLoad(value3 + 4, 4, "Int32") * 3 + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -2051,32 +1811,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (int* p = a)
             {
                 int* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Int32Array, 4, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Int32Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 4, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value3, 4, "Int32"), 11) + Math.imul(MemoryLoad(value3 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 4, 4, "Int32"), 4, "Int32");
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -2100,23 +1854,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2143,23 +1892,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2186,23 +1930,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2228,23 +1967,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 4, MemoryLoad(value2, 4, "Int32"), 4, "Int32");
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2270,19 +2004,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -2313,25 +2042,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 4, MemoryLoad(value2 + (i - 1 | 0) * 4, 4, "Int32"), 4, "Int32");
               }
-              return (Math.imul(MemoryLoad(value2, 4, "Int32"), 11) + Math.imul(MemoryLoad(value2 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2358,26 +2082,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Uint32Array.of(x, 2, 3, x + 1);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 4, "Int32");
               const value = reference.get();
               reference.set(value + 1 | 0);
-              return (Math.imul(MemoryLoad(value3, 4, "Int32"), 11) + Math.imul(MemoryLoad(value3 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
+              return MemoryLoad(value3, 4, "Int32") * 11 + MemoryLoad(value3 + 4, 4, "Int32") * 3 + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -2398,32 +2117,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (uint* p = a)
             {
                 uint* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Uint32Array, 4, "System.UInt32", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Uint32Array.of(x, 2, 3, x + 1);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 4, 4, "Int32"), 4, "Int32");
-              return (Math.imul(MemoryLoad(value3, 4, "Int32"), 11) + Math.imul(MemoryLoad(value3 + 4, 4, "Int32"), 3) | 0) + MemoryLoad(value3 + 2 * 4, 4, "Int32") | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 4, 4, "Int32"), 4, "Int32");
+              return MemoryLoad(value2, 4, "Int32") * 11 + MemoryLoad(value2 + 4, 4, "Int32") * 3 + MemoryLoad(value2 + 2 * 4, 4, "Int32") | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -2451,19 +2164,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2494,19 +2203,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2537,19 +2242,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2579,19 +2280,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2622,14 +2319,10 @@ public sealed class FixedPointerTests : SyntaxTest
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -2664,21 +2357,17 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 8, MemoryLoad(value2 + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
               }
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2709,22 +2398,18 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 8, "BigInt64");
               const value = reference.get();
               reference.set(value + 1);
-              return (Math.imul(MemoryLoad(value3, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value3 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value3, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value3 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -2745,7 +2430,7 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (long* p = a)
             {
                 long* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
@@ -2755,22 +2440,17 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = CreateArray(Float64Array, 4, "System.Int64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 8, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value3, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value3 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -2798,19 +2478,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2841,19 +2517,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2884,19 +2556,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2926,19 +2594,15 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 8, MemoryLoad(value2, 8, "BigInt64"), 8, "BigInt64");
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -2969,14 +2633,10 @@ public sealed class FixedPointerTests : SyntaxTest
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -3011,21 +2671,17 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 8, MemoryLoad(value2 + (i - 1 | 0) * 8, 8, "BigInt64"), 8, "BigInt64");
               }
-              return (Math.imul(MemoryLoad(value2, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value2 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3056,22 +2712,18 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 8, "BigInt64");
               const value = reference.get();
               reference.set(value + 1);
-              return (Math.imul(MemoryLoad(value3, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value3 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              return (MemoryLoad(value3, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value3 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -3092,7 +2744,7 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (ulong* p = a)
             {
                 ulong* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
@@ -3102,22 +2754,17 @@ public sealed class FixedPointerTests : SyntaxTest
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.UInt64", null, "BigInt64");
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = CreateArray(Float64Array, 4, "System.UInt64", [x, 2, 3, x + 1 | 0], "BigInt64");
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 8, 8, "BigInt64"), 8, "BigInt64");
-              return (Math.imul(MemoryLoad(value3, 8, "BigInt64") | 0, 11) + Math.imul(MemoryLoad(value3 + 8, 8, "BigInt64") | 0, 3) | 0) + (MemoryLoad(value3 + 2 * 8, 8, "BigInt64") | 0) | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 8, 8, "BigInt64"), 8, "BigInt64");
+              return (MemoryLoad(value2, 8, "BigInt64") | 0) * 11 + (MemoryLoad(value2 + 8, 8, "BigInt64") | 0) * 3 + (MemoryLoad(value2 + 2 * 8, 8, "BigInt64") | 0) | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -3141,24 +2788,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Float32"), 4, "Float32");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3185,24 +2826,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Float32"), 4, "Float32");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3229,24 +2864,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 4, MemoryLoad(value2, 4, "Float32"), 4, "Float32");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3272,24 +2901,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 4, MemoryLoad(value2, 4, "Float32"), 4, "Float32");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 4, MemoryLoad(value2, 4, "Float32"), 4, "Float32");
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3315,19 +2938,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -3358,26 +2976,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 4, MemoryLoad(value2 + (i - 1 | 0) * 4, 4, "Float32"), 4, "Float32");
               }
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3404,27 +3016,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 4, "Float32");
               const value = reference.get();
-              reference.set(Math.fround(Math.fround(value + Math.fround(1))));
-              return (Math.imul(FloatToInt32(MemoryLoad(value3, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value3 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value3 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              reference.set(Math.fround(Math.fround(value + 1)));
+              return (Math.min(Math.max(MemoryLoad(value3, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value3 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value3 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -3445,33 +3051,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (float* p = a)
             {
                 float* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float32Array, 4, "System.Single", null);
-            array[0] = Math.fround(x);
-            array[1] = Math.fround(2);
-            array[2] = Math.fround(3);
-            array[3] = Math.fround(x + 1 | 0);
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 4, 4, "Float32"), 4, "Float32");
-              return (Math.imul(FloatToInt32(MemoryLoad(value3, 4, "Float32"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value3 + 4, 4, "Float32"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value3 + 2 * 4, 4, "Float32"), -2147483648, 2147483647) | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 4, 4, "Float32"), 4, "Float32");
+              return (Math.min(Math.max(MemoryLoad(value2, 4, "Float32"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 4, 4, "Float32"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 4, 4, "Float32"), -2147483648), 2147483647) | 0) | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);
@@ -3495,24 +3094,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "Float64"), 8, "Float64");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3539,24 +3132,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "Float64"), 8, "Float64");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3583,24 +3170,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               MemoryStore(value2 + 8, MemoryLoad(value2, 8, "Float64"), 8, "Float64");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3626,24 +3207,18 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              MemoryStore(value2 + (1 + (x & 1) | 0) * 8, MemoryLoad(value2, 8, "Float64"), 8, "Float64");
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              MemoryStore(value2 + (1 + (x & 1)) * 8, MemoryLoad(value2, 8, "Float64"), 8, "Float64");
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3669,19 +3244,14 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryMark, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
@@ -3712,26 +3282,20 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value = MemoryMark();
             const value2 = PinnedReference(GetPinnableReference(array));
             try {
               for (let i = 3; i > 0; i--) {
                 MemoryStore(value2 + i * 8, MemoryLoad(value2 + (i - 1 | 0) * 8, 8, "Float64"), 8, "Float64");
               }
-              return (Math.imul(FloatToInt32(MemoryLoad(value2, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value, true);
             }
@@ -3758,27 +3322,21 @@ public sealed class FixedPointerTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryReference, MemoryRelease, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             let reference;
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
             const value2 = MemoryMark();
             const value3 = PinnedReference(GetPinnableReference(array));
             try {
               reference = MemoryReference(value3, 8, "Float64");
               const value = reference.get();
               reference.set(value + 1);
-              return (Math.imul(FloatToInt32(MemoryLoad(value3, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value3 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value3 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              return (Math.min(Math.max(MemoryLoad(value3, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value3 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value3 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
               MemoryRelease(value2, true);
             }
@@ -3799,33 +3357,26 @@ public sealed class FixedPointerTests : SyntaxTest
             fixed (double* p = a)
             {
                 double* q = p;
-                *q = *(q + 1);
+                *q = *(q + ((x & 1) == 0 ? 1 : 3));
                 return (int)p[0] * 11 + (int)p[1] * 3 + (int)p[2];
             }
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
         import { GetPinnableReference, MemoryLoad, MemoryMark, MemoryRelease, MemoryStore, PinnedReference } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            const array = CreateArray(Float64Array, 4, "System.Double", null);
-            array[0] = x;
-            array[1] = 2;
-            array[2] = 3;
-            array[3] = x + 1 | 0;
-            const value2 = MemoryMark();
-            const value3 = PinnedReference(GetPinnableReference(array));
+            const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+            const value = MemoryMark();
+            const value2 = PinnedReference(GetPinnableReference(array));
             try {
-              const value = value3;
-              MemoryStore(value, MemoryLoad(value + 8, 8, "Float64"), 8, "Float64");
-              return (Math.imul(FloatToInt32(MemoryLoad(value3, 8, "Float64"), -2147483648, 2147483647), 11) + Math.imul(FloatToInt32(MemoryLoad(value3 + 8, 8, "Float64"), -2147483648, 2147483647), 3) | 0) + FloatToInt32(MemoryLoad(value3 + 2 * 8, 8, "Float64"), -2147483648, 2147483647) | 0;
+              MemoryStore(value2, MemoryLoad(value2 + (x & 1 ? 3 : 1) * 8, 8, "Float64"), 8, "Float64");
+              return (Math.min(Math.max(MemoryLoad(value2, 8, "Float64"), -2147483648), 2147483647) | 0) * 11 + (Math.min(Math.max(MemoryLoad(value2 + 8, 8, "Float64"), -2147483648), 2147483647) | 0) * 3 + (Math.min(Math.max(MemoryLoad(value2 + 2 * 8, 8, "Float64"), -2147483648), 2147483647) | 0) | 0;
             } finally {
-              MemoryRelease(value2, true);
+              MemoryRelease(value, true);
             }
           } finally {
             MemoryRelease($memoryMark);

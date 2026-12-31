@@ -11,7 +11,7 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x >= 0 && x < 4;
         }
 
@@ -25,7 +25,7 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x === 1 || x === 2 || x === -3;
         }
 
@@ -39,7 +39,7 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Boolean(x && x !== 1);
         }
 
@@ -53,7 +53,7 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 2 | 0;
           return value <= 1 ? 0 : value;
         }
@@ -74,7 +74,7 @@ public sealed class PatternTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >= 0 ? Box("System.Int32", x, true) : "left";
           if (IsInstance(value, "System.Int32") === null) {
             return -1;
@@ -100,7 +100,7 @@ public sealed class PatternTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x ? Box("System.Int32", x, true) : null;
           return IsInstance(value, "System.Int32") === null ? -1 : UnboxAny(value, "System.Int32", true);
         }
@@ -139,19 +139,13 @@ public sealed class PatternTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box;
           if (x >= 0) {
-            const box2 = Box.$new();
+            const box2 = new Box;
             box2.set_N(x);
             box = box2;
           } else {
@@ -202,30 +196,22 @@ public sealed class PatternTests : SyntaxTest
           set_Text(value) {
             this.$backing$Text = value;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           $join0: {
-            const box = Box.$new();
-            const value2 = box;
+            const box = new Box;
             if (x >= 0) {
               merged = x ? "abc" : "";
             } else {
               merged = null;
             }
-            value2.set_Text(merged);
-            const value = box;
-            if ((value ?? null) !== null) {
-              const text = value.get_Text();
+            box.set_Text(merged);
+            if (box !== null) {
+              const text = box.get_Text();
               if ((text ?? null) !== null) {
                 merged2 = (_108a0cebdc4430d6(text) | 0) > 1 ? 1 : 0;
                 break $join0;
@@ -252,16 +238,15 @@ public sealed class PatternTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = x + 1 | 0;
-          if (value < 0) {
+          x |= 0;
+          const value = x + 1 | 0;
+          if (x < 0) {
             return -1;
           }
-          if (!value && value2 === 1) {
+          if (!x && value === 1) {
             return 10;
           }
-          return value > 1 ? value + value2 | 0 : 0;
+          return x > 1 ? x + value | 0 : 0;
         }
 
         """u8,
@@ -277,17 +262,12 @@ public sealed class PatternTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 3;
-          if ((array ?? null) !== null && ((array.length | 0) === 3 && !((array[0] | 0) <= 0))) {
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3);
+          if (array !== null && (array.length === 3 && array[0] > 0)) {
             const value = array[1];
-            if ((array[2] | 0) === 3) {
+            if (array[2] === 3) {
               return x + value | 0;
             }
           }
@@ -312,17 +292,13 @@ public sealed class PatternTests : SyntaxTest
         import { Create as Create$1 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = 1;
-          array[1] = x;
-          array[2] = x + 1 | 0;
-          array[3] = 4;
-          if ((array ?? null) !== null) {
+          x |= 0;
+          const array = CreateArray(Int32Array, 4, "System.Int32", [1, x, x + 1, 4]);
+          if (array !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && (array[0] | 0) === 1) {
+            if (value >= 2 && array[0] === 1) {
               const array2 = GetSubArray(array, Create$1(Create(1, 0), Create(1, 1)), "System.Int32[]", $array$int32);
-              if (((array[value - 1 | 0] ?? ThrowIndexOutOfRange()) | 0) === 4) {
+              if ((array[value - 1 | 0] ?? ThrowIndexOutOfRange()) === 4) {
                 return GetArrayElement(array2, 1, false) | 0;
               }
             }
@@ -351,30 +327,20 @@ public sealed class PatternTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
           $join0: {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-              array2[0] = x;
-              array2[1] = 1;
-              array2[2] = 2;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
-            const array = merged;
+            const array = x ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32);
             if ((array ?? null) !== null) {
               const value = EnsureNotNull(array).length;
-              if ((value | 0) >= 2 && (GetArrayElement(array, 0, false) | 0) > 0) {
-                merged2 = (GetArrayElement(array, value - 1 | 0, false) | 0) === 2 ? 1 : 0;
+              if (value >= 2 && (GetArrayElement(array, 0, false) | 0) > 0) {
+                merged = (GetArrayElement(array, value - 1 | 0, false) | 0) === 2 ? 1 : 0;
                 break $join0;
               }
             }
-            merged2 = 0;
+            merged = 0;
           }
-          return (merged2 | 0) !== 0 ? 1 : 0;
+          return (merged | 0) !== 0 ? 1 : 0;
         }
 
         function $array$int32($length) {
@@ -403,32 +369,23 @@ public sealed class PatternTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class Pair {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/Pair", "System.Object"], Pair.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new Pair;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           Deconstruct(a, b) {
-            const value2 = this._3Cn_3EP;
-            a.set(value2 | 0);
-            const value = this._3Cn_3EP + 1 | 0;
-            b.set(value | 0);
+            a.set(this._3Cn_3EP | 0);
+            b.set(this._3Cn_3EP + 1 | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let value2;
-          const pair = Pair.$new(x);
-          if ((pair ?? null) !== null) {
+          const pair = new Pair(x);
+          if (pair !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });

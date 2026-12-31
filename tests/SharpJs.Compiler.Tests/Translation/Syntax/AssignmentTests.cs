@@ -16,10 +16,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          x = value + 1 | 0;
-          return (Math.imul(100, value) + Math.imul(10, value) | 0) + x | 0;
+          x |= 0;
+          return 100 * x + 10 * x + (x + 1) | 0;
         }
 
         """u8,
@@ -34,13 +32,12 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         function Pair(a, b) {
-          return Math.imul(a, 10) + b | 0;
+          return a * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 3 | 0;
-          x = value;
-          return Pair(value, x);
+          return Pair(value, value);
         }
 
         """u8,
@@ -53,10 +50,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          x = value + 1 | 0;
-          return value + x | 0;
+          x |= 0;
+          return x + (x + 1) | 0;
         }
 
         """u8,
@@ -69,10 +64,9 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
-          x = value;
-          return value + x | 0;
+          return value + value | 0;
         }
 
         """u8,
@@ -81,14 +75,12 @@ public sealed class AssignmentTests : SyntaxTest
     [Fact]
     public Task PostfixDecrement() => Check(
         """
-        public static int Run(int x) => x-- - x;
+        public static int Run(int x) => x-- * 10 - x;
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          x = value - 1 | 0;
-          return value - x | 0;
+          x |= 0;
+          return x * 10 - (x - 1) | 0;
         }
 
         """u8,
@@ -97,14 +89,13 @@ public sealed class AssignmentTests : SyntaxTest
     [Fact]
     public Task PrefixDecrement() => Check(
         """
-        public static int Run(int x) => --x - x;
+        public static int Run(int x) => --x * 10 - x;
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1 | 0;
-          x = value;
-          return value - x | 0;
+          return value * 10 - value | 0;
         }
 
         """u8,
@@ -121,12 +112,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          const value = x;
-          x = value + 1 | 0;
-          x = value2 + value | 0;
-          return x;
+          x |= 0;
+          return x + x | 0;
         }
 
         """u8,
@@ -144,21 +131,11 @@ public sealed class AssignmentTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 7;
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, false);
-          const value = reference.get();
-          reference.set(Math.imul(value, x + 1 | 0) | 0);
-          return value3[0] + Math.imul(total, 10) | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 7);
+          array[0] = Math.imul(array[0], x + 1);
+          return array[0] + 10 | 0;
         }
 
         """u8,
@@ -176,8 +153,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return ((x & 255) + 2 | 0) & 255;
+          x |= 0;
+          return (x & 255) + 2 & 255;
         }
 
         """u8,
@@ -208,7 +185,7 @@ public sealed class AssignmentTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             x = MultiplyCheckedInt32(x, 3);
             return x;
@@ -235,10 +212,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          x <<= 1;
-          x = x >>> 2 | 0;
-          return x;
+          x |= 0;
+          return x << 1 >>> 2 | 0;
         }
 
         """u8,
@@ -257,11 +232,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          x |= 8;
-          x &= 15;
-          x ^= 3;
-          return x;
+          x |= 0;
+          return (x | 8) & 15 ^ 3;
         }
 
         """u8,
@@ -278,13 +250,9 @@ public sealed class AssignmentTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32, RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          x = DivideInt32(x, 3);
-          x = RemainderInt32(x, 5);
-          return x;
+          x |= 0;
+          return (x / 3 | 0) % 5 | 0;
         }
 
         """u8,
@@ -302,8 +270,8 @@ public sealed class AssignmentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(3, 10) + x | 0;
+          x |= 0;
+          return 30 + x | 0;
         }
 
         """u8,

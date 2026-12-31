@@ -35,7 +35,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -109,7 +109,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -183,7 +183,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -258,7 +258,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -332,7 +332,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -406,7 +406,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -498,7 +498,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -590,7 +590,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -664,7 +664,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -739,7 +739,7 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -816,35 +816,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           const value = Math.fround(-result);
@@ -890,38 +890,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.fround(Math.fround(1) / result);
+          const value = Math.fround(1 / result);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -964,35 +964,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           const value3 = result;
@@ -1039,38 +1039,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.fround(result * Math.fround(-0));
+          const value = Math.fround(result * -0);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -1113,38 +1113,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.fround(result + Math.fround(0));
+          const value = Math.fround(result + 0);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -1199,35 +1199,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
           const value = Math.Abs$89aff798772b798e(result);
@@ -1291,38 +1291,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.Min$462dabb934f20dc2(result, globalThis.Math.fround(0));
+          const value = Math.Min$462dabb934f20dc2(result, 0);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -1383,38 +1383,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.Max$8ba8e27c76be0c4b(result, globalThis.Math.fround(0));
+          const value = Math.Max$8ba8e27c76be0c4b(result, 0);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -1457,38 +1457,38 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          const value = Math.fround(result % Math.fround(1));
+          const value = Math.fround(result % 1);
           if (Number.isNaN(value)) {
             return "NaN";
           } else {
@@ -1532,35 +1532,35 @@ public sealed class FloatingBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           const value = result;

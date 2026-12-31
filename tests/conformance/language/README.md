@@ -2,10 +2,13 @@
 
 [清单](cases.txt)收录 M12 基线、M13 审查与组合、M15 边界、M16 契约及后续回归样本。[输入配置](inputs.json)记录分组数量及每组实际运行的参数。参阅 [M16 规则清单](../../../docs/M16-CONTRACTS.md)、[M15 验收记录](../../../docs/M15-COMPILER.md)、[M13 验收记录](../../../docs/M13-ILAST.md) 和 [逐项审查结果](../../../docs/M13-AUDIT.tsv)。
 
+当前共 382 个独立样本。宽整数使用 JS `number`，其中 6 个文件的 12 个具体输入在[数值预期](number-results.json)中分别记录 CoreCLR 结果、JS 结果和原因。两端各自逐值核对，其他输入仍须相等。
+
 后续回归样本按以下行为组织。
 
 | 样本 | 对照内容 |
 | --- | --- |
+| [宽整数](arithmetic/WideInteger.cs)、[精确整数](arithmetic/ExactInteger.cs) | 普通宽整数的 JS 数值表示，以及显式 `BigInteger` 的默认值、140 位移位、负移位计数、比较、除余、异常与文本 |
 | [记录](objects-members/RecordObject.cs)、[装箱分派](objects-members/BoxedDispatch.cs)、[闭合泛型](objects-members/ClosedDispatch.cs) | 重写、委托身份、接收者判空、拆箱和写回时机 |
 | [结构体](objects-members/StructStorage.cs)、[内联数组](objects-members/InlineStorage.cs)、[复合默认值](objects-members/AggregateDefaults.cs) | 整值覆盖后已有的地址和 Span、矩形数组、工厂依赖与间接静态初始化 |
 | [元组](records-tuples/TupleStorage.cs) | 同一记录结构体按值、装箱或可空存储时的复制差异，以及第八项的嵌套存储 |

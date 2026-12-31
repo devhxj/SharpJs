@@ -18,11 +18,7 @@ public static partial class JsEmitter
             output.Add(exported ? ExportDeclaration(member) : member);
         }
 
-        var referenced = plan.Imports.LocalReferences.Count == 0 ? requiredExports :
-            new SortedSet<string>((requiredExports ?? []).Concat(plan.Imports.LocalReferences), StringComparer.Ordinal);
-        var nested = Ir.ILAst.LocalFunctions.Analyze(plan.Methods, plan.Cctor, plan.Imports.LocalCandidates, referenced,
-            plan.Imports.Reserved, plan.Imports.Frontend.Session.Inspect);
-        plan.Imports.NestedFunctions = nested;
+        var nested = plan.Imports.NestedFunctions!;
         var hasImports = plan.Imports.WriteImports(output);
         if (hasImports) output.BlankLine();
 
@@ -35,6 +31,14 @@ public static partial class JsEmitter
 
         foreach (var statement in plan.StaticDefaults) output.Add(statement);
         foreach (var field in plan.Fields) AddField(field);
+        // 所有构造器入口都必须在第一次调用之前就绪，递归访问另一个入口时允许看到已写入的字段。
+        foreach (var cctor in plan.Initializers)
+        {
+            if (plan.Imports.InitializerEntry(cctor) is not { } entry) continue;
+            var body = Once(entry, cctor.OwnerModule!.TypeName, RenderIrBody(cctor, plan.Imports, false), plan.Imports);
+            var arrow = new ArrowFunctionExpression(NodeList.Empty<Node>(), body, expression: false, async: false);
+            output.Add(new VariableDeclaration(VariableDeclarationKind.Let, NodeList.From(new VariableDeclarator(entry, arrow))));
+        }
         foreach (var statement in plan.TypeInitializers) output.Add(statement);
 
         void AddField(FieldPlan field)
@@ -50,25 +54,33 @@ public static partial class JsEmitter
             // 导入方可请求非公开 setter。保留其局部声明，统一在末尾导出，避免改变公开声明。
             if (field.SetterName is not { } setterName) return;
             var publicSetter = plan.IsEntry && field.IsPublic;
-            if (publicSetter || referenced?.Contains(setterName) == true)
+            if (publicSetter || requiredExports?.Contains(setterName) == true || plan.Imports.LocalReferences.Contains(setterName))
             {
                 // 参数不得遮住赋值目标。即使字段本身就叫 $v，跨模块写入也必须更新模块绑定。
                 var input = new Identifier(new JsNameScope(plan.Imports.Reserved).AllocateNumbered("$v"));
                 Expression assigned = field.IsStruct
                     ? plan.Imports.RuntimeCall(RuntimeOp.CopyValue, input, new Identifier(field.JsName))
                     : plan.Imports.CoerceForField(input, field.Marshal);
-                var body = BodyOf([new NonSpecialExpressionStatement(Assign(new Identifier(field.JsName), assigned))]);
+                var write = new NonSpecialExpressionStatement(Assign(new Identifier(field.JsName), assigned));
+                var body = plan.Imports.FieldInitializer(null, field.JsName, null) is { } entry
+                    ? BodyOf([new NonSpecialExpressionStatement(Invoke(entry)), write]) : BodyOf([write]);
                 var setter = FunctionOf(setterName, [input.Name], body);
                 AddMember(setter, setterName, publicSetter);
             }
         }
 
-        var hasBody = plan.Fields.Count > 0 || plan.Cctor is not null || plan.HasTopLevelAwait ||
+        var hasBody = plan.Fields.Count > 0 || plan.Initializers.Count != 0 || plan.HasTopLevelAwait ||
             plan.StaticDefaults.Count != 0 || plan.TypeInitializers.Count != 0;
-        if (plan.Cctor is { } cctor)
-            output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.Imports,
-                plan.InitializerType, plan.HasTopLevelAwait));
-        else if (plan.HasTopLevelAwait)
+        foreach (var cctor in plan.Initializers)
+        {
+            var wait = plan.HasTopLevelAwait && cctor == plan.Initializers[^1];
+            if (plan.Imports.InitializerEntry(cctor) is { } entry)
+                output.Add(new NonSpecialExpressionStatement(wait ? new AwaitExpression(Invoke(entry)) : Invoke(entry)));
+            else
+                output.Add(InvokeInitializer(RenderIrBody(cctor, plan.Imports, isExport: false), plan.Imports,
+                    plan.IsEntry ? cctor.OwnerModule!.TypeName : null, wait));
+        }
+        if (plan.Initializers.Count == 0 && plan.HasTopLevelAwait)
         {
             output.Add(new NonSpecialExpressionStatement(
                 new AwaitExpression(Invoke(Member(Global("Promise"), "resolve")))));
@@ -82,6 +94,8 @@ public static partial class JsEmitter
             var (ir, isExport) = plan.Methods[i];
             if (nested.Names.ContainsKey(ir.JsName) || nested.Forwarders.Contains(ir)) continue;
             var body = RenderIrBody(ir, plan.Imports, isExport && plan.IsEntry, out var nativeAsync);
+            if (plan.Imports.InitializerEntry(ir) is { } entry)
+                body = BodyOf([new NonSpecialExpressionStatement(Invoke(entry)), .. body.Body]);
             var function = FunctionOf(ir.JsName, ir.Parameters.Select(static p => p.Name), body, nativeAsync);
             if (i > 0 && !plan.IsEntry) output.BlankLine();
             AddMember(function, ir.JsName, isExport || !plan.IsEntry && requiredExports?.Contains(ir.JsName) == true);

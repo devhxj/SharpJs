@@ -16,9 +16,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x << 24 >> 24) + 1 | 0) << 24 >> 24;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x << 24 >> 24) + 1 << 24 >> 24;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -36,9 +36,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
-          return Math.imul(value, 17) + ((value + 1 | 0) << 24 >> 24) | 0;
+          return value * 17 + (value + 1 << 24 >> 24) | 0;
         }
 
         """u8,
@@ -56,9 +56,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x << 24 >> 24) - 1 | 0) << 24 >> 24;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x << 24 >> 24) - 1 << 24 >> 24;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -76,9 +76,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
-          return Math.imul(value, 17) + ((value - 1 | 0) << 24 >> 24) | 0;
+          return value * 17 + (value - 1 << 24 >> 24) | 0;
         }
 
         """u8,
@@ -96,9 +96,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 255) + 1 | 0) & 255;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 255) + 1 & 255;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -116,9 +116,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
-          return Math.imul(value, 17) + ((value + 1 | 0) & 255) | 0;
+          return value * 17 + (value + 1 & 255) | 0;
         }
 
         """u8,
@@ -136,9 +136,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 255) - 1 | 0) & 255;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 255) - 1 & 255;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -156,9 +156,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
-          return Math.imul(value, 17) + ((value - 1 | 0) & 255) | 0;
+          return value * 17 + (value - 1 & 255) | 0;
         }
 
         """u8,
@@ -176,9 +176,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x << 16 >> 16) + 1 | 0) << 16 >> 16;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x << 16 >> 16) + 1 << 16 >> 16;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -196,9 +196,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
-          return Math.imul(value, 17) + ((value + 1 | 0) << 16 >> 16) | 0;
+          return value * 17 + (value + 1 << 16 >> 16) | 0;
         }
 
         """u8,
@@ -216,9 +216,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x << 16 >> 16) - 1 | 0) << 16 >> 16;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x << 16 >> 16) - 1 << 16 >> 16;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -236,9 +236,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
-          return Math.imul(value, 17) + ((value - 1 | 0) << 16 >> 16) | 0;
+          return value * 17 + (value - 1 << 16 >> 16) | 0;
         }
 
         """u8,
@@ -256,9 +256,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 65535) + 1 | 0) & 65535;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 65535) + 1 & 65535;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -276,9 +276,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          return Math.imul(value, 17) + ((value + 1 | 0) & 65535) | 0;
+          return value * 17 + (value + 1 & 65535) | 0;
         }
 
         """u8,
@@ -296,9 +296,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 65535) - 1 | 0) & 65535;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 65535) - 1 & 65535;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -316,9 +316,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          return Math.imul(value, 17) + ((value - 1 | 0) & 65535) | 0;
+          return value * 17 + (value - 1 & 65535) | 0;
         }
 
         """u8,
@@ -336,9 +336,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 65535) + 1 | 0) & 65535;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 65535) + 1 & 65535;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -356,9 +356,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          return Math.imul(value, 17) + ((value + 1 | 0) & 65535) | 0;
+          return value * 17 + (value + 1 & 65535) | 0;
         }
 
         """u8,
@@ -376,9 +376,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = ((x & 65535) - 1 | 0) & 65535;
-          return Math.imul(value, 17) + value | 0;
+          x |= 0;
+          const value = (x & 65535) - 1 & 65535;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -396,9 +396,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          return Math.imul(value, 17) + ((value - 1 | 0) & 65535) | 0;
+          return value * 17 + (value - 1 & 65535) | 0;
         }
 
         """u8,
@@ -416,9 +416,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
-          return Math.imul(value, 17) + value | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -436,8 +436,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 17) + (x + 1 | 0) | 0;
+          x |= 0;
+          return x * 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -455,9 +455,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1 | 0;
-          return Math.imul(value, 17) + value | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -475,8 +475,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 17) + (x - 1 | 0) | 0;
+          x |= 0;
+          return x * 17 + (x - 1) | 0;
         }
 
         """u8,
@@ -494,9 +494,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
-          return Math.imul(value, 17) + value | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -514,9 +514,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          return Math.imul(value, 17) + (value + 1 | 0) | 0;
+          x |= 0;
+          return x * 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -534,9 +533,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1 | 0;
-          return Math.imul(value, 17) + value | 0;
+          return value * 17 + value | 0;
         }
 
         """u8,
@@ -554,9 +553,8 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          return Math.imul(value, 17) + (value - 1 | 0) | 0;
+          x |= 0;
+          return x * 17 + (x - 1) | 0;
         }
 
         """u8,
@@ -574,9 +572,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1;
-          return Math.imul(value | 0, 17) + (value | 0) | 0;
+          return (value | 0) * 17 + (value | 0) | 0;
         }
 
         """u8,
@@ -594,10 +592,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          const value = value2 + 1;
-          return Math.imul(value2 | 0, 17) + (value | 0) | 0;
+          x |= 0;
+          const value = x;
+          return (value | 0) * 17 + (value + 1 | 0) | 0;
         }
 
         """u8,
@@ -615,9 +612,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1;
-          return Math.imul(value | 0, 17) + (value | 0) | 0;
+          return (value | 0) * 17 + (value | 0) | 0;
         }
 
         """u8,
@@ -635,10 +632,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          const value = value2 - 1;
-          return Math.imul(value2 | 0, 17) + (value | 0) | 0;
+          x |= 0;
+          const value = x;
+          return (value | 0) * 17 + (value - 1 | 0) | 0;
         }
 
         """u8,
@@ -656,9 +652,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1;
-          return Math.imul(value | 0, 17) + (value | 0) | 0;
+          return (value | 0) * 17 + (value | 0) | 0;
         }
 
         """u8,
@@ -676,10 +672,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          const value = value2 + 1;
-          return Math.imul(value2 | 0, 17) + (value | 0) | 0;
+          x |= 0;
+          const value = x;
+          return (value | 0) * 17 + (value + 1 | 0) | 0;
         }
 
         """u8,
@@ -697,9 +692,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1;
-          return Math.imul(value | 0, 17) + (value | 0) | 0;
+          return (value | 0) * 17 + (value | 0) | 0;
         }
 
         """u8,
@@ -717,10 +712,9 @@ public sealed class UpdateExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          const value = value2 - 1;
-          return Math.imul(value2 | 0, 17) + (value | 0) | 0;
+          x |= 0;
+          const value = x;
+          return (value | 0) * 17 + (value - 1 | 0) | 0;
         }
 
         """u8,
@@ -737,12 +731,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) + Math.fround(1));
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value, -2147483648, 2147483647) | 0;
+          x |= 0;
+          const value = Math.fround(Math.fround(x) + 1);
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -759,12 +751,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Math.fround(x);
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(Math.fround(value + Math.fround(1)), -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(Math.fround(value + 1), -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -781,12 +771,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) - Math.fround(1));
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value, -2147483648, 2147483647) | 0;
+          x |= 0;
+          const value = Math.fround(Math.fround(x) - 1);
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -803,12 +791,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Math.fround(x);
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(Math.fround(value - Math.fround(1)), -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(Math.fround(value - 1), -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -825,12 +811,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1;
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value, -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -847,12 +831,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value + 1, -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value + 1, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -869,12 +851,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x - 1;
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value, -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -891,12 +871,10 @@ public sealed class UpdateExpressionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          return Math.imul(FloatToInt32(value, -2147483648, 2147483647), 17) + FloatToInt32(value - 1, -2147483648, 2147483647) | 0;
+          return (Math.min(Math.max(value, -2147483648), 2147483647) | 0) * 17 + (Math.min(Math.max(value - 1, -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,

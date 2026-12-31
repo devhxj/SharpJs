@@ -37,14 +37,28 @@ internal abstract class ILInstruction(StackType? type, SourcePosition? origin)
     {
         get
         {
+            // 用作值的比较只选择子表达式，不再跳出当前语句。仍完整保留测试操作数的跳转、
+            // 调用和异常标记，不能简单地从整棵树中去掉 MayBranch。
+            if (this is ComparisonValue) return DirectFlags | Children[0].OperandFlags;
             if (this is ConditionalValue c)
-                return DirectFlags | c.Test.Flags | SemanticHelper.CombineBranches(c.WhenTrue.Flags, c.WhenFalse.Flags);
-            if (this is LogicalTest or ShortCircuitValue or NullCoalescingValue or NullCoalescingStore)
+                return DirectFlags | c.Test.OperandFlags | SemanticHelper.CombineBranches(c.WhenTrue.Flags, c.WhenFalse.Flags);
+            if (this is LogicalTest or ShortCircuitValue)
+                return DirectFlags | Children[0].OperandFlags | SemanticHelper.CombineBranches(
+                    this is LogicalTest ? Children[1].OperandFlags : Children[1].Flags, InstructionFlags.None);
+            if (this is NullCoalescingValue or NullCoalescingStore)
                 return DirectFlags | Children[0].Flags | SemanticHelper.CombineBranches(Children[1].Flags, InstructionFlags.None);
             if (this is OptionalAccess access)
                 return DirectFlags | access.Access.Children[0].Flags |
                     SemanticHelper.CombineBranches(access.Access.Flags, InstructionFlags.None);
-            var flags = DirectFlags;
+            return DirectFlags | OperandFlags;
+        }
+    }
+
+    private InstructionFlags OperandFlags
+    {
+        get
+        {
+            var flags = InstructionFlags.None;
             foreach (var child in Children) flags |= child.Flags;
             return flags;
         }
@@ -83,6 +97,8 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     : ILInstruction(type, origin)
 {
     public BoundOperation Operation { get; private set; } = operation;
+    /// <summary>只有已验证结果协议的改写才可承诺引用结果非空。</summary>
+    internal bool NonNullResult { get; set; }
 
     /// <summary>只有从局部、参数或 this 开始的结构体字段链可安全地重复取址。</summary>
     internal bool HasDirectStructStorage => Operation switch
@@ -131,11 +147,12 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
         Operation = call with { Target = new IrInlineCallTarget(template), Arity = Children.Length };
     }
 
-    /// <summary>原位替换存储操作，保持词法树与控制流出口引用的指令身份及结果约定。</summary>
-    internal void RewriteStorage(BoundOperation updated)
+    /// <summary>原位替换已绑定操作，保持词法树与控制流出口引用的指令身份及结果约定。</summary>
+    internal void Rewrite(BoundOperation updated, ILInstruction[]? operands = null)
     {
-        if (updated.OperandCount != Children.Length || updated.Representation != Operation.Representation)
-            throw new InvalidOperationException("Storage rewrite changed the operand count or result representation.");
+        if (updated.OperandCount != (operands ?? Children).Length || updated.Representation != Operation.Representation)
+            throw new InvalidOperationException("Instruction rewrite has an inconsistent operand count or result representation.");
+        if (operands != null) arguments = operands;
         Operation = updated;
     }
 
@@ -144,13 +161,20 @@ internal sealed class Instruction(BoundOperation operation, StackType? type, ILI
     public override InstructionFlags DirectFlags => Operation switch
     {
         BoundLoadConst or BoundLoadException or BoundUnary => InstructionFlags.None,
+        BoundCapture { Access: CaptureAccess.Load, ReadOnly: true } => InstructionFlags.MayReadLocals,
         // 可原位更新的局部结构体只需选定位置。可替换的表示仍保留快照边界，静态字段可能触发 .cctor。
         BoundMakeRef { Target: IrThisReferenceTarget } => InstructionFlags.None,
         BoundMakeRef or BoundMakeFieldRef when HasDirectStructStorage => InstructionFlags.None,
         BoundRuntimeCall { Operation: RuntimeOp.MemoryUtf8 or RuntimeOp.MemoryArglist } => InstructionFlags.None,
+        // 直接持有可空值时只检查空状态。真实地址可能有 getter，默认实参本身的标记仍由 Children 合并。
+        BoundRuntimeCall { Operation: RuntimeOp.NullableHasValue or RuntimeOp.NullableDefault,
+            DispatchSlot: null, CloneReturn: false } when Children is [{ ResultType: StackType.Object }, ..] => InstructionFlags.None,
         BoundBinary { Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul or IrBinaryOp.And or IrBinaryOp.Or
             or IrBinaryOp.Xor or IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn or IrBinaryOp.Ceq
             or IrBinaryOp.Cgt or IrBinaryOp.CgtUn or IrBinaryOp.Clt or IrBinaryOp.CltUn } => InstructionFlags.None,
+        BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I1 or IrConvKind.U1 or
+            IrConvKind.I2 or IrConvKind.U2 or IrConvKind.I4 or IrConvKind.U4 or IrConvKind.I8 or IrConvKind.U8 or
+            IrConvKind.R4 or IrConvKind.R8 or IrConvKind.RUn } => InstructionFlags.None,
         BoundBinary or BoundConv => InstructionFlags.MayThrow,
         BoundSuspend => InstructionFlags.SideEffect | InstructionFlags.ControlFlow | InstructionFlags.MayThrow |
             InstructionFlags.MayReadLocals | InstructionFlags.MayWriteLocals,

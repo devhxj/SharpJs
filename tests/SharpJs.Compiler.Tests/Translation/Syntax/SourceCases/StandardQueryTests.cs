@@ -18,53 +18,14 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { SelectIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value3 = array;
-          const value2 = SelectIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const [i, v] of Int32Array.of(x, 1, 2, x).entries()) {
+            const item = v * 10 + i | 0;
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -84,54 +45,15 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { WhereIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value3 = array;
-          const value2 = WhereIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
+          for (const [i, item] of Int32Array.of(x, 1, 2, x).entries()) {
+            if (i % 2 === 0) {
+              total = total * 17 + item | 0;
             }
           }
+          return total;
         }
 
         """u8,
@@ -152,29 +74,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value2 = Take(Skip(array, x), 2);
+          x |= 0;
+          const value = Take(Skip(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -195,32 +104,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 4, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 1;
-          array2[2] = 2;
-          array2[3] = x;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value2 = Concat(array2, array);
+          x |= 0;
+          const value = Concat(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -241,52 +134,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value3 = array;
-          const value2 = TakeWhile(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value = TakeWhile(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -307,52 +164,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value3 = array;
-          const value2 = SkipWhileIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = SkipWhileIndexed(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -382,15 +203,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -399,15 +221,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -420,22 +233,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -444,46 +251,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
             return array;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const array = CreateArray(Int32Array, 4, "System.Int32", null);
           array[0] = value.x;
           array[1] = 1;
           array[2] = 2;
           array[3] = value.x;
-          const value6 = array;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(value6, callback, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -514,64 +303,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left) {
-            return left;
-          }
-          $lambda$Run$0_1(right) {
-            return right;
-          }
-          $lambda$Run$0_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 4, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 1;
-          array2[2] = 2;
-          array2[3] = x;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = Join(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -602,8 +344,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -617,14 +358,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -632,34 +367,18 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 4, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 1;
-          array2[2] = 2;
-          array2[3] = x;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = GroupJoin(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -689,15 +408,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -706,15 +426,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -729,14 +440,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -744,42 +449,24 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 4, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 1;
-          array2[2] = 2;
-          array2[3] = x;
-          const value5 = array2;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(value5, value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectManyProjected(GroupJoin(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -810,15 +497,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -828,20 +516,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -850,15 +531,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -872,19 +544,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -899,45 +565,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const array = new Int32Array(4);
           array[0] = value.x;
           array[1] = 1;
           array[2] = 2;
           array[3] = value.x;
-          const value6 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value6, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -963,7 +612,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -978,14 +626,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(v) {
             return v;
           }
@@ -1001,29 +643,13 @@ public sealed class StandardQueryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value6 = array;
-          const value5 = OrderByDescending(value6, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = Select(OrderBy(GroupBy(OrderByDescending(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1043,55 +669,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 4, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 1;
-          array2[2] = 2;
-          array2[3] = x;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = Zip(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1111,51 +699,16 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = value.x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = value.x;
-          const value3 = DefaultIfEmpty(Where(array, CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          x |= 0;
+          const value = DefaultIfEmpty(Where(Int32Array.of(x, 1, 2, x), v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1176,7 +729,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -1188,43 +740,24 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(part) {
             return Sum(part);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value3 = Chunk(array, 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value = Select(Chunk(CreateArray(Int32Array, 4, "System.Int32", [x, 1, 2, x]), 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -1239,7 +772,7 @@ public sealed class StandardQueryTests : SyntaxTest
         """
         public static int Run(int x)
         {
-            int[] a = [x, 1, 2, x];
+            int[] a = [x, x + 1, 2, x];
             var q = a.Take(1..^1);
             int sum = 0;
             foreach (int v in q)
@@ -1255,18 +788,13 @@ public sealed class StandardQueryTests : SyntaxTest
         import { Create as Create$1 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = 2;
-          array[3] = x;
-          const value2 = TakeRange(array, Create$1(FromStart(1), Create(1, 1)));
+          x |= 0;
+          const value2 = TakeRange(CreateArray(Int32Array, 4, "System.Int32", [x, x + 1, 2, x]), Create$1(FromStart(1), Create(1, 1)));
           let total = 0;
           const value = GetCollectionEnumerator(value2);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {
@@ -1299,53 +827,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SelectIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const value2 = SelectIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = SelectIndexed(value2, (v, i) => v * 10 + i | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1371,54 +868,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { WhereIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const value2 = WhereIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = WhereIndexed(value2, (v, i) => ((i | 0) % 2 | 0) === 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1444,30 +909,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value2, x);
-          Add(value2, 1);
-          Add(value2, 2);
-          Add(value2, x);
-          const value3 = Take(Skip(value2, x), 2);
+          x |= 0;
+          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value, x);
+          Add(value, 1);
+          Add(value, 2);
+          Add(value, x);
+          const value2 = Take(Skip(value, x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1494,33 +951,22 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value2, x);
-          Add(value2, 1);
-          Add(value2, 2);
-          Add(value2, x);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value3 = Concat(value2, array);
+          x |= 0;
+          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value, x);
+          Add(value, 1);
+          Add(value, 2);
+          Add(value, x);
+          const value2 = Concat(value, CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1546,53 +992,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const value2 = TakeWhile(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = TakeWhile(value2, v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1618,53 +1033,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const value2 = SkipWhileIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = SkipWhileIndexed(value2, (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1700,7 +1084,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -1708,8 +1091,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -1718,15 +1103,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -1739,22 +1115,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -1763,46 +1133,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
             return array;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, value.x);
-          Add(value6, 1);
-          Add(value6, 2);
-          Add(value6, value.x);
-          const value7 = value6;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(value7, callback, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, value.x);
+          Add(value3, 1);
+          Add(value3, 2);
+          Add(value3, value.x);
+          const value2 = Select(Where(SelectManyProjected(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1839,65 +1191,23 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left) {
-            return left;
-          }
-          $lambda$Run$0_1(right) {
-            return right;
-          }
-          $lambda$Run$0_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = Join(value2, CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1934,8 +1244,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -1950,14 +1259,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -1965,34 +1268,23 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = GroupJoin(value2, CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2028,7 +1320,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -2036,8 +1327,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -2046,15 +1339,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -2069,14 +1353,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -2084,42 +1362,29 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value5 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value5, x);
-          Add(value5, 1);
-          Add(value5, 2);
-          Add(value5, x);
-          const value6 = value5;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(value6, value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = SelectManyProjected(GroupJoin(value2, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2156,7 +1421,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -2164,8 +1428,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -2175,20 +1441,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -2197,15 +1456,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -2219,19 +1469,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -2246,45 +1490,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, value.x);
-          Add(value6, 1);
-          Add(value6, 2);
-          Add(value6, value.x);
-          const value7 = Select(value6, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value7, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, value.x);
+          Add(value3, 1);
+          Add(value3, 2);
+          Add(value3, value.x);
+          const value2 = Select(Where(SelectManyProjected(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2315,7 +1542,6 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -2331,14 +1557,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(v) {
             return v;
           }
@@ -2354,29 +1574,18 @@ public sealed class StandardQueryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, x);
-          Add(value6, 1);
-          Add(value6, 2);
-          Add(value6, x);
-          const value7 = value6;
-          const value5 = OrderByDescending(value7, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = Select(OrderBy(GroupBy(OrderByDescending(value2, v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2402,56 +1611,23 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = Zip(value2, CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2477,51 +1653,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, value.x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, value.x);
-          const value4 = DefaultIfEmpty(Where(value3, CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          x |= 0;
+          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value, x);
+          Add(value, 1);
+          Add(value, 2);
+          Add(value, x);
+          const value2 = DefaultIfEmpty(Where(value, v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value4);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2548,7 +1695,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
@@ -2561,43 +1707,29 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(part) {
             return Sum(part);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 1);
-          Add(value3, 2);
-          Add(value3, x);
-          const value4 = Chunk(value3, 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 1);
+          Add(value2, 2);
+          Add(value2, x);
+          const value = Select(Chunk(value2, 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -2615,7 +1747,7 @@ public sealed class StandardQueryTests : SyntaxTest
             var a = new List<int>
             {
                 x,
-                1,
+                x + 1,
                 2,
                 x
             };
@@ -2634,10 +1766,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { Create as Create$2 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = Create$1("System.Collections.Generic.List<System.Int32>", "System.Int32");
           Add(value2, x);
-          Add(value2, 1);
+          Add(value2, x + 1 | 0);
           Add(value2, 2);
           Add(value2, x);
           const value3 = TakeRange(value2, Create$2(FromStart(1), Create(1, 1)));
@@ -2645,7 +1777,7 @@ public sealed class StandardQueryTests : SyntaxTest
           const value = GetCollectionEnumerator(value3);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {
@@ -2679,30 +1811,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { SelectIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2712,21 +1822,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const value2 = SelectIndexed(value3, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectIndexed(Items(x), (v, i) => v * 10 + i | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2753,31 +1855,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { WhereIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2787,21 +1866,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const value2 = WhereIndexed(value3, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = WhereIndexed(Items(x), (v, i) => ((i | 0) % 2 | 0) === 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2828,7 +1899,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
 
         function Items(n) {
@@ -2839,20 +1910,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value2 = Take(Skip(Items(x), x), 2);
+          x |= 0;
+          const value = Take(Skip(Items(x), x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2880,7 +1944,7 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
 
         function Items(n) {
@@ -2891,24 +1955,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value2 = Items(x);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value3 = Concat(value2, array);
+          x |= 0;
+          const value = Concat(Items(x), CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2935,30 +1988,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2968,21 +1999,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const value2 = TakeWhile(value3, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value = TakeWhile(Items(x), v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3009,30 +2032,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -3042,21 +2043,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const value2 = SkipWhileIndexed(value3, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = SkipWhileIndexed(Items(x), (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3093,15 +2086,17 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -3110,15 +2105,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -3131,22 +2117,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$1_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$1_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -3155,16 +2135,9 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
             return array;
           }
         }
@@ -3177,26 +2150,15 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          value.x = x | 0;
-          const value6 = Items(value.x);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(value6, callback, Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          value.x = x;
+          const value2 = Select(Where(SelectManyProjected(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3234,39 +2196,9 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $callback1_1 = null;
-          static $callback1_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(left) {
-            return left;
-          }
-          $lambda$Run$1_1(right) {
-            return right;
-          }
-          $lambda$Run$1_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -3276,24 +2208,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(value3, array, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = Join(Items(x), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3331,8 +2252,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -3346,14 +2267,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(left) {
             return left;
           }
@@ -3361,7 +2276,7 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$1_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
@@ -3373,24 +2288,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(value3, array, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = GroupJoin(Items(x), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3427,15 +2331,17 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -3444,15 +2350,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -3467,14 +2364,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(left) {
             return left;
           }
@@ -3482,13 +2373,13 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$1_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$1_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$1_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
@@ -3500,26 +2391,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value5 = Items(x);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(value5, value4, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectManyProjected(GroupJoin(Items(x), CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3557,15 +2435,17 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -3575,20 +2455,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -3597,15 +2470,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -3619,19 +2483,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$1_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$1_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -3646,17 +2504,10 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
@@ -3668,25 +2519,15 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          value.x = x | 0;
-          const value6 = Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value6, Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback1_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          value.x = x;
+          const value2 = Select(Where(SelectManyProjected(Select(Items(value.x), CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback1_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3718,7 +2559,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -3733,14 +2574,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(v) {
             return v;
           }
@@ -3763,24 +2598,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value6 = Items(x);
-          const value5 = OrderByDescending(value6, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = Select(OrderBy(GroupBy(OrderByDescending(Items(x), v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback1_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3807,31 +2631,9 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback1_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$1_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -3841,23 +2643,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Items(x);
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(value3, array, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = Zip(Items(x), CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3884,27 +2676,8 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -3914,22 +2687,13 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          value.x = x | 0;
-          const value3 = DefaultIfEmpty(Where(Items(value.x), CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          x |= 0;
+          const value = DefaultIfEmpty(Where(Items(x), v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3957,7 +2721,7 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { IteratorCursor } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -3969,14 +2733,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback1_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(part) {
             return Sum(part);
           }
@@ -3990,24 +2748,16 @@ public sealed class StandardQueryTests : SyntaxTest
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = Chunk(Items(x), 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value3, Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value = Select(Chunk(Items(x), 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4023,7 +2773,7 @@ public sealed class StandardQueryTests : SyntaxTest
         static IEnumerable<int> Items(int n)
         {
             yield return n;
-            yield return 1;
+            yield return n - 1;
             yield return n + 1;
         }
 
@@ -4046,18 +2796,18 @@ public sealed class StandardQueryTests : SyntaxTest
         function Items(n) {
           return IteratorCursor({ *[Symbol.iterator]() {
             yield n;
-            yield 1;
+            yield n - 1 | 0;
             yield n + 1 | 0;
           } }, true, null, "System.Int32", 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = TakeRange(Items(x), Create$1(FromStart(1), Create(1, 1)));
           let total = 0;
           const value = GetCollectionEnumerator(value2);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {
@@ -4085,56 +2835,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SelectIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = SelectIndexed(merged, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectIndexed(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), (v, i) => v * 10 + i | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4159,57 +2869,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { WhereIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = WhereIndexed(merged, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = WhereIndexed(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), (v, i) => ((i | 0) % 2 | 0) === 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4234,34 +2903,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = Take(Skip(merged, x), 2);
+          x |= 0;
+          const value = Take(Skip(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4286,37 +2937,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 1;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value2 = Concat(merged, array);
+          x |= 0;
+          const value = Concat(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4341,56 +2971,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = TakeWhile(merged, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value = TakeWhile(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4415,56 +3005,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = SkipWhileIndexed(merged, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = SkipWhileIndexed(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4498,15 +3048,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -4515,15 +3066,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -4536,22 +3078,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -4560,25 +3096,18 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
             array[1] = EnsureNotNull(this).x;
             return array;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           if ((value.x | 0) >= 0) {
             const array = CreateArray(Int32Array, 3, "System.Int32", null);
             array[0] = value.x;
@@ -4588,22 +3117,12 @@ public sealed class StandardQueryTests : SyntaxTest
           } else {
             merged = Empty("System.Int32[]", $array$int32);
           }
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(merged, callback, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4638,68 +3157,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, Empty, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray, Empty } from "./bcl/ArrayModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left) {
-            return left;
-          }
-          $lambda$Run$0_1(right) {
-            return right;
-          }
-          $lambda$Run$0_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 1;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(merged, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = Join(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4734,8 +3202,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, Empty, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray, Empty } from "./bcl/ArrayModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -4749,14 +3216,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -4764,38 +3225,18 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 1;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(merged, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = GroupJoin(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4829,15 +3270,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -4846,15 +3288,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -4869,14 +3302,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -4884,46 +3311,24 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 1;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(merged, value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectManyProjected(GroupJoin(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -4958,15 +3363,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -4976,20 +3382,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -4998,15 +3397,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -5020,19 +3410,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -5047,25 +3431,18 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
             array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           if ((value.x | 0) >= 0) {
             const array = CreateArray(Int32Array, 3, "System.Int32", null);
             array[0] = value.x;
@@ -5075,22 +3452,12 @@ public sealed class StandardQueryTests : SyntaxTest
           } else {
             merged = Empty("System.Int32[]", $array$int32);
           }
-          const value6 = Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value6, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(Select(merged, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -5120,7 +3487,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -5135,14 +3501,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(v) {
             return v;
           }
@@ -5158,33 +3518,13 @@ public sealed class StandardQueryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value5 = OrderByDescending(merged, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = Select(OrderBy(GroupBy(OrderByDescending(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -5208,59 +3548,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, Empty, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray, Empty } from "./bcl/ArrayModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 1;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(merged, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = Zip(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -5285,55 +3583,22 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          if ((value.x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = value.x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
+          if (x >= 0) {
+            merged = CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]);
           } else {
             merged = Empty("System.Int32[]", $array$int32);
           }
-          const value3 = DefaultIfEmpty(Where(merged, CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          const value = DefaultIfEmpty(Where(merged, v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -5358,7 +3623,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -5370,48 +3634,24 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(part) {
             return Sum(part);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value3 = Chunk(merged, 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value = Select(Chunk(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -5442,23 +3682,13 @@ public sealed class StandardQueryTests : SyntaxTest
         import { Create as Create$1 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 3, "System.Int32", null);
-            array[0] = x;
-            array[1] = 1;
-            array[2] = 2;
-            merged = array;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const value2 = TakeRange(merged, Create$1(FromStart(1), Create(1, 1)));
+          x |= 0;
+          const value2 = TakeRange(x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [x, 1, 2]) : Empty("System.Int32[]", $array$int32), Create$1(FromStart(1), Create(1, 1)));
           let total = 0;
           const value = GetCollectionEnumerator(value2);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {
@@ -5495,53 +3725,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SelectIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const value2 = SelectIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = SelectIndexed(value2, (v, i) => v * 10 + i | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5567,54 +3766,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { WhereIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const value2 = WhereIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = WhereIndexed(value2, (v, i) => ((i | 0) % 2 | 0) === 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5640,30 +3807,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value2, x, "System.Int32");
-          Add(value2, 1, "System.Int32");
-          Add(value2, 2, "System.Int32");
-          Add(value2, x, "System.Int32");
-          const value3 = Take(Skip(value2, x), 2);
+          x |= 0;
+          const value = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value, x, "System.Int32");
+          Add(value, 1, "System.Int32");
+          Add(value, 2, "System.Int32");
+          Add(value, x, "System.Int32");
+          const value2 = Take(Skip(value, x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5690,33 +3849,22 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value2, x, "System.Int32");
-          Add(value2, 1, "System.Int32");
-          Add(value2, 2, "System.Int32");
-          Add(value2, x, "System.Int32");
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value3 = Concat(value2, array);
+          x |= 0;
+          const value = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value, x, "System.Int32");
+          Add(value, 1, "System.Int32");
+          Add(value, 2, "System.Int32");
+          Add(value, x, "System.Int32");
+          const value2 = Concat(value, CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5742,53 +3890,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const value2 = TakeWhile(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = TakeWhile(value2, v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5814,53 +3931,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const value2 = SkipWhileIndexed(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = SkipWhileIndexed(value2, (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5896,7 +3982,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -5904,8 +3989,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -5914,15 +4001,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -5935,22 +4013,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -5959,46 +4031,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
             return array;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value6 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value6, value.x, "System.Int32");
-          Add(value6, 1, "System.Int32");
-          Add(value6, 2, "System.Int32");
-          Add(value6, value.x, "System.Int32");
-          const value7 = value6;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(value7, callback, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value3, value.x, "System.Int32");
+          Add(value3, 1, "System.Int32");
+          Add(value3, 2, "System.Int32");
+          Add(value3, value.x, "System.Int32");
+          const value2 = Select(Where(SelectManyProjected(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6035,65 +4089,23 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left) {
-            return left;
-          }
-          $lambda$Run$0_1(right) {
-            return right;
-          }
-          $lambda$Run$0_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = Join(value2, CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6130,8 +4142,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -6146,14 +4157,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -6161,34 +4166,23 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = GroupJoin(value2, CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6224,7 +4218,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -6232,8 +4225,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -6242,15 +4237,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -6265,14 +4251,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -6280,42 +4260,29 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value5 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value5, x, "System.Int32");
-          Add(value5, 1, "System.Int32");
-          Add(value5, 2, "System.Int32");
-          Add(value5, x, "System.Int32");
-          const value6 = value5;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(value6, value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = SelectManyProjected(GroupJoin(value2, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6352,7 +4319,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -6360,8 +4326,10 @@ public sealed class StandardQueryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -6371,20 +4339,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -6393,15 +4354,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -6415,19 +4367,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -6442,45 +4388,28 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value6 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value6, value.x, "System.Int32");
-          Add(value6, 1, "System.Int32");
-          Add(value6, 2, "System.Int32");
-          Add(value6, value.x, "System.Int32");
-          const value7 = Select(value6, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value7, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value3, value.x, "System.Int32");
+          Add(value3, 1, "System.Int32");
+          Add(value3, 2, "System.Int32");
+          Add(value3, value.x, "System.Int32");
+          const value2 = Select(Where(SelectManyProjected(Select(value3, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6511,7 +4440,6 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -6527,14 +4455,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(v) {
             return v;
           }
@@ -6550,29 +4472,18 @@ public sealed class StandardQueryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value6 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value6, x, "System.Int32");
-          Add(value6, 1, "System.Int32");
-          Add(value6, 2, "System.Int32");
-          Add(value6, x, "System.Int32");
-          const value7 = value6;
-          const value5 = OrderByDescending(value7, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = Select(OrderBy(GroupBy(OrderByDescending(value2, v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6598,56 +4509,23 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = value3;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(value4, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = Zip(value2, CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6673,51 +4551,22 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, value.x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, value.x, "System.Int32");
-          const value4 = DefaultIfEmpty(Where(value3, CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          x |= 0;
+          const value = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value, x, "System.Int32");
+          Add(value, 1, "System.Int32");
+          Add(value, 2, "System.Int32");
+          Add(value, x, "System.Int32");
+          const value2 = DefaultIfEmpty(Where(value, v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value4);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6744,7 +4593,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { Add, Create } from "./bcl/HashSetT1Module.js";
@@ -6757,43 +4605,29 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(part) {
             return Sum(part);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
-          Add(value3, x, "System.Int32");
-          Add(value3, 1, "System.Int32");
-          Add(value3, 2, "System.Int32");
-          Add(value3, x, "System.Int32");
-          const value4 = Chunk(value3, 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
+          Add(value2, x, "System.Int32");
+          Add(value2, 1, "System.Int32");
+          Add(value2, 2, "System.Int32");
+          Add(value2, x, "System.Int32");
+          const value = Select(Chunk(value2, 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -6830,7 +4664,7 @@ public sealed class StandardQueryTests : SyntaxTest
         import { Create as Create$2 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = Create("System.Collections.Generic.HashSet<System.Int32>", "System.Int32");
           Add(value2, x, "System.Int32");
           Add(value2, 1, "System.Int32");
@@ -6841,7 +4675,7 @@ public sealed class StandardQueryTests : SyntaxTest
           const value = GetCollectionEnumerator(value3);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {
@@ -6873,52 +4707,14 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { SelectIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return Math.imul(v, 10) + i | 0;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = array;
-          const value2 = SelectIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const [i, v] of Int32Array.of(x, 2, 1).entries()) {
+            const item = v * 10 + i | 0;
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6943,53 +4739,15 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { WhereIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (RemainderInt32(i, 2) | 0) === 0 ? 1 : 0;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = array;
-          const value2 = WhereIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
+          for (const [i, item] of Int32Array.of(x, 2, 1).entries()) {
+            if (i % 2 === 0) {
+              total = total * 17 + item | 0;
             }
           }
+          return total;
         }
 
         """u8,
@@ -7015,28 +4773,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Skip, Take } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value2 = Take(Skip(array, x), 2);
+          x |= 0;
+          const value = Take(Skip(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), x), 2);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7062,31 +4808,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Concat } from "./bcl/EnumerableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          array2[2] = 1;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 3;
-          const value2 = Concat(array2, array);
+          x |= 0;
+          const value = Concat(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), CreateArray(Int32Array, 2, "System.Int32", [x, 3]));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7112,51 +4843,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { TakeWhile } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v) {
-            return (v | 0) !== 1 ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = array;
-          const value2 = TakeWhile(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1));
+          x |= 0;
+          const value = TakeWhile(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => (v | 0) !== 1);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7182,51 +4878,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { SkipWhileIndexed } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(v, i) {
-            return (v | 0) > (i | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = array;
-          const value2 = SkipWhileIndexed(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/bool<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Boolean>", 3, 2));
+          x |= 0;
+          const value = SkipWhileIndexed(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), (v, i) => (v | 0) > (i | 0));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7261,15 +4922,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, right) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cright_3Ei__Field = right | 0;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cright_3Ei__Field = 0;
@@ -7278,15 +4940,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_right() {
             return this._3Cright_3Ei__Field;
-          }
-          static $new(left, right) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, right);
-            return $o;
-          }
-          $ctor(left, right) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cright_3Ei__Field = right | 0;
           }
         }
 
@@ -7299,22 +4952,16 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(left, right) {
-            return _3C_3Ef__AnonymousType0.$new(left, right);
+            return new _3C_3Ef__AnonymousType0(left, right);
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0) > 0 ? 1 : 0;
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_right() | 0;
           }
         }
 
@@ -7323,45 +4970,27 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
             return array;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const array = CreateArray(Int32Array, 3, "System.Int32", null);
           array[0] = value.x;
           array[1] = 2;
           array[2] = 1;
-          const value6 = array;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1);
-          const value5 = SelectManyProjected(value6, callback, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Collections.Generic.IEnumerable`1<int32><int32>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/2/[Example]<>f__AnonymousType0`2<int32,int32><int32,int32>|", "System.Func<System.Int32, System.Int32, <>f__AnonymousType0<System.Int32, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/bool<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<[Example]<>f__AnonymousType0`2<int32,int32>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7397,63 +5026,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Join } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $callback0_1 = null;
-          static $callback0_2 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left) {
-            return left;
-          }
-          $lambda$Run$0_1(right) {
-            return right;
-          }
-          $lambda$Run$0_2(left, right) {
-            return Math.imul(left, 10) + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          array2[2] = 1;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = Join(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = Join(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, (left, right) => left * 10 + right | 0, "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7489,8 +5072,7 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, GroupJoin } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -7504,14 +5086,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -7519,33 +5095,18 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return Math.imul(left, 10) + Count(matches) | 0;
+            return left * 10 + Count(matches) | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          array2[2] = 1;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[3] = x;
-          const value2 = GroupJoin(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
+          x |= 0;
+          const value = GroupJoin(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), CreateArray(Int32Array, 4, "System.Int32", [1, 2, 2, x]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/int32<int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, System.Int32>", 3, 2), "System.Int32");
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7580,15 +5141,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, GroupJoin, SelectManyProjected } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, matches) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, System.Collections.Generic.IEnumerable<int32>>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cmatches_3Ei__Field = matches;
           }
           _3Cleft_3Ei__Field = 0;
           _3Cmatches_3Ei__Field = null;
@@ -7597,15 +5159,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_matches() {
             return this._3Cmatches_3Ei__Field;
-          }
-          static $new(left, matches) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, matches);
-            return $o;
-          }
-          $ctor(left, matches) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cmatches_3Ei__Field = matches;
           }
         }
 
@@ -7620,14 +5173,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(left) {
             return left;
           }
@@ -7635,41 +5182,24 @@ public sealed class StandardQueryTests : SyntaxTest
             return right;
           }
           $lambda$Run$0_2(left, matches) {
-            return _3C_3Ef__AnonymousType0.$new(left, matches);
+            return new _3C_3Ef__AnonymousType0(left, matches);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier0) {
             return DefaultIfEmpty(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_matches(), -1);
           }
           $lambda$Run$0_4(_3C_3Eh__TransparentIdentifier0, r) {
-            return Math.imul(EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left(), 10) + r | 0;
+            return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_left() * 10 + r | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          array2[2] = 1;
-          const value5 = array2;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = 1;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = GroupJoin(value5, value4, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32");
-          const value2 = SelectManyProjected(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = SelectManyProjected(GroupJoin(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), CreateArray(Int32Array, 2, "System.Int32", [1, 2]), left => left, right => right, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>><int32,System.Collections.Generic.IEnumerable`1<int32>>|", "System.Func<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>, <>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>>", 3, 2), "System.Int32"), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/2/int32<[Example]<>f__AnonymousType0`2<int32,System.Collections.Generic.IEnumerable`1<int32>>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Collections.Generic.IEnumerable<System.Int32>>, System.Int32, System.Int32>", 3, 2));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7705,15 +5235,16 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Select, SelectManyProjected, Where } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
+          constructor(left, inner) {
             RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32[]>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32[]>");
+            this._3Cleft_3Ei__Field = left | 0;
+            this._3Cinner_3Ei__Field = inner;
           }
           _3Cinner_3Ei__Field = null;
           _3Cleft_3Ei__Field = 0;
@@ -7723,20 +5254,13 @@ public sealed class StandardQueryTests : SyntaxTest
           get_inner() {
             return this._3Cinner_3Ei__Field;
           }
-          static $new(left, inner) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(left, inner);
-            return $o;
-          }
-          $ctor(left, inner) {
-            this._3Cleft_3Ei__Field = left | 0;
-            this._3Cinner_3Ei__Field = inner;
-          }
         }
 
         class _3C_3Ef__AnonymousType1 {
-          constructor() {
+          constructor(_3C_3Eh__TransparentIdentifier0, next) {
             RegisterType(this, ["<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType1.prototype, null, "<>f__AnonymousType1<<>f__AnonymousType0<int32, int32[]>, int32>");
+            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
+            this._3Cnext_3Ei__Field = next | 0;
           }
           _3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = null;
           _3Cnext_3Ei__Field = 0;
@@ -7745,15 +5269,6 @@ public sealed class StandardQueryTests : SyntaxTest
           }
           get_next() {
             return this._3Cnext_3Ei__Field;
-          }
-          static $new(_3C_3Eh__TransparentIdentifier0, next) {
-            const $o = new _3C_3Ef__AnonymousType1;
-            $o.$ctor(_3C_3Eh__TransparentIdentifier0, next);
-            return $o;
-          }
-          $ctor(_3C_3Eh__TransparentIdentifier0, next) {
-            this._3C_3C_3Eh__TransparentIdentifier0_3Ei__Field = _3C_3Eh__TransparentIdentifier0;
-            this._3Cnext_3Ei__Field = next | 0;
           }
         }
 
@@ -7767,19 +5282,13 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_4 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_1(_3C_3Eh__TransparentIdentifier0) {
             return EnsureNotNull(_3C_3Eh__TransparentIdentifier0).get_inner();
           }
           $lambda$Run$0_2(_3C_3Eh__TransparentIdentifier0, next) {
-            return _3C_3Ef__AnonymousType1.$new(_3C_3Eh__TransparentIdentifier0, next);
+            return new _3C_3Ef__AnonymousType1(_3C_3Eh__TransparentIdentifier0, next);
           }
           $lambda$Run$0_3(_3C_3Eh__TransparentIdentifier1) {
             return (EnsureNotNull(_3C_3Eh__TransparentIdentifier1).get_next() | 0) !== 0 ? 1 : 0;
@@ -7794,44 +5303,27 @@ public sealed class StandardQueryTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(left) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = left;
-            array[1] = EnsureNotNull(this).x;
-            return _3C_3Ef__AnonymousType0.$new(left, array);
+            const array = CreateArray(Int32Array, 2, "System.Int32", [left, 0]);
+            array[1] = this.x;
+            return new _3C_3Ef__AnonymousType0(left, array);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const array = new Int32Array(3);
           array[0] = value.x;
           array[1] = 2;
           array[2] = 1;
-          const value6 = Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1));
-          const value5 = SelectManyProjected(value6, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2));
-          const value4 = Where(value5, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1));
-          const value3 = Select(value4, Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
+          const value2 = Select(Where(SelectManyProjected(Select(array, CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/[Example]<>f__AnonymousType0`2<int32,int32[]><int32>|", "System.Func<System.Int32, <>f__AnonymousType0<System.Int32, System.Int32[]>>", 2, 1)), Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/System.Collections.Generic.IEnumerable`1<int32><[Example]<>f__AnonymousType0`2<int32,int32[]>>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Collections.Generic.IEnumerable<System.Int32>>", 2, 1), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/2/[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32><[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>|", "System.Func<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32, <>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>>", 3, 2)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Boolean(Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a)), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/bool<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Boolean>", 2, 1)), Probe$Lambdas.$callback0_4 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_4.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_4|32/0/1/int32<[Example]<>f__AnonymousType1`2<[Example]<>f__AnonymousType0`2<int32,int32[]>,int32>>|", "System.Func<<>f__AnonymousType1<<>f__AnonymousType0<System.Int32, System.Int32[]>, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value2) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7862,7 +5354,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Count, First, GetGroupingKey, GroupBy, OrderBy, OrderByDescending, Select } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -7877,14 +5368,8 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_3 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(v) {
             return v;
           }
@@ -7900,28 +5385,13 @@ public sealed class StandardQueryTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value6 = array;
-          const value5 = OrderByDescending(value6, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1));
-          const value4 = GroupBy(value5, Probe$Lambdas.$callback0_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), "System.Int32");
-          const value3 = OrderBy(value4, Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
-          const value2 = Select(value3, Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
+          x |= 0;
+          const value = Select(OrderBy(GroupBy(OrderByDescending(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), v => v), v => v & 1, "System.Int32"), Probe$Lambdas.$callback0_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_2|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1)), Probe$Lambdas.$callback0_3 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_3.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_3|32/0/1/int32<System.Linq.IGrouping`2<int32,int32>>|", "System.Func<System.Linq.IGrouping<System.Int32, System.Int32>, System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -7946,54 +5416,17 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
+        import { CreateArray } from "./bcl/ArrayModule.js";
         import { Zip } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
-        class Probe$Lambdas {
-          constructor() {
-            RegisterType(this, ["Probe/<>c", "System.Object"], Probe$Lambdas.prototype, null);
-          }
-          static $callback0_0 = null;
-          static $singleton = null;
-          static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
-          }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0_0(left, right) {
-            return left + right | 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          array2[2] = 1;
-          const value3 = array2;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          const value2 = Zip(value3, array, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__0_0|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          const value = Zip(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), CreateArray(Int32Array, 3, "System.Int32", [1, 2, 3]), (left, right) => left + right | 0);
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -8018,50 +5451,16 @@ public sealed class StandardQueryTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { DefaultIfEmpty, Where } from "./bcl/EnumerableModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
-          x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
-          $lambda$Run$0(v) {
-            return (v | 0) > (EnsureNotNull(this).x | 0) ? 1 : 0;
-          }
-        }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = value.x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = DefaultIfEmpty(Where(array, CreateDelegate(value, ($t, ...$a) => Boolean(Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a)), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/bool<int32>|", "System.Func<System.Int32, System.Boolean>", 2, 1)), -1);
+          x |= 0;
+          const value = DefaultIfEmpty(Where(Int32Array.of(x, 2, 1), v => (v | 0) > x), -1);
           let total = 0;
-          const value2 = GetCollectionEnumerator(value3);
-          try {
-            while (MoveNextCollectionEnumerator(value2)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value2) | 0;
-            }
-            return total;
-          } finally {
-            if ((value2 ?? null) !== null) {
-              DisposeCollectionEnumerator(value2);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         """u8,
@@ -8087,7 +5486,6 @@ public sealed class StandardQueryTests : SyntaxTest
         """,
         """
         import { AdoptArray, CreateArray } from "./bcl/ArrayModule.js";
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Chunk, Select, Sum } from "./bcl/EnumerableModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
@@ -8099,42 +5497,24 @@ public sealed class StandardQueryTests : SyntaxTest
           static $callback0_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0_0(part) {
             return Sum(part);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value3 = Chunk(array, 2, "System.Int32[]", $array$int32);
-          const value2 = Select(value3, Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          const value = Select(Chunk(CreateArray(Int32Array, 3, "System.Int32", [x, 2, 1]), 2, "System.Int32[]", $array$int32), Probe$Lambdas.$callback0_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[0] = AdoptArray($a[0], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$0_0.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__0_0|32/0/1/int32<int32[]>|", "System.Func<System.Int32[], System.Int32>", 2, 1));
           let total = 0;
-          const value = GetCollectionEnumerator(value2);
-          try {
-            while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
-            }
-            return total;
-          } finally {
-            if ((value ?? null) !== null) {
-              DisposeCollectionEnumerator(value);
-            }
+          for (const item of value) {
+            total = total * 17 + item | 0;
           }
+          return total;
         }
 
         function $array$int32($length) {
@@ -8152,7 +5532,7 @@ public sealed class StandardQueryTests : SyntaxTest
             IEnumerable<int> a = new[]
             {
                 x,
-                2,
+                x + 2,
                 1
             };
             var q = a.Take(1..^1);
@@ -8170,17 +5550,13 @@ public sealed class StandardQueryTests : SyntaxTest
         import { Create as Create$1 } from "./bcl/RangeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = 1;
-          const value2 = TakeRange(array, Create$1(FromStart(1), Create(1, 1)));
+          x |= 0;
+          const value2 = TakeRange(CreateArray(Int32Array, 3, "System.Int32", [x, x + 2, 1]), Create$1(FromStart(1), Create(1, 1)));
           let total = 0;
           const value = GetCollectionEnumerator(value2);
           try {
             while (MoveNextCollectionEnumerator(value)) {
-              total = Math.imul(total, 17) + GetCollectionEnumeratorCurrent(value) | 0;
+              total = total * 17 + GetCollectionEnumeratorCurrent(value) | 0;
             }
             return total;
           } finally {

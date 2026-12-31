@@ -30,28 +30,24 @@ internal static partial class MethodStructurer
         // Chained assignments keep both stores and update their consumed
         // temporary directly. Only a rewritten address changes use counts.
         if (changedStores) variables.Recount();
-        bool removedStores = false;
-        // An indirect store rewritten to a local can overwrite a now-dead
-        // initializer. A throwing RHS or a surviving address blocks removal.
-        foreach (var block in function.Blocks)
-        {
-            var stores = block.Statements;
-            for (int i = stores.Count - 2; i >= 0; i--)
-            {
-                if (stores[i].Variable is not { Kind: VariableKind.Local, AddressCount: 0 } local ||
-                    stores[i + 1].Variable != local || stores[i + 1].Reads(local) ||
-                    !SemanticHelper.IsPure(stores[i].Value.Flags) ||
-                    !function.Method.ExceptionRegions.IsEmpty) continue;
-                stores.RemoveAt(i);
-                removedStores = true;
-                function.Rewrites++;
-            }
-        }
-        if (removedStores) variables.Recount();
+        var copies = new CopyFacts(function);
+        if (copies.BorrowLocalValues()) variables.Recount();
+        if (TerminalValues.Run(function)) variables.Recount();
         if (CopyPropagation.Run(function)) variables.Recount();
+        if (OverwrittenStores.Run(function)) variables.Recount();
         CopyPropagation.CoalesceInitializers(function);
         ILInlining.Run(function);
         variables.Recount();
+        if (CopyPropagation.ReuseDestinations(function)) variables.Recount();
+        bool propagated = new Int32Folding(function).Run();
+        variables.Recount();
+        if (VectorInitializer.Run(function) || propagated)
+        {
+            // 初始化写入不再需要独立的数组变量。按新的读点数复用内联器，保留实参求值顺序。
+            variables.Recount();
+            ILInlining.Run(function);
+            variables.Recount();
+        }
         function.Complete("StorageAndEvaluationOrder");
         var body = LoopRecovery.Run(function, function.Body!);
         function.Body = RecoverExpressions(function, body);
@@ -60,16 +56,55 @@ internal static partial class MethodStructurer
         if (function.Method.ReturnMarshal.Kind == Emit.ValueKind.Void) function.Body = ReturnTransform.RemoveRedundantReturn(function.Body);
         function.Complete("TargetExpressions");
         variables.Recount();
+        if (new RecoveredStores(function).Run()) variables.Recount();
+        new DeclareVariables(function).Run(function.Body);
+        var delegates = new LocalDelegateCalls(function);
+        if (delegates.Run()) variables.Recount();
+        if (delegates.ProjectedFrame)
+        {
+            VectorInitializer.Complete(function, local: false);
+            InlineComponents(_ => false);
+        }
+        if (function.Bindings != null && new EnumeratorRecovery(function).Run())
+            variables.Recount();
+        if (new StableAliases(function).Run()) variables.Recount();
+        copies.Run();
+        if (copies.HasComponents || copies.HasVectorView) variables.Recount();
+        if (copies.HasComponents && new ComponentProjection(function).Run()) InlineComponents(_ => false);
+        var arrays = new LocalArrayAccess(function);
+        if (copies.HasVectorView)
+        {
+            // 即时解引用已经消除了部分 ldloca，仍被借出的地址必须排除在局部视图之外。
+            if (CopyPropagation.CollapseLocalAddresses(function)) variables.Recount();
+            var split = new LocalVersions(function).Run();
+            if (split) variables.Recount();
+            // 消除即时取址也会使 Index 或 Range 的末尾副本成为只读别名。
+            if (new StableAliases(function).Run()) variables.Recount();
+            var spans = new LocalSpanAccess(function, arrays);
+            // 拆开的最后一次自增可能没有读者，即使原窗口因逃逸而不能展开也要消除这次写入。
+            // Neighbors 会保留可能抛异常或产生副作用的右值。
+            if (spans.Run()) InlineComponents(spans.CanDiscard);
+            else if (split) InlineComponents(_ => false);
+        }
+        arrays.Run();
         function.Merges.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         function.Temporaries.RemoveAll(v => v.StoreCount + v.LoadCount == 0);
         foreach (var temporary in function.Temporaries)
             if (!temporary.IsIterationVariable)
                 function.Decisions.Add("snapshot: " + (temporary.LoadCount > 1 ? "multiple reads" : temporary.SnapshotReason));
-        new DeclareVariables(function).Run(function.Body);
-        new CopyFacts(function).Run();
-        new LocalArrayAccess(function).Run();
         function.Complete("PlaceDeclarations");
         AssignVariableNames.Run(function);
         function.Complete(nameof(AssignVariableNames));
+
+        // 只有拆开存储后才知道每个分量的实际读取次数。重新传播常量和别名后再决定能否移除快照。
+        void InlineComponents(Func<ILInstruction, bool> unused)
+        {
+            variables.Recount();
+            if (new StableAliases(function).Run()) variables.Recount();
+            new Int32Folding(function).Run();
+            variables.Recount();
+            new ILInlining.Neighbors(function, unused).Run();
+            variables.Recount();
+        }
     }
 }

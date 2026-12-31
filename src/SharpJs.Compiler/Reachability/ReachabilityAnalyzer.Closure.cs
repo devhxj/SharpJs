@@ -20,7 +20,7 @@ internal static partial class ReachabilityAnalyzer
         {
             if (!catalog.ByType.TryGetValue((set.IndexOf(assembly), MetadataTokens.GetToken(declaring)), out var module))
                 return null;
-            if (from != module && !bindings.IsProducer(from.Assembly) && !bindings.IsProducer(assembly))
+            if (!from.SameFile(module) && !bindings.IsProducer(from.Assembly) && !bindings.IsProducer(assembly))
                 _edges.Add(new ModuleEdge(from.OutputPath, module.OutputPath, member));
             return module;
         }

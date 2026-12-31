@@ -8,24 +8,24 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<4> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::Join(System.Collections.Generic.IEnumerable<TOuter>, System.Collections.Generic.IEnumerable<TInner>, System.Func<TOuter, TKey>, System.Func<TInner, TKey>, System.Func<TOuter, TInner, TResult>)",
         ComparisonType = "TKey", Compare = ComparisonUse.Key, DifferentialCase = JoinCase)]
-    public static object Join(object? outer, object? inner, object? outerKey, object? innerKey, object? result, string tag)
+    public static object Join(object? outer, object? inner, IInvocationCallback? outerKey, IInvocationCallback? innerKey, IInvocationCallback? result, string tag)
         => JoinQuery(outer, inner, outerKey, innerKey, result, false, tag, null, null, null);
 
     [Jazor(Op.Import, "generic<4> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::GroupJoin(System.Collections.Generic.IEnumerable<TOuter>, System.Collections.Generic.IEnumerable<TInner>, System.Func<TOuter, TKey>, System.Func<TInner, TKey>, System.Func<TOuter, System.Collections.Generic.IEnumerable<TInner>, TResult>)",
         ComparisonType = "TKey", Compare = ComparisonUse.Key, DifferentialCase = JoinCase)]
-    public static object GroupJoin(object? outer, object? inner, object? outerKey, object? innerKey, object? result, string tag)
+    public static object GroupJoin(object? outer, object? inner, IInvocationCallback? outerKey, IInvocationCallback? innerKey, IInvocationCallback? result, string tag)
         => JoinQuery(outer, inner, outerKey, innerKey, result, true, tag, null, null, null);
 
     [Jazor(Op.Import, "generic<4> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::Join(System.Collections.Generic.IEnumerable<TOuter>, System.Collections.Generic.IEnumerable<TInner>, System.Func<TOuter, TKey>, System.Func<TInner, TKey>, System.Func<TOuter, TInner, TResult>, System.Collections.Generic.IEqualityComparer<TKey>)",
         ComparisonType = "TKey", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots, DifferentialCase = JoinCase)]
-    public static object JoinWithComparer(object? outer, object? inner, object? outerKey, object? innerKey,
-        object? result, object? comparer, string tag, string? equals, string? hash)
+    public static object JoinWithComparer(object? outer, object? inner, IInvocationCallback? outerKey, IInvocationCallback? innerKey,
+        IInvocationCallback? result, object? comparer, string tag, string? equals, string? hash)
         => JoinQuery(outer, inner, outerKey, innerKey, result, false, tag, comparer, equals, hash);
 
     [Jazor(Op.Import, "generic<4> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::GroupJoin(System.Collections.Generic.IEnumerable<TOuter>, System.Collections.Generic.IEnumerable<TInner>, System.Func<TOuter, TKey>, System.Func<TInner, TKey>, System.Func<TOuter, System.Collections.Generic.IEnumerable<TInner>, TResult>, System.Collections.Generic.IEqualityComparer<TKey>)",
         ComparisonType = "TKey", Compare = ComparisonUse.Key, Comparer = ComparerUse.Slots, DifferentialCase = JoinCase)]
-    public static object GroupJoinWithComparer(object? outer, object? inner, object? outerKey, object? innerKey,
-        object? result, object? comparer, string tag, string? equals, string? hash)
+    public static object GroupJoinWithComparer(object? outer, object? inner, IInvocationCallback? outerKey, IInvocationCallback? innerKey,
+        IInvocationCallback? result, object? comparer, string tag, string? equals, string? hash)
         => JoinQuery(outer, inner, outerKey, innerKey, result, true, tag, comparer, equals, hash);
 
     private static unsafe object JoinQuery(object? outer, object? inner, object? outerKey, object? innerKey,

@@ -110,8 +110,9 @@ public sealed class TargetTransformTests
         else
         {
             Assert.IsType<Sequence>(result);
-            Assert.Same(merge, Assert.IsType<LdLoc>(member.Children[0]).Variable);
-            Assert.Same(method.Parameters[0], Assert.IsType<LdLoc>(head.Block.Statements[^1].Value).Variable);
+            Assert.Same(method.Parameters[0], Assert.IsType<LdLoc>(member.Children[0]).Variable);
+            Assert.Same(read, Assert.Single(head.Block.Statements).Value);
+            Assert.Empty(method.Merges);
         }
     }
 

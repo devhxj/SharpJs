@@ -58,12 +58,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -73,10 +67,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -137,25 +131,19 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
         }
 
         function Read(a) {
-          return Math.imul(EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get(), 10) + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get() * 10 + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -216,22 +204,16 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Read(a) {
           return IsInstance(a, "Probe/C")?.Get() ?? 7;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -291,22 +273,16 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Read(a) {
           return IsInstance(a, "Probe/C") === null ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -366,22 +342,16 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Read(a) {
           return TypeHandle("Probe/C") !== TypeHandle("Probe/S") ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -443,12 +413,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -456,13 +420,13 @@ public sealed class TypeConstraintTests : SyntaxTest
 
         function Read(a) {
           const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -510,23 +474,13 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/C>", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Read$0() {
-            return EnsureNotNull(EnsureNotNull(this).a).$i$Example_Probe_2FI$Get();
+            return EnsureNotNull(this.a).$i$Example_Probe_2FI$Get();
           }
         }
 
@@ -540,28 +494,21 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
         }
 
         function Read(a) {
-          const value = Probe$Closure4_0.$new();
+          const value = new Probe$Closure4_0;
           value.a = a;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Read$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0`1::<Read>b__0|32/0/0/int32|<[Example]Probe/C>", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return value.$lambda$Read$0() * 10 + value.$lambda$Read$0() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -623,12 +570,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -640,10 +581,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(GetArrayElement(array, 0, false)).$i$Example_Probe_2FI$Get() + EnsureNotNull(GetArrayElement(array, 0, false)).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -716,12 +657,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -733,17 +668,17 @@ public sealed class TypeConstraintTests : SyntaxTest
         function Read(a) {
           let value = new Probe$Closure4_0;
           value.a = a;
-          return Math.imul($local$Read$Read$4_0(CreateReference(() => value, $v => {
+          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })), 10) + $local$Read$Read$4_0(CreateReference(() => value, $v => {
+          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -807,31 +742,24 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
         }
 
         function Read(a) {
-          const value = a;
-          MonitorAcquire(value);
+          MonitorAcquire(a);
           try {
             return EnsureNotNull(a).$i$Example_Probe_2FI$Get();
           } finally {
-            MonitorExit(value);
+            MonitorExit(a);
           }
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -892,12 +820,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -908,10 +830,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return value?.$i$Example_Probe_2FI$Get() ?? EnsureNotNull(a).$i$Example_Probe_2FI$Get();
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -961,7 +883,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class C {
           constructor() {
@@ -973,26 +894,19 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
         }
 
         function Read(a) {
-          const value = TupleCreate("System.ValueTuple<Probe/C, Probe/C>", 0, [a, a]);
-          return EnsureNotNull(TupleGet(value, 1)).$i$Example_Probe_2FI$Get() + EnsureNotNull(TupleGet(value, 2)).$i$Example_Probe_2FI$Get() | 0;
+          return EnsureNotNull(a).$i$Example_Probe_2FI$Get() + EnsureNotNull(a).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return Math.imul(Read(c), 11) + c.Get() | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return Read(c) * 11 + c.Get() | 0;
         }
 
         """u8,
@@ -1066,11 +980,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return a.Get() + a.Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1145,14 +1059,14 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return Math.imul(CastClass(Box("Probe/S", a, true), "Probe/I").$i$Example_Probe_2FI$Get(), 10) + a.Get() | 0;
+          return CastClass(Box("Probe/S", a, true), "Probe/I").$i$Example_Probe_2FI$Get() * 10 + a.Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1227,11 +1141,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return IsInstance(Box("Probe/S", a, true), "Probe/C")?.Get() ?? 7;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1305,11 +1219,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return 2;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1383,11 +1297,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return TypeHandle("Probe/S") !== TypeHandle("Probe/S") ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1464,14 +1378,14 @@ public sealed class TypeConstraintTests : SyntaxTest
 
         function Read(a) {
           const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1519,23 +1433,13 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/S>", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = new S;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Read$0() {
-            return EnsureNotNull(this).a.Get();
+            return this.a.Get();
           }
         }
 
@@ -1560,18 +1464,17 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value2 = Probe$Closure4_0.$new();
+          const value2 = new Probe$Closure4_0;
           const value = Clone(a);
           value2.a = Clone(value, value2.a);
-          const callback = CreateDelegate(value2, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Read$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0`1::<Read>b__0|32/0/0/int32|<[Example]Probe/S>", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return value2.$lambda$Read$0() * 10 + value2.$lambda$Read$0() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1649,11 +1552,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return GetArrayElement(array, 0, false).Get() + GetArrayElement(array, 0, false).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1742,18 +1645,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         function Read(a) {
           let value = new Probe$Closure4_0;
           value.a = Clone(a, value.a);
-          return Math.imul($local$Read$Read$4_0(CreateReference(() => value, $v => {
+          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })), 10) + $local$Read$Read$4_0(CreateReference(() => value, $v => {
+          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1837,11 +1740,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1914,15 +1817,15 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          let value = TupleCreate("System.ValueTuple<Probe/S, Probe/S>", 3, [Clone(a), Clone(a)]);
+          const value = TupleCreate("System.ValueTuple<Probe/S, Probe/S>", 3, [Clone(a), Clone(a)]);
           return TupleGet(value, 1).Get() + TupleGet(value, 2).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -1987,12 +1890,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2029,20 +1926,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2108,12 +2005,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2143,25 +2034,25 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return Math.imul(EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get(), 10) + EnsureNotNull(CreateReference(() => a, $v => {
+          return EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get() * 10 + EnsureNotNull(CreateReference(() => a, $v => {
             a = $v;
           }).get()).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2227,12 +2118,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2265,20 +2150,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           return IsInstance(a, "Probe/C")?.Get() ?? 7;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2343,12 +2228,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2381,20 +2260,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           return IsInstance(a, "Probe/C") === null ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2459,12 +2338,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2497,20 +2370,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           return TypeHandle("Probe/I") !== TypeHandle("Probe/S") ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2577,12 +2450,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2613,23 +2480,23 @@ public sealed class TypeConstraintTests : SyntaxTest
 
         function Read(a) {
           const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2682,7 +2549,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Box, Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2691,12 +2557,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/I>", "System.Object"], Probe$Closure4_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Read$0() {
             return EnsureNotNull(($r => CreateReference(() => $r.a, $v => {
               $r.a = $v;
@@ -2714,12 +2574,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2749,26 +2603,25 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value = Probe$Closure4_0.$new();
+          const value = new Probe$Closure4_0;
           value.a = a;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Read$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0`1::<Read>b__0|32/0/0/int32|<[Example]Probe/I>", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return value.$lambda$Read$0() * 10 + value.$lambda$Read$0() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2835,12 +2688,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -2875,20 +2722,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(GetArrayElementReference(array, 0, false).get()).$i$Example_Probe_2FI$Get() + EnsureNotNull(GetArrayElementReference(array, 0, false).get()).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -2966,12 +2813,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -3008,27 +2849,27 @@ public sealed class TypeConstraintTests : SyntaxTest
         function Read(a) {
           let value = new Probe$Closure4_0;
           value.a = a;
-          return Math.imul($local$Read$Read$4_0(CreateReference(() => value, $v => {
+          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })), 10) + $local$Read$Read$4_0(CreateReference(() => value, $v => {
+          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3097,12 +2938,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -3143,20 +2978,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3223,12 +3058,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -3276,20 +3105,20 @@ public sealed class TypeConstraintTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Get();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3356,12 +3185,6 @@ public sealed class TypeConstraintTests : SyntaxTest
             this.N = n + 1 | 0;
             return n;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
           }
@@ -3391,24 +3214,24 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          let value = TupleCreate("System.ValueTuple<Probe/I, Probe/I>", 0, [a, a]);
+          const value = TupleCreate("System.ValueTuple<Probe/I, Probe/I>", 0, [a, a]);
           return EnsureNotNull(TupleAddress(value, 1, 0).get()).$i$Example_Probe_2FI$Get() + EnsureNotNull(TupleAddress(value, 2, 0).get()).$i$Example_Probe_2FI$Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new S;
           let merged;
           if (x >= 0) {
             copy = Clone(new S, copy);
-            copy.N = x | 0;
+            copy.N = x;
             merged = Box("Probe/S", copy, true);
           } else {
-            const c = C.$new();
-            c.N = x | 0;
+            const c = new C;
+            c.N = x;
             merged = c;
           }
           const value = merged;
-          return Math.imul(Read(value), 11) + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
+          return Read(value) * 11 + EnsureNotNull(value).$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -3464,8 +3287,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3480,17 +3303,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -3498,10 +3314,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(a).Get() + EnsureNotNull(a).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -3558,8 +3374,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3574,17 +3390,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
           $i$Example_Probe_2FI$Get() {
             return this.Get();
@@ -3592,13 +3401,13 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return Math.imul(EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get(), 10) + EnsureNotNull(a).Get() | 0;
+          return EnsureNotNull(CastClass(a, "Probe/I")).$i$Example_Probe_2FI$Get() * 10 + EnsureNotNull(a).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -3647,7 +3456,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3655,8 +3464,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3671,17 +3480,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -3689,10 +3491,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return IsInstance(a, "Probe/C")?.Get() ?? 7;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -3740,7 +3542,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3748,8 +3549,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3764,17 +3565,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -3782,10 +3576,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return (a ?? null) === null ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -3833,7 +3627,7 @@ public sealed class TypeConstraintTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, TypeHandle } from "./bcl/RuntimeModule.js";
+        import { TypeHandle } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3841,8 +3635,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3857,17 +3651,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -3875,10 +3662,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return TypeHandle("Probe/D") !== TypeHandle("Probe/S") ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -3936,8 +3723,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -3952,29 +3739,22 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
         function Read(a) {
           const callback = CreateDelegate(EnsureNotNull(a), ($t, ...$a) => EnsureNotNull($t).Get(...$a), "[Example]Probe/C::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4022,23 +3802,13 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/D>", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Read$0() {
-            return EnsureNotNull(EnsureNotNull(this).a).Get();
+            return EnsureNotNull(this.a).Get();
           }
         }
 
@@ -4048,8 +3818,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4064,31 +3834,23 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
         function Read(a) {
-          const value = Probe$Closure4_0.$new();
+          const value = new Probe$Closure4_0;
           value.a = a;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Read$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0`1::<Read>b__0|32/0/0/int32|<[Example]Probe/D>", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return value.$lambda$Read$0() * 10 + value.$lambda$Read$0() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4146,8 +3908,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4162,17 +3924,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -4182,10 +3937,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return EnsureNotNull(GetArrayElement(array, 0, false)).Get() + EnsureNotNull(GetArrayElement(array, 0, false)).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4254,8 +4009,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4270,17 +4025,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -4290,17 +4038,17 @@ public sealed class TypeConstraintTests : SyntaxTest
         function Read(a) {
           let value = new Probe$Closure4_0;
           value.a = a;
-          return Math.imul($local$Read$Read$4_0(CreateReference(() => value, $v => {
+          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })), 10) + $local$Read$Read$4_0(CreateReference(() => value, $v => {
+          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4360,8 +4108,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4376,34 +4124,26 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
         function Read(a) {
-          const value = a;
-          MonitorAcquire(value);
+          MonitorAcquire(a);
           try {
             return EnsureNotNull(a).Get();
           } finally {
-            MonitorExit(value);
+            MonitorExit(a);
           }
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4460,8 +4200,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4476,17 +4216,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
@@ -4495,10 +4228,10 @@ public sealed class TypeConstraintTests : SyntaxTest
           return value?.Get() ?? EnsureNotNull(a).Get();
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4548,7 +4281,6 @@ public sealed class TypeConstraintTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class C {
           constructor() {
@@ -4556,8 +4288,8 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
           N = 0;
           Get() {
-            const n = EnsureNotNull(this).N;
-            EnsureNotNull(this).N = n + 1 | 0;
+            const n = this.N;
+            this.N = n + 1 | 0;
             return n;
           }
           static $new() {
@@ -4572,29 +4304,21 @@ public sealed class TypeConstraintTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/D", "Probe/C", "Probe/I", "System.Object"], D.prototype, null);
+            C.prototype.$ctor.call(this);
           }
           Get() {
-            return Math.imul(C.prototype.Get.call(this), 2);
-          }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            C.prototype.$ctor.call(this);
+            return C.prototype.Get.call(this) * 2 | 0;
           }
         }
 
         function Read(a) {
-          const value = TupleCreate("System.ValueTuple<Probe/D, Probe/D>", 0, [a, a]);
-          return EnsureNotNull(TupleGet(value, 1)).Get() + EnsureNotNull(TupleGet(value, 2)).Get() | 0;
+          return EnsureNotNull(a).Get() + EnsureNotNull(a).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const d = D.$new();
-          d.N = x | 0;
-          return Math.imul(Read(d), 11) + d.Get() | 0;
+          x |= 0;
+          const d = new D;
+          d.N = x;
+          return Read(d) * 11 + d.Get() | 0;
         }
 
         """u8,
@@ -4668,11 +4392,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return a.Get() + a.Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -4747,14 +4471,14 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          return Math.imul(CastClass(Box("Probe/S", a, true), "Probe/I").$i$Example_Probe_2FI$Get(), 10) + a.Get() | 0;
+          return CastClass(Box("Probe/S", a, true), "Probe/I").$i$Example_Probe_2FI$Get() * 10 + a.Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -4829,11 +4553,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return IsInstance(Box("Probe/S", a, true), "Probe/C")?.Get() ?? 7;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -4907,11 +4631,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return 2;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -4985,11 +4709,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return TypeHandle("Probe/S") !== TypeHandle("Probe/S") ? 2 : 1;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5066,14 +4790,14 @@ public sealed class TypeConstraintTests : SyntaxTest
 
         function Read(a) {
           const callback = CreateDelegate(Box("Probe/S", a, true), ($t, ...$a) => EnsureNotNull($t).$i$Example_Probe_2FI$Get(...$a), "[Example]Probe/I::Get|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return callback() * 10 + callback() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5121,23 +4845,13 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0<Probe/S>", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = new S;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Read$0() {
-            return EnsureNotNull(this).a.Get();
+            return this.a.Get();
           }
         }
 
@@ -5162,18 +4876,17 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          const value2 = Probe$Closure4_0.$new();
+          const value2 = new Probe$Closure4_0;
           const value = Clone(a);
           value2.a = Clone(value, value2.a);
-          const callback = CreateDelegate(value2, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Read$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0`1::<Read>b__0|32/0/0/int32|<[Example]Probe/S>", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(callback(), 10) + callback() | 0;
+          return value2.$lambda$Read$0() * 10 + value2.$lambda$Read$0() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5251,11 +4964,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           return GetArrayElement(array, 0, false).Get() + GetArrayElement(array, 0, false).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5344,18 +5057,18 @@ public sealed class TypeConstraintTests : SyntaxTest
         function Read(a) {
           let value = new Probe$Closure4_0;
           value.a = Clone(a, value.a);
-          return Math.imul($local$Read$Read$4_0(CreateReference(() => value, $v => {
+          return $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })), 10) + $local$Read$Read$4_0(CreateReference(() => value, $v => {
+          })) * 10 + $local$Read$Read$4_0(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5439,11 +5152,11 @@ public sealed class TypeConstraintTests : SyntaxTest
           }
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,
@@ -5516,15 +5229,15 @@ public sealed class TypeConstraintTests : SyntaxTest
         }
 
         function Read(a) {
-          let value = TupleCreate("System.ValueTuple<Probe/S, Probe/S>", 3, [Clone(a), Clone(a)]);
+          const value = TupleCreate("System.ValueTuple<Probe/S, Probe/S>", 3, [Clone(a), Clone(a)]);
           return TupleGet(value, 1).Get() + TupleGet(value, 2).Get() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
-          return Math.imul(Read(Clone(s)), 11) + s.Get() | 0;
+          return Read(Clone(s)) * 11 + s.Get() | 0;
         }
 
         """u8,

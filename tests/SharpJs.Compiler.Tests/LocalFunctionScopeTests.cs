@@ -58,7 +58,7 @@ public sealed class LocalFunctionScopeTests : TranslationTest
             bool delegated = false, bool mutable = false)
         {
             var result = new LocalFunctions();
-            result.Build([(outer, true), (inner, false), (external ?? other, true)], init, null,
+            result.Build([(outer, true), (inner, false), (external ?? other, true)], init == null ? [] : [init], null,
                 [new(inner, outer, "Read")],
                 new Dictionary<IrMethod, LocalFunctionUseSiteProof> { [inner] = new(delegated, !mutable) });
             return result;
@@ -66,7 +66,7 @@ public sealed class LocalFunctionScopeTests : TranslationTest
 
         var direct = Analyze(owner, local);
         Assert.Same(local, Assert.Single(direct.Children[owner]));
-        Assert.True(direct.Projections[local].OmitFrameParameter);
+        Assert.Equal(1, direct.Projections[local].OmittedFrameCount);
         Assert.Equal("seed", Assert.Single(direct.Projections[local].Captures).Value);
         Assert.Empty(direct.Projections[owner].Calls[call].ArgSlots);
         Assert.Single(call.ArgSlots);

@@ -35,7 +35,13 @@ internal static partial class MethodStructurer
     internal sealed record DoWhile(Flow Body, Transfer Test) : Flow;
     internal sealed record While(Guard Condition, Flow Body) : Flow;
     internal sealed record For(StLoc Start, Guard Condition, StLoc Step, Flow Body) : Flow;
-    internal sealed record ForEach(ILVariable Item, LdLoc Array, Flow Body) : Flow;
+    /// <summary>一个绑定直接接收元素，多个绑定按数组解构。索引投影与普通元组共享解构语法。</summary>
+    internal sealed record ForEach(ILVariable[] Bindings, ILInstruction Source, Flow Body) : Flow
+    {
+        internal bool Await { get; init; }
+        /// <summary>固定长度向量的输入索引。entries 在过滤或 continue 前即已推进。</summary>
+        internal bool Entries { get; init; }
+    }
     internal sealed record LoopTransfer(bool Continue) : Flow;
 
     internal sealed record HandlerArm(IrExceptionRegion Clause, Flow Body, Flow? Filter = null);

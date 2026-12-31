@@ -13,16 +13,16 @@ namespace SharpJs.Compiler.Modules;
 internal sealed class ModuleNamePlan
 {
     private readonly Dictionary<EntityHandle, string> members = [];
-    private readonly Dictionary<EntityHandle, ExportedMember> exports = [];
+    private readonly Dictionary<TypeDefinitionHandle, Dictionary<EntityHandle, ExportedMember>> exports = [];
     private readonly Dictionary<FieldDefinitionHandle, string> setters = [];
     private readonly Dictionary<MethodDefinitionHandle, JsSpecializations> genericMethods = [];
     private readonly JsNameScope scope = new();
     internal IEnumerable<KeyValuePair<EntityHandle, ExportedMember>> Overloads =>
-        exports.Where(static pair => pair.Value.SignatureHash != null);
+        exports.Values.SelectMany(group => group).Where(static pair => pair.Value.SignatureHash != null);
 
     internal string Local(EntityHandle member) => members[member];
     internal string? Setter(FieldDefinitionHandle field) => setters.GetValueOrDefault(field);
-    internal IReadOnlyDictionary<EntityHandle, ExportedMember> Exports { get => field ??= exports.AsReadOnly(); }
+    internal IReadOnlyDictionary<EntityHandle, ExportedMember> ExportsOf(TypeDefinitionHandle type) => exports[type].AsReadOnly();
     /// <summary>公开方法共用一个擦除入口。私有泛型实例由声明和有边界的实参序列确定，不能用拼接后的名称查找。</summary>
     internal string Method(MethodDefinitionHandle handle, ImmutableArray<TypeInfo> arguments)
     {
@@ -37,37 +37,41 @@ internal sealed class ModuleNamePlan
             .Select(m => (genericMethods[m.Handle], Instantiation.ArgumentsKey(m.Arguments))));
     }
 
-    internal static ModuleNamePlan Create(ModuleRecord module, TypeNameFormatter formatter)
+    internal static ModuleNamePlan Create(ModuleRecord[] file, TypeNameFormatter formatter)
     {
-        var image = module.Assembly;
+        var image = file[0].Assembly;
         var plan = new ModuleNamePlan();
         var metadata = image.Metadata;
-        var definition = metadata.GetTypeDefinition(module.TypeHandle);
         var exports = new List<JsDeclaration<EntityHandle>>();
         var locals = new List<JsDeclaration<EntityHandle>>();
         var writable = new List<(FieldDefinitionHandle Handle, string Identity)>();
-        foreach (var handle in definition.GetFields())
+        foreach (var module in file)
         {
-            var field = metadata.GetFieldDefinition(handle);
-            if (!field.Attributes.HasFlag(FieldAttributes.Static)) continue;
-            var raw = metadata.GetString(field.Name);
-            var name = module.NameOf(handle, GeneratedNames.Field(raw));
-            var exported = (field.Attributes & FieldAttributes.FieldAccessMask) == FieldAttributes.Public;
-            var identity = $"field|{module.TypeName}|{raw}|{field.DecodeSignature(formatter, Instantiation.Empty).SignatureIdentity}";
-            (exported ? exports : locals).Add(new(handle, JsIdentifier.Escape(name), raw, identity));
-            if ((field.Attributes & (FieldAttributes.InitOnly | FieldAttributes.Literal)) == 0)
-                writable.Add((handle, identity));
-        }
-        foreach (var handle in definition.GetMethods())
-        {
-            var method = metadata.GetMethodDefinition(handle);
-            if (!method.Attributes.HasFlag(MethodAttributes.Static)) continue;
-            var raw = metadata.GetString(method.Name);
-            if (raw == ".cctor") continue;
-            var exported = ModuleRecord.IsExport(method);
-            var preferred = JsIdentifier.Escape(module.NameOf(handle, GeneratedNames.Method(raw)));
-            var identity = Naming.MethodIdentity(image, method, formatter);
-            (exported ? exports : locals).Add(new(handle, preferred, raw, identity, raw));
+            var definition = metadata.GetTypeDefinition(module.TypeHandle);
+            plan.exports.Add(module.TypeHandle, []);
+            foreach (var handle in definition.GetFields())
+            {
+                var field = metadata.GetFieldDefinition(handle);
+                if (!field.Attributes.HasFlag(FieldAttributes.Static)) continue;
+                var raw = metadata.GetString(field.Name);
+                var name = module.NameOf(handle, GeneratedNames.Field(raw));
+                var exported = (field.Attributes & FieldAttributes.FieldAccessMask) == FieldAttributes.Public;
+                var identity = $"field|{module.TypeName}|{raw}|{field.DecodeSignature(formatter, Instantiation.Empty).SignatureIdentity}";
+                (exported ? exports : locals).Add(new(handle, JsIdentifier.Escape(name), raw, identity));
+                if ((field.Attributes & (FieldAttributes.InitOnly | FieldAttributes.Literal)) == 0)
+                    writable.Add((handle, identity));
+            }
+            foreach (var handle in definition.GetMethods())
+            {
+                var method = metadata.GetMethodDefinition(handle);
+                if (!method.Attributes.HasFlag(MethodAttributes.Static)) continue;
+                var raw = metadata.GetString(method.Name);
+                if (raw == ".cctor") continue;
+                var exported = ModuleRecord.IsExport(method);
+                var preferred = JsIdentifier.Escape(module.NameOf(handle, GeneratedNames.Method(raw)));
+                var identity = Naming.MethodIdentity(image, method, formatter);
+                (exported ? exports : locals).Add(new(handle, preferred, raw, identity, module.TypeName + "::" + raw));
+            }
         }
 
         // 最终唯一名就是导出名。模块引用和声明文件复用它，不再维护第二套公开别名。
@@ -80,7 +84,10 @@ internal sealed class ModuleNamePlan
         foreach (var item in plan.scope.DeclareMembers(exports, Signature))
         {
             plan.members.Add(item.Member, item.Name);
-            plan.exports.Add(item.Member, new(item.Dispatcher ?? item.Name, item.Name, item.Selector)
+            var owner = item.Member.Kind == HandleKind.MethodDefinition
+                ? metadata.GetMethodDefinition((MethodDefinitionHandle)item.Member).GetDeclaringType()
+                : metadata.GetFieldDefinition((FieldDefinitionHandle)item.Member).GetDeclaringType();
+            plan.exports[owner].Add(item.Member, new(item.Dispatcher ?? item.Name, item.Name, item.Selector)
                 { CilSignature = item.CilSignature });
         }
         foreach (var item in plan.scope.DeclareMembers(locals)) plan.members.Add(item.Member, item.Name);

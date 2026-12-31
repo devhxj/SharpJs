@@ -34,20 +34,19 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x < 0) {
                   return x;
                 }
                 total = total + i | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -110,7 +109,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -175,20 +174,19 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x < 0) {
                   return x;
                 }
                 total = total + i | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -230,13 +228,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
@@ -244,7 +241,7 @@ public sealed class LockTransferTests : SyntaxTest
                 total = total + i | 0;
                 continue;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -307,7 +304,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -373,13 +370,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
@@ -387,7 +383,7 @@ public sealed class LockTransferTests : SyntaxTest
                 total = total + i | 0;
                 continue;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -429,19 +425,18 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x !== i) {
                   total = total + i | 0;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -504,7 +499,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -568,19 +563,18 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x !== i) {
                   total = total + i | 0;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -623,13 +617,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
@@ -637,7 +630,7 @@ public sealed class LockTransferTests : SyntaxTest
                 total = total + i | 0;
                 continue;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -701,7 +694,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -768,13 +761,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (x === i) {
                   break;
@@ -782,7 +774,7 @@ public sealed class LockTransferTests : SyntaxTest
                 total = total + i | 0;
                 continue;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -831,13 +823,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 try {
                   total = total + DivideInt32(12, x) | 0;
@@ -846,7 +837,7 @@ public sealed class LockTransferTests : SyntaxTest
                   throw $caught;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -916,7 +907,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -991,13 +982,12 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 try {
                   total = total + DivideInt32(12, x) | 0;
@@ -1006,7 +996,7 @@ public sealed class LockTransferTests : SyntaxTest
                   throw $caught;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1049,23 +1039,21 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value3 = value;
-              MonitorAcquire(value3);
+              MonitorAcquire(value);
               try {
-                const value2 = value;
-                MonitorAcquire(value2);
+                MonitorAcquire(value);
                 try {
-                  total = total + (x + i | 0) | 0;
+                  total = total + (x + i) | 0;
                 } finally {
-                  MonitorExit(value2);
+                  MonitorExit(value);
                 }
               } finally {
-                MonitorExit(value3);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1129,7 +1117,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -1149,7 +1137,7 @@ public sealed class LockTransferTests : SyntaxTest
                 MonitorAcquire(gate);
                 try {
                   const value3 = value;
-                  value3.sum = value3.sum + (x + i | 0) | 0;
+                  value3.sum = value3.sum + (x + i) | 0;
                 } finally {
                   MonitorExit(gate);
                 }
@@ -1198,23 +1186,21 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value3 = value;
-              MonitorAcquire(value3);
+              MonitorAcquire(value);
               try {
-                const value2 = value;
-                MonitorAcquire(value2);
+                MonitorAcquire(value);
                 try {
-                  total = total + (x + i | 0) | 0;
+                  total = total + (x + i) | 0;
                 } finally {
-                  MonitorExit(value2);
+                  MonitorExit(value);
                 }
               } finally {
-                MonitorExit(value3);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1255,19 +1241,18 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
-                if (!(x < 0) && i === 1) {
+                if (x >= 0 && i === 1) {
                   total = total + x | 0;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1329,7 +1314,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -1345,7 +1330,7 @@ public sealed class LockTransferTests : SyntaxTest
               }));
               MonitorAcquire(value4);
               try {
-                if (!(x < 0) && i === 1) {
+                if (x >= 0 && i === 1) {
                   const value3 = value;
                   value3.sum = value3.sum + x | 0;
                 }
@@ -1392,19 +1377,18 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
-                if (!(x < 0) && i === 1) {
+                if (x >= 0 && i === 1) {
                   total = total + x | 0;
                 }
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1452,21 +1436,16 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
-                try {
-                  if (x !== i) { }
-                } finally {
-                  total = total + x | 0;
-                }
+                total = total + x | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1535,7 +1514,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -1551,12 +1530,8 @@ public sealed class LockTransferTests : SyntaxTest
               }));
               MonitorAcquire(value4);
               try {
-                try {
-                  if (x !== i) { }
-                } finally {
-                  const value3 = value;
-                  value3.sum = value3.sum + x | 0;
-                }
+                const value3 = value;
+                value3.sum = value3.sum + x | 0;
               } finally {
                 MonitorExit(value4);
               }
@@ -1607,21 +1582,16 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
-                try {
-                  if (x !== i) { }
-                } finally {
-                  total = total + x | 0;
-                }
+                total = total + x | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1669,20 +1639,19 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (!x) {
                   total = total + i | 0;
                 }
                 total = total + 1 | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1751,7 +1720,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -1823,20 +1792,19 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 if (!x) {
                   total = total + i | 0;
                 }
                 total = total + 1 | 0;
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1877,17 +1845,16 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = CreateObject();
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 total = AddCheckedInt32(total, x);
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {
@@ -1949,7 +1916,7 @@ public sealed class LockTransferTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read(arg0) {
             const sum = arg0.get().sum;
             arg0.get().sum = sum + 1 | 0;
@@ -1966,7 +1933,7 @@ public sealed class LockTransferTests : SyntaxTest
               MonitorAcquire(value4);
               try {
                 const value3 = value;
-                value3.sum = AddCheckedInt32(value3.sum, x) | 0;
+                value3.sum = AddCheckedInt32(value3.sum, x);
               } finally {
                 MonitorExit(value4);
               }
@@ -2010,17 +1977,16 @@ public sealed class LockTransferTests : SyntaxTest
         import { CreateObject } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value = x >= 0 ? CreateObject() : null;
           try {
             for (let i = 0; i < 3; i++) {
-              const value2 = value;
-              MonitorAcquire(value2);
+              MonitorAcquire(value);
               try {
                 total = AddCheckedInt32(total, x);
               } finally {
-                MonitorExit(value2);
+                MonitorExit(value);
               }
             }
           } catch ($caught) {

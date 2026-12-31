@@ -25,7 +25,6 @@ public static partial class JsEmitter
         private ReachabilityResult reachability => graph.Analyze();
         private ILookup<(LoadedAssembly, MethodDefinitionHandle), ReachedMethod> reachedPrivateMethods = null!;
         private ILookup<string, ReceiverLimit> dispatchBridges = null!;
-        private readonly Dictionary<string, SortedSet<string>> internalExportsByModule = new(StringComparer.Ordinal);
         private readonly EmissionRequirements requirements = new();
         private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle, string), IrMethod> lowered = [];
 
@@ -58,14 +57,33 @@ public static partial class JsEmitter
             out ImmutableArray<ModuleDependency> dependencies)
         {
             dependencies = [];
-            var (modulePlans, types) = PlanDependencies(topLevelAwaitModules);
-            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
-            AssignTypes(modulePlans, types);
-            if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
+            List<ModuleEmitPlan> modulePlans;
+            List<InternalTypePlan> types;
+            Dictionary<string, ModuleEmitPlan> plansByPath;
+            GeneratedModulePaths generatedPaths;
+            do
+            {
+                (modulePlans, types) = PlanDependencies(topLevelAwaitModules);
+                if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
 
-            // 先登记包括类方法在内的跨模块访问。被外部引用的私有成员不能再折叠为局部函数。
+                // 新增自举依赖可能改变类型归属。前一轮生成的临时文件名不能占用本轮源文件的路径。
+                generatedPaths = new(symbols.IncludePositions);
+                catalog.TypeOwners.Clear();
+                AssignTypes(modulePlans, types, generatedPaths);
+                if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
+                plansByPath = modulePlans.ToDictionary(p => p.ModulePath, ModuleOutputPath.Comparer);
+                FinalizeMethods(modulePlans, types, plansByPath);
+                // Include 仅在已知方法、类型或类型测试集合严格增长时返回 true。
+            } while (graph.Include(requirements.Requested, requirements.Structures.Values, requirements.InboundVectors));
+
+            // 最终树可能引入跨模块调用。绑定前重新计算生产模块实际需要提供的符号。
+            var internalExportsByModule = RequiredExports(modulePlans);
+            // 所有最终树的运行时依赖已经登记。现在一次性分配导入局部名，之后的类和模块
+            // 发射只能读取绑定结果，不能再改变依赖集合。
+            foreach (var plan in modulePlans) plan.Imports.BindImports();
             foreach (var plan in modulePlans)
-                plan.Imports.CollectRequiredExports(internalExportsByModule);
+                foreach (var registration in plan.Dynamic) BuildDynamicModule(plan, registration);
+            BuildClasses(types, plansByPath);
 
             var documents = new List<ModuleDocument>();
             string? globalModule = null;
@@ -80,13 +98,48 @@ public static partial class JsEmitter
             // ILSpy 恢复和表达式改写都可能消除最后一处引用，按实际归属核对最终 ESTree。
             var entries = modulePlans.Where(p => p.IsEntry).Select(p => p.ModulePath).ToHashSet(StringComparer.Ordinal);
             ModulePruning.PruneTypes(documents, catalog.TypeOwners.Values.ToHashSet(),
-                catalog.EmittedMembers(frontend.RewrittenMethods));
+                catalog.EmittedMembers(frontend.RewrittenMethods),
+                frontend.Bindings.Lambdas.InlinedOwners.Select(key => catalog.TypeOwners[key]).ToHashSet());
             ModulePruning.PruneDependencies(documents, entries);
             var planned = new GeneratedModules(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             dependencies = ModuleGraph.Link(documents, diagnostics, planned);
             catalog.Outputs = new(documents.Select(d => d.Path).Where(p => !entries.Contains(p)));
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
             return Serialize(documents, modulePlans);
+        }
+
+        private static Dictionary<string, SortedSet<string>> RequiredExports(List<ModuleEmitPlan> plans)
+        {
+            var exports = new Dictionary<string, SortedSet<string>>(ModuleOutputPath.Comparer);
+            foreach (var plan in plans) plan.Imports.CollectRequiredExports(exports);
+            return exports;
+        }
+
+        /// <summary>先确定局部函数和捕获投影，再将最终 ILAst 新增的调用交回同一依赖图。</summary>
+        private void FinalizeMethods(List<ModuleEmitPlan> modulePlans, List<InternalTypePlan> types,
+            Dictionary<string, ModuleEmitPlan> plansByPath)
+        {
+            // 先登记包括类方法在内的跨模块访问。被外部引用的私有成员不能再折叠为局部函数。
+            var internalExportsByModule = RequiredExports(modulePlans);
+
+            // 入口方法的查询和局部委托改写读取已经验证过的回调体。
+            foreach (var type in types)
+            {
+                if (!catalog.TypeOwners.TryGetValue(type.Key, out var owner) ||
+                    !plansByPath.TryGetValue(owner.Module, out var plan)) continue;
+                foreach (var (method, _, _) in type.Methods) plan.Imports.FinalizeMethod(method, false);
+            }
+            foreach (var plan in modulePlans)
+            {
+                internalExportsByModule.TryGetValue(plan.ModulePath, out var requiredExports);
+                plan.Imports.PrepareFunctions(plan, requiredExports);
+            }
+            foreach (var plan in modulePlans)
+            {
+                foreach (var initializer in plan.Initializers) plan.Imports.FinalizeMethod(initializer, false);
+                foreach (var (method, isExport) in plan.Methods)
+                    plan.Imports.FinalizeMethod(method, isExport && plan.IsEntry);
+            }
         }
     }
 }

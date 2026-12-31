@@ -43,12 +43,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$9f884534cc9d3c5a(v) {
             return _108a0cebdc4430d6(v);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$cbf991bc81b238bc", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -56,10 +50,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -112,12 +105,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$9f884534cc9d3c5a(v) {
             return _108a0cebdc4430d6(v);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$cbf991bc81b238bc", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -125,10 +112,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -181,12 +167,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$9f884534cc9d3c5a(v) {
             return _108a0cebdc4430d6(v);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$cbf991bc81b238bc", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -194,9 +174,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -253,12 +233,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$416a14e01842ed39(v) {
             return TypeHandle("System.String") !== TypeHandle("System.Int32") ? 2 : 1;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$416a14e01842ed39", 2, null, ["System.String"], [4], "System.Int32", null, ["System.String"], null, false);
@@ -266,10 +240,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -317,21 +290,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v) {
             return TypeHandle("System.Int32") !== TypeHandle("System.Int32") ? 2 : 1;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -385,12 +351,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$af3fe63a358e8bb8(v) {
             return TypeHandle("System.Int64") !== TypeHandle("System.Int32") ? 2 : 1;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$c4761a9982c271ec", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
@@ -408,9 +368,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int16"], [5], "System.Int32", [["System.Byte", "System.SByte"]], ["System.Int16"], null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -464,21 +424,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v, scale) {
             return Math.imul(v, scale);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, args => [args[0], 3], true, null, -1);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -526,21 +479,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v, scale) {
             return Math.imul(v, scale);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, args => [args[0], 3], true, null, -1);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -588,20 +534,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v, scale) {
             return Math.imul(v, scale);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, args => [args[0], 3], true, null, -1);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -653,23 +593,16 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(a, b) {
-            return Math.imul(a, 10) + b | 0;
+            return a * 10 + b | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32"], [1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, "b\u0000a", args => [args[1], args[0]], false, null, -1);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             const value2 = x;
             x = value2 + 1 | 0;
@@ -717,23 +650,16 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(a, b) {
-            return Math.imul(a, 10) + b | 0;
+            return a * 10 + b | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32"], [1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, "b\u0000a", args => [args[1], args[0]], false, null, -1);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             const value2 = x;
             x = value2 + 1 | 0;
@@ -781,22 +707,16 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           Pick(a, b) {
-            return Math.imul(a, 10) + b | 0;
+            return a * 10 + b | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32"], [1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, "b\u0000a", args => [args[1], args[0]], false, null, -1);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -854,21 +774,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(values) {
             return Sum(values);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32", "System.Int32"], [1, 1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, (args, rest) => [rest], false, $array$int32, 3);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [1, value, x], ["System.Int32", null, "System.Int32"], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -922,21 +835,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(values) {
             return Sum(values);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32", "System.Int32"], [1, 1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, (args, rest) => [rest], false, $array$int32, 3);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [1, value, x], ["System.Int32", null, "System.Int32"], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -990,20 +896,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(values) {
             return Sum(values);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 1, null, ["System.Int32", "System.Int32", "System.Int32"], [1, 1, 1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false, null, (args, rest) => [rest], false, $array$int32, 3);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -1065,12 +965,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$748fc653d312806b(a) {
             return 2;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
@@ -1078,10 +972,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$748fc653d312806b", 1, null, ["System.Int32[]"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1133,12 +1026,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$748fc653d312806b(a) {
             return 2;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
@@ -1146,10 +1033,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$748fc653d312806b", 1, null, ["System.Int32[]"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1201,12 +1087,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$748fc653d312806b(a) {
             return 2;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$9f884534cc9d3c5a", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
@@ -1214,9 +1094,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$748fc653d312806b", 1, null, ["System.Int32[]"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -1270,17 +1150,11 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           get_Item$3fd8a21ed4615512(index) {
-            return Math.imul(index, 3);
+            return index * 3 | 0;
           }
           get_Item$498aa31d8ec8013e(key) {
             return _108a0cebdc4430d6(key);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$3fd8a21ed4615512", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -1288,10 +1162,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$498aa31d8ec8013e", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicGetIndex(c, [value], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1339,17 +1212,11 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           get_Item$3fd8a21ed4615512(index) {
-            return Math.imul(index, 3);
+            return index * 3 | 0;
           }
           get_Item$498aa31d8ec8013e(key) {
             return _108a0cebdc4430d6(key);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$3fd8a21ed4615512", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -1357,10 +1224,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$498aa31d8ec8013e", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicGetIndex(c, [value], null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1408,17 +1274,11 @@ public sealed class DynamicBindingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           get_Item$3fd8a21ed4615512(index) {
-            return Math.imul(index, 3);
+            return index * 3 | 0;
           }
           get_Item$498aa31d8ec8013e(key) {
             return _108a0cebdc4430d6(key);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$3fd8a21ed4615512", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -1426,9 +1286,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1706, "", "get_Item$498aa31d8ec8013e", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -1474,7 +1334,6 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
@@ -1485,14 +1344,8 @@ public sealed class DynamicBindingTests : SyntaxTest
             return (v | 0) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
-            return FloatToInt32(v, -2147483648, 2147483647) + 2 | 0;
+            return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$a5314c339b58977b", 1, null, ["System.Int64"], [1], "System.Int32", [[
@@ -1521,10 +1374,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         ]], null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1564,7 +1416,6 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
@@ -1575,14 +1426,8 @@ public sealed class DynamicBindingTests : SyntaxTest
             return (v | 0) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
-            return FloatToInt32(v, -2147483648, 2147483647) + 2 | 0;
+            return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$a5314c339b58977b", 1, null, ["System.Int64"], [1], "System.Int32", [[
@@ -1611,10 +1456,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         ]], null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1654,7 +1498,6 @@ public sealed class DynamicBindingTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
@@ -1665,14 +1508,8 @@ public sealed class DynamicBindingTests : SyntaxTest
             return (v | 0) + 1 | 0;
           }
           Pick$953505a14fc0e12b(v) {
-            return FloatToInt32(v, -2147483648, 2147483647) + 2 | 0;
+            return (Math.min(Math.max(v, -2147483648), 2147483647) | 0) + 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$a5314c339b58977b", 1, null, ["System.Int64"], [1], "System.Int32", [[
@@ -1701,9 +1538,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         ]], null, null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {
@@ -1758,12 +1595,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v) {
             return v | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", null, 2, null, ["System.String"], [4], "System.Int32", null, ["System.String"], null, false);
@@ -1771,10 +1602,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x < 0 ? "hi" : Box("System.Int32", x, true);
+          x |= 0;
+          const c = new C;
+          const value = x < 0 ? "hi" : Box("System.Int32", x, true);
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1823,21 +1653,14 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick(v) {
             return v | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          const c = C.$new();
-          value = x ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const c = new C;
+          const value = x ? Box("System.Int32", x, true) : null;
           try {
             return DynamicConvert(DynamicInvokeMember(c, "Pick", null, null, [value], null, null), "System.Int32", 16, 1, null);
           } catch ($caught) {
@@ -1893,12 +1716,6 @@ public sealed class DynamicBindingTests : SyntaxTest
           Pick$af3fe63a358e8bb8(v) {
             return WideHash(v);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick$c4761a9982c271ec", 2, null, ["System.Int32"], [5], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], ["System.Int32"], null, false);
@@ -1916,9 +1733,9 @@ public sealed class DynamicBindingTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Pick", "Pick", 2, null, ["System.Int16"], [5], "System.Int32", [["System.Byte", "System.SByte"]], ["System.Int16"], null, false);
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const c = C.$new();
+          const c = new C;
           if (x) {
             merged = x <= 0 ? Box("System.Int32", x, true) : Box("System.Int64", x, true);
           } else {

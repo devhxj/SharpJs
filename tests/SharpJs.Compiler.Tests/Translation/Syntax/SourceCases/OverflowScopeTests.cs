@@ -31,7 +31,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return AddCheckedInt32(x + 1 | 0, AddCheckedInt32(x, 1));
           } catch ($caught) {
@@ -61,7 +61,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + 1 | 0;
         }
 
@@ -95,7 +95,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return AddCheckedInt32(-x | 0, SubtractCheckedInt32(0, x));
           } catch ($caught) {
@@ -125,7 +125,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return -x | 0;
         }
 
@@ -159,9 +159,9 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
-            return AddCheckedInt32(Math.imul(x, 2), MultiplyCheckedInt32(x, 2));
+            return AddCheckedInt32(x * 2 | 0, MultiplyCheckedInt32(x, 2));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -189,8 +189,8 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 2);
+          x |= 0;
+          return x * 2 | 0;
         }
 
         """u8,
@@ -223,7 +223,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return AddCheckedInt32(x & 255, ConvertChecked(x, 0, 255, false, false));
           } catch ($caught) {
@@ -253,7 +253,7 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -287,13 +287,12 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
-            const value2 = x + 1 | 0;
-            x = value2;
-            const value = AddCheckedInt32(x, 1);
+            const value = x + 1 | 0;
             x = value;
-            return AddCheckedInt32(value2, value);
+            x = AddCheckedInt32(x, 1);
+            return AddCheckedInt32(value, x);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -321,10 +320,8 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          x |= 0;
+          return x + 1 | 0;
         }
 
         """u8,
@@ -357,13 +354,12 @@ public sealed class OverflowScopeTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
-            const value2 = x - 2 | 0;
-            x = value2;
-            const value = SubtractCheckedInt32(x, 2);
+            const value = x - 2 | 0;
             x = value;
-            return AddCheckedInt32(value2, value);
+            x = SubtractCheckedInt32(x, 2);
+            return AddCheckedInt32(value, x);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -391,10 +387,8 @@ public sealed class OverflowScopeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x - 2 | 0;
-          x = value;
-          return value;
+          x |= 0;
+          return x - 2 | 0;
         }
 
         """u8,

@@ -5,22 +5,27 @@ namespace SharpJs.BCL;
 
 internal static partial class ArrayModule
 {
+    /// <summary>分配需要托管身份的向量。数值视图的初值是完整元素序列，结构体则为逐项默认值工厂。</summary>
     [Jazor(Op.Import, RuntimeOp.NewArr)]
-    public static object? CreateArray(object? ctor, int length, string elemTag, object? structFactory, string? memoryFormat = null,
+    public static object? CreateArray(object? ctor, int length, string elemTag, object? initializer, string? memoryFormat = null,
         object? hostConstructor = null, bool nativeValue = false, object? primitiveSources = null)
     {
         CheckArrayLength(length);
         var boolean = JsRuntime.Equal(elemTag, "System.Boolean");
-        var array = ctor is not null ? JsRuntime.Construct(ctor, length)
-            : structFactory is not null ? JsRuntime.ArrayFromFactory(length, structFactory)
+        var array = ctor is not null ? JsRuntime.Construct(ctor, length, initializer)
+            : initializer is not null ? JsRuntime.ArrayFromFactory(length, initializer)
             : boolean ? JsRuntime.BooleanArray(length) : JsRuntime.ArrayFilled(length, null);
         var layout = MetadataModule.Define(array);
-        layout.MemoryFormat = memoryFormat;
         layout.TypeName = JsRuntime.Concat2(elemTag, "[]");
-        if (ctor is not null || structFactory is not null || boolean)
+        if (ctor is not null || boolean)
+        {
+            layout.MemoryFormat = memoryFormat;
+            layout.ElementBox = elemTag;
+        }
+        else if (initializer is not null)
         {
             layout.ElementBox = elemTag;
-            layout.CopyElements = structFactory is not null;
+            layout.CopyElements = true;
         }
         else if (!nativeValue)
         {

@@ -7,6 +7,272 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class LocalFunctionTests : TranslationTest
 {
     [Fact]
+    public Task CapturedArrayElementsObserveCallsInInitializerOrder() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static int Dense(int x)
+            {
+                int Add(int n) => x += n;
+                int[] items = [x & 3, 1, 2];
+                int result = 0;
+                foreach (int item in items) result = result * 7 + Add(item);
+                return result;
+            }
+            public static int Update(int x)
+            {
+                int Next() => x++;
+                int[] items = [x, Next(), x];
+                int result = 0;
+                foreach (int item in items) result = result * 7 + item;
+                return result;
+            }
+        }
+        """, [int.MinValue, -5, 0, 1, 3, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            Assert.Single(MemberCalls(methods["Dense"], "of"));
+            Assert.Single(Calls(methods["Update"], "Next"));
+            Assert.Empty(Calls(module, "CreateReference"));
+        });
+
+    [Fact]
+    public Task CapturedInitializersPreserveEscapeNullAndOperandEffects() => CompareExports("""
+        using System.Threading.Tasks;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Local { public int Value; public int Read() => Value; }
+            sealed class Published { public int Value; }
+            sealed class Shared { public int Value; }
+            static object saved;
+            static int ReadSaved() => saved is Shared s ? s.Value : 456;
+            static Local Create(int n) => n < 0 ? null : new Local { Value = n };
+            public static async Task<int> Escape(int x)
+            {
+                var item = new Published { Value = x };
+                void Save() => saved = item;
+                await Task.Yield();
+                Save();
+                return saved is Published p ? p.Value : 123;
+            }
+            public static async Task<int> Publish(int x)
+            {
+                var item = new Shared { Value = x };
+                void Save() => saved = item;
+                await Task.Yield();
+                Save();
+                return ReadSaved();
+            }
+            public static async Task<int> Initializer(int x)
+            {
+                var item = new Local { Value = x };
+                int Call(int n) => item.Read() * 13 + n;
+                await Task.Yield();
+                item.Value++;
+                return Call(7);
+            }
+            public static async Task<int> MaybeNull(int x)
+            {
+                var item = Create(x);
+                int Read() => item.Read();
+                await Task.Yield();
+                try { return Read(); }
+                catch (System.NullReferenceException) { return -9; }
+            }
+            public static int Unselected(int x)
+            {
+                int Add(int y)
+                {
+                    int Next() => (x++, x += y).Item1;
+                    return Next() * 11 + x;
+                }
+                return Add(3) + Add(9);
+            }
+        }
+        """, [int.MinValue, -1, 0, 7, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            Assert.False(methods["Escape"].Async);
+            Assert.True(methods["Publish"].Async);
+            Assert.Empty(Calls(methods["Publish"], "CreateReference"));
+            Assert.Single(methods["Publish"].Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Empty(Calls(methods["Initializer"], "CreateReference"));
+            Assert.Empty(Calls(methods["Initializer"], "EnsureNotNull"));
+            Assert.Single(Nodes(methods["Initializer"]).OfType<NewExpression>());
+            Assert.NotEmpty(Calls(methods["MaybeNull"], "EnsureNotNull"));
+            Assert.NotEmpty(Calls(module, "RegisterType"));
+        });
+
+    [Fact]
+    public Task CapturedReferencesKeepIdentityAndDoNotShadowParameters() => CompareExports("""
+        using System.Threading.Tasks;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            sealed class Counter { public int Value; }
+            struct Number { public int Value; }
+            static int count;
+            static Counter Make(int start) { count++; return new Counter { Value = start }; }
+            public static async Task<int> Identity(int seed)
+            {
+                count = 0;
+                var current = Make(seed);
+                var alias = current;
+                int Bump(int delta) => current.Value += delta;
+                int before = Bump(3);
+                await Task.Yield();
+                alias.Value += 7;
+                return Bump(-2) + before * 11 + count;
+            }
+            public static async Task<int> LocalName(int seed)
+            {
+                var current = Make(seed);
+                int Next() => ++current.Value;
+                int Use(int current) => current * 17 + Next();
+                await Task.Yield();
+                return Use(7) + Next();
+            }
+            public static async Task<int> Replace(int seed)
+            {
+                var current = Make(seed);
+                int Read() => current.Value;
+                int before = Read();
+                await Task.Yield();
+                current = Make(seed + 9);
+                return Read() + before * 13;
+            }
+            public static async Task<int> Struct(int seed)
+            {
+                var current = new Number { Value = seed };
+                int Bump() => ++current.Value;
+                var original = current;
+                await Task.Yield();
+                return Bump() - original.Value;
+            }
+        }
+        """, [int.MinValue, -7, 0, 3, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            foreach (var name in new[] { "Identity", "LocalName" })
+            {
+                Assert.Single(Calls(methods[name], "Make"));
+                Assert.Empty(Calls(methods[name], "CreateReference"));
+            }
+            Assert.Equal(2, Calls(methods["Replace"], "Make").Count());
+            Assert.NotEmpty(Calls(methods["Replace"], "CreateReference"));
+            Assert.NotEmpty(Calls(methods["Struct"], "CreateReference"));
+        });
+
+    [Fact]
+    public Task NativeAsyncCapturesKeepLexicalScopeAndExplicitMachinesKeepTheirCallers() => CompareExports("""
+        using System.Threading.Tasks;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static void Bump(ref int v) => v += 7;
+            public static async Task<int> Recursive(int value)
+            {
+                int Step(int n) => n == 0 ? value : value++ + Step(n - 1);
+                int before = Step(2);
+                await Task.Yield();
+                return before * 11 + Step(3) + value;
+            }
+            public static async Task<int> Address(int value)
+            {
+                int Read() => value;
+                int old = Read();
+                await Task.Yield();
+                Bump(ref value);
+                return old * 13 + Read();
+            }
+            public static async Task<int> Shadow(int value)
+            {
+                int Next() => value++;
+                int Forward(int value) => Next() + value;
+                await Task.Yield();
+                return Forward(3) * 7 + value;
+            }
+            static System.Func<int> saved;
+            public static async Task<int> Escaped(int value)
+            {
+                int Next() => ++value;
+                saved = Next;
+                await Task.Yield();
+                return saved() * 11 + Next();
+            }
+            public static async Task<int> Called(int value)
+            {
+                int Next() => value++;
+                int old = Next();
+                await Task.Yield();
+                return Next() - 11 * old;
+            }
+            public static async Task<int> Relay(int value) => 3 * await Called(value + 2);
+        }
+        """, [int.MinValue, -7, 0, 3, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            var recursive = methods["Recursive"];
+            Assert.True(recursive.Async);
+            Assert.Empty(Calls(recursive, "CreateReference"));
+            var step = Assert.Single(recursive.Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Single(step.Params);
+            Assert.Equal(3, Calls(recursive, "Step").Count());
+            Assert.NotEmpty(Calls(methods["Address"], "CreateReference"));
+            Assert.NotEmpty(Calls(methods["Shadow"], "CreateReference"));
+            Assert.Empty(methods["Called"].Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.False(methods["Called"].Async);
+            Assert.Single(Calls(methods["Relay"], "Called"));
+        });
+
+    [Fact]
+    public Task DescendantsCaptureTheCorrectInvocationAcrossSuspension() => CompareExports("""
+        using System.Threading.Tasks;
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            public static async Task<int> Deep(int seed)
+            {
+                int Outer(int left, int right)
+                {
+                    int Inner(int n) => n == 0 ? seed++ + left : right++ + Inner(n - 1);
+                    return Inner(2) * 7 - Inner(1) + right;
+                }
+                int before = Outer(1, 3);
+                await Task.Yield();
+                return before * 5 + Outer(2, 4) + seed;
+            }
+            public static int Nested(int seed)
+            {
+                int First(int x)
+                {
+                    int Second(int y)
+                    {
+                        int Sum() => x + y + seed++;
+                        return Sum() + Sum();
+                    }
+                    return Second(1) * 3 + Second(4);
+                }
+                return First(2) * 11 + First(3) + seed;
+            }
+        }
+        """, [int.MinValue, -7, 0, 3, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            Assert.Empty(Calls(module, "CreateReference"));
+            Assert.Empty(Calls(module, "Clone"));
+            var outer = Assert.Single(methods["Deep"].Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Equal(2, outer.Params.Count);
+            var inner = Assert.Single(outer.Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Single(inner.Params);
+            var first = Assert.Single(methods["Nested"].Body.ChildNodes.OfType<FunctionDeclaration>());
+            var second = Assert.Single(first.Body.ChildNodes.OfType<FunctionDeclaration>());
+            var sum = Assert.Single(second.Body.ChildNodes.OfType<FunctionDeclaration>());
+            Assert.Empty(sum.Params);
+        });
+
+    [Fact]
     public Task CapturesPreserveUpdatesAndSiblingCalls() => CompareExports("""
         [SharpJs.Web.Chunk("probe.js")]
         public static class Probe
@@ -49,11 +315,18 @@ public sealed class LocalFunctionTests : TranslationTest
                 }
             }
         }
-        """, [-3, -1, 0, 4], module =>
+        """, [int.MinValue, -3, -1, 0, 4, int.MaxValue], module =>
     {
         var functions = Functions(module);
         foreach (var name in new[] { "WriteThrough", "OwnerWrite" })
-            Assert.NotEmpty(Calls(functions[name], "CreateReference"));
+        {
+            var entry = functions[name];
+            Assert.Empty(Calls(entry, "CreateReference"));
+            Assert.Empty(Calls(entry, "Clone"));
+            Assert.Equal(2, Calls(entry, "Read").Count());
+            Assert.All(Calls(entry, "Read"), call => Assert.Empty(call.Arguments));
+            Assert.Contains(Nodes(entry), n => n is AssignmentExpression { Left: Identifier { Name: "value" } });
+        }
         var siblings = functions["Siblings"];
         var local = siblings.Body.ChildNodes.OfType<FunctionDeclaration>().ToDictionary(d => d.Id!.Name);
         Assert.Equal(3, local.Count);
@@ -63,6 +336,85 @@ public sealed class LocalFunctionTests : TranslationTest
         Assert.Empty(Calls(siblings, "CreateReference"));
         Assert.NotEmpty(Calls(functions["Scoped"], "CreateReference"));
     });
+
+    [Fact]
+    public Task MutableCapturesKeepSnapshotsRecursionAndExceptionalWrites() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static int Pair(int a, int b) => 31 * a + b;
+            public static int Order(int value)
+            {
+                int Next() => value++;
+                int Read() => value;
+                int a = Pair(value, Next());
+                int b = Pair(Next(), value);
+                return a * 101 + b * 7 + Read();
+            }
+            public static int Recursive(int value)
+            {
+                int Next() => value++;
+                int Step(int n) => n == 0 ? Next() : Pair(Next(), Step(n - 1)) + value;
+                return Step(3) - value;
+            }
+            public static int Failure(int value)
+            {
+                int Next(int d) { value += 7; return value / d; }
+                try { return Next(value & 1); }
+                catch (System.DivideByZeroException) { return value - 1; }
+            }
+            static int Alternate(bool flag)
+            {
+                bool Flip() => flag = !flag;
+                return (Flip() ? 100 : 1) + (Flip() ? 10 : 3) + (flag ? 5 : 0);
+            }
+            public static int Boolean(int value) => Alternate(value > 0);
+        }
+        """, [int.MinValue, -2, -1, 0, 1, 2, int.MaxValue - 1, int.MaxValue], module =>
+        {
+            Assert.Empty(Calls(module, "CreateReference"));
+            Assert.Empty(Calls(module, "Clone"));
+            var methods = Functions(module);
+            Assert.All(Calls(methods["Order"], "Next"), call => Assert.Empty(call.Arguments));
+            Assert.Equal(2, Calls(methods["Recursive"], "Step").Count());
+            Assert.All(Calls(methods["Recursive"], "Step"), call => Assert.Single(call.Arguments));
+            Assert.Single(Calls(methods["Failure"], "Next"));
+            Assert.Equal(2, Calls(methods["Alternate"], "Flip").Count());
+        });
+
+    [Fact]
+    public Task AddressEscapeOrShadowingRetainsTheWholeCaptureGroup() => CompareExports("""
+        [SharpJs.Web.Chunk("probe.js")]
+        public static class Probe
+        {
+            static void Bump(ref int v) => v += 7;
+            public static int Address(int value)
+            {
+                int Next() => value++;
+                int Read() => value;
+                int old = Next();
+                Bump(ref value);
+                return old * 13 + Read();
+            }
+            public static int Shadow(int value)
+            {
+                int Next() => value++;
+                int Forward(int value) => Next() + value;
+                return Forward(3) * 7 + value;
+            }
+            public static int Separate(int value)
+            {
+                int copy = value + 2;
+                int Next() { copy += 7; return value++ + copy; }
+                return Next() * 3 + Next() + value;
+            }
+        }
+        """, [int.MinValue, -1, 0, 1, int.MaxValue], module =>
+        {
+            var methods = Functions(module);
+            foreach (var name in new[] { "Address", "Shadow", "Separate" })
+                Assert.NotEmpty(Calls(methods[name], "CreateReference"));
+        });
 
     [Fact]
     public Task CapturedScalarsRetainTheirRepresentationAcrossRecursion() => CompareExports("""

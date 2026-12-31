@@ -21,7 +21,7 @@ public sealed class ThreadingLockTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = EnterScope(CreateLock());
           try {
             return x + 1 | 0;
@@ -55,7 +55,7 @@ public sealed class ThreadingLockTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value3;
           const value = CreateLock();
           let value2 = EnterScope(value);
@@ -107,7 +107,7 @@ public sealed class ThreadingLockTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           const value = CreateLock();
           try {
@@ -151,7 +151,7 @@ public sealed class ThreadingLockTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = CreateLock();
           let value2 = EnterScope(value);
           try {
@@ -193,7 +193,7 @@ public sealed class ThreadingLockTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           const value = CreateLock();
           $exit0: for (let i = 0; i < x; i++) {

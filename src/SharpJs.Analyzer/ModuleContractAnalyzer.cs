@@ -33,8 +33,8 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static compilationContext =>
         {
             var usage = new ModuleUsage();
-            var imports = new ConcurrentBag<(string Path, string TypeName, Location Location)>();
-            var modulePaths = new ConcurrentBag<(string Path, string TypeName, Location Location)>();
+            var imports = new ConcurrentBag<Declaration>();
+            var modulePaths = new ConcurrentBag<Declaration>();
 
             compilationContext.RegisterSymbolAction(symbolContext =>
             {
@@ -77,13 +77,13 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                     else
                     {
                         if (source.StartsWith("./", StringComparison.Ordinal))
-                            imports.Add((source.Substring(2), displayName, location));
+                            imports.Add(new Declaration(source.Substring(2), displayName, location, null));
                         AnalyzeExternalMembers(symbolContext, type);
                     }
                     return;
                 }
 
-                if (TryGetModulePath(type, moduleAttr, out var path))
+                if (TryGetModulePath(type, moduleAttr, out var path, out var document))
                 {
                     if (!ModuleOutputPath.TryNormalize(path, out var normalizedPath, out var reason))
                     {
@@ -95,7 +95,7 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
                     }
                     else
                     {
-                        modulePaths.Add((normalizedPath, displayName, location));
+                        modulePaths.Add(new Declaration(normalizedPath, displayName, location, document));
                     }
                 }
 
@@ -111,10 +111,11 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
             compilationContext.RegisterCompilationEndAction(endContext =>
             {
                 usage.Report(endContext);
-                foreach (var (path, owners) in ModuleOutputPath.FindConflicts(modulePaths, static entry => entry.Path,
-                             external: imports.OrderBy(entry => entry.TypeName, StringComparer.Ordinal)))
+                var files = ModuleOutputPath.GroupFiles(modulePaths, static entry => (entry.Path, entry.Document));
+                foreach (var (path, owners) in ModuleOutputPath.FindConflicts(files, static file => file[0].Path,
+                             external: imports.OrderBy(entry => entry.TypeName, StringComparer.Ordinal).Select(entry => new[] { entry })))
                 {
-                    var ordered = owners.OrderBy(static entry => entry.TypeName, StringComparer.Ordinal).ToArray();
+                    var ordered = owners.SelectMany(file => file).OrderBy(static entry => entry.TypeName, StringComparer.Ordinal).ToArray();
                     var allNames = string.Join(", ", ordered.Select(static entry => entry.TypeName));
                     foreach (var entry in ordered)
                     {
@@ -129,15 +130,26 @@ public sealed partial class ModuleContractAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private static bool TryGetModulePath(INamedTypeSymbol type, AttributeData attribute, out string? path)
+    private sealed class Declaration(string path, string typeName, Location location, string? document)
     {
+        internal string Path { get; } = path;
+        internal string TypeName { get; } = typeName;
+        internal Location Location { get; } = location;
+        internal string? Document { get; } = document;
+    }
+
+    private static bool TryGetModulePath(INamedTypeSymbol type, AttributeData attribute, out string? path, out string? document)
+    {
+        document = null;
         if (attribute.ConstructorArguments.Length == 0)
         {
             var parts = new Stack<string>();
             for (var ns = type.ContainingNamespace; !ns.IsGlobalNamespace; ns = ns.ContainingNamespace)
                 parts.Push(ns.Name);
-            path = ModuleOutputPath.FromSource(string.Join(".", parts), type.Name,
+            var source = ModuleOutputPath.FromSource(string.Join(".", parts), type.Name,
                 type.DeclaringSyntaxReferences.Select(declaration => declaration.SyntaxTree.FilePath));
+            path = source?.Path;
+            document = source?.Document;
             return true;
         }
 

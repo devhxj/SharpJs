@@ -30,8 +30,22 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
 
     /// <summary>按当前映像内的成员句柄查询公开字段和方法的 JS 调用契约。</summary>
     /// <remarks>名称由声明与签名决定。查询无需重新读取 PE，关闭编译会话后仍可使用。</remarks>
-    public IReadOnlyDictionary<EntityHandle, ExportedMember> Exports =>
-        Symbols?.Exports ?? System.Collections.Immutable.ImmutableDictionary<EntityHandle, ExportedMember>.Empty;
+    public IReadOnlyDictionary<EntityHandle, ExportedMember> Exports { get; private set; } =
+        System.Collections.Immutable.ImmutableDictionary<EntityHandle, ExportedMember>.Empty;
+
+    internal bool SameFile(ModuleRecord? other) =>
+        ReferenceEquals(this, other) || Symbols != null && ReferenceEquals(Symbols, other?.Symbols);
+
+    /// <summary>同一文件的成员共享词法空间。依赖报告仍按声明类型提供各自的公开成员。</summary>
+    internal static void AssignNames(ModuleRecord[] file, TypeNameFormatter formatter)
+    {
+        var symbols = ModuleNamePlan.Create(file, formatter);
+        foreach (var module in file)
+        {
+            module.Symbols = symbols;
+            module.Exports = symbols.ExportsOf(module.TypeHandle);
+        }
+    }
 
     internal string NameOf(EntityHandle handle, string fallback) =>
         Names is not null && Names.TryGetValue(handle, out var name) ? name : fallback;
@@ -46,8 +60,7 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
                 yield return (handle, attribute);
     }
 
-    internal static ModuleRecord Describe(LoadedAssembly assembly, ModuleDeclaration declaration, TypeNameFormatter formatter,
-        List<Diagnostic> diagnostics)
+    internal static ModuleRecord Describe(LoadedAssembly assembly, ModuleDeclaration declaration, List<Diagnostic> diagnostics)
     {
         var handle = (TypeDefinitionHandle)MetadataTokens.EntityHandle(declaration.TypeToken);
         var typeName = assembly.TypeName(handle);
@@ -57,9 +70,7 @@ public sealed record ModuleRecord(LoadedAssembly Assembly, TypeDefinitionHandle 
                 diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidContractArgument, DiagnosticSeverity.Error,
                     $"{typeName} 的成员 0x{MetadataTokens.GetToken(member):X8} 的 [Wire] 需要有效的 JS 标识符。"));
         }
-        var module = new ModuleRecord(assembly, handle, declaration.TypeToken, typeName, declaration.Path)
+        return new ModuleRecord(assembly, handle, declaration.TypeToken, typeName, declaration.Path)
             { Names = declaration.Names.Count == 0 ? null : declaration.Names };
-        module.Symbols = ModuleNamePlan.Create(module, formatter);
-        return module;
     }
 }

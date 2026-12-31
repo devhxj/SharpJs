@@ -45,7 +45,7 @@ public sealed class StatementFormTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_UnaryPlus(V.$new(x)).N;
         }
 
@@ -63,7 +63,7 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -81,26 +81,8 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let result2 = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) === null) {
-            result2 = null;
-            merged2 = result2;
-          } else {
-            merged2 = result ?? 0;
-          }
-          result2 = merged2;
-          return result2 ?? 7;
+          x |= 0;
+          return (x >= 0 ? x : null) ?? 7;
         }
 
         """u8,
@@ -120,7 +102,7 @@ public sealed class StatementFormTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return DynamicConvert(DynamicUnary(Box("System.Int32", x, true), "UnaryPlus", 0), "System.Int32", 16, 1, null);
         }
 
@@ -140,7 +122,7 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let i = 0;
           for (; i < x; i++) { }
           return i;
@@ -162,7 +144,7 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           while (x > 0) {
             const value = total;
@@ -192,8 +174,8 @@ public sealed class StatementFormTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          if (!(x >= 0)) {
+          x |= 0;
+          if (x < 0) {
             x = x + 1 | 0;
           }
           return x;

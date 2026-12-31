@@ -21,11 +21,13 @@ internal readonly partial record struct PrimitiveStorage(int Width, string LoadC
         _ => ViewElement ?? (IsPrimitive ? "Uint8" : throw new InvalidOperationException("No primitive memory layout."))
     };
     internal bool IsFloat32 => LoadCoercion == "f32";
+    internal bool IsUInt32 => ViewElement == "Uint32";
+    internal bool TruncatesInt32 => ViewElement != null && Width <= sizeof(int) && !IsFloat32;
     internal int BitWidth => Width * 8;
 
     /// <summary>读取已知视图时，只有视图与 CIL 要求的表示不同才再次收窄。</summary>
     internal string ReadCoercion(string requested) =>
-        requested == LoadCoercion && ViewElement != "Uint32" ? "" : requested;
+        requested == LoadCoercion && !IsUInt32 ? "" : requested;
 
     /// <summary>宽整数向量存 number，只有取原始字节时才按整数位解释。</summary>
     internal bool RequiresByteConversion => ViewElement != null && ViewElement != MemoryFormat && Width == 8;

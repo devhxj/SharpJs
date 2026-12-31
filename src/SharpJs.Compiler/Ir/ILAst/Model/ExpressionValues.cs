@@ -22,11 +22,22 @@ using SharpJs.Compiler.Metadata;
 
 namespace SharpJs.Compiler.Ir.ILAst;
 
+/// <summary>只在一次局部枚举中使用的顺序值列表。行和各分量在进入循环前求值，均不暴露 CLR 对象身份。</summary>
+internal sealed class IterationValues(ILInstruction[] values, SourcePosition? origin) : ILInstruction(StackType.Object, origin)
+{
+    public override ILInstruction[] Children { get; } = values;
+    public override InstructionFlags DirectFlags => InstructionFlags.None;
+}
+
+/// <summary>已核对的插值孔。零进制表示默认文本，最少位数不包含对齐空格。</summary>
+internal readonly record struct InterpolationFormat(Emit.ValueKind Kind, int Alignment, int Radix, int Digits, bool UpperCase);
+
 /// <summary>每个插值孔按顺序求值一次。首尾文字段始终存在，连续两个孔之间的文字段为空。</summary>
-internal sealed class InterpolatedStringValue(string[] literals, ILInstruction[] values, SourcePosition? origin)
+internal sealed class InterpolatedStringValue(string[] literals, InterpolationFormat[] formats, ILInstruction[] values, SourcePosition? origin)
     : ILInstruction(StackType.Object, origin)
 {
     public string[] Literals { get; } = literals;
+    public InterpolationFormat[] Formats { get; } = formats;
     public override ILInstruction[] Children { get; } = values;
     public override InstructionFlags DirectFlags => InstructionFlags.None;
 }
@@ -35,8 +46,13 @@ internal sealed class InterpolatedStringValue(string[] literals, ILInstruction[]
 internal sealed class CapturedValue(string name, SourcePosition? origin, StackType type = StackType.Int32) : ILInstruction(type, origin)
 {
     public string Name { get; } = name;
+    // 回调形参的范围取决于实际提供值的视图，不能从被擦除的委托签名推断。
+    internal Int32Range? InputRange { get; set; }
     public override InstructionFlags DirectFlags => InstructionFlags.MayReadLocals;
 }
+
+/// <summary>表达式树需要工厂，托管委托需要身份和调用列表。只会被调用的回调可以直接使用箭头函数。</summary>
+internal enum LambdaKind { Factory, Delegate, Callback }
 
 /// <summary>表达式工厂的参数由独立作用域绑定，不能把函数体内的转换提前到构造时执行。</summary>
 internal sealed class ExpressionFactoryValue(BoundNewDelegate creation, (string Key, string Name)[] parameters,
@@ -45,8 +61,7 @@ internal sealed class ExpressionFactoryValue(BoundNewDelegate creation, (string 
 {
     public BoundNewDelegate Creation { get; } = creation;
     public (string Key, string Name)[] Parameters { get; } = parameters;
-    /// <summary>嵌套 lambda 和立即 Compile 的字面树直接产生委托。重复使用的树保留工厂。</summary>
-    public bool IsDelegate { get; init; }
+    public LambdaKind Kind { get; init; }
     public List<ILVariable> Locals { get; } = [];
     public override ILInstruction[] Children { get; } = [body];
     public ILInstruction Body => Children[0];
@@ -156,7 +171,9 @@ internal sealed class NullCoalescingValue(ILInstruction left, ILInstruction fall
 }
 
 internal sealed class ConditionalValue(Transfer test, ILInstruction yes, ILInstruction no)
-    : ILInstruction(yes.ResultType ?? no.ResultType, test.Origin)
+    // 有值的分支可以是 i4 等基元，空分支使整个可空载体仍为 Object，与分支先后顺序无关。
+    : ILInstruction(no is Instruction { Operation: BoundLoadConst { Value: null } }
+        ? StackType.Object : yes.ResultType ?? no.ResultType, test.Origin)
 {
     public override ILInstruction[] Children { get; } = [test, yes, no];
     public Transfer Test => (Transfer)Children[0];

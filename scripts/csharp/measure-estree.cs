@@ -31,7 +31,14 @@ foreach (var path in inputs)
     var result = SharpJsCompiler.Compile(set);
     if (!result.Success) throw new InvalidDataException(string.Join("\n", result.Diagnostics));
     if (!result.MethodTranslations.SequenceEqual(rows.Select(r => r.Method)))
-        throw new InvalidDataException($"Missing or misordered method body in {path}");
+    {
+        var expected = result.MethodTranslations;
+        var index = expected.Zip(rows).TakeWhile(p => p.First == p.Second.Method).Count();
+        var report = index < expected.Length ? expected[index].Method : "<end>";
+        var body = index < rows.Count ? rows[index].Method.Method : "<end>";
+        throw new InvalidDataException($"Missing or misordered method body in {path} at index {index}. " +
+            $"Translation reports ({expected.Length}): {report}. ESTree bodies ({rows.Count}): {body}.");
+    }
     foreach (var (method, shape) in rows)
     {
         Console.WriteLine(JsonSerializer.Serialize(new

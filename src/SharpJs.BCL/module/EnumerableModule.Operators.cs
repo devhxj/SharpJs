@@ -18,7 +18,7 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::Single(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         DifferentialCase = SingleCase)]
-    public static object? SinglePredicate(object? source, object? predicate) =>
+    public static object? SinglePredicate(object? source, IInvocationCallback? predicate) =>
         ReadSingle(source, predicate, false, null);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::SingleOrDefault(System.Collections.Generic.IEnumerable<T>)",
@@ -33,12 +33,12 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::SingleOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         Context = ImportContext.ResultDefault, DifferentialCase = SingleCase)]
-    public static object? SingleOrDefaultPredicate(object? source, object? predicate, object? missing, int copy) =>
+    public static object? SingleOrDefaultPredicate(object? source, IInvocationCallback? predicate, object? missing, int copy) =>
         ReadSingle(source, predicate, true, missing);
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::SingleOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>, T)",
         DifferentialCase = SingleCase)]
-    public static object? SingleOrFallbackPredicate(object? source, object? predicate, object? fallback) =>
+    public static object? SingleOrFallbackPredicate(object? source, IInvocationCallback? predicate, object? fallback) =>
         ReadSingle(source, predicate, true, fallback);
 
     /// <summary>首个命中可能就是 null。只在确实没有命中时返回调用方提供的默认值。</summary>
@@ -73,7 +73,7 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> bool System.Linq.Enumerable::Any(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         DifferentialCase = "language:linq/LinqAny.cs")]
-    public static bool AnyPredicate(object? source, object? predicate)
+    public static bool AnyPredicate(object? source, IInvocationCallback? predicate)
     {
         RequireSequence(source);
         // 只有省略谓词的重载传入 undefined。显式 null 在开始枚举前抛出。
@@ -94,7 +94,7 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<2> TAccumulate System.Linq.Enumerable::Aggregate(System.Collections.Generic.IEnumerable<T>, TAccumulate, System.Func<TAccumulate, T, TAccumulate>)",
         DifferentialCase = "language:audit/linq/Aggregate.cs")]
-    public static object? Aggregate(object? source, object? seed, object? combine)
+    public static object? Aggregate(object? source, object? seed, IInvocationCallback? combine)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(combine)) throw new ArgumentNullException("func");
@@ -119,7 +119,7 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> T System.Linq.Enumerable::FirstOrDefault(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>, T)",
         DifferentialCase = "language:audit/linq/FirstDefault.cs")]
-    public static object? FirstOrDefault(object? source, object? predicate, object? fallback)
+    public static object? FirstOrDefault(object? source, IInvocationCallback? predicate, object? fallback)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(predicate)) throw new ArgumentNullException("predicate");
@@ -206,12 +206,12 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TResult>>)",
         DifferentialCase = "language:audit/linq/SelectMany.cs")]
-    public static object SelectMany(object? source, object? selector)
+    public static object SelectMany(object? source, IInvocationCallback? selector)
         => CreateMany(source, selector, JsRuntime.Undefined());
 
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<TResult> System.Linq.Enumerable::SelectMany(System.Collections.Generic.IEnumerable<T>, System.Func<T, System.Collections.Generic.IEnumerable<TCollection>>, System.Func<T, TCollection, TResult>)",
         DifferentialCase = PairCase)]
-    public static object SelectManyProjected(object? source, object? collectionSelector, object? resultSelector)
+    public static object SelectManyProjected(object? source, IInvocationCallback? collectionSelector, IInvocationCallback? resultSelector)
         => CreateMany(source, collectionSelector, resultSelector);
 
     private static unsafe object CreateMany(object? source, object? selector, object? resultSelector)

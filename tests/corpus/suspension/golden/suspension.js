@@ -4,23 +4,23 @@ export function __set_Trace($v) {
 }
 
 export function Cursor(seed) {
-  seed = seed | 0;
+  seed |= 0;
   return async function*() {
-    yield Math.imul(seed, 2);
+    yield seed * 2 | 0;
     await 0;
-    yield Math.imul(seed, 3);
+    yield seed * 3 | 0;
   }();
 }
 export function Progression(count) {
-  count = count | 0;
+  count |= 0;
   return function*() {
     for (let i = 0; i < (count | 0); i++) {
-      yield Math.imul(i, 3);
+      yield i * 3 | 0;
     }
   }();
 }
 export function Pulses(seed) {
-  seed = seed | 0;
+  seed |= 0;
   return { async *[Symbol.asyncIterator]() {
     try {
       Trace = 3;
@@ -30,19 +30,19 @@ export function Pulses(seed) {
       await 0;
       yield seed + 1 | 0;
     } finally {
-      Trace = Math.imul(Trace, 10) + 5 | 0;
+      Trace = Trace * 10 + 5 | 0;
     }
   } };
 }
 export function Reusable(seed) {
-  seed = seed | 0;
+  seed |= 0;
   return { *[Symbol.iterator]() {
     yield seed;
     yield seed + 1 | 0;
   } };
 }
 export async function Sum(count) {
-  count = count | 0;
+  count |= 0;
   let total = 0;
   for (let step = 1; step <= count; step = step + 1 | 0) {
     await 0;
@@ -51,7 +51,7 @@ export async function Sum(count) {
   return total;
 }
 export function Values(seed) {
-  seed = seed | 0;
+  seed |= 0;
   return function*() {
     try {
       try {
@@ -61,7 +61,7 @@ export function Values(seed) {
       }
       yield seed + 1 | 0;
     } finally {
-      Trace = Math.imul(Trace, 10) + 2 | 0;
+      Trace = Trace * 10 + 2 | 0;
     }
   }();
 }

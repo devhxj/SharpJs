@@ -31,9 +31,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(AddCheckedInt32(value, value2), -128, 127, false, false);
           } catch ($caught) {
@@ -74,9 +74,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(SubtractCheckedInt32(value, value2), -128, 127, false, false);
           } catch ($caught) {
@@ -117,9 +117,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(MultiplyCheckedInt32(value, value2), -128, 127, false, false);
           } catch ($caught) {
@@ -155,11 +155,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             const value2 = ConvertChecked(AddCheckedInt32(value, 1), -128, 127, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -193,11 +193,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(AddCheckedInt32(value2, 1), -128, 127, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -128, 127, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -231,11 +230,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -269,11 +268,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(SubtractCheckedInt32(value2, 1), -128, 127, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -128, 127, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -312,9 +310,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(AddCheckedInt32(value, value2), 0, 255, false, false);
           } catch ($caught) {
@@ -355,9 +353,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 255, false, false);
           } catch ($caught) {
@@ -398,9 +396,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 255, false, false);
           } catch ($caught) {
@@ -436,11 +434,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -474,11 +472,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(AddCheckedUInt32(value2, 1) >>> 0, 0, 255, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 255, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -512,11 +509,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -550,11 +547,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(SubtractCheckedUInt32(value2, 1) >>> 0, 0, 255, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 255, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -593,9 +589,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(AddCheckedInt32(value, value2), -32768, 32767, false, false);
           } catch ($caught) {
@@ -636,9 +632,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(SubtractCheckedInt32(value, value2), -32768, 32767, false, false);
           } catch ($caught) {
@@ -679,9 +675,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(MultiplyCheckedInt32(value, value2), -32768, 32767, false, false);
           } catch ($caught) {
@@ -717,11 +713,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             const value2 = ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -755,11 +751,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(AddCheckedInt32(value2, 1), -32768, 32767, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedInt32(value, 1), -32768, 32767, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -793,11 +788,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             const value2 = ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -831,11 +826,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(SubtractCheckedInt32(value2, 1), -32768, 32767, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedInt32(value, 1), -32768, 32767, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -874,9 +868,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(AddCheckedInt32(value, value2), 0, 65535, false, false);
           } catch ($caught) {
@@ -917,9 +911,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(SubtractCheckedInt32(value, value2), 0, 65535, false, false);
           } catch ($caught) {
@@ -960,9 +954,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
+          const value2 = (x & 2) + 1;
           try {
             return ConvertChecked(MultiplyCheckedInt32(value, value2), 0, 65535, false, false);
           } catch ($caught) {
@@ -998,11 +992,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             const value2 = ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1036,11 +1030,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(AddCheckedUInt32(value2, 1) >>> 0, 0, 65535, false, false) | 0;
+            return value * 17 + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1074,11 +1067,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             const value2 = ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false);
-            return Math.imul(value2, 17) + value2 | 0;
+            return value2 * 17 + value2 | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1112,11 +1105,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + ConvertChecked(SubtractCheckedUInt32(value2, 1) >>> 0, 0, 65535, false, false) | 0;
+            return value * 17 + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1155,9 +1147,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
+          const ch2 = (x & 2) + 1;
           try {
             return ConvertChecked(AddCheckedInt32(ch, ch2), 0, 65535, false, false);
           } catch ($caught) {
@@ -1198,9 +1190,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
+          const ch2 = (x & 2) + 1;
           try {
             return ConvertChecked(SubtractCheckedInt32(ch, ch2), 0, 65535, false, false);
           } catch ($caught) {
@@ -1241,9 +1233,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
+          const ch2 = (x & 2) + 1;
           try {
             return ConvertChecked(MultiplyCheckedInt32(ch, ch2), 0, 65535, false, false);
           } catch ($caught) {
@@ -1279,11 +1271,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             const value = ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false);
-            return Math.imul(value, 17) + value | 0;
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1317,11 +1309,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
-            const value = ch;
-            return Math.imul(value, 17) + ConvertChecked(AddCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
+            return ch * 17 + ConvertChecked(AddCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1355,11 +1346,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             const value = ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false);
-            return Math.imul(value, 17) + value | 0;
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1393,11 +1384,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
-            const value = ch;
-            return Math.imul(value, 17) + ConvertChecked(SubtractCheckedUInt32(value, 1) >>> 0, 0, 65535, false, false) | 0;
+            return ch * 17 + ConvertChecked(SubtractCheckedUInt32(ch, 1) >>> 0, 0, 65535, false, false) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1436,11 +1426,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return AddCheckedInt32(value, value2);
+            return AddCheckedInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1479,11 +1468,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return SubtractCheckedInt32(value, value2);
+            return SubtractCheckedInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1522,11 +1510,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return MultiplyCheckedInt32(value, value2);
+            return MultiplyCheckedInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1560,11 +1547,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = AddCheckedInt32(value, 1);
-            return Math.imul(value2, 17) + value2 | 0;
+            const value = AddCheckedInt32(x, 1);
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1598,11 +1584,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + AddCheckedInt32(value2, 1) | 0;
+            return x * 17 + AddCheckedInt32(x, 1) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1636,11 +1620,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = SubtractCheckedInt32(value, 1);
-            return Math.imul(value2, 17) + value2 | 0;
+            const value = SubtractCheckedInt32(x, 1);
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1674,11 +1657,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + SubtractCheckedInt32(value2, 1) | 0;
+            return x * 17 + SubtractCheckedInt32(x, 1) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1717,11 +1698,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return AddCheckedUInt32(value, value2);
+            return AddCheckedUInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1760,11 +1740,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return SubtractCheckedUInt32(value, value2);
+            return SubtractCheckedUInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1803,11 +1782,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          x |= 0;
+          const value = (x & 2) + 1;
           try {
-            return MultiplyCheckedUInt32(value, value2);
+            return MultiplyCheckedUInt32(x, value);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -42;
@@ -1841,11 +1819,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = AddCheckedUInt32(value, 1);
-            return Math.imul(value2, 17) + value2 | 0;
+            const value = AddCheckedUInt32(x, 1);
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1879,11 +1856,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + AddCheckedUInt32(value2, 1) | 0;
+            return x * 17 + AddCheckedUInt32(x, 1) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1917,11 +1892,10 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = SubtractCheckedUInt32(value, 1);
-            return Math.imul(value2, 17) + value2 | 0;
+            const value = SubtractCheckedUInt32(x, 1);
+            return value * 17 + value | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1955,11 +1929,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value;
-            return Math.imul(value2, 17) + SubtractCheckedUInt32(value2, 1) | 0;
+            return x * 17 + SubtractCheckedUInt32(x, 1) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -1998,9 +1970,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return AddCheckedInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2041,9 +2013,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return SubtractCheckedInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2084,9 +2056,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return MultiplyCheckedInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2122,11 +2094,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = AddCheckedInt64(value, 1);
-            return Math.imul(value2 | 0, 17) + (value2 | 0) | 0;
+            return (value2 | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2160,12 +2132,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
-            const value3 = value;
-            const value2 = AddCheckedInt64(value3, 1);
-            return Math.imul(value3 | 0, 17) + (value2 | 0) | 0;
+            const value2 = AddCheckedInt64(value, 1);
+            return (value | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2199,11 +2170,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = SubtractCheckedInt64(value, 1);
-            return Math.imul(value2 | 0, 17) + (value2 | 0) | 0;
+            return (value2 | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2237,12 +2208,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
-            const value3 = value;
-            const value2 = SubtractCheckedInt64(value3, 1);
-            return Math.imul(value3 | 0, 17) + (value2 | 0) | 0;
+            const value2 = SubtractCheckedInt64(value, 1);
+            return (value | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2281,9 +2251,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return AddCheckedUInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2324,9 +2294,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return SubtractCheckedUInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2367,9 +2337,9 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          const value2 = (x & 2) + 1 | 0;
+          const value2 = (x & 2) + 1;
           try {
             return MultiplyCheckedUInt64(value, value2) | 0;
           } catch ($caught) {
@@ -2405,11 +2375,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = AddCheckedUInt64(value, 1);
-            return Math.imul(value2 | 0, 17) + (value2 | 0) | 0;
+            return (value2 | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2443,12 +2413,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
-            const value3 = value;
-            const value2 = AddCheckedUInt64(value3, 1);
-            return Math.imul(value3 | 0, 17) + (value2 | 0) | 0;
+            const value2 = AddCheckedUInt64(value, 1);
+            return (value | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2482,11 +2451,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = SubtractCheckedUInt64(value, 1);
-            return Math.imul(value2 | 0, 17) + (value2 | 0) | 0;
+            return (value2 | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;
@@ -2520,12 +2489,11 @@ public sealed class CheckedArithmeticTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
-            const value3 = value;
-            const value2 = SubtractCheckedUInt64(value3, 1);
-            return Math.imul(value3 | 0, 17) + (value2 | 0) | 0;
+            const value2 = SubtractCheckedUInt64(value, 1);
+            return (value | 0) * 17 + (value2 | 0) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -51;

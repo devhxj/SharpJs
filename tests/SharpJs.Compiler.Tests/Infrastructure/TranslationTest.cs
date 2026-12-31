@@ -124,7 +124,7 @@ public abstract class TranslationTest
     protected static CompilationResult Compile(string code) =>
         CompileApplication(code, set => SharpJsCompiler.Compile(set));
 
-    /// <summary>用同一份 Release 映像对照 CoreCLR 与 SharpJs。每个公开入口均为 int → int。</summary>
+    /// <summary>用同一份 Release 映像对照 CoreCLR 与 SharpJs。每个公开入口接收一个 int，返回 int 或 Task&lt;int&gt;。</summary>
     /// <remarks>先检查生成模块的结构，再按声明顺序调用全部入口，保留调用间共享状态。</remarks>
     protected static async Task CompareExports(string source, int[] inputs, Action<Module> inspect,
         IReadOnlyDictionary<string, Func<int, (int Clr, int Number)>>? numberCases = null)
@@ -138,7 +138,20 @@ public abstract class TranslationTest
             var methods = type.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public |
                 System.Reflection.BindingFlags.DeclaredOnly);
             Assert.NotEmpty(methods);
-            var expected = methods.ToDictionary(m => m.Name, m => inputs.Select(m.CreateDelegate<Func<int, int>>()).ToArray());
+            var expected = new Dictionary<string, int[]>();
+            var asynchronous = new List<string>();
+            foreach (var method in methods)
+            {
+                if (method.ReturnType == typeof(Task<int>))
+                {
+                    asynchronous.Add(method.Name);
+                    var invoke = method.CreateDelegate<Func<int, Task<int>>>();
+                    var values = new int[inputs.Length];
+                    for (int i = 0; i < inputs.Length; i++) values[i] = await invoke(inputs[i]);
+                    expected.Add(method.Name, values);
+                }
+                else expected.Add(method.Name, inputs.Select(method.CreateDelegate<Func<int, int>>()).ToArray());
+            }
             // 仅为会跨过 binary64 有效位数的运算分别提供两个独立的期望值。两端都要精确命中。
             if (numberCases != null)
                 foreach (var (name, compute) in numberCases)
@@ -156,8 +169,16 @@ public abstract class TranslationTest
                 import * as probe from "./probe.js";
                 import assert from "node:assert/strict";
                 const inputs = {{System.Text.Json.JsonSerializer.Serialize(inputs)}};
-                for (const [name, expected] of Object.entries({{System.Text.Json.JsonSerializer.Serialize(expected)}}))
-                    assert.deepEqual(inputs.map(x => probe[name](x)), expected, name);
+                const asynchronous = new Set({{System.Text.Json.JsonSerializer.Serialize(asynchronous)}});
+                for (const [name, expected] of Object.entries({{System.Text.Json.JsonSerializer.Serialize(expected)}})) {
+                    const actual = [];
+                    for (const x of inputs) {
+                        const value = probe[name](x);
+                        assert.equal(value instanceof Promise, asynchronous.has(name), name);
+                        actual.push(asynchronous.has(name) ? await value : value);
+                    }
+                    assert.deepEqual(actual, expected, name);
+                }
                 """);
         }
         finally { dir.Delete(true); }

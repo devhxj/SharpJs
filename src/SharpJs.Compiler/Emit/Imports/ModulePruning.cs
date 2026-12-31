@@ -1,4 +1,5 @@
 using SharpJs.Compiler.Modules;
+using SharpJs.Compiler.Ir;
 using Acornima;
 using Acornima.Ast;
 
@@ -11,7 +12,8 @@ internal static class ModulePruning
     /// <remarks>只有编译器分配了归属的类才是候选。内部类的 export 只用于模块间链接。
     /// 以实际引用为根，避免自引用、互相引用以及未使用的导入保活整组声明。</remarks>
     internal static void PruneTypes(List<ModuleDocument> documents, IReadOnlySet<ModuleSymbol> owners,
-        IReadOnlySet<(ModuleSymbol Owner, string Method)> rewritten)
+        IReadOnlySet<(ModuleSymbol Owner, string Method)> rewritten,
+        IReadOnlySet<ModuleSymbol>? pureCaches = null)
     {
         if (owners.Count == 0) return;
         var unusedTypes = new Dictionary<ModuleSymbol, ClassDeclaration>();
@@ -37,8 +39,10 @@ internal static class ModulePruning
                     continue;
                 }
                 if (statement is ExportAllDeclaration or ExportNamedDeclaration { Source: not null }) return;
+                // 无状态委托缓存的静态块只构造自身。仍有任何身份读取时，由下方的引用图保留整个类。
                 if (Class(statement) is { Id: { } id } type && owners.Contains(new(document.Path, id.Name)) &&
-                    CanElide(type)) unusedTypes.Add(new(document.Path, id.Name), type);
+                    CanElide(type, pureCaches?.Contains(new(document.Path, id.Name)) == true))
+                    unusedTypes.Add(new(document.Path, id.Name), type);
                 else
                 {
                     if (RequiresEvaluation(statement)) effects.Add(document.Path);
@@ -101,8 +105,9 @@ internal static class ModulePruning
 
     // 实例字段只在构造时读取，静态字段与计算键会在声明时求值。即使没有调用，
     // extends、静态块和装饰器也能执行用户代码。只接受生成器能证明安全的常量形式。
-    private static bool CanElide(ClassDeclaration type) =>
+    private static bool CanElide(ClassDeclaration type, bool pureCache = false) =>
         type is { SuperClass: null, Decorators.Count: 0 } && type.Body.Body.All(member =>
+            pureCache && member is StaticBlock ||
             member is MethodDefinition { Computed: false, Decorators.Count: 0 } ||
             member is PropertyDefinition { Computed: false, Decorators.Count: 0 } field &&
                 (!field.Static || field.Value == null || Constant(field.Value)));
@@ -138,12 +143,51 @@ internal static class ModulePruning
         return doc with { Program = new Module(NodeList.From(kept)), LeadingTrivia = trivia };
     }
 
+    /// <summary>在移除被恢复的 MoveNext 类之后，按仍存活的调用判断是否需要托管枚举接口。</summary>
+    /// <remarks>只裁剪本文件中未导出的生成器。每个读取点必须由 ILAst 证明只使用原生迭代协议。
+    /// 另有取址、跨模块导出、作为值传出或重名遮蔽时保留适配器。</remarks>
+    private static ModuleDocument TrimIteratorAdapters(ModuleDocument document)
+    {
+        Dictionary<string, FunctionDeclaration>? candidates = null;
+        foreach (var statement in document.Program.Body)
+            if (statement is FunctionDeclaration { Id: { } id, Body: FunctionBody { Body:
+                [.., ReturnStatement { Argument: CallExpression { UserData: RuntimeOp.AsyncIterable or RuntimeOp.IteratorCursor } }] } } factory)
+                (candidates ??= new(StringComparer.Ordinal)).Add(id.Name, factory);
+        if (candidates == null) return document;
+
+        var consumed = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<Node>();
+        pending.Push(document.Program);
+        while (pending.TryPop(out var node))
+        {
+            if (node is Identifier name && candidates.TryGetValue(name.Name, out var factory) && factory.Id != name)
+            {
+                if (name.UserData is IrModuleCallTarget { NativeIteration: true }) consumed.Add(name.Name);
+                else candidates.Remove(name.Name);
+                if (candidates.Count == 0) return document;
+            }
+            PushUses(pending, node);
+        }
+        return Filter(document, statement =>
+        {
+            if (statement is not FunctionDeclaration { Id: { } id, Body: FunctionBody body } function ||
+                !candidates.ContainsKey(id.Name) || !consumed.Contains(id.Name) || body.Body[^1] is not ReturnStatement
+                    { Argument: CallExpression { Arguments: [ObjectExpression iterable, ..] } } result) return statement;
+            var statements = body.Body.ToArray();
+            statements[^1] = new ReturnStatement(iterable) { UserData = result.UserData };
+            return new FunctionDeclaration(id, function.Params, new FunctionBody(NodeList.From(statements), body.Strict),
+                function.Generator, function.Async) { UserData = function.UserData };
+        });
+    }
+
     /// <summary>从入口沿最终的局部名和导入别名标记存活的自举声明。跨文件递归本身不会形成根。</summary>
     /// <remarks>模块求值可以有可观察行为。即使没有读取最后一个具名导出，仍需按原顺序执行
     /// 可达的初始化器及其传递依赖。只有函数和已证明无副作用的常量初始化可以随引用消失。</remarks>
     internal static void PruneDependencies(List<ModuleDocument> documents, IReadOnlySet<string> entries)
     {
         if (entries.Count == documents.Count) return;
+        for (int i = 0; i < documents.Count; i++)
+            if (entries.Contains(documents[i].Path)) documents[i] = TrimIteratorAdapters(documents[i]);
         var paths = documents.Select(d => d.Path).ToHashSet(StringComparer.Ordinal);
         var definitions = new Dictionary<(string Path, string Name), Node>();
         var imports = new Dictionary<(string Path, string Local), (string Path, string Export)>();

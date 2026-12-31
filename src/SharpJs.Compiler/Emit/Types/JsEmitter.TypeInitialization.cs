@@ -1,11 +1,44 @@
 using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Emit;
 
 public static partial class JsEmitter
 {
+    private sealed partial class ModuleScope
+    {
+        private Dictionary<ModuleRecord, Identifier>? _entries;
+        private Dictionary<string, ModuleRecord>? _fieldOwners;
+
+        /// <summary>同一文件的多个入口可在求值中途互相访问。先建立全部入口，再按实际调用触发各自的构造器。</summary>
+        /// <remarks>单个初始化器直接在模块顶层运行。多入口的合成名在类和方法参数均已登记后分配。</remarks>
+        internal void PrepareInitializers(ModuleEmitPlan plan)
+        {
+            if (plan.Initializers.Count < 2) return;
+            _entries = new(ReferenceEqualityComparer.Instance);
+            _fieldOwners = new(StringComparer.Ordinal);
+            foreach (var initializer in plan.Initializers)
+            {
+                var owner = initializer.OwnerModule!;
+                _entries.Add(owner, new Identifier(ReserveDeclaration("$initialize")));
+                foreach (var field in owner.Assembly.Metadata.GetTypeDefinition(owner.TypeHandle).GetFields())
+                    _fieldOwners.Add(owner.Symbols.Local(field), owner);
+            }
+        }
+
+        internal Identifier? InitializerEntry(IrMethod method) =>
+            method.OwnerModule is { } owner ? _entries?.GetValueOrDefault(owner) : null;
+
+        internal Identifier? FieldInitializer(string? path, string name, ModuleRecord? caller)
+        {
+            if (_fieldOwners == null || !OwnsMember(path) ||
+                !_fieldOwners.TryGetValue(name, out var owner) || ReferenceEquals(owner, caller)) return null;
+            return _entries![owner];
+        }
+    }
+
     /// <summary>为每个构造器重载分配独立工厂，先创建对象，再以该对象为接收者调用对应的 .ctor。</summary>
     private static MethodDefinition ConstructorFactory(string jsClass, string factory, string constructor,
         IReadOnlyList<string> parameters)
@@ -64,22 +97,29 @@ public static partial class JsEmitter
         List<InternalFieldPlan> fields, FunctionBody body, ModuleScope imports)
     {
         var owner = new Identifier(jsClass);
-        var entry = Member(owner, "$ensureInitialized");
-        var cause = new Identifier("$initCause");
-        var error = new Identifier("$initError");
-        var wrapped = InitializationError(imports, displayTag, cause);
         // Struct defaults may require a class declared later in the same module.
         // Allocate them on first access, before the first user instruction.
         var defaults = fields.Where(field => field.RequiresConstruction).Select(field =>
             new NonSpecialExpressionStatement(Assign(Member(owner, "$storage" + field.JsName), field.InitExpression)));
 
-        members.Add(MethodOf("$ensureInitialized", [], BodyOf([
+        var entry = Member(owner, "$ensureInitialized");
+        members.Add(MethodOf("$ensureInitialized", [], Once(entry, displayTag,
+            BodyOf([.. defaults, .. body.Body]), imports), isStatic: true));
+    }
+
+    /// <summary>递归进入时只观察已经写入的状态。失败后保留同一个包装异常，防止再次运行用户代码。</summary>
+    private static FunctionBody Once(Expression entry, string displayTag, FunctionBody body, ModuleScope imports)
+    {
+        var cause = new Identifier("$initCause");
+        var error = new Identifier("$initError");
+        var wrapped = InitializationError(imports, displayTag, cause);
+        return BodyOf([
             ReplaceEntry([]),
-            new TryStatement(Block([.. defaults, .. body.Body]), new CatchClause(cause, Block(
+            new TryStatement(Block([.. body.Body]), new CatchClause(cause, Block(
                 new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(new VariableDeclarator(error, wrapped))),
                 ReplaceEntry([new ThrowStatement(error)]),
                 new ThrowStatement(error))), null)
-        ]), isStatic: true));
+        ]);
 
         Statement ReplaceEntry(Statement[] statements) => new NonSpecialExpressionStatement(Assign(entry,
             new ArrowFunctionExpression(NodeList.Empty<Node>(), BodyOf(statements), expression: false, async: false)));

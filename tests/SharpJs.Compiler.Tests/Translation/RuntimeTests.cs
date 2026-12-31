@@ -47,7 +47,7 @@ public sealed class RuntimeTests : TranslationTest
 
             export function Read(items, index) {
               AdoptArray(items, "System.Int32[]", $array$int32);
-              index = index | 0;
+              index |= 0;
               return GetArrayElement(items, index, false) | 0;
             }
 
@@ -198,7 +198,7 @@ public sealed class RuntimeTests : TranslationTest
 
         AssertScriptEqual("""
             export function Countdown(n) {
-              n = n | 0;
+              n |= 0;
               while (n > 0) {
                 n = n - 1 | 0;
               }

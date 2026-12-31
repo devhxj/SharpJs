@@ -14,11 +14,9 @@ public sealed class StringExpressionTests : SyntaxTest
         }
         """,
         """
-        import { _8a1c3de10a2a14b1 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _8a1c3de10a2a14b1("<", x ? "ok" : null, ">");
+          x |= 0;
+          return "<" + (x ? "ok" : "") + ">";
         }
 
         """u8,
@@ -30,11 +28,9 @@ public sealed class StringExpressionTests : SyntaxTest
         public static string Run(int x) => "x=" + x;
         """,
         """
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _ed4005d0c4e10889("x=", String(x));
+          x |= 0;
+          return "x=" + String(x);
         }
 
         """u8,
@@ -47,7 +43,7 @@ public sealed class StringExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return `(${x},${x + 1 | 0})`;
         }
 
@@ -61,7 +57,7 @@ public sealed class StringExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return `{${x}}`;
         }
 
@@ -74,24 +70,9 @@ public sealed class StringExpressionTests : SyntaxTest
         public static string Run(int x) => $"[{x, 5:X2}]";
         """,
         """
-        import { AppendFormattedAlignedFormat, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAlignedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 5, "X2");
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          return ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          return `[${(x >>> 0).toString(16).toUpperCase().padStart(2, "0").padStart(5)}]`;
         }
 
         """u8,
@@ -104,7 +85,7 @@ public sealed class StringExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x >= 0 ? "a\"b" : "a\\b";
         }
 
@@ -118,7 +99,7 @@ public sealed class StringExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x >= 0 ? "Ω\uD83D\uDE00" : "\u0000\t\n\"";
         }
 
@@ -134,7 +115,7 @@ public sealed class StringExpressionTests : SyntaxTest
         import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return _c1eba4adc0194ef4("a\uD83D\uDE00b", x);
         }
 
@@ -147,12 +128,12 @@ public sealed class StringExpressionTests : SyntaxTest
         public static string Run(int x) => "abcd"[x..^1];
         """,
         """
-        import { _108a0cebdc4430d6, _7aecef16f5f90368 } from "./bcl/StringModule.js";
+        import { _7aecef16f5f90368 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = "abcd";
-          return _7aecef16f5f90368(text, x, (_108a0cebdc4430d6(text) - 1 | 0) - x | 0);
+          return _7aecef16f5f90368(text, x, text.length - 1 - x | 0);
         }
 
         """u8,
@@ -164,12 +145,12 @@ public sealed class StringExpressionTests : SyntaxTest
         public static int Run(int x) => "abcd"[^x];
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = "abcd";
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - x | 0);
+          return _c1eba4adc0194ef4(value, value.length - x | 0);
         }
 
         """u8,
@@ -185,17 +166,15 @@ public sealed class StringExpressionTests : SyntaxTest
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x) {
             merged = x >= 0 ? "a" : null;
           } else {
             merged = "A";
           }
-          return Boolean(_9b73fcd16f4f84ce(merged, "a"));
+          return merged === "a";
         }
 
         """u8,
@@ -210,7 +189,7 @@ public sealed class StringExpressionTests : SyntaxTest
         import { _12fb2fe624432eb1 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x) {
             merged = x >= 0 ? " " : null;
@@ -237,7 +216,7 @@ public sealed class StringExpressionTests : SyntaxTest
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return GetSpanItemReference(Utf8("aΩ"), x).get();
         }
 

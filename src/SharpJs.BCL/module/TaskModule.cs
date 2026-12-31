@@ -306,7 +306,7 @@ internal static partial class TaskModule
             return JsRuntime.Undefined();
         }
 
-        JsRuntime.PromiseThen(JsRuntime.PromiseResolve(JsRuntime.Get(aw, "$task")), resume, resume);
+        JsRuntime.PromiseThen(JsRuntime.PromiseResolve(AwaiterPromise(aw)), resume, resume);
         return JsRuntime.Undefined();
     }
 
@@ -344,7 +344,7 @@ internal static partial class TaskModule
     {
         var a = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(awaiter));
         if (JsRuntime.StrictEquals(a, _yield)) return false;
-        var task = RuntimeModule.EnsureNotNull(JsRuntime.Get(a, "$task"));
+        var task = RuntimeModule.EnsureNotNull(AwaiterPromise(a));
         return TaskIsCompleted(task);
     }
 
@@ -361,7 +361,7 @@ internal static partial class TaskModule
     {
         var a = RuntimeModule.EnsureNotNull(RuntimeModule.Deref(awaiter));
         if (JsRuntime.StrictEquals(a, _yield)) return JsRuntime.Undefined();
-        return CompletedResult(JsRuntime.Get(a, "$task"));
+        return CompletedResult(AwaiterPromise(a));
     }
 
     private static object? CompletedResult(object? task)
@@ -462,6 +462,11 @@ internal static partial class TaskModule
         if (JsRuntime.IsNullish(value)) throw new ArgumentNullException("task");
         return value;
     }
+
+    // 仅限 GetAwaiter 已包装的任务。原生 await 只消费完成通知，结果仍由 GetResult 读取。
+    [Jazor(Op.Inline, RuntimeOp.AwaiterPromise)]
+    [Snippet("__arg1.$task")]
+    internal static extern object? AwaiterPromise(object? awaiter);
 
     private static object? Awaiter(object? task)
     {

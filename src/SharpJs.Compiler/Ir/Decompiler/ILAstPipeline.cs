@@ -121,6 +121,9 @@ internal sealed partial class ILAstPipeline
         settings.NullPropagation = true;
         settings.ObjectOrCollectionInitializers = true;
         settings.ArrayInitializers = true;
+        // ILSpy 的 C# 范围语法会把 a[a.Length - k] 改写成没有 IL 站点的 new Index(k, true)。
+        // 保留已验证的长度读取与减法。真正构造的 Index 和 Range 仍由各自的绑定处理。
+        settings.Ranges = false;
         settings.NamedArguments = true;
         settings.RemoveDeadStores = false;
         // A ref struct cursor is disposed through its managed address.

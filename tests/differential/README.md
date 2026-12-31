@@ -1,6 +1,8 @@
 # 二方差分运行器
 
-**断言什么**　同一份 C# 语料在 CoreCLR（ECMA-335 权威参考）与 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` / Node.js `26.15.0` 执行 ESM，无需本机 `node`）两条腿上的返回值与输出逐条一致（GOAL §10.1）。
+**断言什么**　同一份 C# 语料在 CoreCLR 和 SharpJs（进程内 `Microsoft.JavaScript.LibNode 26.3.28` 执行 ESM，无需本机 `node`）上运行，默认逐条比较返回值和输出（GOAL §10.1）。
+
+宽整数使用 JS `number`。已知精度差异用 `# @number <CoreCLR> | <JavaScript> | <reason>` 绑定到具体步骤。运行器分别检查两端的预期值，任意一端变化都会失败。现有 3,354 步中 29 步有独立预期，其余 3,325 步严格相等。
 
 **验证范围**　普通输出与带 Source Map 的输出都经过白名单优化。每步均有唯一 `# @scenario` 标识与行为意图。运行器检查两端结果、输出确定性、模块图同构与 `.d.ts` 一致性，全部通过时输出 `status=PASS` 并返回退出码 0。
 
@@ -23,6 +25,12 @@ dotnet run --project tests/differential/Differential -c Release --no-build -- \
   run --no-build --out tests/differential/out/plain/coreclr
 dotnet run --project tests/differential/Differential -c Release --no-build -- \
   run --no-build --source-map --out tests/differential/out/mapped/coreclr
+```
+
+本机有 Chromium 时，先运行上面的带映射命令，再执行下面的断点检查。脚本读取 `tests/differential/out/mapped/sharpjs/greetings`，验证生成位置、C# 源位置及参数值。
+
+```sh
+dotnet run --file scripts/csharp/check-source-map-browser.cs -c Release -- "$CHROMIUM_PATH"
 ```
 
 ## 用例清单 `case.txt` 格式

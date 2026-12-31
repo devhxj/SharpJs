@@ -152,8 +152,11 @@ public sealed class AdoptionTests : TranslationTest
         Assert.Contains(Nodes(nested.Body), n => n is Identifier { Name: "value" });
         Assert.Empty(Calls(immutable, "CreateReference"));
         var mutable = Function("MutableOffset");
-        Assert.Single(mutable.Body.ChildNodes.OfType<FunctionDeclaration>());
-        Assert.Equal(2, Calls(mutable, "CreateReference").Count());
+        var increase = Assert.Single(mutable.Body.ChildNodes.OfType<FunctionDeclaration>());
+        Assert.Single(increase.Params);
+        Assert.Empty(Calls(mutable, "CreateReference"));
+        Assert.Equal(2, Calls(mutable, increase.Id!.Name).Count());
+        Assert.All(Calls(mutable, increase.Id!.Name), call => Assert.Single(call.Arguments));
         var forward = Function("ForwardValue");
         var increment = Assert.Single(Calls(forward, "Increment"));
         Assert.Single(Calls(increment, "Record"));

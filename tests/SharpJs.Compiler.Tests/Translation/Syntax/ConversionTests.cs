@@ -11,7 +11,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -25,7 +25,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -39,7 +39,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -53,7 +53,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -67,7 +67,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -94,7 +94,7 @@ public sealed class ConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return ConvertChecked(x, 0, 255, false, false);
           } catch ($caught) {
@@ -115,7 +115,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x >>> 0)) >> 24n));
         }
 
@@ -129,7 +129,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x)) >> 33n));
         }
 
@@ -142,11 +142,9 @@ public sealed class ConversionTests : SyntaxTest
         public static int Run(int x) => (int)(x * 1.75);
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x * 1.75, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x * 1.75, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -172,7 +170,7 @@ public sealed class ConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return ConvertChecked(x * 2.5, -2147483648, 2147483647, false, false);
           } catch ($caught) {
@@ -199,7 +197,7 @@ public sealed class ConversionTests : SyntaxTest
         import { Box, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return UnboxAny(Box("System.Int32", x, true), "System.Int32", true);
         }
 
@@ -226,7 +224,7 @@ public sealed class ConversionTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >= 0 ? Box("System.Int32", x, true) : Box("System.Int16", x << 16 >> 16, true);
           try {
             return UnboxAny(value, "System.Int32", true);
@@ -255,7 +253,7 @@ public sealed class ConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -304,7 +302,7 @@ public sealed class ConversionTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Id.op_Implicit(x).Value;
         }
 
@@ -352,7 +350,7 @@ public sealed class ConversionTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Id.op_Explicit(Id.$new(x));
         }
 

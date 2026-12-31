@@ -78,8 +78,18 @@ public static partial class JsEmitter
                 output.Origin = store.Origin ?? store.Value.Origin;
                 switch (store.Value)
                 {
+                    case Instruction { Operation: BoundCapture { Access: CaptureAccess.Declare } binding,
+                        Children: [var initializer] }:
+                        output.Add(new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
+                            new VariableDeclarator(new Identifier(binding.Name), Value(initializer)))));
+                        break;
                     case Instruction { Operation: BoundSuspend suspend } pause:
-                        Suspend(output, suspend.Yield ? YieldMarshal == null ? Value(pause.Children[0]) :
+                        if (suspend.Kind == SuspensionPoint.Task)
+                        {
+                            AwaitTask(output, Value(pause.Children[0]), Value(pause.Children[1]));
+                            break;
+                        }
+                        Suspend(output, suspend.Kind == SuspensionPoint.Yield ? YieldMarshal == null ? Value(pause.Children[0]) :
                             imports.WrapOutbound(Value(pause.Children[0]), YieldMarshal) : null);
                         break;
                     case Instruction { Operation: BoundThrow } t:
@@ -94,6 +104,21 @@ public static partial class JsEmitter
                 }
             }
             output.Origin = block.Exit.Origin ?? block.Exit.Children.FirstOrDefault()?.Origin;
+        }
+
+        /// <summary>已完成的 Task 在原调用栈上继续执行。Promise 只负责唤醒，之后的 GetResult
+        /// 统一处理拒绝、取消、嵌套任务和边界值。等待期间先摘除同步异常搜索链。</summary>
+        private void AwaitTask(StatementBuilder output, Expression completed, Expression promise)
+        {
+            var wait = new NonSpecialExpressionStatement(new AwaitExpression(promise));
+            // 即使拒绝也须在恢复处理器后由 GetResult 抛出托管异常，不能直接抛 JS 的 null 拒绝原因。
+            var observe = new CatchClause(null, Block());
+            var pending = activeHandlers.Count == 0
+                ? Block(new TryStatement(Block(wait), observe, null))
+                : Block(new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.HandlerLeave, activeHandlers[0])),
+                    new TryStatement(Block(wait), observe, Block(new NonSpecialExpressionStatement(
+                        imports.RuntimeCall(RuntimeOp.HandlerResume, activeHandlers[0], activeHandlers[^1])))));
+            output.Add(new IfStatement(Unary(Operator.LogicalNot, completed), pending, null));
         }
 
         /// <summary>处理器链只描述同步调用栈。等待微任务或下一次 MoveNext 时，其他调用不能搜索到本次过滤器。</summary>
@@ -111,7 +136,7 @@ public static partial class JsEmitter
             var resume = new NonSpecialExpressionStatement(imports.RuntimeCall(RuntimeOp.HandlerResume, first, activeHandlers[^1]));
             if (item == null)
             {
-                // 原生恢复只接受 Task.Yield，await 0 必定正常恢复。会拒绝的 Promise 必须在 finally 里接回。
+                // Task.Yield 的 await 0 必定正常恢复。会拒绝的 Promise 由 AwaitTask 接回。
                 output.Add(leave);
                 output.Add(Pause(null));
                 output.Add(resume);

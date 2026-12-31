@@ -28,45 +28,25 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           Hit = null;
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -107,15 +87,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -139,23 +113,17 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -197,15 +165,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -240,24 +202,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -299,15 +255,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -331,24 +281,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -391,15 +335,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -434,25 +372,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -494,19 +426,13 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
@@ -530,25 +456,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -572,7 +492,7 @@ public sealed class EventAccessTests : SyntaxTest
             var c = new C();
             int s = 1;
             Action<int> a = v => s += v;
-            Action<int> b = v => s = s * 3 - v;
+            Action<int> b = v => s = s * 3 - v * 2;
             c.Hit += b;
             c.Hit += a;
             c.Fire(x);
@@ -590,19 +510,13 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v * 2 | 0;
+            this.s = value;
           }
         }
 
@@ -626,25 +540,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -686,19 +594,13 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
@@ -733,18 +635,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -752,7 +648,7 @@ public sealed class EventAccessTests : SyntaxTest
           c.add_Hit(action);
           c.remove_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -797,19 +693,13 @@ public sealed class EventAccessTests : SyntaxTest
           a = null;
           c = null;
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$2(v) {
-            const c = EnsureNotNull(this).c;
-            const a = EnsureNotNull(this).a;
+            const c = this.c;
+            const a = this.a;
             EnsureNotNull(c).remove_Hit(a);
           }
         }
@@ -845,18 +735,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c3 = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c3 = new C;
           value.c = c3;
           value.s = 1;
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -869,7 +753,7 @@ public sealed class EventAccessTests : SyntaxTest
           EnsureNotNull(c).add_Hit(a);
           EnsureNotNull(value.c).Fire(x);
           EnsureNotNull(value.c).Fire(x);
-          return Math.imul(value.s, 11) + EnsureNotNull(value.c).Count | 0;
+          return value.s * 11 + EnsureNotNull(value.c).Count | 0;
         }
 
         """u8,
@@ -919,15 +803,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -962,18 +840,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           try {
@@ -983,7 +855,7 @@ public sealed class EventAccessTests : SyntaxTest
             c.remove_Hit(callback);
           }
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1029,15 +901,9 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -1061,29 +927,22 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const value2 = c;
-          MonitorAcquire(value2);
+          MonitorAcquire(c);
           try {
             c.add_Hit(callback);
             c.Fire(x);
           } finally {
-            MonitorExit(value2);
+            MonitorExit(c);
           }
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1125,12 +984,6 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
             EnsureNotNull(this).s = s + v | 0;
@@ -1157,24 +1010,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.Hit)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure1_0.$new();
-          const c = C.$new();
-          I_0.s = 1;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          c.add_Hit(V_2);
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
+          value.s = 1;
+          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          c.add_Hit(callback);
           await 0;
           c.Fire(x);
-          return Math.imul(I_0.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1206,45 +1053,25 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1279,29 +1106,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1311,23 +1129,17 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1363,29 +1175,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1399,24 +1202,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1452,29 +1249,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1484,24 +1272,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1538,29 +1320,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1574,25 +1347,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1628,33 +1395,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1664,25 +1422,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1708,7 +1460,7 @@ public sealed class EventAccessTests : SyntaxTest
             var c = new C();
             int s = 1;
             Action<int> a = v => s += v;
-            Action<int> b = v => s = s * 3 - v;
+            Action<int> b = v => s = s * 3 - v * 2;
             c.Hit += b;
             c.Hit += a;
             c.Fire(x);
@@ -1718,33 +1470,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v * 2 | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1754,25 +1497,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1808,33 +1545,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -1848,18 +1576,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -1867,7 +1589,7 @@ public sealed class EventAccessTests : SyntaxTest
           c.add_Hit(action);
           c.remove_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -1913,19 +1635,13 @@ public sealed class EventAccessTests : SyntaxTest
           a = null;
           c = null;
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$2(v) {
-            const c = EnsureNotNull(this).c;
-            const a = EnsureNotNull(this).a;
+            const c = this.c;
+            const a = this.a;
             EnsureNotNull(c).remove_Hit(a);
           }
         }
@@ -1947,18 +1663,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c3 = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c3 = new C;
           value.c = c3;
           value.s = 1;
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -1971,7 +1681,7 @@ public sealed class EventAccessTests : SyntaxTest
           EnsureNotNull(c).add_Hit(a);
           EnsureNotNull(value.c).Fire(x);
           EnsureNotNull(value.c).Fire(x);
-          return Math.imul(value.s, 11) + EnsureNotNull(value.c).Count | 0;
+          return value.s * 11 + EnsureNotNull(value.c).Count | 0;
         }
 
         """u8,
@@ -2015,29 +1725,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2051,18 +1752,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           try {
@@ -2072,7 +1767,7 @@ public sealed class EventAccessTests : SyntaxTest
             c.remove_Hit(callback);
           }
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2112,22 +1807,16 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -2144,29 +1833,22 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const value2 = c;
-          MonitorAcquire(value2);
+          MonitorAcquire(c);
           try {
             c.add_Hit(callback);
             c.Fire(x);
           } finally {
-            MonitorExit(value2);
+            MonitorExit(c);
           }
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2209,12 +1891,6 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
             EnsureNotNull(this).s = s + v | 0;
@@ -2234,24 +1910,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure1_0.$new();
-          const c = C.$new();
-          I_0.s = 1;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          c.add_Hit(V_2);
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
+          value.s = 1;
+          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          c.add_Hit(callback);
           await 0;
           c.Fire(x);
-          return Math.imul(I_0.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2296,45 +1966,25 @@ public sealed class EventAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2382,29 +2032,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2416,23 +2057,17 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2481,29 +2116,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2521,24 +2147,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2587,29 +2207,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2621,24 +2232,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2688,29 +2293,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2728,25 +2324,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback);
           c.remove_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2795,33 +2385,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2833,25 +2414,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback);
           c.add_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -2890,7 +2465,7 @@ public sealed class EventAccessTests : SyntaxTest
             var c = new C();
             int s = 1;
             Action<int> a = v => s += v;
-            Action<int> b = v => s = s * 3 - v;
+            Action<int> b = v => s = s * 3 - v * 2;
             c.Hit += b;
             c.Hit += a;
             c.Fire(x);
@@ -2900,33 +2475,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v * 2 | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -2938,25 +2504,19 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           c.add_Hit(callback2);
           c.add_Hit(callback);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -3005,33 +2565,24 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$1(v) {
-            const value = Math.imul(EnsureNotNull(this).s, 3) - v | 0;
-            EnsureNotNull(this).s = value | 0;
+            const value = this.s * 3 - v | 0;
+            this.s = value;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -3049,18 +2600,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__1|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -3068,7 +2613,7 @@ public sealed class EventAccessTests : SyntaxTest
           c.add_Hit(action);
           c.remove_Hit(callback2);
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -3127,19 +2672,13 @@ public sealed class EventAccessTests : SyntaxTest
           a = null;
           c = null;
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
           $lambda$Run$2(v) {
-            const c = EnsureNotNull(this).c;
-            const a = EnsureNotNull(this).a;
+            const c = this.c;
+            const a = this.a;
             EnsureNotNull(c).remove_Hit(a);
           }
         }
@@ -3165,18 +2704,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c3 = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c3 = new C;
           value.c = c3;
           value.s = 1;
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
@@ -3189,7 +2722,7 @@ public sealed class EventAccessTests : SyntaxTest
           EnsureNotNull(c).add_Hit(a);
           EnsureNotNull(value.c).Fire(x);
           EnsureNotNull(value.c).Fire(x);
-          return Math.imul(value.s, 11) + EnsureNotNull(value.c).Count | 0;
+          return value.s * 11 + EnsureNotNull(value.c).Count | 0;
         }
 
         """u8,
@@ -3246,29 +2779,20 @@ public sealed class EventAccessTests : SyntaxTest
         """
         import { CombineDelegates, CreateDelegate, RemoveDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Count = 0;
           list = null;
           add_Hit(value) {
@@ -3286,18 +2810,12 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           try {
@@ -3307,7 +2825,7 @@ public sealed class EventAccessTests : SyntaxTest
             c.remove_Hit(callback);
           }
           c.Fire(x);
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -3360,22 +2878,16 @@ public sealed class EventAccessTests : SyntaxTest
         import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { MonitorAcquire, MonitorExit } from "./bcl/MonitorModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const s = EnsureNotNull(this).s;
-            EnsureNotNull(this).s = s + v | 0;
+            const s = this.s;
+            this.s = s + v | 0;
           }
         }
 
@@ -3394,29 +2906,22 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
           value.s = 1;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          const value2 = c;
-          MonitorAcquire(value2);
+          MonitorAcquire(c);
           try {
             c.add_Hit(callback);
             c.Fire(x);
           } finally {
-            MonitorExit(value2);
+            MonitorExit(c);
           }
-          return Math.imul(value.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,
@@ -3472,12 +2977,6 @@ public sealed class EventAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
           }
           s = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             const s = EnsureNotNull(this).s;
             EnsureNotNull(this).s = s + v | 0;
@@ -3499,24 +2998,18 @@ public sealed class EventAccessTests : SyntaxTest
           Fire(n) {
             (0, this.list)?.(n);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure1_0.$new();
-          const c = C.$new();
-          I_0.s = 1;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
-          c.add_Hit(V_2);
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          const c = new C;
+          value.s = 1;
+          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
+          c.add_Hit(callback);
           await 0;
           c.Fire(x);
-          return Math.imul(I_0.s, 11) + c.Count | 0;
+          return value.s * 11 + c.Count | 0;
         }
 
         """u8,

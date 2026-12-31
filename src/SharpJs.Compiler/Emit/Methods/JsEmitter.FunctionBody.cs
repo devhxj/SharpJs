@@ -34,13 +34,13 @@ public static partial class JsEmitter
             foreach (var child in children)
             {
                 var count = child.Parameters.Length;
-                if (nested.Projections.TryGetValue(child, out var projection) && projection.OmitFrameParameter) count--;
+                if (nested.Projections.TryGetValue(child, out var projection)) count -= projection.OmittedFrameCount;
                 w.Add(FunctionOf(nested.Names[child.JsName], child.Parameters.Take(count).Select(p => p.Name),
                     RenderIrBody(child, imports, isExport: false)));
             }
 
-        var plan = imports.ExceptionPlans.GetValueOrDefault(ir);
-        var function = imports.Frontend.Run(ir, plan, imports.NestedFunctions?.Projections.GetValueOrDefault(ir), isExport);
+        var translation = imports.Frontend.Body(ir);
+        var function = translation.Tree;
         nativeAsync = function.Suspension == StateMachineKind.Async;
         var iterator = function.Suspension is StateMachineKind.Iterator or StateMachineKind.AsyncIterator;
         var body = iterator ? new StatementBuilder() : w;
@@ -72,8 +72,9 @@ public static partial class JsEmitter
         var result = BodyOf(w.Items);
         // A lifted local function can change both JS name and arity. Report
         // the actual body with its metadata identity before printing.
+        imports.Frontend.Publish(translation);
         if (MethodEvents.IsEnabled("MethodBody"))
-            MethodEvents.Write("MethodBody", (imports.Frontend.Translations[^1], result));
+            MethodEvents.Write("MethodBody", (translation.Report, result));
         return result;
     }
 
@@ -121,8 +122,10 @@ public static partial class JsEmitter
             if (ir.Iterator is not { } layout || !imports.UsesManagedCursor(ir)) return value;
             var box = layout.ElementBox is IrBuilder.EnumDescriptor table ? imports.EnumTable(table) : Constant(layout.ElementBox);
             var initial = layout.ElementBox == null ? Null() : imports.Initializer(layout.Element!);
-            return imports.RuntimeCall(RuntimeOp.IteratorCursor,
+            var cursor = imports.RuntimeCall(RuntimeOp.IteratorCursor,
                 [value, ExprBoolean(reusable), Constant(layout.Interfaces), box, initial, .. restore]);
+            if (reusable && restore.Length == 0) cursor.UserData = RuntimeOp.IteratorCursor;
+            return cursor;
         }
         if (!reusable) return ManagedResult(OpenCursor());
 
@@ -136,8 +139,11 @@ public static partial class JsEmitter
             factory, computed: true, shorthand: false, method: factory == generator)));
         if (!asynchronous) return ManagedResult(iterable);
         if (!imports.Frontend.HasManagedCaller(ir)) return iterable;
-        Expression Slot(string name) => Literal(imports.Frontend.Session.MemberNames.Slot(MethodDispatch.AsyncDeclaration(ir.Context!, ir.ReturnType.Args[0], name)));
-        return imports.RuntimeCall(RuntimeOp.AsyncIterable, [iterable, Slot("GetAsyncEnumerator"),
-            Slot("MoveNextAsync"), Slot("get_Current"), Slot("DisposeAsync"), .. restore]);
+        var protocol = new AsyncIterationProtocol(ir.Context!, ir.ReturnType.Args[0]);
+        Expression Slot(MethodDispatch.Method method) => Literal(imports.Frontend.Session.MemberNames.Slot(method));
+        var adapter = imports.RuntimeCall(RuntimeOp.AsyncIterable, [iterable, Slot(protocol.Open),
+            Slot(protocol.Move), Slot(protocol.Current), Slot(protocol.Close), .. restore]);
+        if (restore.Length == 0) adapter.UserData = RuntimeOp.AsyncIterable;
+        return adapter;
     }
 }

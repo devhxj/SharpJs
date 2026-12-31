@@ -15,18 +15,26 @@ internal static class JsGlobal
     }
 
     internal static bool IsReference(Identifier name) => name.UserData == Marker;
+
+    /// <summary>内建标量转换成功时必定产生原始值。只有被词法分析标为全局的名字具有此保证。</summary>
+    internal static bool ConvertsToPrimitive(Expression expression) => expression is
+        CallExpression { Optional: false, Callee: Identifier { Name: "String" or "Number" or "Boolean" or "BigInt" } id }
+            && IsReference(id) ||
+        expression is CallExpression { Optional: false, Callee: MemberExpression { Computed: false, Optional: false,
+            Object: Identifier { Name: "String" } text, Property: Identifier { Name: "fromCharCode" or "fromCodePoint" } } }
+            && IsReference(text);
 }
 
 /// <summary>Shared by the metadata compiler and the source analyzer. No Roslyn or assembly state.</summary>
 internal sealed class InlineTemplate(Expression root)
 {
+    internal bool IsIdentity => root is Identifier { Name: FirstArgument };
+    internal bool ProducesPrimitive => JsGlobal.ConvertsToPrimitive(root);
     private const string ArgumentPrefix = "__arg";
     private const string FirstArgument = ArgumentPrefix + "1";
     private readonly Dictionary<Identifier, int> _references = new();
     private bool _capture;
-    private bool _conditional;
-    private bool _directInput;
-    private readonly List<int> _argumentOrder = [];
+    private int _directInputs;
 
     private static Identifier Placeholder(int position) =>
         new(ArgumentPrefix + position.ToString(CultureInfo.InvariantCulture));
@@ -83,6 +91,7 @@ internal sealed class InlineTemplate(Expression root)
 
     private string? Analyze(Node node, int count, Dictionary<Node, HashSet<string>> scopes)
     {
+        var argumentOrder = new List<int>();
         var pending = new Stack<(Node, bool, Locals?)>();
         pending.Push((node, false, null));
         while (pending.Count > 0)
@@ -103,7 +112,7 @@ internal sealed class InlineTemplate(Expression root)
                 if (digits[0] == '0' || !int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > count)
                     return $"占位符 {id.Name} 无效，实参数量为 {count}，编号从 1 开始";
                 _references[id] = n - 1;
-                _argumentOrder.Add(n - 1);
+                argumentOrder.Add(n - 1);
                 continue;
             }
 
@@ -115,7 +124,6 @@ internal sealed class InlineTemplate(Expression root)
                 or AssignmentExpression and not { Left: MemberExpression, Operator: Operator.Assignment }
                 or UpdateExpression or Property { Shorthand: true })
                 _capture = true;
-            if (current is ConditionalExpression or LogicalExpression) _conditional = true;
 
             foreach (var child in current.ChildNodes.Reverse())
             {
@@ -130,10 +138,22 @@ internal sealed class InlineTemplate(Expression root)
         // 第一个实参按原序且无条件读一次时，成员查找不会提前到它之前。
         // 后续实参仍须独立判断，例如 getTarget().bind(null, change()) 要先保存 change() 的结果，
         // 这时实参翻译器也会在 change() 之前保存 getTarget()。
-        _directInput = count > 0 && _argumentOrder.Count == count &&
-            _argumentOrder.SequenceEqual(Enumerable.Range(0, count)) && StartsWithInput(root);
+        if (count > 0 && argumentOrder.Count == count && argumentOrder.SequenceEqual(Enumerable.Range(0, count)))
+            _directInputs = count == 2 && ReadsBothInputs(root) ? 2 : StartsWithInput(root) ? 1 : 0;
         return null;
     }
+
+    // 普通二元运算在取完左右操作数后才做类型转换。占位符左侧的空值检查总会执行，
+    // 右侧若只是字面量，便不会在两个实参之间插入调用、getter 或可观察的转换。
+    private static bool ReadsBothInputs(Expression expression) => expression switch
+    {
+        NonLogicalBinaryExpression binary => Input(binary.Left) && Input(binary.Right),
+        MemberExpression { Object: Identifier, Property: Identifier, Optional: false, Computed: true } => true,
+        _ => false
+    };
+
+    private static bool Input(Expression expression) => expression is Identifier or
+        LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier, Right: Literal };
 
     private static bool StartsWithInput(Expression expression)
     {
@@ -147,6 +167,13 @@ internal sealed class InlineTemplate(Expression root)
                 case NonUpdateUnaryExpression { Operator: not Operator.Delete } unary: expression = unary.Argument; break;
                 case MemberExpression member: expression = member.Object; break;
                 case ChainExpression chain: expression = chain.Expression; break;
+                // 与算术降低使用的 Math 内建函数相同。只穿过全局纯运算的首实参，不把普通属性访问提前。
+                case CallExpression { Optional: false,
+                    Callee: MemberExpression { Object: Identifier { Name: "Math" } math, Computed: false, Optional: false,
+                        Property: Identifier { Name: "min" or "max" } } } call when JsGlobal.IsReference(math) &&
+                        call.Arguments.Count > 0 && call.Arguments[0] is Expression first:
+                    expression = first;
+                    break;
                 // 只允许接收者位置。直接用成员访问替换 fn() 中的 fn 会意外绑定 this。
                 case CallExpression { Callee: MemberExpression method }: expression = method.Object; break;
                 default: return false;
@@ -158,6 +185,16 @@ internal sealed class InlineTemplate(Expression root)
     internal static InlineTemplate Required(string expression, int arity) =>
         TryParse(expression, arity, out var template, out var error) ? template : throw new InvalidDataException(error);
 
+    /// <summary>为已证明由本地原生存储提供的方法构造顺序调用。普通宿主对象的属性查找可能有副作用。</summary>
+    /// <remarks>只接受单个方法名，按原顺序各读取一次。调用方必须排除代理、重写和可观察的 getter。</remarks>
+    internal static InlineTemplate NativeMethod(string name, int arity)
+    {
+        if (arity < 1 || !JsIdentifier.IsIdentifierName(name)) throw new ArgumentException(nameof(name));
+        var arguments = string.Join(", ", Enumerable.Range(2, arity - 1).Select(i => Placeholder(i).Name));
+        var template = Required($"{FirstArgument}.{name}({arguments})", arity);
+        template._directInputs = arity;
+        return template;
+    }
     /// <summary>在已知无绑定的表达式子集上比较语法。括号和排版可变，运算符、访问模式和实参顺序必须一致。</summary>
     /// <remarks>只接受已逐项比较语义字段的节点。遇到新的操作保留原调用，不能仅凭相同子节点推断等价。</remarks>
     internal bool SameOperation(InlineTemplate other) => Same(root, other.Root);
@@ -194,17 +231,7 @@ internal sealed class InlineTemplate(Expression root)
     // Closure/writable templates already use an eager arrow invocation.
     // For a direct binary operation JS evaluates both operands left-to-right
     // before coercion. A member lookup or call can run code between operands.
-    internal bool NeedsSnapshot(int arity, int index)
-    {
-        if (_capture || index == 0 && _directInput) return false;
-        if (_conditional || _argumentOrder.Count != arity || _argumentOrder[index] != index) return true;
-        return root switch
-        {
-            BinaryExpression { Left: Identifier, Right: Identifier } when arity == 2 => false,
-            MemberExpression { Object: Identifier, Property: Identifier, Optional: false, Computed: true } when arity == 2 => false,
-            _ => true
-        };
-    }
+    internal bool NeedsSnapshot(int arity, int index) => !_capture && (index >= _directInputs || index >= arity);
 
     public Expression Expand(Expression[] arguments)
     {
@@ -212,17 +239,21 @@ internal sealed class InlineTemplate(Expression root)
         if (arguments.Length == 1 && arguments[0] is ObjectExpression record && root is MemberExpression
             { Computed: false, Optional: false, Object: Identifier { Name: FirstArgument }, Property: Identifier field }
             && ImmediateField(record, field.Name) is { } value) return value;
-        var eager = arguments.Length == 1 && _directInput ||
-            !_conditional && _argumentOrder.SequenceEqual(Enumerable.Range(0, arguments.Length));
         // 仅包含常量和局部读取的模板没有隐式用户转换。带调用的插值仍须在进入模板前求值一次。
-        var capture = _capture || !eager && arguments.Any(static a => a is not (Literal or Identifier or ThisExpression)
-            && !(a is TemplateLiteral text && text.Expressions.All(static x => x is Literal or Identifier)));
+        var capture = _capture;
+        for (int i = _directInputs; i < arguments.Length && !capture; i++)
+            capture = arguments[i] is not (Literal or Identifier or ThisExpression or
+                NonUpdateUnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral }) &&
+                !(arguments[i] is TemplateLiteral text && text.Expressions.All(static x => x is Literal or Identifier));
         if (!capture) return (Expression)new Substitute(_references, arguments).Visit(root)!;
 
-        var parameters = Enumerable.Range(1, arguments.Length).Select(static i => (Node)Placeholder(i));
-        var arrow = new ArrowFunctionExpression(NodeList.From(parameters), root, expression: true, async: false);
-        return new CallExpression(arrow, NodeList.From(arguments), optional: false);
+        return new CallExpression(AsFunction(arguments.Length), NodeList.From(arguments), optional: false);
     }
+
+    /// <summary>用模板自身的形参绑定占位符。被作为值传递的操作与需要保留求值顺序的调用共用此入口。</summary>
+    internal ArrowFunctionExpression AsFunction(int arity) =>
+        new(NodeList.From(Enumerable.Range(1, arity).Select(static i => (Node)Placeholder(i))),
+            root, expression: true, async: false);
 
     // 例如 ldftn 创建的 { fn, arity, key } 立即投影为函数。只消去其余字段都是常量的
     // 普通记录，保留展开项、访问器、重复定义和有副作用的初始化。选中成员访问会改变 this，故也保留。

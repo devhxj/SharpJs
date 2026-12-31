@@ -7,12 +7,11 @@ public static partial class JsEmitter
 {
     private sealed partial class EmissionSession
     {
-        private readonly GeneratedModulePaths generatedPaths = new(symbols.IncludePositions);
-
         /// <summary>以命名空间和文档名组织声明。显式入口控制本文件的路径，引用方只决定需要哪些导入。</summary>
         /// <remarks>没有文档的内部类型可归入唯一使用它的模块。共享类型必须独立于无关入口的初始化，
         /// 因此使用声明类型自身作为文件名。闭合实例共享 C# 文件，但在 JS 中仍须有独立静态存储。</remarks>
-        private Dictionary<string, ModuleEmitPlan> PlaceTypes(List<ModuleEmitPlan> modules, InternalTypePlan[] types)
+        private Dictionary<string, ModuleEmitPlan> PlaceTypes(List<ModuleEmitPlan> modules, InternalTypePlan[] types,
+            GeneratedModulePaths generatedPaths)
         {
             var declared = new Dictionary<string, ModuleEmitPlan>(ModuleOutputPath.Comparer);
             foreach (var plan in modules)
@@ -28,46 +27,56 @@ public static partial class JsEmitter
                 if (plan.IsEntry) generatedPaths.Reserve(ModuleOutputPath.DeclarationPath(plan.ModulePath));
             }
             foreach (var path in catalog.External.Files) generatedPaths.Reserve(path);
-            var documents = new Dictionary<(LoadedAssembly Image, string Path), List<InternalTypePlan>>();
+            var documents = new Dictionary<(LoadedAssembly Image, string Document, string Path), List<InternalTypePlan>>();
+            var unlocated = new Dictionary<string, InternalTypePlan>(StringComparer.Ordinal);
+            var entries = modules.SelectMany(plan => plan.Declarations
+                    .Select(m => (Plan: plan, m.Assembly, Source: symbols.SourceModule(m.Assembly, m.TypeHandle))))
+                .Where(e => e.Source != null)
+                .ToLookup(e => (e.Assembly, e.Source!.Document, e.Source.Path), e => e.Plan);
 
             foreach (var item in types)
             {
                 var image = item.Type.Assembly;
                 var document = symbols.SourceModule(image, item.Type.Handle);
-                if (item.Users.Count == 1)
+                if (document == null)
                 {
-                    var user = declared[item.Users.Single()].Declaration!;
-                    if (document == null || image == user.Assembly && document == symbols.SourceModule(image, user.TypeHandle))
-                    {
-                        owners.Add(item.Key, declared[user.OutputPath]);
-                        continue;
-                    }
+                    unlocated.Add(item.Key, item);
+                    continue;
                 }
-                var path = document ?? TypeFile(item);
-                if (!ModuleOutputPath.TryNormalize(path, out path, out var reason))
+                var files = entries[(image, document.Document, document.Path)].DistinctBy(p => p.ModulePath).ToArray();
+                var owner = files.FirstOrDefault(p => p.ModulePath == document.Path)
+                    ?? (files.Length == 1 ? files[0] : files.SingleOrDefault(p => item.Users.Count == 1 && item.Users.Contains(p.ModulePath)));
+                if (owner != null)
+                {
+                    owners.Add(item.Key, owner);
+                    continue;
+                }
+                if (!ModuleOutputPath.TryNormalize(document.Path, out var path, out var reason))
                 {
                     diagnostics.Add(new(DiagnosticIds.ModuleWithoutPath, DiagnosticSeverity.Error,
                         $"{item.Type.DisplayName} 的源文件模块路径无效（{reason}）。"));
                     continue;
                 }
-                if (!documents.TryGetValue((image, path), out var group)) documents.Add((image, path), group = []);
+                var key = (image, document.Document, path);
+                if (!documents.TryGetValue(key, out var group)) documents.Add(key, group = []);
                 group.Add(item);
             }
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return [];
 
             // 必须先保留所有源文件的真实路径。跨程序集同名文件和泛型实例的伴随模块才使用空闲文件名。
-            foreach (var (_, path) in documents.Keys) generatedPaths.Prefer(path);
+            foreach (var (_, _, path) in documents.Keys) generatedPaths.Prefer(path);
             ModuleEmitPlan CreateFile(string path)
             {
                 var candidate = generatedPaths.Claim(path);
-                return new(candidate, [], [], null, CreateModuleScope(candidate, reachability.UncheckedReceivers), null, false);
+                return new(candidate, [], [], [], CreateModuleScope(candidate, reachability.UncheckedReceivers), false);
             }
-            foreach (var ((_, path), group) in documents.OrderBy(p => p.Key.Path, StringComparer.Ordinal)
-                         .ThenBy(p => p.Key.Image.Name, StringComparer.Ordinal))
+            foreach (var ((_, _, path), group) in documents.OrderBy(p => p.Key.Path, StringComparer.Ordinal)
+                         .ThenBy(p => p.Key.Image.Name, StringComparer.Ordinal).ThenBy(p => p.Value[0].Key, StringComparer.Ordinal))
             {
                 var plan = CreateFile(path);
                 foreach (var item in group) owners.Add(item.Key, plan);
             }
+            AssignUnlocated(modules, types, unlocated, owners, CreateFile);
 
             // 同一文件内不能声明两次 class A。将多余声明放在独立文件，由消费方按需 import { A as A$1 }。
             // 对同名竞争者，调用方已按闭合声明身份排序，不能使用 TypeDef 表的物理顺序决定归属。
@@ -84,6 +93,40 @@ public static partial class JsEmitter
             modules.AddRange(owners.Values.DistinctBy(m => m.ModulePath)
                 .Where(m => !declared.ContainsKey(m.ModulePath)).OrderBy(m => m.ModulePath, StringComparer.Ordinal));
             return owners;
+        }
+
+        /// <summary>从已定位的文件向没有符号的依赖传播实际使用者。穿过另一个已定位类型时由其所属文件重新开始。</summary>
+        /// <remarks>例如入口调用两个不同文档的类，两者再调用同一个框架实现。
+        /// 将该实现塞回入口会生成两条反向导入，使无关的模块初始化相互依赖。</remarks>
+        private static void AssignUnlocated(List<ModuleEmitPlan> modules, InternalTypePlan[] types,
+            Dictionary<string, InternalTypePlan> unlocated, Dictionary<string, ModuleEmitPlan> owners,
+            Func<string, ModuleEmitPlan> createFile)
+        {
+            if (unlocated.Count == 0) return;
+            var consumers = new Dictionary<string, ModuleEmitPlan?>(StringComparer.Ordinal);
+            var pending = new Stack<(string Key, ModuleEmitPlan? File)>();
+            void Include(ModuleScope imports, ModuleEmitPlan? file)
+            {
+                foreach (var key in imports.ReferencedTypes)
+                    if (unlocated.ContainsKey(key)) pending.Push((key, file));
+            }
+            foreach (var module in modules) Include(module.Imports, module);
+            foreach (var type in types)
+                if (owners.TryGetValue(type.Key, out var file)) Include(type.Imports, file);
+            while (pending.TryPop(out var reference))
+            {
+                var (key, file) = reference;
+                // 每个类型只需从未访问变为独占、再变为共享。循环引用也会收敛。
+                if (consumers.TryGetValue(key, out var previous))
+                {
+                    if (previous == null || ReferenceEquals(previous, file)) continue;
+                    file = null;
+                }
+                consumers[key] = file;
+                Include(unlocated[key].Imports, file);
+            }
+            foreach (var (key, type) in unlocated)
+                owners.Add(key, consumers[key] ?? createFile(TypeFile(type)));
         }
 
         /// <summary>extends 在模块求值时就读取基类。源文件拆分出的第二个闭合实例不能反向依赖尚未完成的入口。</summary>
@@ -141,7 +184,7 @@ public static partial class JsEmitter
             var definition = metadata.GetTypeDefinition(item.Type.Handle);
             while (definition.IsNested) definition = metadata.GetTypeDefinition(definition.GetDeclaringType());
             var ns = metadata.GetString(definition.Namespace);
-            return ModuleOutputPath.FromSource(ns, item.Name, [item.Name])!;
+            return ModuleOutputPath.FromSource(ns, item.Name, [item.Name])!.Path;
         }
     }
 }

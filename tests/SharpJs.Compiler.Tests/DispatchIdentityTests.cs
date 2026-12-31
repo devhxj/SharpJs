@@ -29,7 +29,12 @@ public sealed class DispatchIdentityTests : TranslationTest
             public static class Api
             {
                 private static int Read(int x) => x + 2;
-                public static int Run(int x) => new Func<int, int>(Read)(x) + Choice<int>.Compare();
+                public static int Run(int x)
+                {
+                    var read = new Func<int, int>(Read);
+                    if (!read.Equals(new Func<int, int>(Read))) return -2;
+                    return read(x) + Choice<int>.Compare();
+                }
             }
             """;
         var moved = "public class Other { public int A() => 1; }";

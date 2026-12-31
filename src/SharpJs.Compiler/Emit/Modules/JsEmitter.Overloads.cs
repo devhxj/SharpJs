@@ -11,9 +11,9 @@ public static partial class JsEmitter
     /// <summary>外部脚本、TS 声明和具体实现共用同一组选择值。CIL 直接调用已绑定的实现。</summary>
     private sealed record OverloadGroup(string Name, IReadOnlyList<(string Selector, IrMethod Method)> Cases);
 
-    private static IReadOnlyList<OverloadGroup> PlanOverloads(ModuleRecord module, List<(IrMethod Ir, bool IsExport)> methods)
+    private static IReadOnlyList<OverloadGroup> PlanOverloads(ModuleNamePlan symbols, List<(IrMethod Ir, bool IsExport)> methods)
     {
-        var groups = module.Symbols.Overloads.GroupBy(pair => pair.Value.Name, StringComparer.Ordinal).ToArray();
+        var groups = symbols.Overloads.GroupBy(pair => pair.Value.Name, StringComparer.Ordinal).ToArray();
         if (groups.Length == 0) return [];
         var exported = methods.Where(m => m.IsExport).ToDictionary(m => m.Ir.MethodHandle, m => m.Ir);
         return [.. groups

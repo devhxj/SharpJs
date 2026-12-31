@@ -45,27 +45,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -114,30 +107,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -186,33 +172,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -261,33 +240,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -334,31 +306,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -407,17 +371,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -427,13 +384,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -483,17 +440,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -505,13 +455,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -561,17 +511,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -581,16 +524,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -640,17 +583,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -663,16 +599,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -721,28 +657,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -781,7 +710,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -790,12 +718,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -807,30 +729,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new();
-          c.N = x | 0;
-          I_0.a = c;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
+          c.N = x;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -870,21 +784,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -892,40 +791,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new();
-          const x2 = I_0.x;
-          c.N = x2 | 0;
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.N = x;
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -981,33 +863,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1047,7 +922,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1055,27 +929,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1151,10 +1018,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x2 = this.x;
                   c.N = x2 | 0;
                   this.$local$a$2 = c;
@@ -1173,7 +1040,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -1181,11 +1048,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -1202,15 +1069,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -1222,28 +1089,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -1286,9 +1146,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -1296,29 +1154,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).N | 0;
+          const r = a.Next(2) * 10 + a.N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1370,30 +1219,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).N | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1435,7 +1276,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -1468,10 +1308,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x = this.x;
                   c.N = x | 0;
                   this.$local$a$2 = c;
@@ -1490,13 +1330,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).N | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).N | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -1511,15 +1349,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -1531,25 +1369,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -1602,32 +1433,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return value2 * 10 + a.N | 0;
         }
 
         """u8,
@@ -1672,29 +1492,19 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const value3 = a;
-          const V_42 = value3.N;
-          const value2 = V_42 + 1 | 0;
-          value3.N = value2 | 0;
-          const value = a;
-          const V_4 = value.N + 1 | 0;
-          value.N = V_4 | 0;
-          const r = V_42 + V_4 | 0;
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const value = a.N + 1 | 0;
+          a.N = value;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return (n + value) * 10 + a.N | 0;
         }
 
         """u8,
@@ -1740,31 +1550,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const value2 = a;
-          const V_4 = value2.N;
-          const value = V_4 + 1 | 0;
-          value2.N = value | 0;
-          const r = a.Next(V_4);
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1810,32 +1611,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new();
-          a2.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const c = C.$new();
+          const c = new C;
           c.N = 7;
-          const V_4 = c;
-          const a = c;
-          const n = V_4.N;
-          const r = a2.Next(n);
+          const n = c.N;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + c.N | 0;
         }
 
         """u8,
@@ -1883,29 +1675,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -1958,23 +1743,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.N = x | 0;
-          let a = Clone(V_3);
+          x |= 0;
+          let c2 = new C;
+          c2.N = x;
+          let a = Clone(c2);
           await 0;
-          let V_2 = Clone(a);
-          const r = V_2.Next(x);
+          let c = Clone(a);
+          const r = c.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2028,9 +1812,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2039,14 +1822,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2100,9 +1883,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2111,16 +1893,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2174,9 +1956,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2186,16 +1967,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2248,9 +2029,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -2259,15 +2039,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.N = x | 0;
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_2 = Box("Probe/C", a, true);
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const value = Box("Probe/C", a, true);
+          const r = value.$i$Example_Probe_2FI$Next(1) * 10 + value.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2321,9 +2101,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -2335,14 +2114,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(Box("Probe/C", a, true));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2397,9 +2176,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2408,14 +2186,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2470,9 +2248,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2481,16 +2258,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2545,9 +2322,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2557,16 +2333,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2620,26 +2396,25 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.N = x | 0;
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
+          const callback = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2678,7 +2453,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -2687,12 +2461,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(this).a.Next(v);
           }
@@ -2709,25 +2477,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          let V_3 = new C;
-          V_3.N = x | 0;
-          const value = Clone(V_3);
-          I_0.a = Clone(value, I_0.a);
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          let c = new C;
+          c.N = x;
+          const value2 = Clone(c);
+          value.a = Clone(value2, value.a);
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.N | 0;
+          return r * 10 + value.a.N | 0;
         }
 
         """u8,
@@ -2794,31 +2560,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          return arg0.get().a.Next(arg0.get().x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          let V_2 = new C;
-          V_2.N = I_0.x | 0;
-          I_0.a = Clone(V_2, I_0.a);
+          x |= 0;
+          function Call(arg0) {
+            return arg0.get().a.Next(arg0.get().x);
+          }
+          let value = new Probe$Closure2_0;
+          value.x = x;
+          let c = new C;
+          c.N = value.x | 0;
+          value.a = Clone(c, value.a);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
+          const r = Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          })) + Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
           })) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.N | 0;
+          return r * 10 + value.a.N | 0;
         }
 
         """u8,
@@ -2879,30 +2644,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_7 = new C;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let copy = new C;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           let r = 0;
-          const V_5 = CreateArray(null, 2, "Probe/C", () => new C);
-          SetArrayElement(V_5, 0, a, true);
-          SetArrayElement(V_5, 1, a, true);
-          for (let V_6 = 0; V_6 < (V_5.length | 0); V_6++) {
-            V_7 = Clone(GetArrayElement(V_5, V_6, false), V_7);
-            r = r + V_7.Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          SetArrayElement(array, 1, a, true);
+          for (let i = 0; i < array.length; i++) {
+            copy = Clone(GetArrayElement(array, i, false), copy);
+            r = r + copy.Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -2955,23 +2719,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_32 = new C;
-          V_32.N = x | 0;
-          let a = Clone(V_32);
+          x |= 0;
+          let c2 = new C;
+          c2.N = x;
+          let a = Clone(c2);
           await 0;
-          let V_3 = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
-          const r = V_3.Next(2);
+          let c = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
+          const r = c.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3048,7 +2811,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy = Clone(new C, copy);
@@ -3070,7 +2833,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const value3 = Box("Probe/C", this.$local$a$2, true);
@@ -3078,11 +2841,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(value3, "Probe/I");
-                if ((i ?? null) !== null && (value4 = i, 1)) {
+                if (i === null || !(value4 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -3099,14 +2862,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.N | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.N | 0;
             } catch ($caught) {
               const value5 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value5);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -3122,9 +2885,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -3133,11 +2895,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -3195,24 +2957,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.N = x | 0;
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", () => new C);
-          SetArrayElement(V_2, 0, a, true);
-          const r = Math.imul(GetArrayElement(V_2, 0, false).Next(2), 10) + GetArrayElement(V_2, 0, false).N | 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          const r = GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3269,26 +3030,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_32 = new C;
-          V_32.N = x | 0;
-          let a = Clone(V_32);
+          x |= 0;
+          let c2 = new C;
+          c2.N = x;
+          let a = Clone(c2);
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
           Add(value, Clone(a));
-          const V_2 = value;
-          let V_3 = Clone(GetItem(V_2, 0));
-          const r = Math.imul(V_3.Next(2), 10) + GetItem(V_2, 0).N | 0;
+          let c = Clone(GetItem(value, 0));
+          const r = c.Next(2) * 10 + GetItem(value, 0).N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3365,7 +3124,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy2 = Clone(new C, copy2);
@@ -3387,11 +3146,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 copy = Clone(TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(this.$local$a$2), 2]), copy);
-                this.$local$r$3 = Math.imul(TupleGet(copy, 1).Next(TupleGet(copy, 2)), 10) + TupleGet(copy, 1).N | 0;
+                this.$local$r$3 = TupleGet(copy, 1).Next(TupleGet(copy, 2)) * 10 + TupleGet(copy, 1).N | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -3406,14 +3165,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.N | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.N | 0;
             } catch ($caught) {
               const value3 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -3429,19 +3188,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -3505,20 +3263,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_72 = x;
-          x = V_72 + 1 | 0;
-          const V_6 = V_72;
-          const value = a.get_Item(V_6) + x | 0;
-          const V_7 = value;
-          a.set_Item(V_6, value);
-          const r = V_7;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return value2 * 10 + a.N | 0;
         }
 
         """u8,
@@ -3572,18 +3327,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_52 = a.N;
-          a.N = V_52 + 1 | 0;
-          const V_5 = a.N + 1 | 0;
-          a.N = V_5 | 0;
-          const r = V_52 + V_5 | 0;
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const value = a.N + 1 | 0;
+          a.N = value;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return (n + value) * 10 + a.N | 0;
         }
 
         """u8,
@@ -3635,24 +3389,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.N = x | 0;
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
-          const V_5 = a.N;
-          a.N = V_5 + 1 | 0;
-          const r = a.Next(V_5);
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3684,7 +3437,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 N = x
             };
             await Task.Yield();
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             await Task.Yield();
             return r * 10 + a.N;
         }
@@ -3704,27 +3457,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_23 = new C;
-          V_23.N = x | 0;
-          let a = Clone(V_23);
+          x |= 0;
+          let c2 = new C;
+          c2.N = x;
+          let a = Clone(c2);
           await 0;
-          let V_22 = new C;
-          V_22.N = 7;
-          const value = Clone(V_22);
-          const V_2 = Clone(value);
+          let c = new C;
+          c.N = x + 7 | 0;
+          const value = Clone(c);
+          const copy = Clone(value);
           a = Clone(value, a);
-          const r = a.Next(V_2.N);
+          const r = a.Next(copy.N);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3778,9 +3530,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3788,14 +3539,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.N = x | 0;
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.N = x;
+          let a = Clone(c);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(Box("Probe/C", a, true), "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -3836,7 +3587,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -3844,33 +3594,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -3920,36 +3663,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -3999,31 +3735,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -4031,7 +3760,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -4081,31 +3810,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -4113,7 +3835,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -4154,7 +3876,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4162,37 +3883,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4242,23 +3955,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -4268,13 +3974,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4325,23 +4031,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -4353,13 +4052,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4410,23 +4109,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -4436,8 +4128,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -4445,7 +4137,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -4496,23 +4188,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -4525,8 +4210,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -4534,7 +4219,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -4584,34 +4269,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4651,7 +4329,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -4660,12 +4337,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -4677,36 +4348,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
-          I_0.a = c;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -4747,21 +4410,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -4769,46 +4417,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new$db48b6597e68412d();
-          const x2 = I_0.x;
-          c.set_N(x2);
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4865,39 +4496,32 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -4938,7 +4562,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -4946,33 +4569,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5049,10 +4665,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new$db48b6597e68412d();
+                  const c = new C;
                   const x2 = this.x;
                   c.set_N(x2);
                   this.$local$a$2 = c;
@@ -5071,7 +4687,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -5079,11 +4695,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -5100,15 +4716,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -5120,34 +4736,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -5191,9 +4800,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5201,35 +4808,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).get_N() | 0;
+          const r = a.Next(2) * 10 + a.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5282,36 +4880,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).get_N() | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5354,7 +4944,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -5387,10 +4976,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new$db48b6597e68412d();
+                  const c = new C;
                   const x = this.x;
                   c.set_N(x);
                   this.$local$a$2 = c;
@@ -5409,13 +4998,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).get_N() | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -5430,15 +5017,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -5450,31 +5037,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -5518,7 +5098,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5526,40 +5105,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5611,29 +5180,19 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value3 = a;
-          const V_42 = value3.get_N();
-          const value2 = V_42 + 1 | 0;
-          value3.set_N(value2);
-          const value = a;
-          const V_4 = value.get_N() + 1 | 0;
-          value.set_N(V_4);
-          const r = V_42 + V_4 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5673,7 +5232,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5681,37 +5239,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value2 = a;
-          const V_4 = value2.get_N();
-          const value = V_4 + 1 | 0;
-          value2.set_N(value);
-          const r = a.Next(V_4);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5751,7 +5300,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5759,38 +5307,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new$db48b6597e68412d();
-          a2.set_N(x);
+          x |= 0;
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const c = C.$new$db48b6597e68412d();
+          const c = new C;
           c.set_N(7);
-          const V_4 = c;
-          const a = c;
-          const n = V_4.get_N();
-          const r = a2.Next(n);
+          const n = c.get_N();
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5832,7 +5371,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -5840,35 +5378,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new$db48b6597e68412d();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -5928,23 +5459,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c2 = new C;
+          c2.set_N(x);
+          let a = Clone(c2);
           await 0;
-          let V_2 = Clone(a);
-          const r = V_2.Next(x);
+          let c = Clone(a);
+          const r = c.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6005,9 +5535,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6016,14 +5545,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6084,9 +5613,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6095,16 +5623,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6165,9 +5693,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6177,16 +5704,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6246,9 +5773,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -6257,15 +5783,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = Box("Probe/C", a, true);
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const value = Box("Probe/C", a, true);
+          const r = value.$i$Example_Probe_2FI$Next(1) * 10 + value.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6326,9 +5852,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -6340,14 +5865,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Box("Probe/C", a, true));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6409,9 +5934,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6420,14 +5944,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6489,9 +6013,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6500,16 +6023,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6571,9 +6094,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -6583,16 +6105,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6653,26 +6175,25 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
+          const callback = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -6712,7 +6233,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -6721,12 +6241,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(this).a.Next(v);
           }
@@ -6749,25 +6263,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          let V_3 = new C;
-          V_3.set_N(x);
-          const value = Clone(V_3);
-          I_0.a = Clone(value, I_0.a);
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          let c = new C;
+          c.set_N(x);
+          const value2 = Clone(c);
+          value.a = Clone(value2, value.a);
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.get_N() | 0;
+          return r * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -6841,31 +6353,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          return arg0.get().a.Next(arg0.get().x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(I_0.x);
-          I_0.a = Clone(V_2, I_0.a);
+          x |= 0;
+          function Call(arg0) {
+            return arg0.get().a.Next(arg0.get().x);
+          }
+          let value = new Probe$Closure2_0;
+          value.x = x;
+          let c = new C;
+          c.set_N(value.x);
+          value.a = Clone(c, value.a);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
+          const r = Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          })) + Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
           })) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.get_N() | 0;
+          return r * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -6933,30 +6444,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_7 = new C;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let copy = new C;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           let r = 0;
-          const V_5 = CreateArray(null, 2, "Probe/C", () => new C);
-          SetArrayElement(V_5, 0, a, true);
-          SetArrayElement(V_5, 1, a, true);
-          for (let V_6 = 0; V_6 < (V_5.length | 0); V_6++) {
-            V_7 = Clone(GetArrayElement(V_5, V_6, false), V_7);
-            r = r + V_7.Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          SetArrayElement(array, 1, a, true);
+          for (let i = 0; i < array.length; i++) {
+            copy = Clone(GetArrayElement(array, i, false), copy);
+            r = r + copy.Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7016,23 +6526,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_32 = new C;
-          V_32.set_N(x);
-          let a = Clone(V_32);
+          x |= 0;
+          let c2 = new C;
+          c2.set_N(x);
+          let a = Clone(c2);
           await 0;
-          let V_3 = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
-          const r = V_3.Next(2);
+          let c = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
+          const r = c.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7110,7 +6619,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy = Clone(new C, copy);
@@ -7132,7 +6641,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const value3 = Box("Probe/C", this.$local$a$2, true);
@@ -7140,11 +6649,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(value3, "Probe/I");
-                if ((i ?? null) !== null && (value4 = i, 1)) {
+                if (i === null || !(value4 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -7161,14 +6670,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.get_N() | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
             } catch ($caught) {
               const value5 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value5);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -7190,9 +6699,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -7201,11 +6709,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -7270,24 +6778,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", () => new C);
-          SetArrayElement(V_2, 0, a, true);
-          const r = Math.imul(GetArrayElement(V_2, 0, false).Next(2), 10) + GetArrayElement(V_2, 0, false).get_N() | 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          const r = GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7351,28 +6858,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_33 = new C;
-          V_33.set_N(x);
-          let a = Clone(V_33);
+          x |= 0;
+          let c3 = new C;
+          c3.set_N(x);
+          let a = Clone(c3);
           await 0;
           const value2 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
           Add(value2, Clone(a));
-          const V_2 = value2;
-          let V_32 = Clone(GetItem(V_2, 0));
-          const value = Math.imul(V_32.Next(2), 10);
-          let V_3 = Clone(GetItem(V_2, 0));
-          const r = value + V_3.get_N() | 0;
+          let c2 = Clone(GetItem(value2, 0));
+          const value = c2.Next(2) * 10 | 0;
+          let c = Clone(GetItem(value2, 0));
+          const r = value + c.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7450,7 +6955,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy2 = Clone(new C, copy2);
@@ -7472,11 +6977,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 copy = Clone(TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(this.$local$a$2), 2]), copy);
-                this.$local$r$3 = Math.imul(TupleGet(copy, 1).Next(TupleGet(copy, 2)), 10) + TupleGet(copy, 1).get_N() | 0;
+                this.$local$r$3 = TupleGet(copy, 1).Next(TupleGet(copy, 2)) * 10 + TupleGet(copy, 1).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -7491,14 +6996,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.get_N() | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
             } catch ($caught) {
               const value3 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -7520,19 +7025,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -7603,20 +7107,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_72 = x;
-          x = V_72 + 1 | 0;
-          const V_6 = V_72;
-          const value = a.get_Item(V_6) + x | 0;
-          const V_7 = value;
-          a.set_Item(V_6, value);
-          const r = V_7;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7677,18 +7178,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_52 = a.get_N();
-          a.set_N(V_52 + 1 | 0);
-          const V_5 = a.get_N() + 1 | 0;
-          a.set_N(V_5);
-          const r = V_52 + V_5 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7747,24 +7247,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_5 = a.get_N();
-          a.set_N(V_5 + 1 | 0);
-          const r = a.Next(V_5);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7797,7 +7296,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 N = x
             };
             await Task.Yield();
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             await Task.Yield();
             return r * 10 + a.N;
         }
@@ -7823,28 +7322,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_24 = new C;
-          V_24.set_N(x);
-          let a = Clone(V_24);
+          x |= 0;
+          let c3 = new C;
+          c3.set_N(x);
+          let a = Clone(c3);
           await 0;
-          let V_23 = new C;
-          V_23.set_N(7);
-          const value = Clone(V_23);
-          const V_22 = Clone(value);
+          let c2 = new C;
+          c2.set_N(x + 7 | 0);
+          const value = Clone(c2);
+          const copy = Clone(value);
           a = Clone(value, a);
-          let V_2 = Clone(V_22);
-          const r = a.Next(V_2.get_N());
+          let c = Clone(copy);
+          const r = a.Next(c.get_N());
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7905,9 +7403,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -7915,14 +7412,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(Box("Probe/C", a, true), "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -7963,7 +7460,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -7971,33 +7467,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8047,36 +7536,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8126,31 +7608,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -8158,7 +7633,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -8208,31 +7683,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -8240,7 +7708,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -8281,7 +7749,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -8289,37 +7756,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8369,23 +7828,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -8395,13 +7847,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8452,23 +7904,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -8480,13 +7925,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8537,23 +7982,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -8563,8 +8001,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -8572,7 +8010,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -8623,23 +8061,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -8652,8 +8083,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -8661,7 +8092,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -8711,34 +8142,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8778,7 +8202,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -8787,12 +8210,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -8804,36 +8221,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
-          I_0.a = c;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -8874,21 +8283,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -8896,46 +8290,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new();
-          const x2 = I_0.x;
-          c.set_N(x2);
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -8992,39 +8369,32 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9065,7 +8435,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9073,33 +8442,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9176,10 +8538,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x2 = this.x;
                   c.set_N(x2);
                   this.$local$a$2 = c;
@@ -9198,7 +8560,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -9206,11 +8568,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -9227,15 +8589,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -9247,34 +8609,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -9318,9 +8673,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9328,35 +8681,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).get_N() | 0;
+          const r = a.Next(2) * 10 + a.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9409,36 +8753,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).get_N() | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9481,7 +8817,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -9514,10 +8849,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x = this.x;
                   c.set_N(x);
                   this.$local$a$2 = c;
@@ -9536,13 +8871,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).get_N() | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -9557,15 +8890,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -9577,31 +8910,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -9645,7 +8971,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9653,40 +8978,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9738,29 +9053,19 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value3 = a;
-          const V_42 = value3.get_N();
-          const value2 = V_42 + 1 | 0;
-          value3.set_N(value2);
-          const value = a;
-          const V_4 = value.get_N() + 1 | 0;
-          value.set_N(V_4);
-          const r = V_42 + V_4 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9800,7 +9105,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9808,37 +9112,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value2 = a;
-          const V_4 = value2.get_N();
-          const value = V_4 + 1 | 0;
-          value2.set_N(value);
-          const r = a.Next(V_4);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -9878,7 +9173,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9886,38 +9180,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new();
-          a2.set_N(x);
+          x |= 0;
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const c = C.$new();
+          const c = new C;
           c.set_N(7);
-          const V_4 = c;
-          const a = c;
-          const n = V_4.get_N();
-          const r = a2.Next(n);
+          const n = c.get_N();
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -9959,7 +9244,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -9967,35 +9251,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10055,23 +9332,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c2 = new C;
+          c2.set_N(x);
+          let a = Clone(c2);
           await 0;
-          let V_2 = Clone(a);
-          const r = V_2.Next(x);
+          let c = Clone(a);
+          const r = c.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10132,9 +9408,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10143,14 +9418,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10211,9 +9486,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10222,16 +9496,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10292,9 +9566,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10304,16 +9577,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10373,9 +9646,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -10384,15 +9656,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = Box("Probe/C", a, true);
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const value = Box("Probe/C", a, true);
+          const r = value.$i$Example_Probe_2FI$Next(1) * 10 + value.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10453,9 +9725,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -10467,14 +9738,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Box("Probe/C", a, true));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10536,9 +9807,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10547,14 +9817,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(Clone(a));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10616,9 +9886,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10627,16 +9896,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return b.get().Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10698,9 +9967,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -10710,16 +9978,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return c.Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = Clone($v, a);
           }));
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10780,26 +10048,25 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
+          const callback = CreateDelegate(Box("Probe/C", a, true), ($t, $p1) => {
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -10839,7 +10106,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -10848,12 +10114,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(this).a.Next(v);
           }
@@ -10876,25 +10136,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          let V_3 = new C;
-          V_3.set_N(x);
-          const value = Clone(V_3);
-          I_0.a = Clone(value, I_0.a);
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          let c = new C;
+          c.set_N(x);
+          const value2 = Clone(c);
+          value.a = Clone(value2, value.a);
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.get_N() | 0;
+          return r * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -10968,31 +10226,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          return arg0.get().a.Next(arg0.get().x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(I_0.x);
-          I_0.a = Clone(V_2, I_0.a);
+          x |= 0;
+          function Call(arg0) {
+            return arg0.get().a.Next(arg0.get().x);
+          }
+          let value = new Probe$Closure2_0;
+          value.x = x;
+          let c = new C;
+          c.set_N(value.x);
+          value.a = Clone(c, value.a);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
+          const r = Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
+          })) + Call(CreateReference(() => value, $v => {
+            value = Clone($v, value);
           })) | 0;
           await 0;
-          return Math.imul(r, 10) + I_0.a.get_N() | 0;
+          return r * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -11060,30 +10317,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_7 = new C;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let copy = new C;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           let r = 0;
-          const V_5 = CreateArray(null, 2, "Probe/C", () => new C);
-          SetArrayElement(V_5, 0, a, true);
-          SetArrayElement(V_5, 1, a, true);
-          for (let V_6 = 0; V_6 < (V_5.length | 0); V_6++) {
-            V_7 = Clone(GetArrayElement(V_5, V_6, false), V_7);
-            r = r + V_7.Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          SetArrayElement(array, 1, a, true);
+          for (let i = 0; i < array.length; i++) {
+            copy = Clone(GetArrayElement(array, i, false), copy);
+            r = r + copy.Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11143,23 +10399,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_32 = new C;
-          V_32.set_N(x);
-          let a = Clone(V_32);
+          x |= 0;
+          let c2 = new C;
+          c2.set_N(x);
+          let a = Clone(c2);
           await 0;
-          let V_3 = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
-          const r = V_3.Next(2);
+          let c = UnboxAny(Box("Probe/C", a, true), "Probe/C", true);
+          const r = c.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11237,7 +10492,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy = Clone(new C, copy);
@@ -11259,7 +10514,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const value3 = Box("Probe/C", this.$local$a$2, true);
@@ -11267,11 +10522,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(value3, "Probe/I");
-                if ((i ?? null) !== null && (value4 = i, 1)) {
+                if (i === null || !(value4 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value4).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -11288,14 +10543,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.get_N() | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
             } catch ($caught) {
               const value5 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value5);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -11317,9 +10572,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -11328,11 +10582,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -11397,24 +10651,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", () => new C);
-          SetArrayElement(V_2, 0, a, true);
-          const r = Math.imul(GetArrayElement(V_2, 0, false).Next(2), 10) + GetArrayElement(V_2, 0, false).get_N() | 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
+          SetArrayElement(array, 0, a, true);
+          const r = GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11478,28 +10731,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_33 = new C;
-          V_33.set_N(x);
-          let a = Clone(V_33);
+          x |= 0;
+          let c3 = new C;
+          c3.set_N(x);
+          let a = Clone(c3);
           await 0;
           const value2 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
           Add(value2, Clone(a));
-          const V_2 = value2;
-          let V_32 = Clone(GetItem(V_2, 0));
-          const value = Math.imul(V_32.Next(2), 10);
-          let V_3 = Clone(GetItem(V_2, 0));
-          const r = value + V_3.get_N() | 0;
+          let c2 = Clone(GetItem(value2, 0));
+          const value = c2.Next(2) * 10 | 0;
+          let c = Clone(GetItem(value2, 0));
+          const r = value + c.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11577,7 +10828,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
                   copy2 = Clone(new C, copy2);
@@ -11599,11 +10850,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 copy = Clone(TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(this.$local$a$2), 2]), copy);
-                this.$local$r$3 = Math.imul(TupleGet(copy, 1).Next(TupleGet(copy, 2)), 10) + TupleGet(copy, 1).get_N() | 0;
+                this.$local$r$3 = TupleGet(copy, 1).Next(TupleGet(copy, 2)) * 10 + TupleGet(copy, 1).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -11618,14 +10869,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + this.$local$a$2.get_N() | 0;
+              value2 = this.$local$r$3 * 10 + this.$local$a$2.get_N() | 0;
             } catch ($caught) {
               const value3 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
@@ -11647,19 +10898,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -11730,20 +10980,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_72 = x;
-          x = V_72 + 1 | 0;
-          const V_6 = V_72;
-          const value = a.get_Item(V_6) + x | 0;
-          const V_7 = value;
-          a.set_Item(V_6, value);
-          const r = V_7;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11804,18 +11051,17 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_52 = a.get_N();
-          a.set_N(V_52 + 1 | 0);
-          const V_5 = a.get_N() + 1 | 0;
-          a.set_N(V_5);
-          const r = V_52 + V_5 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11874,24 +11120,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = new C;
-          V_2.set_N(x);
-          let a = Clone(V_2);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
-          const V_5 = a.get_N();
-          a.set_N(V_5 + 1 | 0);
-          const r = a.Next(V_5);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -11924,7 +11169,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 N = x
             };
             await Task.Yield();
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             await Task.Yield();
             return r * 10 + a.N;
         }
@@ -11950,28 +11195,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          let V_24 = new C;
-          V_24.set_N(x);
-          let a = Clone(V_24);
+          x |= 0;
+          let c3 = new C;
+          c3.set_N(x);
+          let a = Clone(c3);
           await 0;
-          let V_23 = new C;
-          V_23.set_N(7);
-          const value = Clone(V_23);
-          const V_22 = Clone(value);
+          let c2 = new C;
+          c2.set_N(x + 7 | 0);
+          const value = Clone(c2);
+          const copy = Clone(value);
           a = Clone(value, a);
-          let V_2 = Clone(V_22);
-          const r = a.Next(V_2.get_N());
+          let c = Clone(copy);
+          const r = a.Next(c.get_N());
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12032,9 +11276,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
@@ -12042,14 +11285,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          let V_3 = new C;
-          V_3.set_N(x);
-          let a = Clone(V_3);
+          x |= 0;
+          let c = new C;
+          c.set_N(x);
+          let a = Clone(c);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(Box("Probe/C", a, true), "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12091,7 +11334,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -12099,34 +11341,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12177,37 +11411,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12258,32 +11484,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -12291,7 +11509,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -12342,32 +11560,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -12375,7 +11585,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -12417,7 +11627,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -12425,38 +11634,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12507,24 +11707,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -12534,13 +11726,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12592,24 +11784,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -12621,13 +11805,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12679,24 +11863,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -12706,8 +11882,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -12715,7 +11891,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -12767,24 +11943,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -12797,8 +11965,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -12806,7 +11974,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -12857,35 +12025,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -12926,7 +12086,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -12935,12 +12094,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -12952,37 +12105,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
-          I_0.a = c;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -13024,21 +12168,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -13046,47 +12175,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new();
-          const x2 = I_0.x;
-          c.set_N(x2);
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13144,40 +12255,32 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13219,7 +12322,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -13227,34 +12329,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13332,10 +12426,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x2 = this.x;
                   c.set_N(x2);
                   this.$local$a$2 = c;
@@ -13354,7 +12448,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -13362,11 +12456,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -13383,15 +12477,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -13403,35 +12497,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -13476,9 +12562,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -13486,36 +12570,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).get_N() | 0;
+          const r = a.Next(2) * 10 + a.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13569,37 +12643,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).get_N() | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13643,7 +12708,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -13676,10 +12740,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x = this.x;
                   c.set_N(x);
                   this.$local$a$2 = c;
@@ -13698,13 +12762,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).get_N() | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -13719,15 +12781,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -13739,32 +12801,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -13809,7 +12863,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -13817,41 +12870,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13902,32 +12944,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            this.value = value2 | 0;
+            this.value = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value3 = a;
-          const V_42 = value3.get_N();
-          const value2 = V_42 + 1 | 0;
-          value3.set_N(value2);
-          const value = a;
-          const V_4 = value.get_N() + 1 | 0;
-          value.set_N(V_4);
-          const r = V_42 + V_4 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -13968,7 +12999,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -13976,38 +13006,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value2 = a;
-          const V_4 = value2.get_N();
-          const value = V_4 + 1 | 0;
-          value2.set_N(value);
-          const r = a.Next(V_4);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -14048,7 +13068,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -14056,39 +13075,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new();
-          a2.set_N(x);
+          x |= 0;
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const c = C.$new();
+          const c = new C;
           c.set_N(7);
-          const V_4 = c;
-          const a = c;
-          const n = V_4.get_N();
-          const r = a2.Next(n);
+          const n = c.get_N();
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -14131,7 +13140,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """
         import { DynamicConvert, DynamicInvokeMember, DynamicRegisterMember } from "./bcl/DynamicModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -14139,36 +13147,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -14210,34 +13210,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14281,22 +13273,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -14305,13 +13289,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14355,22 +13339,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -14379,16 +13355,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -14432,22 +13408,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -14456,16 +13424,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -14507,22 +13475,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -14531,14 +13491,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14582,22 +13541,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -14609,13 +13560,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14660,22 +13611,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -14689,13 +13632,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14740,22 +13683,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -14767,16 +13702,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -14821,22 +13756,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -14851,16 +13778,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -14904,35 +13831,27 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -14971,7 +13890,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -14980,49 +13898,34 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
         }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new(2);
-          c.N = x | 0;
-          I_0.a = c;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C(2);
+          c.N = x;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -15062,64 +13965,31 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new(2);
-          const x2 = I_0.x;
-          c.N = x2 | 0;
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -15170,40 +14040,32 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -15243,37 +14105,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -15349,10 +14202,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new(2);
+                  const c = new C(2);
                   const x2 = this.x;
                   c.N = x2 | 0;
                   this.$local$a$2 = c;
@@ -15371,7 +14224,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -15379,11 +14232,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -15400,37 +14253,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
         }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next($a0) {
@@ -15439,11 +14284,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -15486,41 +14331,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).N | 0;
+          const r = a.Next(2) * 10 + a.N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -15567,37 +14400,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).N | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -15639,7 +14463,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -15672,10 +14495,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new(2);
+                  const c = new C(2);
                   const x = this.x;
                   c.N = x | 0;
                   this.$local$a$2 = c;
@@ -15694,13 +14517,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).N | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).N | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -15715,47 +14536,39 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
         }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -15800,42 +14613,30 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return value2 * 10 + a.N | 0;
         }
 
         """u8,
@@ -15876,35 +14677,24 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const value3 = a;
-          const V_42 = value3.N;
-          const value2 = V_42 + 1 | 0;
-          value3.N = value2 | 0;
-          const value = a;
-          const V_4 = value.N + 1 | 0;
-          value.N = V_4 | 0;
-          const r = V_42 + V_4 | 0;
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const value = a.N + 1 | 0;
+          a.N = value;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return (n + value) * 10 + a.N | 0;
         }
 
         """u8,
@@ -15945,38 +14735,28 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const value2 = a;
-          const V_4 = value2.N;
-          const value = V_4 + 1 | 0;
-          value2.N = value | 0;
-          const r = a.Next(V_4);
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -16017,39 +14797,29 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new(2);
-          a2.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
-          const c = C.$new(2);
+          const c = new C(2);
           c.N = 7;
-          const V_4 = c;
-          const a = c;
-          const n = V_4.N;
-          const r = a2.Next(n);
+          const n = c.N;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + c.N | 0;
         }
 
         """u8,
@@ -16092,22 +14862,14 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
@@ -16115,13 +14877,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new(2);
-          a.N = x | 0;
+          x |= 0;
+          const a = new C(2);
+          a.N = x;
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -16175,27 +14937,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16251,30 +15006,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16330,25 +15078,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -16356,7 +15097,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -16412,25 +15153,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -16438,7 +15172,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -16492,31 +15226,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16572,17 +15298,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -16592,13 +15311,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16655,17 +15374,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -16677,13 +15389,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16740,17 +15452,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -16760,8 +15465,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -16769,7 +15474,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -16826,17 +15531,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -16849,8 +15547,8 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let a = c;
           await 0;
@@ -16858,7 +15556,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).get_N() | 0;
+          return r * 10 + EnsureNotNull(a).get_N() | 0;
         }
 
         """u8,
@@ -16914,28 +15612,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -16975,7 +15666,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -16984,12 +15674,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -17007,30 +15691,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
-          I_0.a = c;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -17071,21 +15747,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -17099,40 +15760,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new();
-          const x2 = I_0.x;
-          c.set_N(x2);
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17195,33 +15839,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17262,7 +15899,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -17276,27 +15912,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const r = CastClass(a, "Probe/C").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17373,10 +16002,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x2 = this.x;
                   c.set_N(x2);
                   this.$local$a$2 = c;
@@ -17395,7 +16024,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -17403,11 +16032,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -17424,15 +16053,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -17450,28 +16079,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -17515,9 +16137,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -17531,29 +16151,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).get_N() | 0;
+          const r = a.Next(2) * 10 + a.get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17612,30 +16223,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).get_N() | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N() | 0;
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17678,7 +16281,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -17711,10 +16313,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x = this.x;
                   c.set_N(x);
                   this.$local$a$2 = c;
@@ -17733,13 +16335,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).get_N() | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).get_N() | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -17754,15 +16354,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).get_N() | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).get_N() | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -17780,25 +16380,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -17858,32 +16451,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.set_N(value2);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return value2 * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -17935,29 +16517,19 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value3 = a;
-          const V_42 = value3.get_N();
-          const value2 = V_42 + 1 | 0;
-          value3.set_N(value2);
-          const value = a;
-          const V_4 = value.get_N() + 1 | 0;
-          value.set_N(V_4);
-          const r = V_42 + V_4 | 0;
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const value = a.get_N() + 1 | 0;
+          a.set_N(value);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return (n + value) * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -18010,31 +16582,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
-          const value2 = a;
-          const V_4 = value2.get_N();
-          const value = V_4 + 1 | 0;
-          value2.set_N(value);
-          const r = a.Next(V_4);
+          const n = a.get_N();
+          a.set_N(n + 1 | 0);
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -18087,32 +16650,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new();
-          a2.set_N(x);
+          x |= 0;
+          const a = new C;
+          a.set_N(x);
           await 0;
-          const c = C.$new();
+          const c = new C;
           c.set_N(7);
-          const V_4 = c;
-          const a = c;
-          const n = V_4.get_N();
-          const r = a2.Next(n);
+          const n = c.get_N();
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -18167,29 +16721,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
+          x |= 0;
+          const a = new C;
           a.set_N(x);
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.get_N() | 0;
+          return r * 10 + a.get_N() | 0;
         }
 
         """u8,
@@ -18238,27 +16785,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = a.Next(x);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18309,30 +16849,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18383,33 +16916,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -18460,33 +16986,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Call(b) {
           return EnsureNotNull(b.get()).Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -18535,31 +17054,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = a;
-          const r = Math.imul(V_2.$i$Example_Probe_2FI$Next(1), 10) + V_2.$i$Example_Probe_2FI$Next(2) | 0;
+          const r = a.$i$Example_Probe_2FI$Next(1) * 10 + a.$i$Example_Probe_2FI$Next(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18610,17 +17121,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -18630,13 +17134,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18688,17 +17192,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -18710,13 +17207,13 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = Call(a);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18768,17 +17265,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -18788,16 +17278,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           return EnsureNotNull(b.get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -18849,17 +17339,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
@@ -18872,16 +17355,16 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }).get()).$i$Example_Probe_2FI$Next(2);
         }
         export async function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let a = c;
           await 0;
           const r = Call(CreateReference(() => a, $v => {
             a = $v;
           }));
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(a).N | 0;
+          return r * 10 + EnsureNotNull(a).N | 0;
         }
 
         """u8,
@@ -18932,28 +17415,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const callback = CreateDelegate(a, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
+          const r = callback(1) * 10 + callback(2) | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -18993,7 +17469,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
@@ -19002,12 +17477,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
           }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
             return EnsureNotNull(EnsureNotNull(this).a).Next(v);
           }
@@ -19020,30 +17489,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const I_0 = Probe$Closure2_0.$new();
-          const c = C.$new();
-          c.N = x | 0;
-          I_0.a = c;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
+          c.N = x;
+          value.a = c;
           await 0;
-          const V_2 = CreateDelegate(I_0, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const r = Math.imul(V_2(1), 10) + V_2(2) | 0;
+          const r = value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2) | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -19084,21 +17545,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.ValueType", "System.Object"], Probe$Closure2_0.prototype, Probe$Closure2_0.$copy);
-          }
-          a = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure2_0;
-            $c.a = $source.a;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
 
         class C {
           constructor() {
@@ -19107,40 +17553,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
-        function $local$Run$Call$2_0(arg0) {
-          const a = arg0.get().a;
-          const x = arg0.get().x;
-          return EnsureNotNull(a).Next(x);
-        }
         export async function Run(x) {
-          x = x | 0;
-          let I_0 = new Probe$Closure2_0;
-          I_0.x = x | 0;
-          const c = C.$new();
-          const x2 = I_0.x;
-          c.N = x2 | 0;
-          I_0.a = c;
+          x |= 0;
+          function Call() {
+            return a.Next(x);
+          }
+          const a = new C;
+          a.N = x;
           await 0;
-          const r = $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) + $local$Run$Call$2_0(CreateReference(() => I_0, $v => {
-            I_0 = Clone($v, I_0);
-          })) | 0;
+          const r = Call() + Call() | 0;
           await 0;
-          return Math.imul(r, 10) + EnsureNotNull(I_0.a).N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -19198,33 +17627,26 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           let r = 0;
-          const V_4 = CreateArray(null, 2, "Probe/C<System.Int32>", null);
-          SetArrayElement(V_4, 0, a, false);
-          SetArrayElement(V_4, 1, a, false);
-          for (let V_5 = 0; V_5 < (V_4.length | 0); V_5++) {
-            r = r + EnsureNotNull(GetArrayElement(V_4, V_5, false)).Next(1) | 0;
+          const array = CreateArray(null, 2, "Probe/C<System.Int32>", null);
+          SetArrayElement(array, 0, a, false);
+          SetArrayElement(array, 1, a, false);
+          for (let i = 0; i < array.length; i++) {
+            r = r + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -19265,7 +17687,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CastClass } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -19274,27 +17695,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const r = CastClass(a, "Probe/C<System.Int32>").Next(2);
+          const r = a.Next(2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -19371,10 +17785,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x2 = this.x;
                   c.N = x2 | 0;
                   this.$local$a$2 = c;
@@ -19393,7 +17807,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
                 const a = this.$local$a$2;
@@ -19401,11 +17815,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   Clone($v, this);
                 });
                 const i = IsInstance(a, "Probe/I");
-                if ((i ?? null) !== null && (value3 = i, 1)) {
+                if (i === null || !(value3 = i, 1)) {
+                  merged = 0;
+                } else {
                   const x = this.x;
                   merged = EnsureNotNull(value3).$i$Example_Probe_2FI$Next(x);
-                } else {
-                  merged = 0;
                 }
                 reference.get().$local$r$3 = merged | 0;
                 result2 = Yield();
@@ -19422,15 +17836,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               this.$local$a$2 = null;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -19443,28 +17857,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Next($a0) {
             return this.Next($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -19508,9 +17915,7 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
           constructor() {
@@ -19519,29 +17924,20 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_2 = CreateArray(null, 1, "Probe/C<System.Int32>", null);
-          SetArrayElement(V_2, 0, a, false);
-          const r = Math.imul(EnsureNotNull(GetArrayElement(V_2, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(V_2, 0, false)).N | 0;
+          const r = a.Next(2) * 10 + a.N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -19595,30 +17991,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const value = Create("System.Collections.Generic.List<Probe/C<System.Int32>>", null);
           Add(value, a);
-          const V_2 = value;
-          const r = Math.imul(EnsureNotNull(GetItem(V_2, 0)).Next(2), 10) + EnsureNotNull(GetItem(V_2, 0)).N | 0;
+          const r = EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N | 0;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -19661,7 +18049,6 @@ public sealed class SuspendedReceiverTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Run$State2 {
           constructor() {
@@ -19694,10 +18081,10 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                   if ((value | 0) === 1) {
                     result = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join0;
                   }
-                  const c = C.$new();
+                  const c = new C;
                   const x = this.x;
                   c.N = x | 0;
                   this.$local$a$2 = c;
@@ -19716,13 +18103,11 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                const value3 = TupleCreate("System.ValueTuple<Probe/C<System.Int32>, System.Int32>", 0, [this.$local$a$2, 2]);
-                const value6 = TupleGet(value3, 1);
-                const value5 = TupleGet(value3, 2);
-                this.$local$r$3 = Math.imul(EnsureNotNull(value6).Next(value5), 10) + EnsureNotNull(TupleGet(value3, 1)).N | 0;
+                const a = this.$local$a$2;
+                this.$local$r$3 = EnsureNotNull(a).Next(2) * 10 + EnsureNotNull(a).N | 0;
                 result2 = Yield();
                 result = GetAwaiter(result2);
                 if (!IsAwaiterCompleted(result)) {
@@ -19737,15 +18122,15 @@ public sealed class SuspendedReceiverTests : SyntaxTest
                 }
               }
               GetAwaiterResult(result);
-              value2 = Math.imul(this.$local$r$3, 10) + EnsureNotNull(this.$local$a$2).N | 0;
+              value2 = this.$local$r$3 * 10 + EnsureNotNull(this.$local$a$2).N | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
+              const value3 = $caught;
+              this.$state = -2;
               this.$local$a$2 = null;
-              SetAsyncException(this.$builder, value4);
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             this.$local$a$2 = null;
             SetAsyncResult(this.$builder, value2);
           }
@@ -19758,25 +18143,18 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Probe$Run$State2;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());
@@ -19831,32 +18209,21 @@ public sealed class SuspendedReceiverTests : SyntaxTest
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const V_4 = a;
-          const V_62 = x;
-          x = V_62 + 1 | 0;
-          const V_5 = V_62;
-          const value = V_4.get_Item(V_5) + x | 0;
-          const V_6 = value;
-          V_4.set_Item(V_5, value);
-          const r = V_6;
+          const value = x;
+          x = value + 1 | 0;
+          const value2 = a.get_Item(value) + x | 0;
+          a.set_Item(value, value2);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return value2 * 10 + a.N | 0;
         }
 
         """u8,
@@ -19903,29 +18270,19 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           }
           Data = 0;
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const value3 = a;
-          const V_42 = value3.N;
-          const value2 = V_42 + 1 | 0;
-          value3.N = value2 | 0;
-          const value = a;
-          const V_4 = value.N + 1 | 0;
-          value.N = V_4 | 0;
-          const r = V_42 + V_4 | 0;
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const value = a.N + 1 | 0;
+          a.N = value;
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return (n + value) * 10 + a.N | 0;
         }
 
         """u8,
@@ -19973,31 +18330,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const value2 = a;
-          const V_4 = value2.N;
-          const value = V_4 + 1 | 0;
-          value2.N = value | 0;
-          const r = a.Next(V_4);
+          const n = a.N;
+          a.N = n + 1 | 0;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,
@@ -20045,32 +18393,23 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export async function Run(x) {
-          x = x | 0;
-          const a2 = C.$new();
-          a2.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
-          const c = C.$new();
+          const c = new C;
           c.N = 7;
-          const V_4 = c;
-          const a = c;
-          const n = V_4.N;
-          const r = a2.Next(n);
+          const n = c.N;
+          const r = a.Next(n);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + c.N | 0;
         }
 
         """u8,
@@ -20120,29 +18459,22 @@ public sealed class SuspendedReceiverTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(C.prototype, 1708, "Next", "Next", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export async function Run(x) {
-          x = x | 0;
-          const a = C.$new();
-          a.N = x | 0;
+          x |= 0;
+          const a = new C;
+          a.N = x;
           await 0;
           const r = DynamicConvert(DynamicInvokeMember(a, "Next", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
           await 0;
-          return Math.imul(r, 10) + a.N | 0;
+          return r * 10 + a.N | 0;
         }
 
         """u8,

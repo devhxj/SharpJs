@@ -14,12 +14,9 @@ public sealed class NullableTests : SyntaxTest
         }
         """,
         """
-        import { NullableValue } from "./bcl/NullableModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = x ? x : null;
-          return (value ?? null) === null ? 7 : NullableValue(value);
+          x |= 0;
+          return x ? x : 7;
         }
 
         """u8,
@@ -36,8 +33,8 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x >= 0 ? x : null) ?? 12;
+          x |= 0;
+          return x >= 0 ? x : 12;
         }
 
         """u8,
@@ -55,24 +52,9 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x >= 0) {
-            merged2 = x + 1 | 0;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value = merged2;
-          result = merged;
+          x |= 0;
+          const result = x ? x : null;
+          const value = x >= 0 ? x + 1 | 0 : null;
           return result ?? (value ?? -1);
         }
 
@@ -90,18 +72,11 @@ public sealed class NullableTests : SyntaxTest
         }
         """,
         """
-        import { NullableValue } from "./bcl/NullableModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = x ? x : null;
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            result = value;
-          }
-          return Math.imul(NullableValue(result), 10) + x | 0;
+          result ??= x = x + 1 | 0;
+          return result * 10 + x | 0;
         }
 
         """u8,
@@ -118,7 +93,7 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "a" : "";
@@ -153,13 +128,9 @@ public sealed class NullableTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableValue } from "./bcl/NullableModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -167,37 +138,17 @@ public sealed class NullableTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const box = Box.$new();
-          const value3 = box;
-          if ((x | 0) >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
+          x |= 0;
+          const box = new Box;
+          box.set_N(x >= 0 ? x : null);
+          if ((box.get_N() ?? null) === null) {
+            x = x + 1 | 0;
+            box.set_N(x);
           }
-          value3.set_N(merged);
-          const value = box;
-          result = value.get_N();
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            value.set_N(value2);
-          }
-          result = box.get_N();
-          return Math.imul(NullableValue(result), 10) + x | 0;
+          return NullableValue(box.get_N()) * 10 + x | 0;
         }
 
         """u8,
@@ -214,29 +165,18 @@ public sealed class NullableTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = 3;
-            array[1] = 4;
-            merged = array;
+          const result2 = x >= 0 ? Int32Array.of(3, 4) : null;
+          let result = 0;
+          if (result2 === null) {
+            merged = 9;
           } else {
-            merged = null;
+            result = 1;
+            merged = result2[0];
           }
-          let total = 0;
-          if ((merged ?? null) === null) {
-            merged2 = 9;
-          } else {
-            const value = total;
-            total = value + 1 | 0;
-            merged2 = GetArrayElement(merged, value, false) | 0;
-          }
-          return merged2 + Math.imul(total, 10) | 0;
+          return merged + result * 10 | 0;
         }
 
         """u8,
@@ -255,9 +195,9 @@ public sealed class NullableTests : SyntaxTest
         import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x >= 0 ? "abcd" : null;
-          let merged = (result ?? null) === null ? null : _d4513492f3afc741(result, 1);
+          let merged = result === null ? null : _d4513492f3afc741(result, 1);
           if ((merged ?? null) === null) {
             merged = "none";
           }
@@ -298,26 +238,19 @@ public sealed class NullableTests : SyntaxTest
           }
           Child = null;
           N = 0;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let box;
           let box2;
           let merged;
           if (x >= 0) {
-            box = Box.$new();
+            box = new Box;
             const value = box;
             if (x) {
-              const box3 = Box.$new();
-              box3.N = x | 0;
+              const box3 = new Box;
+              box3.N = x;
               box2 = box3;
             } else {
               box2 = null;
@@ -327,19 +260,12 @@ public sealed class NullableTests : SyntaxTest
             box = null;
           }
           if ((box ?? null) === null) {
-            result = null;
-            merged = result;
+            merged = null;
           } else {
             const child = EnsureNotNull(box).Child;
-            if ((child ?? null) === null) {
-              result = null;
-              merged = result;
-            } else {
-              merged = EnsureNotNull(child).N;
-            }
+            merged = (child ?? null) === null ? null : EnsureNotNull(child).N;
           }
-          result = merged;
-          return result ?? 9;
+          return merged ?? 9;
         }
 
         """u8,
@@ -356,26 +282,9 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let result2 = null;
-          let merged;
-          let merged2;
-          if (x) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) === null) {
-            result2 = null;
-            merged2 = result2;
-          } else {
-            merged2 = (result ?? 0) + 3 | 0;
-          }
-          result2 = merged2;
-          return result2 ?? 7;
+          x |= 0;
+          const value = x ? x : null;
+          return value === null ? 7 : value + 3 | 0;
         }
 
         """u8,
@@ -392,17 +301,9 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          return Boolean((!(((result ?? 0) | 0) > 0) ? 1 : 0) & (result ?? null) !== null);
+          x |= 0;
+          const value = x ? x : null;
+          return value !== null && value <= 0;
         }
 
         """u8,
@@ -420,26 +321,10 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x > 0) {
-            merged2 = 1;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Boolean((((result ?? 0) | 0) === ((value2 ?? 0) | 0) ? 1 : 0) & (((result ?? null) !== null | 0) === ((value2 ?? null) !== null | 0) ? 1 : 0));
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x > 0 ? 1 : null;
+          return value === result;
         }
 
         """u8,
@@ -462,30 +347,14 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x > 0;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x <= 0) {
-            merged2 = false;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          let value2 = value;
-          let value3 = merged2;
-          result = !(value2 ?? false) && ((value3 ?? false) || (value2 ?? null) !== null) ? value2 : value3;
-          if ((result ?? null) === null) {
+          x |= 0;
+          const value = x >= 0 ? x > 0 : null;
+          const result = x <= 0 ? false : null;
+          const value2 = !value && (result || value !== null) ? value : result;
+          if (value2 === null) {
             return 9;
           }
-          return result ?? false ? 1 : 0;
+          return value2 ? 1 : 0;
         }
 
         """u8,
@@ -497,7 +366,7 @@ public sealed class NullableTests : SyntaxTest
         public static int Run(int x)
         {
             bool? a = x < 0 ? null : x > 0;
-            bool? b = x > 0 ? null : true;
+            bool? b = x > 0 ? null : x < -1;
             return (a | b) switch
             {
                 true => 1,
@@ -508,30 +377,14 @@ public sealed class NullableTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x > 0;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x <= 0) {
-            merged2 = true;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          let value2 = value;
-          let value3 = merged2;
-          result = !(value2 ?? false) && ((value3 ?? false) || (value2 ?? null) !== null) ? value3 : value2;
-          if ((result ?? null) === null) {
+          x |= 0;
+          const value = x >= 0 ? x > 0 : null;
+          const result = x <= 0 ? x < -1 : null;
+          const value2 = !value && (result || value !== null) ? result : value;
+          if (value2 === null) {
             return 9;
           }
-          return result ?? false ? 1 : 0;
+          return value2 ? 1 : 0;
         }
 
         """u8,
@@ -548,20 +401,9 @@ public sealed class NullableTests : SyntaxTest
         }
         """,
         """
-        import { NullableBox, NullableUnbox } from "./bcl/NullableModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = NullableUnbox(NullableBox("System.Int32", merged), "System.Int32");
-          return result ?? 5;
+          x |= 0;
+          return x ? x : 5;
         }
 
         """u8,

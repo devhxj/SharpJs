@@ -14,6 +14,8 @@ public sealed class BindingTable
     /// <summary>无成员签名的 CIL 操作与需要调用点语义的协议共用自举导出。</summary>
     internal IReadOnlyDictionary<RuntimeOp, SelfHostedBinding> Operations { get; init; } =
         System.Collections.Immutable.ImmutableDictionary<RuntimeOp, SelfHostedBinding>.Empty;
+    internal IReadOnlyDictionary<RuntimeOp, (InlineTemplate Template, int Arity)> InlineOperations { get; init; } =
+        System.Collections.Immutable.ImmutableDictionary<RuntimeOp, (InlineTemplate, int)>.Empty;
     internal bool HasFieldBindings { get; }
     private readonly Dictionary<string, BindingEntry> _entries;
     private readonly Dictionary<string, string> _defaultValues = new(StringComparer.Ordinal);

@@ -40,7 +40,7 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.IEnumerable<R> System.Linq.Enumerable::Zip(System.Collections.Generic.IEnumerable<TFirst>, System.Collections.Generic.IEnumerable<TSecond>, System.Func<TFirst, TSecond, R>)",
         DifferentialCase = PairCase)]
-    public static unsafe object Zip(object? first, object? second, object? resultSelector)
+    public static unsafe object Zip(object? first, object? second, IInvocationCallback? resultSelector)
     {
         RequirePair(first, second);
         if (JsRuntime.IsNullish(resultSelector)) throw new ArgumentNullException("resultSelector");

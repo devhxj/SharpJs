@@ -20,8 +20,8 @@ public sealed class ArithmeticTests : TranslationTest
 
         AssertScriptEqual("""
             export function Add(a, b) {
-              a = a | 0;
-              b = b | 0;
+              a |= 0;
+              b |= 0;
               return a + b | 0;
             }
 
@@ -45,8 +45,8 @@ public sealed class ArithmeticTests : TranslationTest
             import { AddCheckedInt32 } from "../bcl/NumericModule.js";
 
             export function Add(a, b) {
-              a = a | 0;
-              b = b | 0;
+              a |= 0;
+              b |= 0;
               return AddCheckedInt32(a, b);
             }
 
@@ -68,8 +68,8 @@ public sealed class ArithmeticTests : TranslationTest
 
         AssertScriptEqual("""
             export function Multiply(a, b) {
-              a = a | 0;
-              b = b | 0;
+              a |= 0;
+              b |= 0;
               return Math.imul(a, b);
             }
 

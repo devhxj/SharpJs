@@ -29,18 +29,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -69,13 +63,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -89,112 +81,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -215,7 +134,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -225,18 +143,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -265,13 +177,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -285,117 +195,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -434,18 +266,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -480,8 +306,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -494,8 +319,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -509,15 +333,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -526,107 +350,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -665,18 +416,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -705,8 +450,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -716,23 +460,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -751,107 +494,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = EnsureNotNull(value2).x + this.y | 0;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -875,25 +545,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -922,13 +586,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -942,115 +604,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -1076,18 +662,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -1140,113 +720,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -1278,18 +785,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -1323,14 +824,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -1344,19 +843,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -1373,97 +872,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -1489,18 +915,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -1529,13 +949,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -1549,111 +967,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -1684,18 +1029,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -1724,13 +1063,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -1744,114 +1081,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -1872,7 +1136,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -1882,18 +1145,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -1922,13 +1179,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -1942,119 +1197,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -2093,18 +1270,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -2139,8 +1310,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -2150,14 +1320,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x2 + 1 | 0;
-                  const value8 = x2 + this.y | 0;
-                  this._3C_3E7__wrap3 = value8 | 0;
+                  const value7 = x2 + this.y | 0;
+                  this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -2171,15 +1340,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -2188,107 +1357,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -2327,18 +1423,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -2367,8 +1457,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -2378,23 +1467,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -2415,107 +1503,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = x + this.y | 0;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -2539,25 +1554,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -2586,13 +1595,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -2606,117 +1613,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = x + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -2742,18 +1673,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -2808,113 +1733,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -2946,18 +1798,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -2993,14 +1839,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -3014,19 +1858,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -3043,97 +1887,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -3159,18 +1930,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -3199,15 +1964,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
-                value4 = ConfigureAwait(TagTask(TaskFromResult(x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(x + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -3221,111 +1984,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -3342,7 +2032,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 return x *= y;
             }
 
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -3356,18 +2046,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -3396,13 +2080,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -3416,115 +2098,42 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -3540,12 +2149,11 @@ public sealed class AsyncClosureTests : SyntaxTest
                 await Task.Yield();
                 return x *= y;
             };
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -3555,18 +2163,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -3595,13 +2197,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -3615,120 +2215,42 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -3752,7 +2274,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
             }
 
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -3767,18 +2289,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -3813,8 +2329,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value5;
-            let value8;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -3822,16 +2337,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap1 = null;
                 this._3C_3E7__wrap2 = 0;
                 try {
-                  const value9 = Math.imul(EnsureNotNull(value2).x, this.y);
-                  const value4 = value9;
-                  EnsureNotNull(value2).x = value9 | 0;
-                  this._3C_3E7__wrap3 = value4 | 0;
+                  const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
+                  EnsureNotNull(value2).x = value7;
+                  this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value5 = Yield();
-                result = GetAwaiter(value5);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -3845,15 +2358,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value7 = this._3C_3E7__wrap1;
-              if ((value7 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value7, "System.Exception") ?? (value8 = EnsureNotNull(value7), (() => {
-                  throw value8;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -3862,107 +2375,35 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -3986,7 +2427,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
             }
 
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -4001,18 +2442,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -4041,8 +2476,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value6;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -4052,23 +2486,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value6 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value6 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -4084,113 +2517,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-                const value4 = value7;
-                EnsureNotNull(value2).x = value7 | 0;
-                result = value4;
+                const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+                EnsureNotNull(value2).x = value5;
+                result = value5;
               }
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -4207,32 +2567,26 @@ public sealed class AsyncClosureTests : SyntaxTest
                 return x *= y;
             }
 
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -4261,13 +2615,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -4281,118 +2633,42 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -4404,7 +2680,7 @@ public sealed class AsyncClosureTests : SyntaxTest
         public static async Task<int> Run(int x)
         {
             async Task<int> F(int y) => y == 0 ? await Task.FromResult(x *= y) : x;
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -4418,18 +2694,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -4468,10 +2738,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  const value6 = Math.imul(EnsureNotNull(value2).x, this.y);
-                  const value4 = value6;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  result2 = GetAwaiter(TagTask(TaskFromResult(value4), "System.Threading.Tasks.Task<System.Int32>"));
+                  const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+                  EnsureNotNull(value2).x = value5;
+                  result2 = GetAwaiter(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -4485,113 +2754,41 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -4609,7 +2806,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 return G();
             }
 
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -4623,27 +2820,20 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            const value2 = Math.imul(EnsureNotNull(this).x, arg1.get().y);
-            const value = value2;
-            EnsureNotNull(this).x = value2 | 0;
+            const value = Math.imul(EnsureNotNull(this).x, arg1.get().y);
+            EnsureNotNull(this).x = value;
             return value;
           }
         }
@@ -4671,14 +2861,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -4692,19 +2880,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -4721,97 +2909,25 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -4823,7 +2939,7 @@ public sealed class AsyncClosureTests : SyntaxTest
         public static async Task<int> Run(int x)
         {
             async Task<int> F(int y) => await Task.FromResult(x *= y).ConfigureAwait(false);
-            int first = await F(0);
+            int first = await F(x & 3);
             return first * 10 + await F(2) + x;
         }
         """,
@@ -4837,18 +2953,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -4877,16 +2987,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value5;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                const value7 = Math.imul(EnsureNotNull(value2).x, this.y);
-                const value4 = value7;
-                EnsureNotNull(value2).x = value7 | 0;
-                value5 = ConfigureAwait(TagTask(TaskFromResult(value4), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value5);
+                const value5 = Math.imul(EnsureNotNull(value2).x, this.y);
+                EnsureNotNull(value2).x = value5;
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -4900,111 +3007,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const value3 = value2.x & 3;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(value3));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -5035,18 +3070,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -5075,13 +3104,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -5095,115 +3122,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -5224,7 +3177,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -5234,18 +3186,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -5274,13 +3220,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -5294,120 +3238,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -5446,18 +3311,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -5492,8 +3351,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value5;
-            let value8;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -5501,16 +3359,14 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap1 = null;
                 this._3C_3E7__wrap2 = 0;
                 try {
-                  const value9 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-                  const value4 = value9;
-                  EnsureNotNull(value2).x = value9 | 0;
-                  this._3C_3E7__wrap3 = value4 | 0;
+                  const value7 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+                  EnsureNotNull(value2).x = value7;
+                  this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value5 = Yield();
-                result = GetAwaiter(value5);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -5524,15 +3380,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value7 = this._3C_3E7__wrap1;
-              if ((value7 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value7, "System.Exception") ?? (value8 = EnsureNotNull(value7), (() => {
-                  throw value8;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -5541,107 +3397,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -5680,18 +3463,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -5720,8 +3497,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value6;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -5731,23 +3507,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value6 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value6 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -5763,113 +3538,39 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                const value7 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-                const value4 = value7;
-                EnsureNotNull(value2).x = value7 | 0;
-                result = value4;
+                const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+                EnsureNotNull(value2).x = value5;
+                result = value5;
               }
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -5893,25 +3594,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -5940,13 +3635,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -5960,118 +3653,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              const value7 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-              const value5 = value7;
-              EnsureNotNull(value2).x = value7 | 0;
+              const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+              EnsureNotNull(value2).x = value5;
               value3 = value5;
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -6097,18 +3713,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -6147,10 +3757,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  const value6 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-                  const value4 = value6;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  result2 = GetAwaiter(TagTask(TaskFromResult(value4), "System.Threading.Tasks.Task<System.Int32>"));
+                  const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+                  EnsureNotNull(value2).x = value5;
+                  result2 = GetAwaiter(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -6164,113 +3773,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -6302,27 +3838,20 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            const value2 = EnsureNotNull(this).x + (arg1.get().y + 1 | 0) | 0;
-            const value = value2;
-            EnsureNotNull(this).x = value2 | 0;
+            const value = EnsureNotNull(this).x + (arg1.get().y + 1) | 0;
+            EnsureNotNull(this).x = value;
             return value;
           }
         }
@@ -6350,14 +3879,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -6371,19 +3898,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -6400,97 +3927,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -6516,18 +3970,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -6556,16 +4004,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value5;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                const value7 = EnsureNotNull(value2).x + (this.y + 1 | 0) | 0;
-                const value4 = value7;
-                EnsureNotNull(value2).x = value7 | 0;
-                value5 = ConfigureAwait(TagTask(TaskFromResult(value4), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value5);
+                const value5 = EnsureNotNull(value2).x + (this.y + 1) | 0;
+                EnsureNotNull(value2).x = value5;
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(value5), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -6579,111 +4024,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value6 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value6);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -6714,18 +4086,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -6754,15 +4120,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               $join0: {
                 if (value) {
-                  value4 = Yield();
-                  result = GetAwaiter(value4);
+                  result = GetAwaiter(Yield());
                   if (!IsAwaiterCompleted(result)) {
                     this.$state = 0;
                     this.$awaiter1 = result;
@@ -6776,13 +4140,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  if (value6 > 1) {
+                if ((EnsureNotNull(value2).x | 0) > 0) {
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  if (value5 > 1) {
                     merged = this.y;
                     break $join0;
                   }
@@ -6791,107 +4155,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -6912,7 +4203,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -6922,18 +4212,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -6962,15 +4246,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               $join0: {
                 if (value) {
-                  value4 = Yield();
-                  result = GetAwaiter(value4);
+                  result = GetAwaiter(Yield());
                   if (!IsAwaiterCompleted(result)) {
                     this.$state = 0;
                     this.$awaiter1 = result;
@@ -6984,13 +4266,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  if (value6 > 1) {
+                if ((EnsureNotNull(value2).x | 0) > 0) {
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  if (value5 > 1) {
                     merged = this.y;
                     break $join0;
                   }
@@ -6999,112 +4281,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -7143,18 +4347,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -7189,9 +4387,8 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
-            let value7;
+            let value6;
             let reference;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -7204,10 +4401,10 @@ public sealed class AsyncClosureTests : SyntaxTest
                     reference = CreateReference(() => this, $v => {
                       Clone($v, this);
                     });
-                    if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                      const value8 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value8 | 0;
-                      if (value8 > 1) {
+                    if ((EnsureNotNull(value2).x | 0) > 0) {
+                      const value7 = EnsureNotNull(value2).x + 1 | 0;
+                      EnsureNotNull(value2).x = value7;
+                      if (value7 > 1) {
                         merged = this.y;
                         break $join0;
                       }
@@ -7219,8 +4416,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -7234,15 +4430,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -7251,107 +4447,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -7390,18 +4513,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -7430,8 +4547,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -7443,23 +4559,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                       if (!value) {
                         result2 = this.$awaiter1;
                         this.$awaiter1 = null;
-                        this.$state = -1 | 0;
+                        this.$state = -1;
                         break $join1;
                       }
                       try {
                         result = DivideInt32(6, this.y);
                       } catch ($caught) {
                         if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                          value5 = 1;
+                          value4 = 1;
                           break $join0;
                         } else
                           throw $caught;
                       }
                       break $exit3;
                     }
-                    if (value5 === 1) {
-                      value3 = Yield();
-                      result2 = GetAwaiter(value3);
+                    if (value4 === 1) {
+                      result2 = GetAwaiter(Yield());
                       if (!IsAwaiterCompleted(result2)) {
                         this.$state = 0;
                         this.$awaiter1 = result2;
@@ -7475,10 +4590,10 @@ public sealed class AsyncClosureTests : SyntaxTest
                     throw EnsureNotNull(null);
                   }
                   GetAwaiterResult(result2);
-                  if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                    const value6 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value6 | 0;
-                    if (value6 > 1) {
+                  if ((EnsureNotNull(value2).x | 0) > 0) {
+                    const value5 = EnsureNotNull(value2).x + 1 | 0;
+                    EnsureNotNull(value2).x = value5;
+                    if (value5 > 1) {
                       merged = this.y;
                       break $join2;
                     }
@@ -7488,107 +4603,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = merged;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -7612,25 +4654,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -7659,15 +4695,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               $join0: {
                 if (value) {
-                  value4 = Yield();
-                  result = GetAwaiter(value4);
+                  result = GetAwaiter(Yield());
                   if (!IsAwaiterCompleted(result)) {
                     this.$state = 0;
                     this.$awaiter1 = result;
@@ -7681,13 +4715,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 GetAwaiterResult(result);
-                if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                  const value6 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  if (value6 > 1) {
+                if ((EnsureNotNull(value2).x | 0) > 0) {
+                  const value5 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  if (value5 > 1) {
                     merged = this.y;
                     break $join0;
                   }
@@ -7696,110 +4730,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -7825,18 +4783,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -7875,9 +4827,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                   $join0: {
                     if (value) {
                       if (!this.y) {
-                        if (!((EnsureNotNull(value2).x | 0) <= 0)) {
+                        if ((EnsureNotNull(value2).x | 0) > 0) {
                           const value5 = EnsureNotNull(value2).x + 1 | 0;
-                          EnsureNotNull(value2).x = value5 | 0;
+                          EnsureNotNull(value2).x = value5;
                           if (value5 > 1) {
                             merged = this.y;
                             break $join0;
@@ -7891,7 +4843,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     }
                     result2 = this.$awaiter1;
                     this.$awaiter1 = null;
-                    this.$state = -1 | 0;
+                    this.$state = -1;
                     break $join1;
                   }
                   result2 = GetAwaiter(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"));
@@ -7911,106 +4863,33 @@ public sealed class AsyncClosureTests : SyntaxTest
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -8042,27 +4921,21 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            if (!((EnsureNotNull(this).x | 0) <= 0)) {
+            if ((EnsureNotNull(this).x | 0) > 0) {
               const value = EnsureNotNull(this).x + 1 | 0;
-              EnsureNotNull(this).x = value | 0;
+              EnsureNotNull(this).x = value;
               if (value > 1) {
                 return arg1.get().y;
               }
@@ -8094,14 +4967,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8115,19 +4986,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -8144,97 +5015,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -8260,18 +5058,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -8300,7 +5092,6 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -8308,10 +5099,10 @@ public sealed class AsyncClosureTests : SyntaxTest
               $join1: {
                 $join0: {
                   if (value) {
-                    if (!((EnsureNotNull(value2).x | 0) <= 0)) {
-                      const value6 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value6 | 0;
-                      if (value6 > 1) {
+                    if ((EnsureNotNull(value2).x | 0) > 0) {
+                      const value5 = EnsureNotNull(value2).x + 1 | 0;
+                      EnsureNotNull(value2).x = value5;
+                      if (value5 > 1) {
                         merged = this.y;
                         break $join0;
                       }
@@ -8321,11 +5112,10 @@ public sealed class AsyncClosureTests : SyntaxTest
                   }
                   result = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                   break $join1;
                 }
-                value4 = ConfigureAwait(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8339,107 +5129,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -8470,18 +5187,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -8510,14 +5221,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8531,13 +5240,13 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((this.y | 0) <= 0) {
-                const value6 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value6 | 0;
-                merged = value6;
+                const value5 = EnsureNotNull(value2).x - 1 | 0;
+                EnsureNotNull(value2).x = value5;
+                merged = value5;
               } else {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
@@ -8545,107 +5254,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -8666,7 +5302,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -8676,18 +5311,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -8716,14 +5345,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8737,13 +5364,13 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((this.y | 0) <= 0) {
-                const value6 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value6 | 0;
-                merged = value6;
+                const value5 = EnsureNotNull(value2).x - 1 | 0;
+                EnsureNotNull(value2).x = value5;
+                merged = value5;
               } else {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
@@ -8751,112 +5378,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -8895,18 +5444,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -8941,9 +5484,8 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -8955,9 +5497,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                     Clone($v, this);
                   });
                   if ((this.y | 0) <= 0) {
-                    const value8 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value8 | 0;
-                    merged = value8;
+                    const value7 = EnsureNotNull(value2).x - 1 | 0;
+                    EnsureNotNull(value2).x = value7;
+                    merged = value7;
                   } else {
                     const x2 = EnsureNotNull(value2).x;
                     EnsureNotNull(value2).x = x2 + 1 | 0;
@@ -8968,8 +5510,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -8983,15 +5524,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -9000,107 +5541,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -9139,18 +5607,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -9179,8 +5641,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -9191,23 +5652,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -9224,9 +5684,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                 }
                 GetAwaiterResult(result2);
                 if ((this.y | 0) <= 0) {
-                  const value6 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  merged = value6;
+                  const value5 = EnsureNotNull(value2).x - 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  merged = value5;
                 } else {
                   const x = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x + 1 | 0;
@@ -9235,107 +5695,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = merged;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -9359,25 +5746,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -9406,14 +5787,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -9427,13 +5806,13 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((this.y | 0) <= 0) {
-                const value6 = EnsureNotNull(value2).x - 1 | 0;
-                EnsureNotNull(value2).x = value6 | 0;
-                merged = value6;
+                const value5 = EnsureNotNull(value2).x - 1 | 0;
+                EnsureNotNull(value2).x = value5;
+                merged = value5;
               } else {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
@@ -9441,110 +5820,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = merged;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -9570,18 +5873,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -9623,7 +5920,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                   }
                   if ((this.y | 0) <= 0) {
                     const value5 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value5 | 0;
+                    EnsureNotNull(value2).x = value5;
                     merged = value5;
                   } else {
                     const x = EnsureNotNull(value2).x;
@@ -9644,113 +5941,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -9782,18 +6006,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -9802,7 +6020,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           $local$Run$G$1(arg1) {
             if ((arg1.get().y | 0) <= 0) {
               const value = EnsureNotNull(this).x - 1 | 0;
-              EnsureNotNull(this).x = value | 0;
+              EnsureNotNull(this).x = value;
               return value;
             } else {
               const x = EnsureNotNull(this).x;
@@ -9835,14 +6053,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -9856,19 +6072,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -9885,97 +6101,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -10001,18 +6144,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -10041,23 +6178,21 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 if ((this.y | 0) <= 0) {
-                  const value6 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  merged = value6;
+                  const value5 = EnsureNotNull(value2).x - 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  merged = value5;
                 } else {
                   const x = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x + 1 | 0;
                   merged = x;
                 }
-                value4 = ConfigureAwait(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(merged), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -10071,111 +6206,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -10211,18 +6273,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -10251,14 +6307,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -10272,7 +6326,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               switch (this.y | 0) {
@@ -10280,121 +6334,48 @@ public sealed class AsyncClosureTests : SyntaxTest
                   result2 = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value7 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value7 | 0;
-                  result2 = value7;
+                  const value6 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value6;
+                  result2 = value6;
                   break;
                 }
                 default: {
-                  const value6 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x - 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  result2 = value5;
                   break;
                 }
               }
               value3 = result2;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -10420,7 +6401,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -10430,18 +6410,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -10470,14 +6444,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -10491,7 +6463,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               switch (this.y | 0) {
@@ -10499,126 +6471,48 @@ public sealed class AsyncClosureTests : SyntaxTest
                   result2 = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value7 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value7 | 0;
-                  result2 = value7;
+                  const value6 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value6;
+                  result2 = value6;
                   break;
                 }
                 default: {
-                  const value6 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x - 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  result2 = value5;
                   break;
                 }
               }
               value3 = result2;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -10662,18 +6556,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -10709,8 +6597,7 @@ public sealed class AsyncClosureTests : SyntaxTest
             let value3;
             let result;
             let result2;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -10723,15 +6610,15 @@ public sealed class AsyncClosureTests : SyntaxTest
                       result = EnsureNotNull(value2).x;
                       break;
                     case 1: {
-                      const value9 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value9 | 0;
-                      result = value9;
+                      const value8 = EnsureNotNull(value2).x + 1 | 0;
+                      EnsureNotNull(value2).x = value8;
+                      result = value8;
                       break;
                     }
                     default: {
-                      const value8 = EnsureNotNull(value2).x - 1 | 0;
-                      EnsureNotNull(value2).x = value8 | 0;
-                      result = value8;
+                      const value7 = EnsureNotNull(value2).x - 1 | 0;
+                      EnsureNotNull(value2).x = value7;
+                      result = value7;
                       break;
                     }
                   }
@@ -10740,8 +6627,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result2 = GetAwaiter(value4);
+                result2 = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
                   this.$awaiter1 = result2;
@@ -10755,15 +6641,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result2 = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result2);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -10772,107 +6658,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -10916,18 +6729,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -10956,9 +6763,8 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
             let result3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -10968,23 +6774,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -11005,122 +6810,49 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result3 = EnsureNotNull(value2).x;
                     break;
                   case 1: {
-                    const value7 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value7 | 0;
-                    result3 = value7;
+                    const value6 = EnsureNotNull(value2).x + 1 | 0;
+                    EnsureNotNull(value2).x = value6;
+                    result3 = value6;
                     break;
                   }
                   default: {
-                    const value6 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value6 | 0;
-                    result3 = value6;
+                    const value5 = EnsureNotNull(value2).x - 1 | 0;
+                    EnsureNotNull(value2).x = value5;
+                    result3 = value5;
                     break;
                   }
                 }
                 result = result3;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -11149,25 +6881,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -11196,14 +6922,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -11217,7 +6941,7 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               switch (this.y | 0) {
@@ -11225,124 +6949,48 @@ public sealed class AsyncClosureTests : SyntaxTest
                   result2 = EnsureNotNull(value2).x;
                   break;
                 case 1: {
-                  const value7 = EnsureNotNull(value2).x + 1 | 0;
-                  EnsureNotNull(value2).x = value7 | 0;
-                  result2 = value7;
+                  const value6 = EnsureNotNull(value2).x + 1 | 0;
+                  EnsureNotNull(value2).x = value6;
+                  result2 = value6;
                   break;
                 }
                 default: {
-                  const value6 = EnsureNotNull(value2).x - 1 | 0;
-                  EnsureNotNull(value2).x = value6 | 0;
-                  result2 = value6;
+                  const value5 = EnsureNotNull(value2).x - 1 | 0;
+                  EnsureNotNull(value2).x = value5;
+                  result2 = value5;
                   break;
                 }
               }
               value3 = result2;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -11373,18 +7021,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -11430,13 +7072,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                       break;
                     case 1: {
                       const value6 = EnsureNotNull(value2).x + 1 | 0;
-                      EnsureNotNull(value2).x = value6 | 0;
+                      EnsureNotNull(value2).x = value6;
                       result2 = value6;
                       break;
                     }
                     default: {
                       const value5 = EnsureNotNull(value2).x - 1 | 0;
-                      EnsureNotNull(value2).x = value5 | 0;
+                      EnsureNotNull(value2).x = value5;
                       result2 = value5;
                       break;
                     }
@@ -11455,113 +7097,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result3 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result3);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -11598,18 +7167,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -11621,12 +7184,12 @@ public sealed class AsyncClosureTests : SyntaxTest
                 return EnsureNotNull(this).x;
               case 1: {
                 const value2 = EnsureNotNull(this).x + 1 | 0;
-                EnsureNotNull(this).x = value2 | 0;
+                EnsureNotNull(this).x = value2;
                 return value2;
               }
               default: {
                 const value = EnsureNotNull(this).x - 1 | 0;
-                EnsureNotNull(this).x = value | 0;
+                EnsureNotNull(this).x = value;
                 return value;
               }
             }
@@ -11656,14 +7219,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -11677,19 +7238,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -11706,97 +7267,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -11827,18 +7315,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -11868,7 +7350,6 @@ public sealed class AsyncClosureTests : SyntaxTest
             let value3;
             let result;
             let result2;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -11878,20 +7359,19 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break;
                   case 1: {
-                    const value7 = EnsureNotNull(value2).x + 1 | 0;
-                    EnsureNotNull(value2).x = value7 | 0;
-                    result = value7;
-                    break;
-                  }
-                  default: {
-                    const value6 = EnsureNotNull(value2).x - 1 | 0;
-                    EnsureNotNull(value2).x = value6 | 0;
+                    const value6 = EnsureNotNull(value2).x + 1 | 0;
+                    EnsureNotNull(value2).x = value6;
                     result = value6;
                     break;
                   }
+                  default: {
+                    const value5 = EnsureNotNull(value2).x - 1 | 0;
+                    EnsureNotNull(value2).x = value5;
+                    result = value5;
+                    break;
+                  }
                 }
-                value4 = ConfigureAwait(TagTask(TaskFromResult(result), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result2 = GetAwaiter(value4);
+                result2 = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(result), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
                   this.$awaiter1 = result2;
@@ -11905,111 +7385,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result2 = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result2);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -12040,18 +7447,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -12080,13 +7481,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -12100,112 +7499,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -12226,7 +7552,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -12236,18 +7561,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -12276,13 +7595,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -12296,117 +7613,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -12445,18 +7684,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -12491,8 +7724,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -12500,13 +7732,12 @@ public sealed class AsyncClosureTests : SyntaxTest
                 this._3C_3E7__wrap1 = null;
                 this._3C_3E7__wrap2 = 0;
                 try {
-                  this._3C_3E7__wrap3 = Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0) | 0;
+                  this._3C_3E7__wrap3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -12520,15 +7751,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -12537,107 +7768,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -12676,18 +7834,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -12716,8 +7868,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -12727,23 +7878,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -12759,110 +7909,37 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                result = Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0);
+                result = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -12886,25 +7963,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -12933,13 +8004,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -12953,115 +8022,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0);
+              value3 = Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -13087,18 +8080,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -13137,7 +8124,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  result2 = GetAwaiter(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0)), "System.Threading.Tasks.Task<System.Int32>"));
+                  result2 = GetAwaiter(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y)), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -13151,113 +8138,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -13289,25 +8203,19 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            return Math.imul(EnsureNotNull(this).x + arg1.get().y | 0, EnsureNotNull(this).x - arg1.get().y | 0);
+            return Math.imul(EnsureNotNull(this).x + arg1.get().y, EnsureNotNull(this).x - arg1.get().y);
           }
         }
 
@@ -13334,14 +8242,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -13355,19 +8261,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -13384,97 +8290,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -13500,18 +8333,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -13540,13 +8367,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = ConfigureAwait(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y | 0, EnsureNotNull(value2).x - this.y | 0)), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(Math.imul(EnsureNotNull(value2).x + this.y, EnsureNotNull(value2).x - this.y)), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -13560,111 +8385,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -13696,18 +8448,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -13736,15 +8482,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2 = null;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -13758,119 +8502,46 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((EnsureNotNull(value2).x | 0) >= 0) {
                 merged = EnsureNotNull(value2).x;
               } else {
                 result2 = null;
-                merged = result2;
+                merged = null;
               }
               result2 = merged;
               value3 = NullableDefault(result2, this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -13891,7 +8562,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableDefault } from "./bcl/NullableModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -13902,18 +8572,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -13942,15 +8606,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2 = null;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -13964,124 +8626,46 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((EnsureNotNull(value2).x | 0) >= 0) {
                 merged = EnsureNotNull(value2).x;
               } else {
                 result2 = null;
-                merged = result2;
+                merged = null;
               }
               result2 = merged;
               value3 = NullableDefault(result2, this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -14121,18 +8705,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -14168,9 +8746,8 @@ public sealed class AsyncClosureTests : SyntaxTest
             let value3;
             let result = null;
             let result2;
-            let value4;
             let merged;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -14185,17 +8762,16 @@ public sealed class AsyncClosureTests : SyntaxTest
                     merged = EnsureNotNull(value2).x;
                   } else {
                     result = null;
-                    merged = result;
+                    merged = null;
                   }
                   result = merged;
-                  const value8 = NullableDefault(result, this.y);
-                  reference.get()._3C_3E7__wrap3 = value8 | 0;
+                  const value7 = NullableDefault(result, this.y);
+                  reference.get()._3C_3E7__wrap3 = value7 | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result2 = GetAwaiter(value4);
+                result2 = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result2)) {
                   this.$state = 0;
                   this.$awaiter1 = result2;
@@ -14209,15 +8785,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result2 = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result2);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -14226,107 +8802,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -14366,18 +8869,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -14406,9 +8903,8 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
             let result3 = null;
-            let value5;
+            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -14419,23 +8915,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -14455,113 +8950,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                   merged = EnsureNotNull(value2).x;
                 } else {
                   result3 = null;
-                  merged = result3;
+                  merged = null;
                 }
                 result3 = merged;
                 result = NullableDefault(result3, this.y);
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -14586,25 +9008,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableDefault } from "./bcl/NullableModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -14633,15 +9049,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             let result2 = null;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -14655,122 +9069,46 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               if ((EnsureNotNull(value2).x | 0) >= 0) {
                 merged = EnsureNotNull(value2).x;
               } else {
                 result2 = null;
-                merged = result2;
+                merged = null;
               }
               result2 = merged;
               value3 = NullableDefault(result2, this.y);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -14797,18 +9135,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -14853,7 +9185,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     merged = EnsureNotNull(value2).x;
                   } else {
                     result3 = null;
-                    merged = result3;
+                    merged = null;
                   }
                   result3 = merged;
                   result2 = GetAwaiter(TagTask(TaskFromResult(NullableDefault(result3, this.y)), "System.Threading.Tasks.Task<System.Int32>"));
@@ -14870,113 +9202,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -15009,34 +9268,19 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
             return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
           }
           $local$Run$G$1(arg1) {
-            let result = null;
-            let merged;
-            if ((EnsureNotNull(this).x | 0) >= 0) {
-              merged = EnsureNotNull(this).x;
-            } else {
-              result = null;
-              merged = result;
-            }
-            result = merged;
-            return NullableDefault(result, arg1.get().y);
+            return NullableDefault((EnsureNotNull(this).x | 0) >= 0 ? EnsureNotNull(this).x : null, arg1.get().y);
           }
         }
 
@@ -15063,14 +9307,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -15084,19 +9326,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -15113,97 +9355,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -15230,18 +9399,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -15271,7 +9434,6 @@ public sealed class AsyncClosureTests : SyntaxTest
             let value3;
             let result;
             let result2 = null;
-            let value4;
             let merged;
             const value = this.$state;
             const value2 = this.$receiver;
@@ -15281,11 +9443,10 @@ public sealed class AsyncClosureTests : SyntaxTest
                   merged = EnsureNotNull(value2).x;
                 } else {
                   result2 = null;
-                  merged = result2;
+                  merged = null;
                 }
                 result2 = merged;
-                value4 = ConfigureAwait(TagTask(TaskFromResult(NullableDefault(result2, this.y)), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(NullableDefault(result2, this.y)), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -15299,111 +9460,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -15435,18 +9523,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -15475,13 +9557,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -15495,114 +9575,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -15623,7 +9630,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -15634,18 +9640,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -15674,13 +9674,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -15694,119 +9692,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -15846,18 +9766,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -15892,8 +9806,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -15903,14 +9816,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x2 + 1 | 0;
-                  const value8 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x2, this.y]), 1) + this.y | 0;
-                  this._3C_3E7__wrap3 = value8 | 0;
+                  const value7 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x2, this.y]), 1) + this.y | 0;
+                  this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -15924,15 +9836,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -15941,107 +9853,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -16081,18 +9920,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -16121,8 +9954,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -16132,23 +9964,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -16169,107 +10000,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -16293,7 +10051,7 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Closure0_0 {
@@ -16301,18 +10059,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -16341,13 +10093,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -16361,117 +10111,41 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
               value3 = TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -16498,18 +10172,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -16564,113 +10232,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -16703,18 +10298,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -16750,14 +10339,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -16771,19 +10358,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -16800,97 +10387,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -16917,18 +10431,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -16957,15 +10465,13 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
-                value4 = ConfigureAwait(TagTask(TaskFromResult(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, this.y]), 1) + this.y | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -16979,111 +10485,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -17114,18 +10547,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -17154,13 +10581,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -17174,112 +10599,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -17300,7 +10652,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -17310,18 +10661,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -17350,13 +10695,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -17370,117 +10713,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -17519,18 +10784,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -17565,8 +10824,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -17579,8 +10837,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -17594,15 +10851,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -17611,107 +10868,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -17750,18 +10934,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -17790,8 +10968,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -17801,23 +10978,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -17836,107 +11012,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -17960,25 +11063,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -18007,13 +11104,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -18027,115 +11122,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -18161,18 +11180,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -18225,113 +11238,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -18363,18 +11303,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -18408,14 +11342,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -18429,19 +11361,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -18458,97 +11390,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -18574,18 +11433,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -18614,13 +11467,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(EnsureNotNull(value2).x << this.y ^ EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -18634,111 +11485,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -18769,18 +11547,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -18809,13 +11581,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -18829,112 +11599,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = !((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -18955,7 +11652,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -18965,18 +11661,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -19005,13 +11695,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -19025,117 +11713,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = !((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -19174,18 +11784,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -19220,8 +11824,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -19232,14 +11835,13 @@ public sealed class AsyncClosureTests : SyntaxTest
                   const reference = CreateReference(() => this, $v => {
                     Clone($v, this);
                   });
-                  const result2 = !((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+                  const result2 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
                   reference.get()._3C_3E7__wrap3 = result2 | 0;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -19253,15 +11855,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -19270,107 +11872,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -19409,18 +11938,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -19449,8 +11972,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -19460,23 +11982,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -19492,110 +12013,37 @@ public sealed class AsyncClosureTests : SyntaxTest
                   throw EnsureNotNull(null);
                 }
                 GetAwaiterResult(result2);
-                result = !((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+                result = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -19619,25 +12067,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -19666,13 +12108,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -19686,115 +12126,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
-              value3 = !((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
+              value3 = (EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -19820,18 +12184,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -19870,7 +12228,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                     result = EnsureNotNull(value2).x;
                     break $join0;
                   }
-                  result2 = GetAwaiter(TagTask(TaskFromResult(!((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"));
+                  result2 = GetAwaiter(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -19884,113 +12242,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -20022,18 +12307,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -20067,14 +12346,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -20088,19 +12365,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -20117,97 +12394,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -20233,18 +12437,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -20273,13 +12471,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = ConfigureAwait(TagTask(TaskFromResult(!((EnsureNotNull(value2).x | 0) < 0) && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult((EnsureNotNull(value2).x | 0) >= 0 && (EnsureNotNull(value2).x | 0) < 3 ? this.y : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -20293,111 +12489,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -20428,18 +12551,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -20468,13 +12585,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -20488,117 +12603,43 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = Math.imul(x, 10);
-              const value7 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value7 | 0;
-              value3 = value6 + value7 | 0;
+              const value5 = EnsureNotNull(value2).x + this.y | 0;
+              EnsureNotNull(value2).x = value5;
+              value3 = x * 10 + value5 | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -20619,7 +12660,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
@@ -20629,18 +12669,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -20669,13 +12703,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -20689,122 +12721,43 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = Math.imul(x, 10);
-              const value7 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value7 | 0;
-              value3 = value6 + value7 | 0;
+              const value5 = EnsureNotNull(value2).x + this.y | 0;
+              EnsureNotNull(value2).x = value5;
+              value3 = x * 10 + value5 | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -20843,18 +12796,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -20889,8 +12836,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -20900,17 +12846,15 @@ public sealed class AsyncClosureTests : SyntaxTest
                 try {
                   const x2 = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x2 + 1 | 0;
-                  const value10 = Math.imul(x2, 10);
-                  const value9 = EnsureNotNull(value2).x + this.y | 0;
-                  EnsureNotNull(value2).x = value9 | 0;
-                  const value8 = value10 + value9 | 0;
-                  this._3C_3E7__wrap3 = value8 | 0;
+                  const value8 = EnsureNotNull(value2).x + this.y | 0;
+                  EnsureNotNull(value2).x = value8;
+                  const value7 = x2 * 10 + value8 | 0;
+                  this._3C_3E7__wrap3 = value7;
                   this._3C_3E7__wrap2 = 1;
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -20924,15 +12868,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -20941,107 +12885,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -21080,18 +12951,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -21120,8 +12985,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -21131,23 +12995,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -21165,113 +13028,39 @@ public sealed class AsyncClosureTests : SyntaxTest
                 GetAwaiterResult(result2);
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
-                const value7 = Math.imul(x, 10);
-                const value6 = EnsureNotNull(value2).x + this.y | 0;
-                EnsureNotNull(value2).x = value6 | 0;
-                result = value7 + value6 | 0;
+                const value5 = EnsureNotNull(value2).x + this.y | 0;
+                EnsureNotNull(value2).x = value5;
+                result = x * 10 + value5 | 0;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -21295,25 +13084,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -21342,13 +13125,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -21362,120 +13143,43 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = Math.imul(x, 10);
-              const value7 = EnsureNotNull(value2).x + this.y | 0;
-              EnsureNotNull(value2).x = value7 | 0;
-              value3 = value6 + value7 | 0;
+              const value5 = EnsureNotNull(value2).x + this.y | 0;
+              EnsureNotNull(value2).x = value5;
+              value3 = x * 10 + value5 | 0;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -21501,18 +13205,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -21553,10 +13251,9 @@ public sealed class AsyncClosureTests : SyntaxTest
                   }
                   const x = EnsureNotNull(value2).x;
                   EnsureNotNull(value2).x = x + 1 | 0;
-                  const value6 = Math.imul(x, 10);
                   const value5 = EnsureNotNull(value2).x + this.y | 0;
-                  EnsureNotNull(value2).x = value5 | 0;
-                  result2 = GetAwaiter(TagTask(TaskFromResult(value6 + value5 | 0), "System.Threading.Tasks.Task<System.Int32>"));
+                  EnsureNotNull(value2).x = value5;
+                  result2 = GetAwaiter(TagTask(TaskFromResult(x * 10 + value5 | 0), "System.Threading.Tasks.Task<System.Int32>"));
                   if (!IsAwaiterCompleted(result2)) {
                     this.$state = 0;
                     this.$awaiter1 = result2;
@@ -21570,113 +13267,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -21708,18 +13332,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -21728,10 +13346,9 @@ public sealed class AsyncClosureTests : SyntaxTest
           $local$Run$G$1(arg1) {
             const x = EnsureNotNull(this).x;
             EnsureNotNull(this).x = x + 1 | 0;
-            const value2 = Math.imul(x, 10);
             const value = EnsureNotNull(this).x + arg1.get().y | 0;
-            EnsureNotNull(this).x = value | 0;
-            return value2 + value | 0;
+            EnsureNotNull(this).x = value;
+            return x * 10 + value | 0;
           }
         }
 
@@ -21758,14 +13375,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -21779,19 +13394,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -21808,97 +13423,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -21924,18 +13466,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -21964,18 +13500,15 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 const x = EnsureNotNull(value2).x;
                 EnsureNotNull(value2).x = x + 1 | 0;
-                const value7 = Math.imul(x, 10);
-                const value6 = EnsureNotNull(value2).x + this.y | 0;
-                EnsureNotNull(value2).x = value6 | 0;
-                value4 = ConfigureAwait(TagTask(TaskFromResult(value7 + value6 | 0), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                const value5 = EnsureNotNull(value2).x + this.y | 0;
+                EnsureNotNull(value2).x = value5;
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(x * 10 + value5 | 0), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -21989,111 +13522,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -22125,18 +13585,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -22165,13 +13619,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -22185,112 +13637,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -22311,7 +13690,6 @@ public sealed class AsyncClosureTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
@@ -22322,18 +13700,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(y) {
             let value = new _3C_3CRun_3Eb__0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -22362,13 +13734,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -22382,117 +13752,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $local$F$2 = null;
-          $state = 0;
-          _3C_3E7__wrap2 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$local$F$2 = $source.$local$F$2;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap2 = $source._3C_3E7__wrap2;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$lambda$Run$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  this.$local$F$2 = CreateDelegate(this._3C_3E8__1, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/System.Threading.Tasks.Task`1<int32><int32>|", "System.Func<System.Int32, System.Threading.Tasks.Task<System.Int32>>", 2, 1);
-                  result = GetAwaiter(EnsureNotNull(this.$local$F$2)(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap2 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this.$local$F$2)(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap2 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              this.$local$F$2 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            this.$local$F$2 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$lambda$Run$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -22532,18 +13824,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -22578,8 +13864,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
-            let value7;
+            let value6;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -22596,8 +13881,7 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } catch ($caught) {
                   this._3C_3E7__wrap1 = $caught;
                 }
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -22611,15 +13895,15 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               const x = EnsureNotNull(value2).x;
               EnsureNotNull(value2).x = x + 1 | 0;
-              const value6 = this._3C_3E7__wrap1;
-              if ((value6 ?? null) !== null) {
-                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value6, "System.Exception") ?? (value7 = EnsureNotNull(value6), (() => {
-                  throw value7;
+              const value5 = this._3C_3E7__wrap1;
+              if ((value5 ?? null) !== null) {
+                ExceptionDispatchThrow(ExceptionCapture(IsInstance(value5, "System.Exception") ?? (value6 = EnsureNotNull(value5), (() => {
+                  throw value6;
                 })())));
               }
               if ((this._3C_3E7__wrap2 | 0) !== 1) {
@@ -22628,107 +13912,34 @@ public sealed class AsyncClosureTests : SyntaxTest
               }
               value3 = this._3C_3E7__wrap3;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -22767,18 +13978,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -22807,8 +14012,7 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let result;
             let result2;
-            let value3;
-            let value5;
+            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
@@ -22818,23 +14022,22 @@ public sealed class AsyncClosureTests : SyntaxTest
                     if (!value) {
                       result2 = this.$awaiter1;
                       this.$awaiter1 = null;
-                      this.$state = -1 | 0;
+                      this.$state = -1;
                       break $join1;
                     }
                     try {
                       result = DivideInt32(6, this.y);
                     } catch ($caught) {
                       if (IsInstance($caught, "System.DivideByZeroException") !== null) {
-                        value5 = 1;
+                        value4 = 1;
                         break $join0;
                       } else
                         throw $caught;
                     }
                     break $exit2;
                   }
-                  if (value5 === 1) {
-                    value3 = Yield();
-                    result2 = GetAwaiter(value3);
+                  if (value4 === 1) {
+                    result2 = GetAwaiter(Yield());
                     if (!IsAwaiterCompleted(result2)) {
                       this.$state = 0;
                       this.$awaiter1 = result2;
@@ -22853,107 +14056,34 @@ public sealed class AsyncClosureTests : SyntaxTest
                 result = this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x;
               }
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, result);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -22978,25 +14108,19 @@ public sealed class AsyncClosureTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask, Yield } from "./bcl/TaskModule.js";
+        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, Yield } from "./bcl/TaskModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -23025,13 +14149,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -23045,115 +14167,39 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x;
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            let result2;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0);
-                  result = GetAwaiter(result2);
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result2 = EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2);
-                result = GetAwaiter(result2);
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -23180,18 +14226,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -23244,113 +14284,40 @@ public sealed class AsyncClosureTests : SyntaxTest
                 } else {
                   result2 = this.$awaiter1;
                   this.$awaiter1 = null;
-                  this.$state = -1 | 0;
+                  this.$state = -1;
                 }
                 result = GetAwaiterResult(result2);
               }
               value3 = result;
             } catch ($caught) {
               const value4 = $caught;
-              this.$state = -2 | 0;
+              this.$state = -2;
               SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -23383,18 +14350,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -23428,14 +14389,12 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
                 this._3C_3E8__1.y = this.y | 0;
-                value4 = Yield();
-                result = GetAwaiter(value4);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -23449,19 +14408,19 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value3 = Probe$Closure0_0.prototype.$local$Run$G$1.call(value2, CreateReference(() => this._3C_3E8__1, $v => {
                 this._3C_3E8__1 = Clone($v, this._3C_3E8__1);
               }));
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
@@ -23478,97 +14437,24 @@ public sealed class AsyncClosureTests : SyntaxTest
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,
@@ -23595,18 +14481,12 @@ public sealed class AsyncClosureTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$F$0(y) {
             let value = new _3C_3CRun_3Eg__F_7C0_3Ed;
             value.$builder = CreateAsyncBuilder();
             value.$receiver = this;
             value.y = y | 0;
-            value.$state = -1 | 0;
+            value.$state = -1;
             StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
               value.$builder = $v;
             }), value, $sm => $sm.MoveNext());
@@ -23635,13 +14515,11 @@ public sealed class AsyncClosureTests : SyntaxTest
           MoveNext() {
             let value3;
             let result;
-            let value4;
             const value = this.$state;
             const value2 = this.$receiver;
             try {
               if (value) {
-                value4 = ConfigureAwait(TagTask(TaskFromResult(this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0);
-                result = GetAwaiter(value4);
+                result = GetAwaiter(ConfigureAwait(TagTask(TaskFromResult(this.y ? DivideInt32(EnsureNotNull(value2).x, this.y) : EnsureNotNull(value2).x), "System.Threading.Tasks.Task<System.Int32>"), 0));
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -23655,111 +14533,38 @@ public sealed class AsyncClosureTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               value3 = GetAwaiterResult(result);
             } catch ($caught) {
-              const value5 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value5);
+              const value4 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value4);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value3);
           }
         }
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          _3C_3E7__wrap1 = 0;
-          _3C_3E8__1 = null;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c._3C_3E7__wrap1 = $source._3C_3E7__wrap1;
-            $c._3C_3E8__1 = $source._3C_3E8__1;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const awaiter2 = GetAwaiter(value2.$local$Run$F$0(0));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  this._3C_3E8__1 = Probe$Closure0_0.$new();
-                  const value5 = this._3C_3E8__1;
-                  const x = this.x;
-                  EnsureNotNull(value5).x = x | 0;
-                  result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(0));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                this._3C_3E7__wrap1 = Math.imul(GetAwaiterResult(result), 10) | 0;
-                result = GetAwaiter(EnsureNotNull(this._3C_3E8__1).$local$Run$F$0(2));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              const value3 = GetAwaiterResult(result);
-              value2 = (this._3C_3E7__wrap1 + value3 | 0) + EnsureNotNull(this._3C_3E8__1).x | 0;
-            } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              this._3C_3E8__1 = null;
-              SetAsyncException(this.$builder, value4);
-              return;
-            }
-            this.$state = -2 | 0;
-            this._3C_3E8__1 = null;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const value = GetAwaiterResult(awaiter2) * 10 | 0;
+          const awaiter = GetAwaiter(value2.$local$Run$F$0(2));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return value + GetAwaiterResult(awaiter) + value2.x | 0;
         }
 
         """u8,

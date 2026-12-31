@@ -17,6 +17,7 @@ public static class ConsoleOutput
 public static class Strings
 {
     public static string Empty() => string.Empty;
+    public static string Repeat(int codeUnit, int count) => new((char)codeUnit, count);
     public static string ReplaceEmpty()
     {
         try { return "abc".Replace("", "x"); }

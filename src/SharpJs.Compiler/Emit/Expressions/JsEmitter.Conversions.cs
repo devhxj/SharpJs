@@ -44,6 +44,8 @@ public static partial class JsEmitter
     internal static bool IsBooleanExpression(Expression value) => value switch
     {
         BooleanLiteral or UnaryExpression { Operator: Operator.LogicalNot } => true,
+        CallExpression { Optional: false, Callee: Identifier { Name: "Boolean" } callee } =>
+            Bindings.JsGlobal.IsReference(callee),
         BinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality or
             Operator.GreaterThan or Operator.LessThan or Operator.GreaterThanOrEqual or Operator.LessThanOrEqual } => true,
         LogicalExpression logical => IsBooleanExpression(logical.Left) && IsBooleanExpression(logical.Right),

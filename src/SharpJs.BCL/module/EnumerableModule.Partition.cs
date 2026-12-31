@@ -36,19 +36,19 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::TakeWhile(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         DifferentialCase = IndexedCase)]
-    public static object TakeWhile(object? source, object? predicate) => WhileQuery(source, predicate, true, false);
+    public static object TakeWhile(object? source, IInvocationCallback? predicate) => WhileQuery(source, predicate, true, false);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::TakeWhile(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, bool>)",
         DifferentialCase = IndexedCase)]
-    public static object TakeWhileIndexed(object? source, object? predicate) => WhileQuery(source, predicate, true, true);
+    public static object TakeWhileIndexed(object? source, IInvocationCallback? predicate) => WhileQuery(source, predicate, true, true);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::SkipWhile(System.Collections.Generic.IEnumerable<T>, System.Func<T, bool>)",
         DifferentialCase = IndexedCase)]
-    public static object SkipWhile(object? source, object? predicate) => WhileQuery(source, predicate, false, false);
+    public static object SkipWhile(object? source, IInvocationCallback? predicate) => WhileQuery(source, predicate, false, false);
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::SkipWhile(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, bool>)",
         DifferentialCase = IndexedCase)]
-    public static object SkipWhileIndexed(object? source, object? predicate) => WhileQuery(source, predicate, false, true);
+    public static object SkipWhileIndexed(object? source, IInvocationCallback? predicate) => WhileQuery(source, predicate, false, true);
 
     private static unsafe object WhileQuery(object? source, object? predicate, bool take, bool indexed)
     {

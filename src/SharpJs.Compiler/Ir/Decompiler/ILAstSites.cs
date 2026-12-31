@@ -19,6 +19,39 @@ internal sealed class ILAstSites(AssemblySet set)
     internal readonly List<Input> Inputs = [];
     private Dictionary<(int Block, IL.ILVariable Variable), int>? inputIndices;
     private Dictionary<int, (DispatchReceiver Receiver, List<int>? Origins)>? receivers;
+    private Dictionary<int, ReceiverOrigin>? receiverOrigins;
+
+    /// <summary>同块构造可以直接排除 null。转发 this 则依赖调用方所有入口，须等可达性闭包完成后再判断。</summary>
+    internal enum ReceiverOrigin { Unknown, Constructed, This }
+    internal ReceiverOrigin ReceiverSource(int end) => receiverOrigins?.GetValueOrDefault(end) ?? ReceiverOrigin.Unknown;
+
+    // 只沿同一基本块内先写后读、未取址的唯一定义追溯。局部即便只有一次显式写入，
+    // 另一个分支仍可能使用它的隐式 null 初值。ldftn 还必须只供这一次委托构造使用。
+    private static IL.ILInstruction Producer(IL.ILInstruction input, bool singleUse = false)
+    {
+        while (input is IL.LdLoc { Variable: { Kind: IL.VariableKind.StackSlot or IL.VariableKind.Local,
+            AddressCount: 0, StoreInstructions: [IL.StLoc { Parent: IL.Block block } write] } variable } &&
+            (!singleUse || variable.LoadCount == 1))
+        {
+            var use = input;
+            while (use.Parent is { } parent && parent is not IL.Block) use = parent;
+            if (use.Parent != block || write.ChildIndex >= use.ChildIndex) break;
+            input = write.Value;
+        }
+        return input;
+    }
+
+    private void RecordReceiver(int end, IL.ILInstruction receiver)
+    {
+        var origin = Producer(receiver) switch
+        {
+            IL.NewObj { Method.DeclaringType.Kind: TypeKind.Class } => ReceiverOrigin.Constructed,
+            IL.LdLoc { Variable: { Kind: IL.VariableKind.Parameter, Index: -1, Type.IsReferenceType: true,
+                AddressCount: 0, StoreInstructions.Count: 0 } } => ReceiverOrigin.This,
+            _ => ReceiverOrigin.Unknown
+        };
+        if (origin != ReceiverOrigin.Unknown) (receiverOrigins ??= [])[end] = origin;
+    }
 
     /// <summary>只有每条构造或装箱路径都能解析为同一闭合实例时，才允许按它选择重写。</summary>
     /// <remarks>站点随定义共享，实参由调用方提供。未知来源会使整个上界失效，不能只保留成功解析的分支。</remarks>
@@ -127,9 +160,14 @@ internal sealed class ILAstSites(AssemblySet set)
             case IL.CallVirt { Arguments.Count: > 0 } call:
                 ObserveReceiver(call.EndILOffset, call.Arguments[0], call.Method);
                 break;
-            case IL.Call { Arguments.Count: > 0, Method.IsStatic: false } direct when
-                direct.Method.DeclaringType.IsKnownType(KnownTypeCode.Object):
-                ObserveReceiver(direct.EndILOffset, direct.Arguments[0], direct.Method);
+            case IL.Call { Arguments.Count: > 0, Method.IsStatic: false } direct:
+                if (direct.Method.DeclaringType.IsKnownType(KnownTypeCode.Object))
+                    ObserveReceiver(direct.EndILOffset, direct.Arguments[0], direct.Method);
+                if (!direct.Method.IsConstructor) RecordReceiver(direct.EndILOffset, direct.Arguments[0]);
+                break;
+            case IL.NewObj { Method.DeclaringType.Kind: TypeKind.Delegate, Arguments: [var target, var pointer] }
+                when Producer(pointer, singleUse: true) is IL.LdFtn { Method.IsStatic: false } function:
+                RecordReceiver(function.EndILOffset, target);
                 break;
             case IL.LdVirtFtn pointer:
                 ObserveReceiver(pointer.EndILOffset, pointer.Argument, pointer.Method);

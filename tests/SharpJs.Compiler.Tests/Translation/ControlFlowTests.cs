@@ -71,7 +71,7 @@ public sealed class ControlFlowTests : TranslationTest
     }
 
     [Fact]
-    public void StringConcatCallsOneSelfHostedBinding()
+    public void VerifiedStringConcatNeedsNoSelfHostedImport()
     {
         var code = """
             using SharpJs.Web;
@@ -84,12 +84,10 @@ public sealed class ControlFlowTests : TranslationTest
             """;
 
         var files = CompileAndEmitAll(code);
-        Assert.Equal("bcl/StringModule.js", Assert.Single(files.Keys, p => p.StartsWith("bcl/", StringComparison.Ordinal)));
+        Assert.DoesNotContain(files.Keys, p => p.StartsWith("bcl/", StringComparison.Ordinal));
         AssertScriptEqual("""
-            import { _ed4005d0c4e10889 } from "../bcl/StringModule.js";
-
             export function Create(name) {
-              return _ed4005d0c4e10889("Hello, ", name);
+              return "Hello, " + (name ?? "");
             }
 
             """, files["features/greetings.js"]);

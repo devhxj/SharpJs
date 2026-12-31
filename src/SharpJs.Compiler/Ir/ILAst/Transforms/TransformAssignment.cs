@@ -27,6 +27,8 @@ internal static partial class NullExpressionTransform
 {
     private static Flow? TryCoalescingAssignment(StructuredMethodIr function, ILBlock head, Flow next)
     {
+        if (TryNullableAssignment(function, head, next) is { } local) return local;
+        if (TryInstanceCache(function, head, next) is { } cache) return cache;
         var stores = head.Statements;
         // ILSpy joins the two definitions of dup into a single variable.
         // The second store must publish exactly the new value to the same
@@ -110,6 +112,86 @@ internal static partial class NullExpressionTransform
         if (seed?.Variable is { } merge) merge.StoreCount--;
         var replacement = new NullCoalescingStore(target, value, head.Exit.Origin ?? target.Origin);
         return new AssignValue(new StLoc(seed?.Variable, replacement, write.Origin));
+    }
+
+    /// <summary>闭包帧上的缓存可带一个独立的 dup 快照。先恢复同一位置的 ??=，
+    /// 是否可以忽略委托身份交给后续使用点判断。</summary>
+    private static Flow? TryInstanceCache(StructuredMethodIr function, ILBlock head, Flow next)
+    {
+        if (next is not Choice { Test: { End: Predicate(false, StackType.Object), Children: [LdLoc test] } check,
+            Yes: Operations { Block: { Exit.End: FallThrough, Statements: [
+                { Variable: { Kind: VariableKind.StackSlot, IsSingleDefinition: true, LoadCount: 2 } snapshot,
+                    Value: DelegateValue create },
+                ..,
+                { Variable: null, Value: Instruction { Operation: BoundStoreField { NeedsClone: false, ReceiverIsByRef: false,
+                    FieldMarshal.ProjectsValue: false } write, Children: [LdLoc target, LdLoc { IsAddress: false } stored] } },
+                { Variable: { Kind: VariableKind.Merge, StoreCount: 2, AddressCount: 0 } result, Value: LdLoc { IsAddress: false } copy }
+            ] writes } }, No: null } || check != head.Exit || test.Variable != result ||
+            stored.Variable != snapshot || !ReturnsSnapshot(writes, snapshot, copy.Variable) ||
+            head.Statements.LastOrDefault() is not { Variable: var initial, Value: Instruction
+                { Operation: BoundLoadField { Type: StackType.Object, NeedsClone: false, ReceiverIsByRef: false } read,
+                    Children: [LdLoc { IsAddress: false, Variable: { Kind: VariableKind.Local or VariableKind.StackSlot,
+                        IsSingleDefinition: true, Definitions: [{ Value: Instruction { Operation: BoundNewObj { IsValueType: false } } }]
+                    } frame }] } field } ||
+            initial != result || read.FieldJsName != write.FieldJsName || frame != target.Variable || target.IsAddress ||
+            create.Reads(result) || create.Reads(snapshot)) return null;
+
+        head.Statements.RemoveAt(head.Statements.Count - 1);
+        function.Temporaries.Remove(snapshot);
+        frame.LoadCount--;
+        result.StoreCount--;
+        result.LoadCount--;
+        return new AssignValue(new StLoc(result, new NullCoalescingStore(field, create, field.Origin), create.Origin));
+
+        static bool ReturnsSnapshot(List<StLoc> stores, ILVariable value, ILVariable returned) => stores switch
+        {
+            [_, _, _] => returned == value,
+            [_, { Variable: { Kind: VariableKind.Local or VariableKind.StackSlot, IsSingleDefinition: true, LoadCount: 1 } local,
+                Value: LdLoc { IsAddress: false } alias }, _, _] => local == returned && alias.Variable == value,
+            _ => false
+        };
+    }
+
+    /// <summary>恢复按值存储的局部可空基元。只在缺值分支求右值，且不把原来两次独立的读取合并。</summary>
+    private static Flow? TryNullableAssignment(StructuredMethodIr function, ILBlock head, Flow next)
+    {
+        if (next is not Choice { Test: { End: Predicate branch, Children: [var condition] } test } choice ||
+            test != head.Exit || NullableFacts.Tested(condition) is not { Variable.AddressCount: 0 } read ||
+            (branch.BranchWhenTrue ? choice.No : choice.Yes) is not Operations
+                { Block: { Exit.End: FallThrough, Statements: var stores } }) return null;
+        var present = branch.BranchWhenTrue ? choice.Yes : choice.No;
+        var target = read.Variable;
+        ILVariable? merge = null;
+        ILInstruction fallback;
+        if (present is null && stores is [.., { Variable: { } destination } assignment] && target == destination)
+        {
+            fallback = assignment.Value;
+            if (stores.Count == 2 && stores[0] is { Variable: { Kind: VariableKind.Parameter, AddressCount: 0 } argument } update &&
+                fallback is LdLoc copy && copy.Variable == argument &&
+                function.Method.Parameters[argument.Index] is { IsByRef: false, Marshal.Kind: Emit.ValueKind.Int32 })
+                fallback = new AssignmentResult(update);
+            else if (stores.Count != 1) return null;
+        }
+        else if (present is Operations { Block: { Exit.End: FallThrough, Statements:
+                    [{ Variable: { Kind: VariableKind.Merge, AddressCount: 0, StoreCount: 2 } joined, Value: LdLoc existing }] } } &&
+            existing.Variable == target && target is { IsSingleDefinition: true, LoadCount: 2 } &&
+            head.Statements.LastOrDefault() is { Variable: var saved, Value: LdLoc { IsAddress: false } source } &&
+            saved == target && stores is [{ Variable: var result, Value: var value }, { Variable: var local, Value: LdLoc assigned }] &&
+            result == joined && assigned.Variable == joined && source.Variable == local && !value.Reads(joined))
+        {
+            target = source.Variable;
+            merge = joined;
+            fallback = value;
+        }
+        else return null;
+
+        if (target is not { Kind: VariableKind.Local, AddressCount: 0, StackType: StackType.Object } ||
+            target.Index == function.CapturedLocal || !Metadata.NullableTypeInfo.TryGetUnderlying(
+                function.Method.Locals[target.Index].Type, out var item) || !PrimitiveStorage.FromType(item).IsPrimitive) return null;
+        if (merge != null) head.Statements.RemoveAt(head.Statements.Count - 1);
+        var store = new StLoc(target, new NullCoalescingValue(new LdLoc(target, read.Origin), fallback, test.Origin), test.Origin);
+        function.Rewrites++;
+        return new AssignValue(merge == null ? store : new StLoc(merge, new AssignmentResult(store), test.Origin));
     }
 
     // 所有缓存模式都已排除跨模块访问。内部类型不同，即使字段同名也不能合并读写。

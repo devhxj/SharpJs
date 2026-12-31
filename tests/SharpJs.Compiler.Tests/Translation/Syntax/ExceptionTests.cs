@@ -26,7 +26,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             if (x < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
@@ -63,7 +63,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return DivideInt32(12, x);
           } catch ($caught) {
@@ -102,7 +102,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             if (x < 0) {
               throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "Value does not fall within the expected range.", null, null);
@@ -143,7 +143,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { CreateException, GetExceptionMessage } from "./bcl/ExceptionModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             const result = x ? "value" : "empty";
             throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], result ?? "Operation is not valid due to the current state of the object.", null, null);
@@ -179,7 +179,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           {
             const $frame = EnterHandler($caught => {
               try {
@@ -239,7 +239,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           {
@@ -249,9 +249,8 @@ public sealed class ExceptionTests : SyntaxTest
                   if (IsInstance($caught, "System.Exception") === null) {
                     merged = 0;
                   } else {
-                    const value = total + 1 | 0;
-                    total = value;
-                    merged = value === x ? 1 : 0;
+                    total = total + 1 | 0;
+                    merged = total === x ? 1 : 0;
                   }
                   return merged;
                 })()) {
@@ -309,7 +308,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let result = 0;
           try {
@@ -359,8 +358,8 @@ public sealed class ExceptionTests : SyntaxTest
           }
         }
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(Read(x), 10) + n | 0;
+          x |= 0;
+          return Read(x) * 10 + n | 0;
         }
 
         """u8,
@@ -393,7 +392,7 @@ public sealed class ExceptionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           $exit0: for (let i = 0; i < x; i++) {
             try {
@@ -445,7 +444,7 @@ public sealed class ExceptionTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = CreateException(["System.Exception", "System.Object"], "Exception of type 'System.Exception' was thrown.", null, null);
           try {
             try {
@@ -489,7 +488,7 @@ public sealed class ExceptionTests : SyntaxTest
           })();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return Read(x >= 0 ? x : null);
           } catch ($caught) {
@@ -530,17 +529,17 @@ public sealed class ExceptionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = x;
           try {
             try {
               total = total + 1 | 0;
             } finally {
-              total = Math.imul(total, 10) + 2 | 0;
+              total = total * 10 + 2 | 0;
             }
           } finally {
-            value = Math.imul(total, 10) + 3 | 0;
+            value = total * 10 + 3 | 0;
           }
           return value;
         }

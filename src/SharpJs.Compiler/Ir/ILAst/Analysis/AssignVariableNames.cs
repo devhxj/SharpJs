@@ -69,7 +69,7 @@ internal static class AssignVariableNames
                 (variable.IsSingleDefinition ? "result" : "merged");
         foreach (var variable in function.Temporaries)
             variable.Name = SourceName(function, variable) ??
-                (variable.IsIterationVariable ? "item" :
+                (variable.IsIterationVariable ? variable.Name ?? "item" :
                     FromDefinition(variable) ?? (variable.StackType == StackType.ManagedRef ? "reference" : "value"));
     }
 

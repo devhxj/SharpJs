@@ -26,6 +26,7 @@ internal enum RuntimeOp
     TaskWhenAll = 113,
     ValueTaskWrap = 115,
     AsyncBuilderComplete = 117,
+    AwaiterPromise = 118,
 
     NewException = 200,
     ExceptionMessage = 201,
@@ -89,20 +90,39 @@ internal enum RuntimeOp
     ExportArray = 718,
     ArraySource = 719,
     ArrayBoundsFailure = 720,
+    EmptyArray = 721,
+    // 立即枚举一次并按闭合元素布局返回独立向量。可观察到结果身份时仍须调用自举实现。
+    SequenceToArray = 722,
 
     InlineArrayCreate = 800,
     InlineArrayElementRef = 801,
     InlineArrayReadOnlySpan = 802,
     SpanEmpty = 803,
+    // 指定视图的建立方式和实际消费者。ILAst 必须证明存储、窗口范围与所有用途后才能消去视图。
+    SpanFromArray = 804,
+    SpanWritable = 805,
+    SpanWritableFrom = 806,
+    SpanLength = 807,
     SpanSliceFrom = 808,
     SpanSlice = 809,
     SpanItemRef = 810,
     SpanToArray = 811,
+    SpanFill = 812,
+    SpanCopyTo = 813,
+    SpanWritableSlice = 814,
+    SpanFromSlice = 815,
     InlineArrayFirstRef = 816,
     InlineArrayReadOnlyElementRef = 817,
     InlineArrayReadOnlyFirstRef = 818,
     InlineArrayMutableSpan = 819,
 
+    // 局部切片的端点按闭合成员身份读取。只在偏移和接收者可证明时消除索引构造。
+    IndexCreate = 906,
+    IndexFromStart = 907,
+    IndexOffset = 908,
+    RangeCreate = 909,
+    RangeStart = 910,
+    RangeEnd = 911,
     ArraySlice = 912,
 
     NullableHasValue = 920,
@@ -137,6 +157,10 @@ internal enum RuntimeOp
     // 非泛型 IEnumerator.Current 返回 object：值类型元素必须按元素标签装箱后才能被 unbox.any 还原。
     CollectionCurrentObject = 1104,
     IteratorCursor = 1105,
+    // 结果实现原生 Symbol.iterator，推进和正常结束时的清理由游标自己完成。
+    CreateQuery = 1106,
+    // 延迟投影只调用第二个实参，不观察委托身份。后两项分别表示筛选和索引。
+    QueryProjection = 1107,
 
     TupleCreate = 1300,
     TupleGet = 1301,

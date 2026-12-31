@@ -9,27 +9,30 @@
 // on CoreCLR for two-way validation.
 
 using System;
+using System.Numerics;
 
 namespace LargeApp.IlSpyAlgorithms;
 
 /// <summary>
 /// Improved version of BitArray, adapted from ICSharpCode.Decompiler.Util.BitSet.
-/// All shifts explicitly mask the bit index because SharpJs represents ulong
-/// values as JavaScript BigInt and BigInt shifts do not apply C# masking rules.
+/// Each word needs all 64 bits, including when its high bit and low bit are set together.
+/// Mask left shifts explicitly since BigInteger itself has no fixed width.
 /// </summary>
 public sealed class BitSet
 {
-    private ulong[] _words;
+    private static BigInteger WordMask => (BigInteger.One << 64) - BigInteger.One;
+    private static BigInteger StartMask(int index) => WordMask & (WordMask << (index & 63));
+    private BigInteger[] _words;
 
     public BitSet(int capacity)
     {
         if (capacity < 0) capacity = 0;
         var wordCount = (capacity + 63) >> 6;
         if (wordCount < 1) wordCount = 1;
-        _words = new ulong[wordCount];
+        _words = new BigInteger[wordCount];
     }
 
-    private BitSet(ulong[] words)
+    private BitSet(BigInteger[] words)
     {
         _words = words;
     }
@@ -41,14 +44,14 @@ public sealed class BitSet
 
     public BitSet Clone()
     {
-        var copy = new ulong[_words.Length];
+        var copy = new BigInteger[_words.Length];
         for (var i = 0; i < _words.Length; i++) copy[i] = _words[i];
         return new BitSet(copy);
     }
 
     public bool this[int index]
     {
-        get { return (_words[index >> 6] & (1UL << (index & 63))) != 0UL; }
+        get { return (_words[index >> 6] & (BigInteger.One << (index & 63))) != BigInteger.Zero; }
         set
         {
             if (value) Set(index);
@@ -59,7 +62,7 @@ public sealed class BitSet
     public bool Any()
     {
         for (var i = 0; i < _words.Length; i++)
-            if (_words[i] != 0UL) return true;
+            if (_words[i] != BigInteger.Zero) return true;
         return false;
     }
 
@@ -80,8 +83,8 @@ public sealed class BitSet
         if (startIndex >= endIndex) return true;
         var startWordIndex = startIndex >> 6;
         var endWordIndex = (endIndex - 1) >> 6;
-        var startMask = ulong.MaxValue << (startIndex & 63);
-        var endMask = ulong.MaxValue >> (63 - ((endIndex - 1) & 63));
+        var startMask = StartMask(startIndex);
+        var endMask = WordMask >> (63 - ((endIndex - 1) & 63));
         if (startWordIndex == endWordIndex)
         {
             var mask = startMask & endMask;
@@ -89,7 +92,7 @@ public sealed class BitSet
         }
         if ((_words[startWordIndex] & startMask) != startMask) return false;
         for (var i = startWordIndex + 1; i < endWordIndex; i++)
-            if (_words[i] != ulong.MaxValue) return false;
+            if (_words[i] != WordMask) return false;
         return (_words[endWordIndex] & endMask) == endMask;
     }
 
@@ -105,7 +108,7 @@ public sealed class BitSet
     {
         if (_words.Length != other._words.Length) return false;
         for (var i = 0; i < _words.Length; i++)
-            if ((_words[i] & ~other._words[i]) != 0UL) return false;
+            if ((_words[i] & ~other._words[i]) != BigInteger.Zero) return false;
         return true;
     }
 
@@ -113,7 +116,7 @@ public sealed class BitSet
     {
         var length = _words.Length < other._words.Length ? _words.Length : other._words.Length;
         for (var i = 0; i < length; i++)
-            if ((_words[i] & other._words[i]) != 0UL) return true;
+            if ((_words[i] & other._words[i]) != BigInteger.Zero) return true;
         return false;
     }
 
@@ -126,12 +129,12 @@ public sealed class BitSet
     public void IntersectWith(BitSet other)
     {
         for (var i = 0; i < _words.Length; i++)
-            _words[i] &= i < other._words.Length ? other._words[i] : 0UL;
+            _words[i] &= i < other._words.Length ? other._words[i] : BigInteger.Zero;
     }
 
     public void Set(int index)
     {
-        _words[index >> 6] |= 1UL << (index & 63);
+        _words[index >> 6] |= BigInteger.One << (index & 63);
     }
 
     public void SetRange(int startIndex, int endIndex)
@@ -139,21 +142,21 @@ public sealed class BitSet
         if (startIndex >= endIndex) return;
         var startWordIndex = startIndex >> 6;
         var endWordIndex = (endIndex - 1) >> 6;
-        var startMask = ulong.MaxValue << (startIndex & 63);
-        var endMask = ulong.MaxValue >> (63 - ((endIndex - 1) & 63));
+        var startMask = StartMask(startIndex);
+        var endMask = WordMask >> (63 - ((endIndex - 1) & 63));
         if (startWordIndex == endWordIndex)
         {
             _words[startWordIndex] |= startMask & endMask;
             return;
         }
         _words[startWordIndex] |= startMask;
-        for (var i = startWordIndex + 1; i < endWordIndex; i++) _words[i] = ulong.MaxValue;
+        for (var i = startWordIndex + 1; i < endWordIndex; i++) _words[i] = WordMask;
         _words[endWordIndex] |= endMask;
     }
 
     public void Clear(int index)
     {
-        _words[index >> 6] &= ~(1UL << (index & 63));
+        _words[index >> 6] &= ~(BigInteger.One << (index & 63));
     }
 
     public void ClearRange(int startIndex, int endIndex)
@@ -161,21 +164,21 @@ public sealed class BitSet
         if (startIndex >= endIndex) return;
         var startWordIndex = startIndex >> 6;
         var endWordIndex = (endIndex - 1) >> 6;
-        var startMask = ulong.MaxValue << (startIndex & 63);
-        var endMask = ulong.MaxValue >> (63 - ((endIndex - 1) & 63));
+        var startMask = StartMask(startIndex);
+        var endMask = WordMask >> (63 - ((endIndex - 1) & 63));
         if (startWordIndex == endWordIndex)
         {
             _words[startWordIndex] &= ~(startMask & endMask);
             return;
         }
         _words[startWordIndex] &= ~startMask;
-        for (var i = startWordIndex + 1; i < endWordIndex; i++) _words[i] = 0UL;
+        for (var i = startWordIndex + 1; i < endWordIndex; i++) _words[i] = BigInteger.Zero;
         _words[endWordIndex] &= ~endMask;
     }
 
     public void ClearAll()
     {
-        for (var i = 0; i < _words.Length; i++) _words[i] = 0UL;
+        for (var i = 0; i < _words.Length; i++) _words[i] = BigInteger.Zero;
     }
 
     public int NextSetBit(int startIndex, int endIndex)
@@ -185,23 +188,23 @@ public sealed class BitSet
         if (startIndex >= endIndex) return -1;
         var startWordIndex = startIndex >> 6;
         var endWordIndex = (endIndex - 1) >> 6;
-        var startMask = ulong.MaxValue << (startIndex & 63);
-        var endMask = ulong.MaxValue >> (63 - ((endIndex - 1) & 63));
+        var startMask = StartMask(startIndex);
+        var endMask = WordMask >> (63 - ((endIndex - 1) & 63));
         if (startWordIndex == endWordIndex)
         {
             var masked = _words[startWordIndex] & startMask & endMask;
-            if (masked != 0UL) return (startWordIndex << 6) + TrailingZeroCount(masked);
+            if (masked != BigInteger.Zero) return (startWordIndex << 6) + TrailingZeroCount(masked);
             return -1;
         }
         var word = _words[startWordIndex] & startMask;
-        if (word != 0UL) return (startWordIndex << 6) + TrailingZeroCount(word);
+        if (word != BigInteger.Zero) return (startWordIndex << 6) + TrailingZeroCount(word);
         for (var i = startWordIndex + 1; i < endWordIndex; i++)
         {
             word = _words[i];
-            if (word != 0UL) return (i << 6) + TrailingZeroCount(word);
+            if (word != BigInteger.Zero) return (i << 6) + TrailingZeroCount(word);
         }
         word = _words[endWordIndex] & endMask;
-        if (word != 0UL) return (endWordIndex << 6) + TrailingZeroCount(word);
+        if (word != BigInteger.Zero) return (endWordIndex << 6) + TrailingZeroCount(word);
         return -1;
     }
 
@@ -209,13 +212,13 @@ public sealed class BitSet
     {
         var length = _words.Length < incoming._words.Length ? _words.Length : incoming._words.Length;
         for (var i = 0; i < length; i++) _words[i] = incoming._words[i];
-        for (var i = length; i < _words.Length; i++) _words[i] = 0UL;
+        for (var i = length; i < _words.Length; i++) _words[i] = BigInteger.Zero;
     }
 
-    private static int TrailingZeroCount(ulong value)
+    private static int TrailingZeroCount(BigInteger value)
     {
         var count = 0;
-        while ((value & 1UL) == 0UL)
+        while ((value & BigInteger.One) == BigInteger.Zero)
         {
             value >>= 1;
             count++;
@@ -265,27 +268,33 @@ public struct Interval
 /// <summary>Half-closed 64-bit interval [Start, End), adapted from ILSpy's LongInterval.</summary>
 public struct LongInterval
 {
-    public long Start;
-    public long End;
+    // The half-open endpoint wraps from 2^63 to -2^63. Construct both bounds
+    // in the exact domain so adjacent values at the boundary remain distinct.
+    public static BigInteger MinValue => -(BigInteger.One << 63);
+    public static BigInteger MaxValue => ~MinValue;
+    internal static BigInteger Mask => (BigInteger.One << 64) - BigInteger.One;
+    internal static BigInteger Wrap(BigInteger value) => ((value - MinValue) & Mask) + MinValue;
+    public BigInteger Start;
+    public BigInteger End;
 
-    public LongInterval(long start, long end)
+    public LongInterval(BigInteger start, BigInteger end)
     {
-        if (!(start <= unchecked(end - 1) || start == end))
+        if (!(start <= Wrap(end - BigInteger.One) || start == end))
             throw new ArgumentException("The end must be after the start.", nameof(end));
         Start = start;
         End = end;
     }
 
-    public static LongInterval Inclusive(long start, long inclusiveEnd)
+    public static LongInterval Inclusive(BigInteger start, BigInteger inclusiveEnd)
     {
         if (!(start <= inclusiveEnd))
             throw new ArgumentException("The inclusive end must not precede the start.");
-        return new LongInterval(start, unchecked(inclusiveEnd + 1));
+        return new LongInterval(start, Wrap(inclusiveEnd + BigInteger.One));
     }
 
-    public long InclusiveEnd
+    public BigInteger InclusiveEnd
     {
-        get { return unchecked(End - 1); }
+        get { return Wrap(End - BigInteger.One); }
     }
 
     public bool IsEmpty
@@ -293,7 +302,7 @@ public struct LongInterval
         get { return Start > InclusiveEnd; }
     }
 
-    public bool Contains(long value)
+    public bool Contains(BigInteger value)
     {
         return Start <= value && value <= InclusiveEnd;
     }
@@ -302,7 +311,7 @@ public struct LongInterval
     {
         var start = Start > other.Start ? Start : other.Start;
         var inclusiveEnd = InclusiveEnd < other.InclusiveEnd ? InclusiveEnd : other.InclusiveEnd;
-        if (start <= inclusiveEnd) return new LongInterval(start, unchecked(inclusiveEnd + 1));
+        if (start <= inclusiveEnd) return new LongInterval(start, Wrap(inclusiveEnd + BigInteger.One));
         return default;
     }
 }
@@ -329,7 +338,7 @@ public sealed class LongSet
     public static LongSet Universe()
     {
         var intervals = new LongInterval[1];
-        intervals[0] = LongInterval.Inclusive(long.MinValue, long.MaxValue);
+        intervals[0] = LongInterval.Inclusive(LongInterval.MinValue, LongInterval.MaxValue);
         return new LongSet(intervals);
     }
 
@@ -353,10 +362,10 @@ public sealed class LongSet
                 continue;
             }
             var last = merged[mergedCount - 1];
-            if (last.End == long.MinValue) continue;
+            if (last.End == LongInterval.MinValue) continue;
             if (current.Start <= last.End)
             {
-                var end = current.End == long.MinValue ? long.MinValue : (current.End > last.End ? current.End : last.End);
+                var end = current.End == LongInterval.MinValue ? LongInterval.MinValue : (current.End > last.End ? current.End : last.End);
                 merged[mergedCount - 1] = new LongInterval(last.Start, end);
             }
             else
@@ -399,14 +408,15 @@ public sealed class LongSet
         return _intervals[index];
     }
 
-    public ulong Count()
+    public BigInteger Count()
     {
         unchecked
         {
-            ulong count = 0;
+            BigInteger count = BigInteger.Zero;
             for (var i = 0; i < _intervals.Length; i++)
-                count += (ulong)(_intervals[i].End - _intervals[i].Start);
-            if (count == 0 && _intervals.Length != 0) return ulong.MaxValue;
+                count += _intervals[i].End - _intervals[i].Start;
+            count &= LongInterval.Mask;
+            if (count == BigInteger.Zero && _intervals.Length != 0) return LongInterval.Mask;
             return count;
         }
     }
@@ -456,9 +466,9 @@ public sealed class LongSet
         return FromIntervals(combined, capacity);
     }
 
-    public LongSet AddOffset(long offset)
+    public LongSet AddOffset(BigInteger offset)
     {
-        if (offset == 0) return this;
+        if (offset == BigInteger.Zero) return this;
         if (_intervals.Length == 0) return Empty();
         var capacity = _intervals.Length * 2;
         var result = new LongInterval[capacity];
@@ -466,16 +476,16 @@ public sealed class LongSet
         for (var i = 0; i < _intervals.Length; i++)
         {
             var element = _intervals[i];
-            var newStart = unchecked(element.Start + offset);
-            var newInclusiveEnd = unchecked(element.InclusiveEnd + offset);
+            var newStart = LongInterval.Wrap(element.Start + offset);
+            var newInclusiveEnd = LongInterval.Wrap(element.InclusiveEnd + offset);
             if (newStart <= newInclusiveEnd)
             {
                 result[count++] = LongInterval.Inclusive(newStart, newInclusiveEnd);
             }
             else
             {
-                result[count++] = LongInterval.Inclusive(newStart, long.MaxValue);
-                result[count++] = LongInterval.Inclusive(long.MinValue, newInclusiveEnd);
+                result[count++] = LongInterval.Inclusive(newStart, LongInterval.MaxValue);
+                result[count++] = LongInterval.Inclusive(LongInterval.MinValue, newInclusiveEnd);
             }
         }
         return FromIntervals(result, count);
@@ -486,7 +496,7 @@ public sealed class LongSet
         if (_intervals.Length == 0) return Universe();
         var result = new LongInterval[_intervals.Length + 1];
         var count = 0;
-        var previousEnd = long.MinValue;
+        var previousEnd = LongInterval.MinValue;
         for (var i = 0; i < _intervals.Length; i++)
         {
             var interval = _intervals[i];
@@ -494,8 +504,8 @@ public sealed class LongSet
                 result[count++] = new LongInterval(previousEnd, interval.Start);
             previousEnd = interval.End;
         }
-        if (previousEnd != long.MinValue)
-            result[count++] = new LongInterval(previousEnd, long.MinValue);
+        if (previousEnd != LongInterval.MinValue)
+            result[count++] = new LongInterval(previousEnd, LongInterval.MinValue);
         return FromIntervals(result, count);
     }
 
@@ -504,7 +514,7 @@ public sealed class LongSet
         return IntersectWith(other.Invert());
     }
 
-    public bool Contains(long value)
+    public bool Contains(BigInteger value)
     {
         var index = UpperBound(value);
         return index > 0 && _intervals[index - 1].Contains(value);
@@ -524,7 +534,7 @@ public sealed class LongSet
         return UnionWith(other).SetEquals(other);
     }
 
-    private int UpperBound(long value)
+    private int UpperBound(BigInteger value)
     {
         var min = 0;
         var max = _intervals.Length - 1;

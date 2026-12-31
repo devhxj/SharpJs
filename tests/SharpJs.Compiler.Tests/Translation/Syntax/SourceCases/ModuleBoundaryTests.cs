@@ -13,13 +13,8 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         import { Pair } from "./numbers.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = x;
-          x = value3 + 1 | 0;
-          const value = value3;
-          const value2 = x + 1 | 0;
-          x = value2;
-          return Pair(value2, value);
+          x |= 0;
+          return Pair(x + 2 | 0, x);
         }
 
         """u8,
@@ -33,9 +28,9 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         """, "numbers.js",
         """
         export function Pair(left, right) {
-          left = left | 0;
-          right = right | 0;
-          return Math.imul(left, 10) + right | 0;
+          left |= 0;
+          right |= 0;
+          return left * 10 + right | 0;
         }
 
         """));
@@ -54,10 +49,10 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         import { Add, get_Value } from "./counter.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = get_Value();
           Add(x);
-          return Math.imul(value, 10) + get_Value() | 0;
+          return value * 10 + get_Value() | 0;
         }
 
         """u8,
@@ -83,7 +78,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         })();
 
         export function Add(n) {
-          n = n | 0;
+          n |= 0;
           set_Value(get_Value() + n | 0);
         }
         export function get_Value() {
@@ -110,12 +105,12 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         export function Next() {
           calls ??= 0;
           const value = calls + 1 | 0;
-          calls = value | 0;
+          calls = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
-          return (Math.imul(Read(), 100) + Next() | 0) + x | 0;
+          x |= 0;
+          return Read() * 100 + Next() + x | 0;
         }
 
         """u8,
@@ -158,15 +153,15 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         }
         """,
         """
-        import { Read } from "./a.js";
-        import { Read as Read$1 } from "./b.js";
+        import { Read as Read$1 } from "./a.js";
+        import { Read as Read$2 } from "./b.js";
 
         export function Run(x) {
-          x = x | 0;
-          function Read$a2fc3a17(n) {
-            return Math.imul(n, 2);
+          x |= 0;
+          function Read(n) {
+            return n * 2 | 0;
           }
-          return (Math.imul(Read(x), 100) + Math.imul(Read$1(x), 10) | 0) + Read$a2fc3a17(x) | 0;
+          return Read$1(x) * 100 + Read$2(x) * 10 + Read(x) | 0;
         }
 
         """u8,
@@ -180,7 +175,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         """, "a.js",
         """
         export function Read(n) {
-          n = n | 0;
+          n |= 0;
           return n + 1 | 0;
         }
 
@@ -194,8 +189,93 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         """, "b.js",
         """
         export function Read(n) {
-          n = n | 0;
+          n |= 0;
           return n - 1 | 0;
+        }
+
+        """));
+
+    [Fact]
+    public Task ImportHiddenByIntermediateParameter() => Check(
+        """
+        public static int Run(int x)
+        {
+            int Outer(int Read, int y)
+            {
+                int Inner(int n) => A.Read(n) + y + x;
+                return Inner(3) + Read;
+            }
+            return Outer(x + 1, 4);
+        }
+        """,
+        """
+        import { Read as Read$1 } from "./a.js";
+
+        export function Run(x) {
+          x |= 0;
+          function Outer(Read, y) {
+            function Inner(n) {
+              return Read$1(n) + y + x | 0;
+            }
+            return Inner(3) + Read | 0;
+          }
+          return Outer(x + 1 | 0, 4);
+        }
+
+        """u8,
+        [-1, 0, 3, int.MaxValue],
+        ("""
+        [SharpJs.Web.Chunk("a.js")]
+        public static class A
+        {
+            public static int Read(int n) => n + 1;
+        }
+        """, "a.js",
+        """
+        export function Read(n) {
+          n |= 0;
+          return n + 1 | 0;
+        }
+
+        """));
+
+    [Fact]
+    public Task SeparateScopesKeepImportAndLocalNames() => Check(
+        """
+        static int Local(int x)
+        {
+            int Read(int n) => n * 2;
+            return Read(x);
+        }
+        public static int Run(int x) => Local(x) + A.Read(x);
+        """,
+        """
+        import { Read } from "./a.js";
+
+        function Local(x) {
+          function Read(n) {
+            return n * 2 | 0;
+          }
+          return Read(x);
+        }
+        export function Run(x) {
+          x |= 0;
+          return Local(x) + Read(x) | 0;
+        }
+
+        """u8,
+        [-1, 0, 3, int.MaxValue],
+        ("""
+        [SharpJs.Web.Chunk("a.js")]
+        public static class A
+        {
+            public static int Read(int n) => n + 1;
+        }
+        """, "a.js",
+        """
+        export function Read(n) {
+          n |= 0;
+          return n + 1 | 0;
         }
 
         """));
@@ -209,30 +289,23 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         import { Twice } from "./apply.js";
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
           constructor() {
             RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
           }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(n) {
-            const x = EnsureNotNull(this).x;
-            EnsureNotNull(this).x = x + 1 | 0;
+            const x = this.x;
+            this.x = x + 1 | 0;
             return n + x | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           return Twice(CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), value.x);
         }
 
@@ -249,7 +322,7 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Twice(map, n) {
-          n = n | 0;
+          n |= 0;
           const value = EnsureNotNull(map)(n);
           return EnsureNotNull(map)(value);
         }
@@ -266,90 +339,24 @@ public sealed class ModuleBoundaryTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { AwaitAsync, CreateAsyncBuilder, GetAsyncTask, GetAwaiter, GetAwaiterResult, IsAwaiterCompleted, SetAsyncException, SetAsyncResult, StartAsyncBuilder, TagTask } from "./bcl/TaskModule.js";
+        import { GetAwaiter, GetAwaiterResult, IsAwaiterCompleted } from "./bcl/TaskModule.js";
         import { Next } from "./steps.js";
 
-        class Probe$Run$State0 {
-          constructor() {
-            RegisterType(this, ["Probe/<Run>d__0", "System.Runtime.CompilerServices.IAsyncStateMachine", "System.ValueType", "System.Object"], Probe$Run$State0.prototype, Probe$Run$State0.$copy);
-          }
-          $awaiter1 = null;
-          $builder = null;
-          $state = 0;
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Run$State0;
-            $c.$awaiter1 = $source.$awaiter1;
-            $c.$builder = $source.$builder;
-            $c.$state = $source.$state;
-            $c.x = $source.x;
-            return $c;
-          }
-          MoveNext() {
-            let value2;
-            let result;
-            const value = this.$state;
+        export async function Run(x) {
+          x |= 0;
+          const awaiter2 = GetAwaiter(Next(x));
+          if (!IsAwaiterCompleted(awaiter2)) {
             try {
-              $join0: {
-                if (value) {
-                  if ((value | 0) === 1) {
-                    result = this.$awaiter1;
-                    this.$awaiter1 = null;
-                    this.$state = -1 | 0;
-                    break $join0;
-                  }
-                  result = GetAwaiter(Next(this.x));
-                  if (!IsAwaiterCompleted(result)) {
-                    this.$state = 0;
-                    this.$awaiter1 = result;
-                    AwaitAsync(CreateReference(() => this.$builder, $v => {
-                      this.$builder = $v;
-                    }), CreateReference(() => result, $v => {
-                      result = $v;
-                    }), this, $sm => $sm.MoveNext());
-                    return;
-                  }
-                } else {
-                  result = this.$awaiter1;
-                  this.$awaiter1 = null;
-                  this.$state = -1 | 0;
-                }
-                result = GetAwaiter(Next(GetAwaiterResult(result)));
-                if (!IsAwaiterCompleted(result)) {
-                  this.$state = 1;
-                  this.$awaiter1 = result;
-                  AwaitAsync(CreateReference(() => this.$builder, $v => {
-                    this.$builder = $v;
-                  }), CreateReference(() => result, $v => {
-                    result = $v;
-                  }), this, $sm => $sm.MoveNext());
-                  return;
-                }
-              }
-              value2 = GetAwaiterResult(result);
-            } catch ($caught) {
-              const value3 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value3);
-              return;
-            }
-            this.$state = -2 | 0;
-            SetAsyncResult(this.$builder, value2);
+              await awaiter2.$task;
+            } catch { }
           }
-        }
-
-        export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Run$State0;
-          value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
-          StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
-            value.$builder = $v;
-          }), value, $sm => $sm.MoveNext());
-          return TagTask(GetAsyncTask(value.$builder), "System.Threading.Tasks.Task<System.Int32>");
+          const awaiter = GetAwaiter(Next(GetAwaiterResult(awaiter2)));
+          if (!IsAwaiterCompleted(awaiter)) {
+            try {
+              await awaiter.$task;
+            } catch { }
+          }
+          return GetAwaiterResult(awaiter);
         }
 
         """u8,
@@ -391,12 +398,10 @@ public sealed class ModuleBoundaryTests : SyntaxTest
           MoveNext() {
             let value2;
             let result;
-            let value3;
             const value = this.$state;
             try {
               if (value) {
-                value3 = Yield();
-                result = GetAwaiter(value3);
+                result = GetAwaiter(Yield());
                 if (!IsAwaiterCompleted(result)) {
                   this.$state = 0;
                   this.$awaiter1 = result;
@@ -410,27 +415,27 @@ public sealed class ModuleBoundaryTests : SyntaxTest
               } else {
                 result = this.$awaiter1;
                 this.$awaiter1 = null;
-                this.$state = -1 | 0;
+                this.$state = -1;
               }
               GetAwaiterResult(result);
               value2 = this.x + 1 | 0;
             } catch ($caught) {
-              const value4 = $caught;
-              this.$state = -2 | 0;
-              SetAsyncException(this.$builder, value4);
+              const value3 = $caught;
+              this.$state = -2;
+              SetAsyncException(this.$builder, value3);
               return;
             }
-            this.$state = -2 | 0;
+            this.$state = -2;
             SetAsyncResult(this.$builder, value2);
           }
         }
 
         export function Next(x) {
-          x = x | 0;
+          x |= 0;
           let value = new Steps$Next$State0;
           value.$builder = CreateAsyncBuilder();
-          value.x = x | 0;
-          value.$state = -1 | 0;
+          value.x = x;
+          value.$state = -1;
           StartAsyncBuilder(CreateReference(() => value.$builder, $v => {
             value.$builder = $v;
           }), value, $sm => $sm.MoveNext());

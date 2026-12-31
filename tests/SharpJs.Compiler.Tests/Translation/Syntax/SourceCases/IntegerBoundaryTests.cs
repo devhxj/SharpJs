@@ -87,7 +87,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -148,7 +148,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -211,7 +211,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -272,7 +272,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -335,7 +335,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -396,7 +396,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -459,7 +459,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -520,7 +520,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -583,7 +583,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -644,7 +644,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -707,7 +707,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -768,7 +768,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -832,7 +832,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -893,7 +893,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -956,7 +956,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1017,7 +1017,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1080,7 +1080,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1141,7 +1141,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1204,7 +1204,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1265,7 +1265,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1327,7 +1327,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1388,7 +1388,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1451,7 +1451,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1512,7 +1512,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1575,7 +1575,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1636,7 +1636,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1699,7 +1699,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1760,7 +1760,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1823,7 +1823,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1884,7 +1884,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -1947,7 +1947,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2008,7 +2008,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2072,7 +2072,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2133,7 +2133,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2196,7 +2196,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2257,7 +2257,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2320,7 +2320,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2381,7 +2381,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2444,7 +2444,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:
@@ -2505,7 +2505,7 @@ public sealed class IntegerBoundaryTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -3:

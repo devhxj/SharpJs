@@ -37,12 +37,12 @@ internal static partial class MethodStructurer
         {
             var value = consumer.Children[i];
             FoldStrings(function, value);
-            if (value is not Instruction { Operation: BoundCall { Target: IrBoundCallTarget bound },
-                Children: [Instruction { Operation: BoundLoadConst { Value: string or null } a },
-                           Instruction { Operation: BoundLoadConst { Value: string or null } b }] } ||
-                !function.Bindings!.For(bound.Binding).Concatenation) continue;
+            if (value is not Instruction { Operation: BoundCall { Target: IrBoundCallTarget bound } } ||
+                !function.Bindings!.For(bound.Binding).Concatenation ||
+                !value.Children.All(c => c is Instruction { Operation: BoundLoadConst { Value: string or null } })) continue;
             consumer.Children[i] = new Instruction(new BoundLoadConst(StackType.Object,
-                string.Concat((string?)a.Value, (string?)b.Value)), StackType.Object, [], value.Origin);
+                string.Concat(value.Children.Cast<Instruction>().Select(c => (string?)((BoundLoadConst)c.Operation).Value))),
+                StackType.Object, [], value.Origin);
             function.Rewrites++;
         }
     }
@@ -85,5 +85,51 @@ internal static partial class MethodStructurer
         }
         else if (variable.StackType != StackType.Object) return null;
         return new StLoc(variable, rhs, store.Origin);
+    }
+
+    /// <summary>条件表达式与实参重排会把构造目标的地址、构造值和写回拆到三个语句中。
+    /// 结构恢复后重新检查局部地址，复用直接写入的复制与截断规则。</summary>
+    private sealed class RecoveredStores(StructuredMethodIr function) : LexicalFlowVisitor
+    {
+        internal bool Run()
+        {
+            if (!function.Locals.Any(v => v.AddressCount != 0)) return false;
+            int before = function.Rewrites;
+            Visit(function.Body, Root);
+            return before != function.Rewrites;
+        }
+
+        protected override void Read(ILInstruction instruction, Scope scope) { }
+
+        protected override void VisitStores(List<StLoc> stores, Scope scope)
+        {
+            for (int i = stores.Count - 1; i >= 0; i--)
+            {
+                if (stores[i] is not { Variable: null, Value: Instruction { Operation: BoundStoreIndirect,
+                    Children: [var address, var value] } write } store) continue;
+                int definition = -1;
+                if (address is LdLoc { IsAddress: false, Variable: { Kind: VariableKind.StackSlot,
+                    IsSingleDefinition: true, LoadCount: 1, Definitions: [{ Value: Instruction
+                        { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } cell } source] } })
+                {
+                    // 仅捕获槽本身，不提前读取内容。字段、数组元素与 ref 局部的地址都可能执行检查或改变目标。
+                    definition = stores.IndexOf(source, 0, i);
+                    if (definition < 0) continue;
+                    store = new StLoc(null, new Instruction(write.Operation, write.ResultType, [cell, value], write.Origin), store.Origin);
+                }
+                if (DirectStore(function, store) is not { } direct) continue;
+                stores[i] = direct;
+                function.Rewrites++;
+                if (definition >= 0)
+                {
+                    stores.RemoveAt(definition);
+                    i--;
+                }
+                if (i > 0 && stores[i - 1] is { Variable: { Kind: VariableKind.StackSlot,
+                        IsSingleDefinition: true, LoadCount: 1 } slot, Value: not AssignmentResult } previous &&
+                    value is LdLoc load && load.Variable == slot && ILInlining.TryInline(direct, slot, previous.Value))
+                    stores.RemoveAt(--i);
+            }
+        }
     }
 }

@@ -126,8 +126,11 @@ internal static partial class RuntimeModule
     private const string SignedText = "String(" + IntegerBits + ")";
     private const string UnsignedText = "String(BigInt.asUintN(64, " + IntegerBits + "))";
 
-    [Jazor(Op.Import, "instance string System.Char::ToString()", DifferentialCase = "language:audit/types/BoxedChar.cs")]
-    public static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
+    // 已解析的实例接收者是单个 UTF-16 码元，包含未配对的代理项。擦除的装箱路径仍要先解引用。
+    [Jazor(Op.Inline, "instance string System.Char::ToString()", "String.fromCharCode(__arg1)", DifferentialCase = "language:audit/types/BoxedChar.cs")]
+    private static void CharacterText() { }
+
+    internal static string CharacterString(object? value) => JsRuntime.FromCharCode(JsRuntime.IntegerValue(Deref(value)));
 
     private static Map<string, object>? _runtimeTypes;
 

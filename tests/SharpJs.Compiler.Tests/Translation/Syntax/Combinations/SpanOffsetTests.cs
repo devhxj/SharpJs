@@ -19,23 +19,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -58,23 +48,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -97,22 +77,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array.fill(x << 24 >> 24, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -136,36 +107,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int8Array, 5, "System.SByte", null);
-          array[1] = x << 24 >> 24;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 24 >> 24;
-          let value = WritableFrom(array, 1, null);
-          let total2 = 0;
-          while (true) {
-            if (total2 >= (GetSpanLength(value) | 0)) {
-              break;
-            }
-            const reference = GetSpanItemReference(value, total2);
-            const value2 = (reference.get() + 1 | 0) << 24 >> 24;
-            reference.set(value2 | 0);
-            total2 = total2 + 1 | 0;
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          let total3 = 0;
-          while (true) {
-            if (total3 >= (array2.length | 0)) {
-              break;
-            }
-            total = Math.imul(total, 31) + (array2[total3] ?? ThrowIndexOutOfRange()) | 0;
-            total3 = total3 + 1 | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -189,37 +139,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -240,22 +166,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int8Array, 5, "System.SByte", null);
-          array[1] = x << 24 >> 24;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 24 >> 24;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set((value3 + 1 | 0) << 24 >> 24);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -277,32 +192,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -323,26 +219,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int8Array, 5, "System.SByte", null);
-          array[1] = x << 24 >> 24;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 24 >> 24;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.SByte[]", $array$int8);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) << 24 >> 24);
-          return Math.imul(GetArrayElement(value3, 0, false) << 24 >> 24, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$int8($length) {
-          return CreateArray(Int8Array, $length, "System.SByte", null);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -365,28 +247,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set((value2 + 1 | 0) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -410,26 +278,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int8Array, 5, "System.SByte", null);
-          array[1] = x << 24 >> 24;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 24 >> 24;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -454,27 +311,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int8Array, 5, "System.SByte", null);
-          array2[1] = x << 24 >> 24;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 24 >> 24;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -497,23 +340,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -536,23 +369,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -575,22 +398,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x & 255);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array.fill(x & 255, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -614,36 +428,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array[1] = x & 255;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 255;
-          let value = WritableFrom(array, 1, null);
-          let total2 = 0;
-          while (true) {
-            if (total2 >= (GetSpanLength(value) | 0)) {
-              break;
-            }
-            const reference = GetSpanItemReference(value, total2);
-            const value2 = (reference.get() + 1 | 0) & 255;
-            reference.set(value2 | 0);
-            total2 = total2 + 1 | 0;
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          let total3 = 0;
-          while (true) {
-            if (total3 >= (array2.length | 0)) {
-              break;
-            }
-            total = Math.imul(total, 31) + (array2[total3] ?? ThrowIndexOutOfRange()) | 0;
-            total3 = total3 + 1 | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -667,37 +460,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -718,22 +487,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array[1] = x & 255;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 255;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set((value3 + 1 | 0) & 255);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -755,32 +513,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -801,26 +540,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array[1] = x & 255;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 255;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Byte[]", $array$uint8);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) & 255);
-          return Math.imul(GetArrayElement(value3, 0, false) & 255, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$uint8($length) {
-          return CreateArray(Uint8Array, $length, "System.Byte", null);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -843,28 +568,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set((value2 + 1 | 0) & 255);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -888,26 +599,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array[1] = x & 255;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 255;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -932,27 +632,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint8Array, 5, "System.Byte", null);
-          array2[1] = x & 255;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 255;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint8Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -975,23 +661,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1014,23 +690,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1053,22 +719,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array.fill(x << 16 >> 16, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1092,36 +749,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 5, "System.Int16", null);
-          array[1] = x << 16 >> 16;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 16 >> 16;
-          let value = WritableFrom(array, 1, null);
-          let total2 = 0;
-          while (true) {
-            if (total2 >= (GetSpanLength(value) | 0)) {
-              break;
-            }
-            const reference = GetSpanItemReference(value, total2);
-            const value2 = (reference.get() + 1 | 0) << 16 >> 16;
-            reference.set(value2 | 0);
-            total2 = total2 + 1 | 0;
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          let total3 = 0;
-          while (true) {
-            if (total3 >= (array2.length | 0)) {
-              break;
-            }
-            total = Math.imul(total, 31) + (array2[total3] ?? ThrowIndexOutOfRange()) | 0;
-            total3 = total3 + 1 | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1145,37 +781,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1196,22 +808,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 5, "System.Int16", null);
-          array[1] = x << 16 >> 16;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 16 >> 16;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set((value3 + 1 | 0) << 16 >> 16);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -1233,32 +834,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1279,26 +861,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 5, "System.Int16", null);
-          array[1] = x << 16 >> 16;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 16 >> 16;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Int16[]", $array$int16);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) << 16 >> 16);
-          return Math.imul(GetArrayElement(value3, 0, false) << 16 >> 16, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -1321,28 +889,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set((value2 + 1 | 0) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1366,26 +920,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 5, "System.Int16", null);
-          array[1] = x << 16 >> 16;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) << 16 >> 16;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1410,27 +953,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int16Array, 5, "System.Int16", null);
-          array2[1] = x << 16 >> 16;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) << 16 >> 16;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1453,23 +982,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1492,23 +1011,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1531,22 +1040,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x & 65535);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.fill(x & 65535, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1570,36 +1070,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          let total2 = 0;
-          while (true) {
-            if (total2 >= (GetSpanLength(value) | 0)) {
-              break;
-            }
-            const reference = GetSpanItemReference(value, total2);
-            const value2 = (reference.get() + 1 | 0) & 65535;
-            reference.set(value2 | 0);
-            total2 = total2 + 1 | 0;
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          let total3 = 0;
-          while (true) {
-            if (total3 >= (array2.length | 0)) {
-              break;
-            }
-            total = Math.imul(total, 31) + (array2[total3] ?? ThrowIndexOutOfRange()) | 0;
-            total3 = total3 + 1 | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1623,37 +1102,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1674,22 +1129,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set((value3 + 1 | 0) & 65535);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -1711,32 +1155,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1757,26 +1182,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.UInt16[]", $array$uint16);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) & 65535);
-          return Math.imul(GetArrayElement(value3, 0, false) & 65535, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$uint16($length) {
-          return CreateArray(Uint16Array, $length, "System.UInt16", null);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -1799,28 +1210,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set((value2 + 1 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1844,26 +1241,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1888,27 +1274,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.UInt16", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1931,23 +1303,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -1970,23 +1332,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2009,22 +1361,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x & 65535);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array.fill(x & 65535, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2048,36 +1391,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.Char", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          let total2 = 0;
-          while (true) {
-            if (total2 >= (GetSpanLength(value) | 0)) {
-              break;
-            }
-            const reference = GetSpanItemReference(value, total2);
-            const value2 = (reference.get() + 1 | 0) & 65535;
-            reference.set(value2 | 0);
-            total2 = total2 + 1 | 0;
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          let total3 = 0;
-          while (true) {
-            if (total3 >= (array2.length | 0)) {
-              break;
-            }
-            total = Math.imul(total, 31) + (array2[total3] ?? ThrowIndexOutOfRange()) | 0;
-            total3 = total3 + 1 | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2101,37 +1423,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2152,22 +1450,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.Char", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set((value3 + 1 | 0) & 65535);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -2189,32 +1476,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2235,26 +1503,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.Char", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Char[]", $array$char);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) & 65535);
-          return Math.imul(GetArrayElement(value3, 0, false) & 65535, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -2277,28 +1531,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set((value2 + 1 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2322,26 +1562,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 5, "System.Char", null);
-          array[1] = x & 65535;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = (x + 1 | 0) & 65535;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2366,27 +1595,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint16Array, 5, "System.Char", null);
-          array2[1] = x & 65535;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = (x + 1 | 0) & 65535;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2409,23 +1624,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2448,23 +1653,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2487,22 +1682,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array.fill(x, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2526,26 +1712,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 5, "System.Int32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2569,37 +1744,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2620,22 +1771,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 5, "System.Int32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(value3 + 1 | 0);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1];
         }
 
         """u8,
@@ -2657,32 +1797,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2703,26 +1824,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 5, "System.Int32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Int32[]", $array$int32);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -2745,28 +1852,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set(value2 + 1 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2790,26 +1883,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 5, "System.Int32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + item | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2834,27 +1916,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Int32Array, 5, "System.Int32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + array[i] | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2877,23 +1945,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2916,23 +1974,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2955,22 +2003,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array.fill(x, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -2994,26 +2033,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3037,37 +2065,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3088,22 +2092,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(value3 + 1 | 0);
-          return GetSpanItemReference(value2, 0).get();
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array[1]++;
+          return array[1] | 0;
         }
 
         """u8,
@@ -3125,32 +2118,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3171,26 +2145,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.UInt32[]", $array$uint32);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + GetSpanItemReference(value, 0).get() | 0;
-        }
-
-        function $array$uint32($length) {
-          return CreateArray(Uint32Array, $length, "System.UInt32", null);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return value[0] * 10 + array[1] | 0;
         }
 
         """u8,
@@ -3213,28 +2173,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3 | 0);
-          const value2 = reference2.get();
-          reference2.set(value2 + 1 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3258,26 +2204,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3302,27 +2237,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Uint32Array, 5, "System.UInt32", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint32Array.of(0, x, 2, 3, x + 1);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + item | 0;
           }
           return total;
         }
@@ -3345,23 +2266,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3384,23 +2295,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3423,22 +2324,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.fill(x, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3462,26 +2354,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3505,37 +2386,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3556,22 +2413,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(value3 + 1);
-          return GetSpanItemReference(value2, 0).get() | 0;
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[1]++;
+          return array[1] | 0;
         }
 
         """u8,
@@ -3593,32 +2439,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3639,26 +2466,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Int64[]", $array$int64);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1);
-          return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + (GetSpanItemReference(value, 0).get() | 0) | 0;
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return (value[0] | 0) * 10 + (array[1] | 0) | 0;
         }
 
         """u8,
@@ -3681,28 +2494,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3);
-          const value2 = reference2.get();
-          reference2.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3726,26 +2525,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3770,27 +2558,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Int64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3813,23 +2587,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3852,23 +2616,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3891,22 +2645,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.fill(x, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3930,26 +2675,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -3973,37 +2707,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -4024,22 +2734,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(value3 + 1);
-          return GetSpanItemReference(value2, 0).get() | 0;
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[1]++;
+          return array[1] | 0;
         }
 
         """u8,
@@ -4061,32 +2760,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -4107,26 +2787,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.UInt64[]", $array$uint64);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1);
-          return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + (GetSpanItemReference(value, 0).get() | 0) | 0;
-        }
-
-        function $array$uint64($length) {
-          return CreateArray(Float64Array, $length, "System.UInt64", null, "BigInt64");
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return (value[0] | 0) * 10 + (array[1] | 0) | 0;
         }
 
         """u8,
@@ -4149,28 +2815,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3);
-          const value2 = reference2.get();
-          reference2.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -4194,26 +2846,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + (item | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -4238,27 +2879,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.UInt64", null, "BigInt64");
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + (array[i] | 0) | 0;
+          for (const item of array) {
+            total = total * 31 + (item | 0) | 0;
           }
           return total;
         }
@@ -4281,24 +2908,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4321,24 +2937,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4361,23 +2966,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), Math.fround(x));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array.fill(Math.fround(x), 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4401,27 +2996,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 5, "System.Single", null);
-          array[1] = Math.fround(x);
-          array[2] = Math.fround(2);
-          array[3] = Math.fround(3);
-          array[4] = Math.fround(x + 1 | 0);
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + FloatToInt32(item, -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4445,38 +3028,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(Math.fround(value6));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4497,23 +3055,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 5, "System.Single", null);
-          array[1] = Math.fround(x);
-          array[2] = Math.fround(2);
-          array[3] = Math.fround(3);
-          array[4] = Math.fround(x + 1 | 0);
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(Math.fround(Math.fround(value3 + Math.fround(1))));
-          return FloatToInt32(GetSpanItemReference(value2, 0).get(), -2147483648, 2147483647);
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array[1]++;
+          return Math.min(Math.max(array[1], -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -4535,33 +3081,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(Math.fround(value3));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4582,27 +3108,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 5, "System.Single", null);
-          array[1] = Math.fround(x);
-          array[2] = Math.fround(2);
-          array[3] = Math.fround(3);
-          array[4] = Math.fround(x + 1 | 0);
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Single[]", $array$float32);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
-          return Math.imul(FloatToInt32(Math.fround(GetArrayElement(value3, 0, false)), -2147483648, 2147483647), 10) + FloatToInt32(GetSpanItemReference(value, 0).get(), -2147483648, 2147483647) | 0;
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return (Math.min(Math.max(value[0], -2147483648), 2147483647) | 0) * 10 + (Math.min(Math.max(array[1], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -4625,29 +3136,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(Math.fround(value3));
-          const value2 = reference2.get();
-          reference2.set(Math.fround(Math.fround(value2 + Math.fround(1))));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4671,27 +3167,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 5, "System.Single", null);
-          array[1] = Math.fround(x);
-          array[2] = Math.fround(2);
-          array[3] = Math.fround(3);
-          array[4] = Math.fround(x + 1 | 0);
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(Math.fround(value2));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + FloatToInt32(item, -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4716,28 +3200,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float32Array, 5, "System.Single", null);
-          array2[1] = Math.fround(x);
-          array2[2] = Math.fround(2);
-          array2[3] = Math.fround(3);
-          array2[4] = Math.fround(x + 1 | 0);
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(Math.fround(value2));
+          x |= 0;
+          const array = Float32Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4760,24 +3229,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, SliceSpan, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpan(value, 0, 3), SliceSpanFrom(value, 1));
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(2, 1, 4);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4800,24 +3258,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value2 = array2;
-          const value = WritableFrom(value2, 1, null);
-          CopySpanTo(SliceSpanFrom(value, 1), value);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 2, 5);
           let total = 0;
-          const array = value2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4840,23 +3287,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { FillSpan, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value = array2;
-          FillSpan(SliceSpan(WritableFrom(value, 1, null), 1, 2), x);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array.fill(x, 2, 4);
           let total = 0;
-          const array = value;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4880,27 +3317,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Double", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = 0; i < (GetSpanLength(value) | 0); i++) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i + 1]++;
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + FloatToInt32(item, -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4924,38 +3349,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value7 = array2;
-          let value = WritableFrom(value7, 1, null);
-          const value2 = Create$1(FromStart(1), Create(1, 1));
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let value3 = value2;
-          const value4 = GetSpanLength(reference2);
-          let result = Start$1(value3);
-          const value5 = GetOffset(result, value4);
-          result = End(value3);
-          const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-          const value6 = GetSpanItemReference(value, 0).get();
-          reference.set(value6);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value7;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4976,23 +3376,11 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Double", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          const value = WritableFrom(array, 1, null);
-          const value2 = value;
-          const reference = GetSpanItemReference(value, 0);
-          const value3 = reference.get();
-          reference.set(value3 + 1);
-          return FloatToInt32(GetSpanItemReference(value2, 0).get(), -2147483648, 2147483647);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[1]++;
+          return Math.min(Math.max(array[1], -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -5014,33 +3402,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          let value = WritableFrom(value4, 1, null);
-          const value2 = Create(1 + (x & 1) | 0, 1);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference2.set(value3);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[4 - (x & 1)] = array[1];
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -5061,27 +3429,12 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SpanToArray, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Double", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          const value3 = SpanToArray(value, "System.Double[]", $array$float64);
-          const reference = GetSpanItemReference(value, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1);
-          return Math.imul(FloatToInt32(GetArrayElement(value3, 0, false), -2147483648, 2147483647), 10) + FloatToInt32(GetSpanItemReference(value, 0).get(), -2147483648, 2147483647) | 0;
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          const value = array.slice(1, 5);
+          array[1]++;
+          return (Math.min(Math.max(value[0], -2147483648), 2147483647) | 0) * 10 + (Math.min(Math.max(array[1], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -5104,29 +3457,14 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value4 = array2;
-          const value = WritableFrom(value4, 1, null);
-          const reference2 = GetSpanItemReference(value, 1);
-          const reference = GetSpanItemReference(value, 1);
-          const value3 = GetSpanItemReference(value, 0).get();
-          reference.set(value3);
-          const value2 = reference2.get();
-          reference2.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
+          array[2]++;
           let total = 0;
-          const array = value4;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -5150,27 +3488,15 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 5, "System.Double", null);
-          array[1] = x;
-          array[2] = 2;
-          array[3] = 3;
-          array[4] = x + 1 | 0;
-          let value = WritableFrom(array, 1, null);
-          for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-            const reference = GetSpanItemReference(value, i);
-            const value2 = GetSpanItemReference(value, i - 1 | 0).get();
-            reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i + 1] = array[i];
           }
           let total = 0;
-          const array2 = array;
-          for (const item of array2) {
-            total = Math.imul(total, 31) + FloatToInt32(item, -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -5195,28 +3521,13 @@ public sealed class SpanOffsetTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SliceSpanFrom, WritableFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array2 = CreateArray(Float64Array, 5, "System.Double", null);
-          array2[1] = x;
-          array2[2] = 2;
-          array2[3] = 3;
-          array2[4] = x + 1 | 0;
-          const value3 = array2;
-          let result = WritableFrom(value3, 1, null);
-          const value = result;
-          result = SliceSpanFrom(result, 1);
-          const reference = GetSpanItemReference(result, 0);
-          const value2 = GetSpanItemReference(value, 0).get();
-          reference.set(value2);
+          x |= 0;
+          const array = Float64Array.of(0, x, 2, 3, x + 1 | 0);
+          array[2] = array[1];
           let total = 0;
-          const array = value3;
-          for (let i = 0; i < (array.length | 0); i++) {
-            total = Math.imul(total, 31) + FloatToInt32(array[i], -2147483648, 2147483647) | 0;
+          for (const item of array) {
+            total = total * 31 + (Math.min(Math.max(item, -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }

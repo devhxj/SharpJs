@@ -14,7 +14,8 @@ var assembly = set.LoadFile(typeof(JazorAttribute).Assembly.Location);
 var (table, optimizations) = BindingDeclarationReader.Read(assembly, formatter);
 writer.WriteProducer(assembly, table, optimizations);
 Console.WriteLine($"{assembly.Name}: {table.Modules.Count} modules, {table.Types.Count} types, {table.Members.Count} members, " +
-    $"{table.Operations.Count} operations, {optimizations.Candidates.Count} candidates, {optimizations.Exclusions.Count} exclusions");
+    $"{table.Operations.Count} imports, {table.InlineOperations.Count} inline operations, " +
+    $"{optimizations.Candidates.Count} candidates, {optimizations.Exclusions.Count} exclusions");
 writer.WriteFramework(core, formatter);
 writer.WriteFactories(set);
 File.WriteAllText(output, writer.Finish());

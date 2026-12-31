@@ -14,11 +14,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(`a${x}b`);
+          x |= 0;
+          return `a${x}b`.length;
         }
 
         """u8,
@@ -37,14 +35,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const text = `a${x}b`;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (text.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(text, i) | 0;
           }
           return total;
         }
@@ -58,20 +56,19 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"a{x}b";
-            return s.Length > 0 ? s[^1] : -1;
+            return s.Length > 0 ? s[^1] * 31 + s[0] + s.Length : -1;
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = `a${x}b`;
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0) * 31 + _c1eba4adc0194ef4(text, 0) + text.length | 0;
         }
 
         """u8,
@@ -90,9 +87,9 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = `a${x}b`;
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -104,15 +101,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"a{x}b";
-            return s == "a" ? x : 1;
+            return s == "a2b" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _9b73fcd16f4f84ce(`a${x}b`, "a") ? x : 1;
+          x |= 0;
+          return `a${x}b` !== "a2b" ? 1 : x;
         }
 
         """u8,
@@ -127,25 +122,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "a2b" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = `a${x}b`;
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "a2b") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -171,7 +164,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = `a${x}b`;
           const value = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -193,14 +186,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = `a${x}b`;
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -218,9 +211,8 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const text = `a${x}b`;
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${`a${x}b`}]${x}`;
         }
 
         """u8,
@@ -238,40 +230,25 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value2 = `a${value.x}b`;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = `a${value.x | 0}b`;
           value.s = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -289,24 +266,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(2, 1);
-          AppendLiteral(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), "a");
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", x, true));
-          AppendLiteral(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), "b");
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value = Create(2, 1);
+          AppendLiteral(value, "a");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          AppendLiteral(value, "b");
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -324,19 +293,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          x |= 0;
+          return (x >>> 0).toString(16).toUpperCase().padStart(4, "0").length;
         }
 
         """u8,
@@ -355,23 +314,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          for (let i = 0; i < (text.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(text, i) | 0;
           }
           return total;
         }
@@ -389,24 +339,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -422,20 +363,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -447,23 +380,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"{x:X4}";
-            return s == "a" ? x : 1;
+            return s == "0002" ? x : 1;
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          x |= 0;
+          return (x >>> 0).toString(16).toUpperCase().padStart(4, "0") !== "0002" ? 1 : x;
         }
 
         """u8,
@@ -478,33 +401,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "0002" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "0002") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -527,22 +440,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
-          Add(value2, text, x, "System.String");
-          return GetItem(value2, text, "System.String");
+          x |= 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          const value = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
+          Add(value, text, x, "System.String");
+          return GetItem(value, text, "System.String");
         }
 
         """u8,
@@ -560,22 +465,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const text = (x >>> 0).toString(16).toUpperCase().padStart(4, "0");
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -592,19 +489,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${(x >>> 0).toString(16).toUpperCase().padStart(4, "0")}]${x}`;
         }
 
         """u8,
@@ -622,47 +509,25 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          let value2 = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", value.x, true), "X4");
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
-          value.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = (value.x >>> 0).toString(16).toUpperCase().padStart(4, "0");
+          value.s = value2;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -680,18 +545,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormattedFormat, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(0, 1);
-          AppendFormattedFormat(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", x, true), "X4");
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormattedFormat(value, Box("System.Int32", x, true), "X4");
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -709,29 +570,13 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          x |= 0;
+          return `[${String(x).padStart(4)}]`.length;
         }
 
         """u8,
-        [-3, -1, 0, 1, 2, 4]);
+        [-3, -1, 0, 1, 2, 4, 12345]);
 
     [Fact]
     public Task AlignCharLoop() => Check(
@@ -746,29 +591,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          const text = `[${String(x).padStart(4)}]`;
+          for (let i = 0; i < (text.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(text, i) | 0;
           }
           return total;
         }
@@ -782,34 +612,20 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"[{x, 4}]";
-            return s.Length > 0 ? s[^1] : -1;
+            return s.Length > 1 ? s[^1] * 31 + s[^2] : -1;
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const text = `[${String(x).padStart(4)}]`;
+          if ((text.length | 0) <= 1) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          const value = _c1eba4adc0194ef4(text, text.length - 1 | 0) * 31 | 0;
+          return value + _c1eba4adc0194ef4(text, text.length - 2 | 0) | 0;
         }
 
         """u8,
@@ -825,26 +641,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const text = `[${String(x).padStart(4)}]`;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -856,29 +658,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"[{x, 4}]";
-            return s == "a" ? x : 1;
+            return s == "[   2]" ? x : 1;
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          x |= 0;
+          return `[${String(x).padStart(4)}]` !== "[   2]" ? 1 : x;
         }
 
         """u8,
@@ -893,39 +679,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "[   2]" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const text = `[${String(x).padStart(4)}]`;
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "[   2]") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -948,28 +718,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
-          Add(value2, text, x, "System.String");
-          return GetItem(value2, text, "System.String");
+          x |= 0;
+          const text = `[${String(x).padStart(4)}]`;
+          const value = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
+          Add(value, text, x, "System.String");
+          return GetItem(value, text, "System.String");
         }
 
         """u8,
@@ -987,28 +743,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const text = `[${String(x).padStart(4)}]`;
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -1025,25 +767,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = Create(2, 1);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), "]");
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${`[${String(x).padStart(4)}]`}]${x}`;
         }
 
         """u8,
@@ -1061,53 +787,25 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { AppendFormattedAligned, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          let value2 = Create(2, 1);
-          AppendLiteral(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", value.x, true), 4);
-          AppendLiteral(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), "]");
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
-          value.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = `[${String(value.x | 0).padStart(4)}]`;
+          value.s = value2;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -1129,20 +827,14 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(2, 1);
-          AppendLiteral(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), "[");
-          AppendFormattedAligned(CreateReference(() => V_2, $v => {
-            V_2 = $v;
+          x |= 0;
+          let value = Create(2, 1);
+          AppendLiteral(value, "[");
+          AppendFormattedAligned(CreateReference(() => value, $v => {
+            value = $v;
           }), Box("System.Int32", x, true), 4);
-          AppendLiteral(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), "]");
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          AppendLiteral(value, "]");
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -1160,11 +852,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(_ed4005d0c4e10889("v=", String(x)));
+          x |= 0;
+          return ("v=" + String(x)).length;
         }
 
         """u8,
@@ -1183,15 +873,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = _ed4005d0c4e10889("v=", String(x));
+          x |= 0;
+          const value = "v=" + String(x);
           let total = 0;
-          const text = value;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (value.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
           }
           return total;
         }
@@ -1209,16 +898,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const text = "v=" + String(x);
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -1234,12 +922,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _d4513492f3afc741, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const text = "v=" + String(x);
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -1251,15 +939,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = "v=" + x;
-            return s == "a" ? x : 1;
+            return s == "v=2" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _9b73fcd16f4f84ce(_ed4005d0c4e10889("v=", String(x)), "a") ? x : 1;
+          x |= 0;
+          return "v=" + String(x) !== "v=2" ? 1 : x;
         }
 
         """u8,
@@ -1274,25 +960,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "v=2" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const text = "v=" + String(x);
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "v=2") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -1316,11 +1000,10 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
+          x |= 0;
+          const text = "v=" + String(x);
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
           return GetItem(value, text, "System.String");
@@ -1341,14 +1024,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
+          x |= 0;
+          const text = "v=" + String(x);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -1365,12 +1048,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("v=", String(x));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${"v=" + String(x)}]${x}`;
         }
 
         """u8,
@@ -1388,41 +1068,26 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const x3 = value.x;
-          const value2 = _ed4005d0c4e10889("v=", String(x3));
+          const value2 = "v=" + String(x3);
           value.s = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -1439,13 +1104,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
-          const s = _ed4005d0c4e10889("v=", String(x));
+          x |= 0;
+          const s = "v=" + String(x);
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -1461,11 +1124,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(_8a1c3de10a2a14b1("\n\t", String(x), "Ω"));
+          x |= 0;
+          return ("\n\t" + String(x) + "Ω").length;
         }
 
         """u8,
@@ -1484,15 +1145,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
+          x |= 0;
+          const value = "\n\t" + String(x) + "Ω";
           let total = 0;
-          const text = value;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (value.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
           }
           return total;
         }
@@ -1506,20 +1166,19 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = "\n\t" + x + "\u03A9";
-            return s.Length > 0 ? s[^1] : -1;
+            return s.Length > 0 ? s[^1] * 31 + s[0] + s.Length : -1;
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const text = "\n\t" + String(x) + "Ω";
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0) * 31 + _c1eba4adc0194ef4(text, 0) + text.length | 0;
         }
 
         """u8,
@@ -1535,12 +1194,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1, _d4513492f3afc741 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const text = "\n\t" + String(x) + "Ω";
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -1552,15 +1211,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = "\n\t" + x + "\u03A9";
-            return s == "a" ? x : 1;
+            return s == "\n\t2\u03A9" ? x : 1;
         }
         """,
         """
-        import { _8a1c3de10a2a14b1, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _9b73fcd16f4f84ce(_8a1c3de10a2a14b1("\n\t", String(x), "Ω"), "a") ? x : 1;
+          x |= 0;
+          return "\n\t" + String(x) + "Ω" !== "\n\t2Ω" ? 1 : x;
         }
 
         """u8,
@@ -1575,25 +1232,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "\n\t2\u03A9" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const text = "\n\t" + String(x) + "Ω";
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "\n\t2Ω") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -1617,11 +1272,10 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { _8a1c3de10a2a14b1 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
+          x |= 0;
+          const text = "\n\t" + String(x) + "Ω";
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
           return GetItem(value, text, "System.String");
@@ -1642,14 +1296,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
+          x |= 0;
+          const text = "\n\t" + String(x) + "Ω";
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -1666,12 +1320,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _8a1c3de10a2a14b1 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${"\n\t" + String(x) + "Ω"}]${x}`;
         }
 
         """u8,
@@ -1689,41 +1340,26 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _8a1c3de10a2a14b1, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const x3 = value.x;
-          const value2 = _8a1c3de10a2a14b1("\n\t", String(x3), "Ω");
+          const value2 = "\n\t" + String(x3) + "Ω";
           value.s = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -1740,13 +1376,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _8a1c3de10a2a14b1 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
-          const s = _8a1c3de10a2a14b1("\n\t", String(x), "Ω");
+          x |= 0;
+          const s = "\n\t" + String(x) + "Ω";
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -1762,11 +1396,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(_ed4005d0c4e10889("a\\b", String(x)));
+          x |= 0;
+          return ("a\\b" + String(x)).length;
         }
 
         """u8,
@@ -1785,15 +1417,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = _ed4005d0c4e10889("a\\b", String(x));
+          x |= 0;
+          const value = "a\\b" + String(x);
           let total = 0;
-          const text = value;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (value.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
           }
           return total;
         }
@@ -1811,16 +1442,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const text = "a\\b" + String(x);
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -1836,12 +1466,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _d4513492f3afc741, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const text = "a\\b" + String(x);
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -1853,15 +1483,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = @"a\b" + x;
-            return s == "a" ? x : 1;
+            return s == "a\\b2" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _9b73fcd16f4f84ce(_ed4005d0c4e10889("a\\b", String(x)), "a") ? x : 1;
+          x |= 0;
+          return "a\\b" + String(x) !== "a\\b2" ? 1 : x;
         }
 
         """u8,
@@ -1876,25 +1504,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "a\\b2" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const text = "a\\b" + String(x);
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "a\\b2") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -1918,11 +1544,10 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
+          x |= 0;
+          const text = "a\\b" + String(x);
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
           return GetItem(value, text, "System.String");
@@ -1943,14 +1568,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
+          x |= 0;
+          const text = "a\\b" + String(x);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -1967,12 +1592,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const text = _ed4005d0c4e10889("a\\b", String(x));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${"a\\b" + String(x)}]${x}`;
         }
 
         """u8,
@@ -1990,41 +1612,26 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const x3 = value.x;
-          const value2 = _ed4005d0c4e10889("a\\b", String(x3));
+          const value2 = "a\\b" + String(x3);
           value.s = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -2041,13 +1648,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
-          const s = _ed4005d0c4e10889("a\\b", String(x));
+          x |= 0;
+          const s = "a\\b" + String(x);
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -2058,16 +1663,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         public static int Run(int x)
         {
-            string s = x < 0 ? "😀" : "aΩ";
+            string s = x < 0 ? "😀" : "aΩ😀";
             return s.Length;
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(x >= 0 ? "aΩ" : "\uD83D\uDE00");
+          x |= 0;
+          return (x >= 0 ? "aΩ\uD83D\uDE00" : "\uD83D\uDE00").length;
         }
 
         """u8,
@@ -2086,15 +1689,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x >= 0 ? "aΩ" : "\uD83D\uDE00";
           let total = 0;
-          const text = result;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (result.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(result, i) | 0;
           }
           return total;
         }
@@ -2112,16 +1714,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -2140,9 +1741,9 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -2154,16 +1755,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = x < 0 ? "😀" : "aΩ";
-            return s == "a" ? x : 1;
+            return s == "😀" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          return _9b73fcd16f4f84ce(result, "a") ? x : 1;
+          x |= 0;
+          return (x >= 0 ? "aΩ" : "\uD83D\uDE00") !== "\uD83D\uDE00" ? 1 : x;
         }
 
         """u8,
@@ -2178,25 +1776,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "😀" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "\uD83D\uDE00") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -2222,7 +1818,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -2244,14 +1840,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -2269,9 +1865,8 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const text = x >= 0 ? "aΩ" : "\uD83D\uDE00";
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${x >= 0 ? "aΩ" : "\uD83D\uDE00"}]${x}`;
         }
 
         """u8,
@@ -2289,41 +1884,27 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Probe$Closure0_0.$new();
-          value2.x = x | 0;
-          const value = value2;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const result = (value.x | 0) >= 0 ? "aΩ" : "\uD83D\uDE00";
           value.s = result;
-          const callback = CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
-          const x2 = value2.x;
-          value2.x = x2 + 1 | 0;
-          return callback();
+          const x2 = value.x;
+          value.x = x2 + 1 | 0;
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -2340,13 +1921,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
+          x |= 0;
           const s = x >= 0 ? "aΩ" : "\uD83D\uDE00";
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -2357,18 +1936,23 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         public static int Run(int x)
         {
-            string s = ((char)(x + 65)).ToString();
+            string s = x < 0 ? "" : ((char)(x + 65)).ToString();
             return s.Length;
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          return _108a0cebdc4430d6(CharacterString(ch));
+          x |= 0;
+          let merged;
+          if (x >= 0) {
+            const ch = x + 65 & 65535;
+            merged = String.fromCharCode(ch);
+          } else {
+            merged = "";
+          }
+          return _108a0cebdc4430d6(merged);
         }
 
         """u8,
@@ -2387,17 +1971,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const value = CharacterString(ch);
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const value = String.fromCharCode(ch);
           let total = 0;
-          const text = value;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (value.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
           }
           return total;
         }
@@ -2415,18 +1997,16 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const text = String.fromCharCode(ch);
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -2442,14 +2022,13 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const text = String.fromCharCode(ch);
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -2461,17 +2040,14 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = ((char)(x + 65)).ToString();
-            return s == "a" ? x : 1;
+            return s == "C" ? x : 1;
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          return _9b73fcd16f4f84ce(CharacterString(ch), "a") ? x : 1;
+          x |= 0;
+          const ch = x + 65 & 65535;
+          return String.fromCharCode(ch) !== "C" ? 1 : x;
         }
 
         """u8,
@@ -2493,20 +2069,17 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const text = String.fromCharCode(ch);
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -2530,12 +2103,11 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { CharacterString } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const text = String.fromCharCode(ch);
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
           return GetItem(value, text, "System.String");
@@ -2556,16 +2128,15 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const text = String.fromCharCode(ch);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -2582,13 +2153,10 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let ch = (x + 65 | 0) & 65535;
-          const text = CharacterString(ch);
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          const ch = x + 65 & 65535;
+          return `[${String.fromCharCode(ch)}]${x}`;
         }
 
         """u8,
@@ -2606,42 +2174,26 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CharacterString, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
-
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Probe$Closure0_0.$new();
-          value3.x = x | 0;
-          const value2 = value3;
-          let ch = (value2.x + 65 | 0) & 65535;
-          const value = CharacterString(ch);
+          x |= 0;
+          const value2 = new Probe$Closure0_0;
+          value2.x = x;
+          const ch = value2.x + 65 & 65535;
+          const value = String.fromCharCode(ch);
           value2.s = value;
-          const callback = CreateDelegate(value3, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
-          const x2 = value3.x;
-          value3.x = x2 + 1 | 0;
-          return callback();
+          const x2 = value2.x;
+          value2.x = x2 + 1 | 0;
+          return value2.$lambda$Run$0();
         }
 
         """u8,
@@ -2658,15 +2210,12 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CharacterString } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = (x + 65 | 0) & 65535;
-          const s = CharacterString(V_2);
+          x |= 0;
+          const ch = x + 65 & 65535;
+          const s = String.fromCharCode(ch);
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -2685,7 +2234,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return _108a0cebdc4430d6(_d4513492f3afc741("abcde", x & 3));
         }
 
@@ -2708,12 +2257,11 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d4513492f3afc741("abcde", x & 3);
           let total = 0;
-          const text = value;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (_108a0cebdc4430d6(value) | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value, i) | 0;
           }
           return total;
         }
@@ -2727,20 +2275,19 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = "abcde"[(x & 3)..];
-            return s.Length > 0 ? s[^1] : -1;
+            return s.Length > 0 ? s[^1] * 31 + s[0] * 7 + s.Length : -1;
         }
         """,
         """
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
           if ((_108a0cebdc4430d6(text) | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, _108a0cebdc4430d6(text) - 1 | 0) * 31 + _c1eba4adc0194ef4(text, 0) * 7 + _108a0cebdc4430d6(text) | 0;
         }
 
         """u8,
@@ -2759,7 +2306,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
           return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
@@ -2773,15 +2320,15 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = "abcde"[(x & 3)..];
-            return s == "a" ? x : 1;
+            return s == "cde" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce, _d4513492f3afc741 } from "./bcl/StringModule.js";
+        import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return _9b73fcd16f4f84ce(_d4513492f3afc741("abcde", x & 3), "a") ? x : 1;
+          x |= 0;
+          return _d4513492f3afc741("abcde", x & 3) !== "cde" ? 1 : x;
         }
 
         """u8,
@@ -2803,18 +2350,18 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce, _d4513492f3afc741 } from "./bcl/StringModule.js";
+        import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if ((text ?? null) !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return (text ?? null) !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -2841,7 +2388,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -2863,14 +2410,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _d4513492f3afc741, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = _d4513492f3afc741("abcde", x & 3);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -2890,9 +2437,8 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const text = _d4513492f3afc741("abcde", x & 3);
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${_d4513492f3afc741("abcde", x & 3) ?? ""}]${x}`;
         }
 
         """u8,
@@ -2910,40 +2456,27 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _d4513492f3afc741, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const value2 = _d4513492f3afc741("abcde", value.x & 3);
           value.s = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -2963,7 +2496,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
+          x |= 0;
           const s = _d4513492f3afc741("abcde", x & 3);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
@@ -2982,11 +2515,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(x >= 0 ? String(x) : "");
+          x |= 0;
+          return (x >= 0 ? String(x) : "").length;
         }
 
         """u8,
@@ -3005,15 +2536,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x >= 0 ? String(x) : "";
           let total = 0;
-          const text = result;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (result.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(result, i) | 0;
           }
           return total;
         }
@@ -3031,16 +2561,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? String(x) : "";
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -3059,9 +2588,9 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? String(x) : "";
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -3073,16 +2602,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = x < 0 ? "" : x.ToString();
-            return s == "a" ? x : 1;
+            return s == "2" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? String(x) : "";
-          return _9b73fcd16f4f84ce(result, "a") ? x : 1;
+          x |= 0;
+          return (x >= 0 ? String(x) : "") !== "2" ? 1 : x;
         }
 
         """u8,
@@ -3104,18 +2630,16 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? String(x) : "";
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -3141,7 +2665,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? String(x) : "";
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -3163,14 +2687,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? String(x) : "";
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -3188,9 +2712,8 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const text = x >= 0 ? String(x) : "";
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${x >= 0 ? String(x) : ""}]${x}`;
         }
 
         """u8,
@@ -3208,47 +2731,33 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value2 = value;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           if ((value.x | 0) >= 0) {
             const x3 = value.x;
             merged = String(x3);
           } else {
             merged = "";
           }
-          value2.s = merged;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
+          value.s = merged;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -3265,13 +2774,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
+          x |= 0;
           const s = x >= 0 ? String(x) : "";
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -3288,22 +2795,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          return _108a0cebdc4430d6(ToStringAndClear(value));
         }
 
         """u8,
@@ -3323,26 +2824,19 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value3 = Box("System.Int32", x, true);
+          AppendFormatted(value, value3);
+          const value2 = ToStringAndClear(value);
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (_108a0cebdc4430d6(value2) | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value2, i) | 0;
           }
           return total;
         }
@@ -3361,27 +2855,20 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          const text = ToStringAndClear(value);
           if ((_108a0cebdc4430d6(text) | 0) <= 0) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          return _c1eba4adc0194ef4(text, _108a0cebdc4430d6(text) - 1 | 0);
         }
 
         """u8,
@@ -3398,22 +2885,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          const text = ToStringAndClear(value);
           return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
@@ -3426,27 +2907,20 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"{(x > 0 ? "+" : "-")}{x}";
-            return s == "a" ? x : 1;
+            return s == "+2" ? x : 1;
         }
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          return ToStringAndClear(value) !== "+2" ? 1 : x;
         }
 
         """u8,
@@ -3469,29 +2943,22 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          const text = ToStringAndClear(value);
+          if ((text ?? null) !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return (text ?? null) !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -3516,21 +2983,15 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value3 = Box("System.Int32", x, true);
+          AppendFormatted(value, value3);
+          const text = ToStringAndClear(value);
           const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value2, text, x, "System.String");
           return GetItem(value2, text, "System.String");
@@ -3552,25 +3013,19 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 2);
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          const text = ToStringAndClear(value);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -3588,22 +3043,15 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, x <= 0 ? "-" : "+");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          const value2 = Box("System.Int32", x, true);
+          AppendFormatted(value, value2);
+          return `[${ToStringAndClear(value) ?? ""}]${x}`;
         }
 
         """u8,
@@ -3622,51 +3070,30 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value4 = value;
-          let value2 = Create(0, 2);
-          const result = (value.x | 0) <= 0 ? "-" : "+";
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), result);
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", value.x, true));
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
-          value4.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = Create(0, 2);
+          AppendFormatted(value2, (value.x | 0) <= 0 ? "-" : "+");
+          AppendFormatted(value2, Box("System.Int32", value.x, true));
+          const value3 = ToStringAndClear(value2);
+          value.s = value3;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -3684,22 +3111,15 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(0, 2);
-          const result = x <= 0 ? "-" : "+";
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), result);
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", x, true));
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 2);
+          AppendFormatted(value, x <= 0 ? "-" : "+");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -3718,18 +3138,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          return _108a0cebdc4430d6(ToStringAndClear(value));
         }
 
         """u8,
@@ -3749,22 +3165,17 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const value2 = ToStringAndClear(value);
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (_108a0cebdc4430d6(value2) | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value2, i) | 0;
           }
           return total;
         }
@@ -3783,23 +3194,18 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           if ((_108a0cebdc4430d6(text) | 0) <= 0) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          return _c1eba4adc0194ef4(text, _108a0cebdc4430d6(text) - 1 | 0);
         }
 
         """u8,
@@ -3816,18 +3222,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
@@ -3840,23 +3242,18 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"{(object)x}";
-            return s == "a" ? x : 1;
+            return s == "2" ? x : 1;
         }
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          return ToStringAndClear(value) !== "2" ? 1 : x;
         }
 
         """u8,
@@ -3871,7 +3268,7 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "2" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
@@ -3879,25 +3276,20 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
+          if ((text ?? null) !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "2") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return (text ?? null) !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -3922,17 +3314,13 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value2, text, x, "System.String");
           return GetItem(value2, text, "System.String");
@@ -3954,21 +3342,17 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -3986,18 +3370,13 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          return `[${ToStringAndClear(value) ?? ""}]${x}`;
         }
 
         """u8,
@@ -4016,46 +3395,29 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          let value2 = Create(0, 1);
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", value.x, true));
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = Create(0, 1);
+          AppendFormatted(value2, Box("System.Int32", value.x, true));
+          const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -4073,18 +3435,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(0, 1);
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", x, true));
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -4104,19 +3462,13 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          return _108a0cebdc4430d6(ToStringAndClear(value));
         }
 
         """u8,
@@ -4137,23 +3489,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const value2 = ToStringAndClear(value);
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (_108a0cebdc4430d6(value2) | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value2, i) | 0;
           }
           return total;
         }
@@ -4173,24 +3518,17 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const text = ToStringAndClear(value);
           if ((_108a0cebdc4430d6(text) | 0) <= 0) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          return _c1eba4adc0194ef4(text, _108a0cebdc4430d6(text) - 1 | 0);
         }
 
         """u8,
@@ -4208,19 +3546,13 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const text = ToStringAndClear(value);
           return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
@@ -4233,25 +3565,18 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"{(x < 0 ? (int? )null : x)}";
-            return s == "a" ? x : 1;
+            return s == "2" ? x : 1;
         }
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          return ToStringAndClear(value) !== "2" ? 1 : x;
         }
 
         """u8,
@@ -4275,26 +3600,19 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const text = ToStringAndClear(value);
+          if ((text ?? null) !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return (text ?? null) !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -4320,18 +3638,12 @@ public sealed class TextConsumerTests : SyntaxTest
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const text = ToStringAndClear(value);
           const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value2, text, x, "System.String");
           return GetItem(value2, text, "System.String");
@@ -4354,22 +3666,16 @@ public sealed class TextConsumerTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const text = ToStringAndClear(value);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -4388,19 +3694,12 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Create(0, 1);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          AppendFormatted(reference, NullableBox("System.Int32", x >= 0 ? x : null));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          return `[${ToStringAndClear(value) ?? ""}]${x}`;
         }
 
         """u8,
@@ -4419,49 +3718,30 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          const value4 = value;
-          let value2 = Create(0, 1);
-          const result = (value.x | 0) >= 0 ? value.x : null;
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), NullableBox("System.Int32", result));
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
-          value4.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = Create(0, 1);
+          AppendFormatted(value2, NullableBox("System.Int32", (value.x | 0) >= 0 ? value.x : null));
+          const value3 = ToStringAndClear(value2);
+          value.s = value3;
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -4480,19 +3760,13 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { NullableBox } from "./bcl/NullableModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(0, 1);
-          const result = x >= 0 ? x : null;
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), NullableBox("System.Int32", result));
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value = Create(0, 1);
+          AppendFormatted(value, NullableBox("System.Int32", x >= 0 ? x : null));
+          const s = ToStringAndClear(value);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -4511,27 +3785,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x;
-          x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _108a0cebdc4430d6(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })));
+          x |= 0;
+          const value = Create(1, 2);
+          AppendFormatted(value, Box("System.Int32", x, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x + 1 | 0, true));
+          return _108a0cebdc4430d6(ToStringAndClear(value));
         }
 
         """u8,
@@ -4551,31 +3814,21 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Create(1, 2);
           const value3 = x;
           x = value3 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value3, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const value2 = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, Box("System.Int32", value3, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const value2 = ToStringAndClear(value);
           let total = 0;
-          const text = value2;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (_108a0cebdc4430d6(value2) | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(value2, i) | 0;
           }
           return total;
         }
@@ -4594,32 +3847,22 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value3 = x;
-          x = value3 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value3, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(1, 2);
+          const value2 = x;
+          x = value2 + 1 | 0;
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           if ((_108a0cebdc4430d6(text) | 0) <= 0) {
             return -1;
           }
-          const value2 = text;
-          return _c1eba4adc0194ef4(value2, _108a0cebdc4430d6(value2) - 1 | 0);
+          return _c1eba4adc0194ef4(text, _108a0cebdc4430d6(text) - 1 | 0);
         }
 
         """u8,
@@ -4636,27 +3879,18 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Create(1, 2);
           const value2 = x;
           x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
           return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
@@ -4669,32 +3903,22 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = $"{x++}:{x}";
-            return s == "a" ? x : 1;
+            return s == "2:3" ? x : 1;
         }
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Create(1, 2);
           const value2 = x;
           x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          return _9b73fcd16f4f84ce(ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          })), "a") ? x : 1;
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          return ToStringAndClear(value) !== "2:3" ? 1 : x;
         }
 
         """u8,
@@ -4709,7 +3933,7 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "2:3" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
@@ -4717,34 +3941,24 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Create(1, 2);
           const value2 = x;
           x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", x, true));
+          const text = ToStringAndClear(value);
+          if ((text ?? null) !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "2:3") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return (text ?? null) !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -4769,29 +3983,19 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
         import { Add, Create as Create$1, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value3 = x;
-          x = value3 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value3, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          const value2 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
-          Add(value2, text, x, "System.String");
-          return GetItem(value2, text, "System.String");
+          x |= 0;
+          const value = Create(1, 2);
+          const value2 = x + 1 | 0;
+          AppendFormatted(value, Box("System.Int32", x, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          const text = ToStringAndClear(value);
+          const value3 = Create$1("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
+          Add(value3, text, value2, "System.String");
+          return GetItem(value3, text, "System.String");
         }
 
         """u8,
@@ -4810,31 +4014,21 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x;
-          x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
+          x |= 0;
+          const value = Create(1, 2);
+          const value2 = x + 1 | 0;
+          AppendFormatted(value, Box("System.Int32", x, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          const text = ToStringAndClear(value);
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
-          return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
+          SetArrayElement(array, 1, (text ?? "") + String(value2), false);
+          return _108a0cebdc4430d6(GetArrayElement(array, value2 & 1, false));
         }
 
         """u8,
@@ -4851,27 +4045,16 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Create(1, 2);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x;
-          x = value2 + 1 | 0;
-          AppendFormatted(reference, Box("System.Int32", value2, true));
-          AppendLiteral(CreateReference(() => value, $v => {
-            value = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value, $v => {
-            value = $v;
-          }), Box("System.Int32", x, true));
-          const text = ToStringAndClear(CreateReference(() => value, $v => {
-            value = $v;
-          }));
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          const value = Create(1, 2);
+          const value2 = x + 1 | 0;
+          AppendFormatted(value, Box("System.Int32", x, true));
+          AppendLiteral(value, ":");
+          AppendFormatted(value, Box("System.Int32", value2, true));
+          return `[${ToStringAndClear(value) ?? ""}]${value2}`;
         }
 
         """u8,
@@ -4890,54 +4073,33 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Box, CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const s = EnsureNotNull(this).s;
-            const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            const s = this.s;
+            const x = this.x;
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
-          let value2 = Create(1, 2);
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
+          const value2 = Create(1, 2);
           const x3 = value.x;
           value.x = x3 + 1 | 0;
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", x3, true));
-          AppendLiteral(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }), Box("System.Int32", value.x, true));
-          const value3 = ToStringAndClear(CreateReference(() => value2, $v => {
-            value2 = $v;
-          }));
+          AppendFormatted(value2, Box("System.Int32", x3, true));
+          AppendLiteral(value2, ":");
+          AppendFormatted(value2, Box("System.Int32", value.x, true));
+          const value3 = ToStringAndClear(value2);
           value.s = value3;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
           const x2 = value.x;
           value.x = x2 + 1 | 0;
-          return callback();
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -4955,26 +4117,18 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { AppendFormatted, AppendLiteral, Create, ToStringAndClear } from "./bcl/DefaultInterpolatedStringHandlerModule.js";
-        import { Box, CreateReference } from "./bcl/RuntimeModule.js";
+        import { Box } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export async function Run(x) {
-          x = x | 0;
-          let V_2 = Create(1, 2);
-          const V_3 = x;
-          x = V_3 + 1 | 0;
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", V_3, true));
-          AppendLiteral(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), ":");
-          AppendFormatted(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }), Box("System.Int32", x, true));
-          const s = ToStringAndClear(CreateReference(() => V_2, $v => {
-            V_2 = $v;
-          }));
+          x |= 0;
+          const value2 = Create(1, 2);
+          const value = x;
+          x = value + 1 | 0;
+          AppendFormatted(value2, Box("System.Int32", value, true));
+          AppendLiteral(value2, ":");
+          AppendFormatted(value2, Box("System.Int32", x, true));
+          const s = ToStringAndClear(value2);
           await 0;
           return _108a0cebdc4430d6(s) + x | 0;
         }
@@ -4987,16 +4141,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """
         public static int Run(int x)
         {
-            string s = x == 0 ? "A" : "a";
+            string s = x == 0 ? "A" : "aA";
             return s.Length;
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(x ? "a" : "A");
+          x |= 0;
+          return (x ? "aA" : "A").length;
         }
 
         """u8,
@@ -5015,15 +4167,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x ? "a" : "A";
           let total = 0;
-          const text = result;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (result.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(result, i) | 0;
           }
           return total;
         }
@@ -5041,16 +4192,15 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x ? "a" : "A";
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0);
         }
 
         """u8,
@@ -5069,9 +4219,9 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x ? "a" : "A";
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -5087,12 +4237,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const result = x ? "a" : "A";
-          return _9b73fcd16f4f84ce(result, "a") ? x : 1;
+          x |= 0;
+          return (x ? "a" : "A") !== "a" ? 1 : x;
         }
 
         """u8,
@@ -5114,18 +4261,16 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x ? "a" : "A";
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "A") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -5151,7 +4296,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x ? "a" : "A";
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -5173,14 +4318,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x ? "a" : "A";
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -5198,9 +4343,8 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const text = x ? "a" : "A";
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${x ? "a" : "A"}]${x}`;
         }
 
         """u8,
@@ -5218,41 +4362,27 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Probe$Closure0_0.$new();
-          value2.x = x | 0;
-          const value = value2;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const result = value.x ? "a" : "A";
           value.s = result;
-          const callback = CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
-          const x2 = value2.x;
-          value2.x = x2 + 1 | 0;
-          return callback();
+          const x2 = value.x;
+          value.x = x2 + 1 | 0;
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -5269,13 +4399,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
+          x |= 0;
           const s = x ? "a" : "A";
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,
@@ -5291,11 +4419,9 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return _108a0cebdc4430d6(x >= 0 ? "false" : "true");
+          x |= 0;
+          return (x >= 0 ? "false" : "true").length;
         }
 
         """u8,
@@ -5314,15 +4440,14 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x >= 0 ? "false" : "true";
           let total = 0;
-          const text = result;
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
-            total = Math.imul(total, 31) + _c1eba4adc0194ef4(text, i) | 0;
+          for (let i = 0; i < (result.length | 0); i++) {
+            total = total * 31 + _c1eba4adc0194ef4(result, i) | 0;
           }
           return total;
         }
@@ -5336,20 +4461,19 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = x < 0 ? "true" : "false";
-            return s.Length > 0 ? s[^1] : -1;
+            return s.Length > 0 ? s[^1] * 31 + s[0] + s.Length : -1;
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "false" : "true";
-          if ((_108a0cebdc4430d6(text) | 0) <= 0) {
+          if ((text.length | 0) <= 0) {
             return -1;
           }
-          const value = text;
-          return _c1eba4adc0194ef4(value, _108a0cebdc4430d6(value) - 1 | 0);
+          return _c1eba4adc0194ef4(text, text.length - 1 | 0) * 31 + _c1eba4adc0194ef4(text, 0) + text.length | 0;
         }
 
         """u8,
@@ -5368,9 +4492,9 @@ public sealed class TextConsumerTests : SyntaxTest
         import { _108a0cebdc4430d6, _d4513492f3afc741 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "false" : "true";
-          return _108a0cebdc4430d6(text) ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
+          return text.length ? _108a0cebdc4430d6(_d4513492f3afc741(text, 1)) + x | 0 : 0;
         }
 
         """u8,
@@ -5382,16 +4506,13 @@ public sealed class TextConsumerTests : SyntaxTest
         public static int Run(int x)
         {
             string s = x < 0 ? "true" : "false";
-            return s == "a" ? x : 1;
+            return s == "true" ? x : 1;
         }
         """,
         """
-        import { _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? "false" : "true";
-          return _9b73fcd16f4f84ce(result, "a") ? x : 1;
+          x |= 0;
+          return (x >= 0 ? "false" : "true") !== "true" ? 1 : x;
         }
 
         """u8,
@@ -5406,25 +4527,23 @@ public sealed class TextConsumerTests : SyntaxTest
             return s switch
             {
                 "" => 0,
-                "A" => 1,
+                "true" => 1,
                 { Length: > 2 } => 2,
                 _ => 3
             };
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "false" : "true";
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if (text !== null && !text.length) {
             return 0;
           }
-          if (_9b73fcd16f4f84ce(text, "A")) {
+          if (text === "true") {
             return 1;
           }
-          return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 2 ? 2 : 3;
+          return text !== null && (text.length | 0) > 2 ? 2 : 3;
         }
 
         """u8,
@@ -5450,7 +4569,7 @@ public sealed class TextConsumerTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "false" : "true";
           const value = Create("System.Collections.Generic.Dictionary<System.String, System.Int32>", "System.Collections.Generic.KeyValuePair<System.String, System.Int32>");
           Add(value, text, x, "System.String");
@@ -5472,14 +4591,14 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
+        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const text = x >= 0 ? "false" : "true";
           const array = CreateArray(null, 2, "System.String", null);
           SetArrayElement(array, 0, text, false);
-          SetArrayElement(array, 1, _ed4005d0c4e10889(text, String(x)), false);
+          SetArrayElement(array, 1, (text ?? "") + String(x), false);
           return _108a0cebdc4430d6(GetArrayElement(array, x & 1, false));
         }
 
@@ -5497,9 +4616,8 @@ public sealed class TextConsumerTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const text = x >= 0 ? "false" : "true";
-          return `[${text ?? ""}]${x}`;
+          x |= 0;
+          return `[${x >= 0 ? "false" : "true"}]${x}`;
         }
 
         """u8,
@@ -5517,41 +4635,27 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const s = EnsureNotNull(this).s;
             const x = EnsureNotNull(this).x;
-            return _ed4005d0c4e10889(s, String(x));
+            return (s ?? "") + String(x);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Probe$Closure0_0.$new();
-          value2.x = x | 0;
-          const value = value2;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           const result = (value.x | 0) >= 0 ? "false" : "true";
           value.s = result;
-          const callback = CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/string|", "System.Func<System.String>", 1, 0);
-          const x2 = value2.x;
-          value2.x = x2 + 1 | 0;
-          return callback();
+          const x2 = value.x;
+          value.x = x2 + 1 | 0;
+          return value.$lambda$Run$0();
         }
 
         """u8,
@@ -5568,13 +4672,11 @@ public sealed class TextConsumerTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
-
         export async function Run(x) {
-          x = x | 0;
+          x |= 0;
           const s = x >= 0 ? "false" : "true";
           await 0;
-          return _108a0cebdc4430d6(s) + x | 0;
+          return s.length + x | 0;
         }
 
         """u8,

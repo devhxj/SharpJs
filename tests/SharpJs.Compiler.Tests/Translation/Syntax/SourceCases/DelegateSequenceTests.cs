@@ -43,33 +43,27 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
           $lambda$Run$2() {
-            if ((EnsureNotNull(this).x | 0) < 0) {
+            if ((this.x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
-            const trace = EnsureNotNull(this).trace;
-            EnsureNotNull(this).trace = trace + EnsureNotNull(this).x | 0;
+            const trace = this.trace;
+            this.trace = trace + this.x | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
@@ -129,33 +123,27 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
           $lambda$Run$2() {
-            if ((EnsureNotNull(this).x | 0) < 0) {
+            if ((this.x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
-            const trace = EnsureNotNull(this).trace;
-            EnsureNotNull(this).trace = trace + EnsureNotNull(this).x | 0;
+            const trace = this.trace;
+            this.trace = trace + this.x | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
@@ -214,26 +202,20 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
@@ -291,26 +273,20 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
@@ -371,19 +347,13 @@ public sealed class DelegateSequenceTests : SyntaxTest
           last = null;
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
         }
 
@@ -393,28 +363,22 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           CS$_3C_3E8__locals1 = null;
           f = null;
-          static $new() {
-            const $o = new Probe$Closure0_1;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$3() {
-            const action = CastClass(RemoveDelegate(EnsureNotNull(this).f, EnsureNotNull(EnsureNotNull(this).CS$_3C_3E8__locals1).last), "System.Action");
-            EnsureNotNull(this).f = action;
+            const action = CastClass(RemoveDelegate(this.f, EnsureNotNull(this.CS$_3C_3E8__locals1).last), "System.Action");
+            this.f = action;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
           value.last = callback2;
           try {
-            const value2 = Probe$Closure0_1.$new();
+            const value2 = new Probe$Closure0_1;
             value2.CS$_3C_3E8__locals1 = value;
             value2.f = callback;
             const action2 = CastClass(CombineDelegates(value2.f, CreateDelegate(value2, ($t, ...$a) => Probe$Closure0_1.prototype.$lambda$Run$3.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_1::<Run>b__3|32/0/0/void|", "System.Action", 1, 0)), "System.Action");
@@ -477,34 +441,27 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
           try {
             const action2 = CastClass(CombineDelegates(callback, callback2), "System.Action");
-            const value2 = action2;
             const action = CastClass(RemoveDelegate(action2, callback), "System.Action");
-            EnsureNotNull(value2)();
+            EnsureNotNull(action2)();
             EnsureNotNull(action)();
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -569,40 +526,34 @@ public sealed class DelegateSequenceTests : SyntaxTest
           }
           trace = 0;
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 1 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 1 | 0;
+            this.trace = value;
           }
           $lambda$Run$1() {
-            const value = Math.imul(EnsureNotNull(this).trace, 10) + 2 | 0;
-            EnsureNotNull(this).trace = value | 0;
+            const value = this.trace * 10 + 2 | 0;
+            this.trace = value;
           }
           $lambda$Run$2() {
-            if ((EnsureNotNull(this).x | 0) < 0) {
+            if ((this.x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
-            const trace = EnsureNotNull(this).trace;
-            EnsureNotNull(this).trace = trace + EnsureNotNull(this).x | 0;
+            const trace = this.trace;
+            this.trace = trace + this.x | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure0_0.$new();
-          value.x = x | 0;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          value.x = x;
           value.trace = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/void|", "System.Action", 1, 0);
           const callback2 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$1.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__1|32/0/0/void|", "System.Action", 1, 0);
           const callback3 = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$2.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__2|32/0/0/void|", "System.Action", 1, 0);
           try {
             const array = InvocationList(CastClass(CombineDelegates(CastClass(CombineDelegates(callback, callback3), "System.Action"), callback2), "System.Action"), "System.Delegate[]", $array$System_2EDelegate);
-            for (let i = 0; i < (EnsureNotNull(array).length | 0); i++) {
+            for (let i = 0; i < EnsureNotNull(array).length; i++) {
               const action = CastClass(GetArrayElement(array, i, false), "System.Action");
               try {
                 EnsureNotNull(action)();

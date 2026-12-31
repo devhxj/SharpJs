@@ -60,13 +60,14 @@ public static partial class JsEmitter
                 }
                 var fields = graphView.Fields.Select(f => (f.Assembly, f.Handle)).ToHashSet();
                 plans = [];
-                foreach (var module in catalog.Roots.Concat(catalog.Producers).OrderBy(m => m.OutputPath, StringComparer.Ordinal))
+                foreach (var file in catalog.Files.OrderBy(f => f[0].OutputPath, StringComparer.Ordinal))
                 {
+                    var module = file[0];
                     var entry = !bindings.IsProducer(module.Assembly);
                     var definition = module.Assembly.Metadata.GetTypeDefinition(module.TypeHandle);
                     if (!entry && !definition.GetMethods().Any(h => reachedPrivateMethods.Contains((module.Assembly, h))) &&
                         !definition.GetFields().Any(h => fields.Contains((module.Assembly, h)))) continue;
-                    var plan = PlanModule(module, entry, entry && tlaPaths.Contains(module.OutputPath), fields);
+                    var plan = PlanModule(file, entry, entry && tlaPaths.Contains(module.OutputPath), fields);
                     if (plan == null) return (plans, []);
                     if (graphView.IteratorImplementations != null)
                         plan.Imports.ReferencedTypes.ExceptWith(graphView.IteratorImplementations);
@@ -95,52 +96,55 @@ public static partial class JsEmitter
             foreach (var plan in plans.Where(p => !p.IsEntry && !p.HasInitializer))
                 foreach (var (ir, _) in plan.Methods)
                 {
-                    frontend.ObserveReferenceRead(ir);
+                    frontend.ObserveImplementation(ir);
                     foreach (var entry in declared[(ir.Assembly!, ir.MethodHandle)])
                         frontend.Bindings.Observe(entry, ir);
                 }
             return (plans, types);
         }
 
-        private ModuleEmitPlan? PlanModule(ModuleRecord module, bool entryModule, bool hasTopLevelAwait,
+        private ModuleEmitPlan? PlanModule(ModuleRecord[] file, bool entryModule, bool hasTopLevelAwait,
             HashSet<(LoadedAssembly, FieldDefinitionHandle)> reachedFields)
         {
-            var assembly = module.Assembly;
+            var assembly = file[0].Assembly;
             var metadata = assembly.Metadata;
-            var typeDef = metadata.GetTypeDefinition(module.TypeHandle);
-
-            var fields = PlanFields(module, entryModule ? null : reachedFields);
-            if (fields is null) return null;
-            var methodsToEmit = new List<(MethodDefinitionHandle Handle, string JsName, Instantiation Inst, bool IsExport)>();
-            MethodDefinitionHandle? cctorHandle = null;
+            var symbols = file[0].Symbols;
+            var fields = new List<FieldPlan>();
+            var methodsToEmit = new List<(ModuleRecord Owner, MethodDefinitionHandle Handle, string JsName, Instantiation Inst, bool IsExport)>();
+            var constructors = new List<(ModuleRecord Owner, MethodDefinitionHandle Handle)>();
             var emittedPrivateKeys = new HashSet<(MethodDefinitionHandle, string)>();
-
-            foreach (var handle in typeDef.GetMethods())
+            foreach (var module in file)
             {
-                var method = metadata.GetMethodDefinition(handle);
-                var rawName = metadata.GetString(method.Name);
-                if (rawName == ".cctor")
+                var typeDef = metadata.GetTypeDefinition(module.TypeHandle);
+                if (!PlanFields(module, entryModule ? null : reachedFields, fields)) return null;
+                foreach (var handle in typeDef.GetMethods())
                 {
-                    cctorHandle = handle;
-                    continue;
-                }
-                if (entryModule && ModuleRecord.IsExport(method))
-                {
-                    var jsName = module.Symbols.Local(handle);
-                    methodsToEmit.Add((handle, jsName, Instantiation.Empty, true));
-                    continue;
-                }
+                    var method = metadata.GetMethodDefinition(handle);
+                    var rawName = metadata.GetString(method.Name);
+                    if (rawName == ".cctor")
+                    {
+                        constructors.Add((module, handle));
+                        continue;
+                    }
+                    if (entryModule && ModuleRecord.IsExport(method))
+                    {
+                        var jsName = symbols.Local(handle);
+                        methodsToEmit.Add((module, handle, jsName, Instantiation.Empty, true));
+                        continue;
+                    }
 
-                foreach (var rm in reachedPrivateMethods[(assembly, handle)])
-                {
-                    if (!emittedPrivateKeys.Add((handle, rm.Inst.Key))) continue;
-                    var jsName = module.Symbols.Method(handle, rm.Inst.MethodArgs);
-                    methodsToEmit.Add((handle, jsName, rm.Inst, false));
+                    foreach (var rm in reachedPrivateMethods[(assembly, handle)])
+                    {
+                        if (!emittedPrivateKeys.Add((handle, rm.Inst.Key))) continue;
+                        var jsName = symbols.Method(handle, rm.Inst.MethodArgs);
+                        methodsToEmit.Add((module, handle, jsName, rm.Inst, false));
+                    }
                 }
             }
 
+            fields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
             methodsToEmit.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
-            var moduleImports = CreateModuleScope(module.OutputPath, reachability.UncheckedReceivers);
+            var moduleImports = CreateModuleScope(file[0].OutputPath, reachability.UncheckedReceivers);
             // 在分配导入别名之前预留全部成员，包括由字段隐式产生的 setter。
             foreach (var field in fields)
             {
@@ -149,7 +153,7 @@ public static partial class JsEmitter
             }
             foreach (var entry in methodsToEmit) moduleImports.Reserve(entry.JsName);
             if (entryModule)
-                foreach (var (_, entry) in module.Symbols.Overloads) moduleImports.Reserve(entry.Name);
+                foreach (var (_, entry) in symbols.Overloads) moduleImports.Reserve(entry.Name);
             var loweredMethods = new List<(IrMethod Ir, bool IsExport)>();
 
             var constructsDefault = false;
@@ -162,18 +166,19 @@ public static partial class JsEmitter
 
             // 后续还会为导入保留各函数的形参。兄弟函数的参数名互不影响。
             var scope = NewScope(moduleImports.Declarations.ToHashSet(StringComparer.Ordinal));
-            IrMethod? cctorIr = null;
-            if (cctorHandle is { } ch)
+            var initializers = new List<IrMethod>();
+            foreach (var (owner, handle) in constructors)
             {
-                cctorIr = Lower(scope, module, assembly, ch);
-                if (cctorIr is null) return null;
-                moduleImports.CollectImports(cctorIr);
+                var initializer = Lower(scope, owner, assembly, handle);
+                if (initializer is null) return null;
+                initializers.Add(initializer);
+                moduleImports.CollectImports(initializer);
                 if (entryModule) moduleImports.UseHelper(RuntimeOp.TypeInitializationError);
             }
 
             foreach (var entry in methodsToEmit)
             {
-                var ir = Lower(scope, module, assembly, entry.Handle, entry.Inst);
+                var ir = Lower(scope, entry.Owner, assembly, entry.Handle, entry.Inst);
                 if (ir is null) return null;
                 loweredMethods.Add((ir, entry.IsExport));
             }
@@ -181,24 +186,24 @@ public static partial class JsEmitter
             foreach (var (method, export) in loweredMethods)
                 moduleImports.CollectImports(method, export);
 
-            var plan = new ModuleEmitPlan(module.OutputPath, fields, loweredMethods, cctorIr, moduleImports, entryModule ? module.TypeName : null,
+            var plan = new ModuleEmitPlan(file[0].OutputPath, fields, loweredMethods, initializers, moduleImports,
                 hasTopLevelAwait, IsEntry: entryModule, ConstructsDefault: constructsDefault)
             {
-                Declaration = module,
-                Overloads = entryModule ? PlanOverloads(module, loweredMethods) : []
+                Declarations = file,
+                Overloads = entryModule ? PlanOverloads(symbols, loweredMethods) : []
             };
-            if (entryModule && reachability.DynamicMembers is { } candidates) PlanDynamicModule(plan, module, candidates);
+            if (entryModule && reachability.DynamicMembers is { } candidates)
+                foreach (var module in file) PlanDynamicModule(plan, module, candidates);
             return plan;
         }
 
-        private List<FieldPlan>? PlanFields(ModuleRecord module,
-            HashSet<(LoadedAssembly, FieldDefinitionHandle)>? reachedFields)
+        private bool PlanFields(ModuleRecord module,
+            HashSet<(LoadedAssembly, FieldDefinitionHandle)>? reachedFields, List<FieldPlan> fields)
         {
             var assembly = module.Assembly;
             var metadata = assembly.Metadata;
             var typeDef = metadata.GetTypeDefinition(module.TypeHandle);
 
-            var fields = new List<FieldPlan>();
             foreach (var handle in typeDef.GetFields())
             {
                 if (reachedFields != null && !reachedFields.Contains((assembly, handle))) continue;
@@ -222,14 +227,13 @@ public static partial class JsEmitter
                     {
                         diagnostics.Add(new Diagnostic(DiagnosticIds.InvalidIL, DiagnosticSeverity.Error,
                             $"模块 {module.TypeName} 的常量字段 {jsName} 无法解码：{ex.Message}"));
-                        return null;
+                        return false;
                     }
                 }
                 fields.Add(new FieldPlan(assembly, handle, jsName, type, MarshallingTable.Field(type, formatter, isPublic && !bindings.IsProducer(assembly)),
                     isPublic, module.Symbols.Setter(handle), literal, isStruct));
             }
-            fields.Sort(static (l, r) => string.CompareOrdinal(l.JsName, r.JsName));
-            return fields;
+            return true;
         }
     }
 }

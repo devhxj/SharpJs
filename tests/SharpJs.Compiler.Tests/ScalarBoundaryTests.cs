@@ -390,8 +390,10 @@ public sealed class ScalarBoundaryTests : TranslationTest
         {
             var methods = Functions(module);
             Assert.Single(Calls(methods["Exchange"], "GetArrayElementReference"));
-            Assert.Single(Calls(methods["SpanLookup"], "GetSpanItemReference"));
-            Assert.Single(Calls(methods["Wide"], "GetSpanItemReference"));
+            Assert.Empty(Calls(methods["SpanLookup"], "GetSpanItemReference"));
+            Assert.Empty(Calls(methods["Wide"], "GetSpanItemReference"));
+            Assert.Contains(Nodes(methods["SpanLookup"]), n => n is Identifier { Name: "Uint32Array" });
+            Assert.Contains(Nodes(methods["Wide"]), n => n is Identifier { Name: "Float64Array" });
             Assert.Equal(2, Calls(methods["Rectangular"], "RectangularGet").Count());
             Assert.Contains(Nodes(methods["NarrowEnum"]), n => n is Identifier { Name: "Uint32Array" });
             Assert.Contains(Nodes(methods["WideEnum"]), n => n is Identifier { Name: "Float64Array" });

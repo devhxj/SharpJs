@@ -1,5 +1,6 @@
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Modules;
 
 namespace SharpJs.Compiler.Emit;
@@ -10,25 +11,26 @@ internal sealed class ModuleImports(string fromModulePath)
 {
     private readonly SortedDictionary<string, SortedSet<string>> _imports = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SortedSet<string>> _peerExports = new(StringComparer.Ordinal);
+    private readonly HashSet<(string Target, string Setter)> _fieldStores = [];
     private readonly HashSet<(string Source, string Name)> _external = [];
     private readonly HashSet<string> _evaluations = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Specifier, string Export), string> _locals = new();
     private readonly JsNameScope _bindings = new();
     private readonly HashSet<string> _parameters = new(StringComparer.Ordinal);
     // 类型要到文件归属确定后才有说明符，收集阶段以闭合类型键标识它。其他依赖用相对输出根的路径。
-    private readonly HashSet<(string? Source, string Symbol, string Parameter)> _shadows = [];
+    private readonly Dictionary<(string? Source, string Symbol), HashSet<IrMethod>> _uses = [];
     private IrMethod? _caller;
     private IrMethod? _outer;
 
-    // 类在归属确定前仍通过模块契约引用字段和私有函数。合并后保留本地依赖，
-    // 特别是 stsfld 和 ldsflda 共享的 setter，但不暴露这些名字给其他模块。
+    // 合并后仍需保留私有函数和 ldsflda 引用的 setter，但不暴露这些名字给其他模块。
     internal HashSet<string> LocalReferences { get; } = new(StringComparer.Ordinal);
     public bool HasImports => _imports.Count > 0;
-    internal IEnumerable<string> Dependencies => _peerExports.Keys.Concat(_evaluations);
+    internal IEnumerable<string> Dependencies => _peerExports.Keys.Concat(_evaluations).Concat(_fieldStores.Select(s => s.Target));
     internal IReadOnlySet<string> DeclaredNames => _bindings.Names;
 
     public bool Reserved(string name) => _bindings.Contains(name);
-    public bool CapturesType(string key, string name) => _shadows.Contains((null, key, name));
+    public bool CapturesType(string key, string name) => _uses.TryGetValue((null, key), out var users) &&
+        users.Any(method => method.Parameters.Any(parameter => parameter.Name == name));
 
     public void Reserve(string name) => _bindings.Reserve(name);
 
@@ -56,9 +58,16 @@ internal sealed class ModuleImports(string fromModulePath)
     private void Observe(string? source, string symbol)
     {
         if (_caller == null) return;
-        foreach (var parameter in _caller.Parameters) _shadows.Add((source, symbol, parameter.Name));
-        if (_outer != null)
-            foreach (var parameter in _outer.Parameters) _shadows.Add((source, symbol, parameter.Name));
+        var users = Users(source, symbol);
+        users.Add(_caller);
+        if (_outer != null) users.Add(_outer);
+    }
+
+    private HashSet<IrMethod> Users(string? source, string symbol)
+    {
+        if (!_uses.TryGetValue((source, symbol), out var users))
+            _uses.Add((source, symbol), users = new(ReferenceEqualityComparer.Instance));
+        return users;
     }
 
     private void AddNamed(string specifier, string symbol)
@@ -69,20 +78,31 @@ internal sealed class ModuleImports(string fromModulePath)
     }
 
     /// <summary>所有使用方合并后先保留可直用的导出名，避免先看到的别名抢占其他导入的原名。</summary>
-    public void BindImports(IReadOnlyDictionary<string, ModuleSymbol> types)
+    public void BindImports(IReadOnlyDictionary<string, ModuleSymbol> types, LocalFunctions? nested)
     {
-        var unavailable = new HashSet<(string Specifier, string Export, string Name)>();
-        foreach (var (source, symbol, parameter) in _shadows)
+        // 局部函数和捕获投影在依赖发现之后才确定。只有实际读取导入的作用域能遮蔽它，
+        // 兄弟函数中同名的局部声明不应导致整个模块的导入改名。
+        var unavailable = new Dictionary<(string Specifier, string Export), JsNameScope>();
+        foreach (var ((source, symbol), users) in _uses)
         {
-            if (source != null) unavailable.Add((Specifier(source), symbol, parameter));
+            (string, string) key;
+            if (source != null) key = (Specifier(source), symbol);
             else if (types.TryGetValue(symbol, out var type) && type.Module != fromModulePath)
-                unavailable.Add((JsNaming.RelativeSpecifier(fromModulePath, type.Module), type.Name, parameter));
+                key = (JsNaming.RelativeSpecifier(fromModulePath, type.Module), type.Name);
+            else continue;
+            if (!unavailable.TryGetValue(key, out var scope)) unavailable.Add(key, scope = new());
+            foreach (var method in users)
+            {
+                foreach (var parameter in method.Parameters) scope.Reserve(parameter.Name);
+                nested?.ReserveEnclosingParameters(method, scope);
+                nested?.ReserveVisible(method, scope);
+            }
         }
         var symbols = _imports.SelectMany(pair => pair.Value.Select(symbol => (Specifier: pair.Key, Export: symbol)))
             .OrderByDescending(static item => JsIdentifier.CanBind(item.Export));
         foreach (var (key, name) in _bindings.DeclareNumbered(symbols, static item =>
             JsIdentifier.CanBind(item.Export) ? item.Export : JsIdentifier.Escape(item.Export),
-            unavailable: (item, name) => unavailable.Contains((item.Specifier, item.Export, name))))
+            unavailable: (item, name) => unavailable.TryGetValue(item, out var scope) && scope.Contains(name)))
             _locals.Add(key, name);
     }
 
@@ -130,14 +150,32 @@ internal sealed class ModuleImports(string fromModulePath)
         exports.Add(symbol);
     }
 
+    /// <summary>只有被恢复的状态机独占的引用，才可以从类方法归入入口的词法作用域。</summary>
+    internal bool ReferencedOnlyBy(string symbol, IrMethod resume) =>
+        _uses.TryGetValue(("./" + fromModulePath, symbol), out var callers) &&
+        callers.Count == 1 && callers.Contains(resume);
+
+    /// <summary>普通写入只有跨文件才需要 setter。内部类要等文件归属确定后才能决定。
+    /// 取址则始终需要可传递的写入函数，仍由 AddPeer 登记。</summary>
+    public void AddFieldStore(string target, string setter)
+    {
+        if (fromModulePath.Length == 0)
+        {
+            Observe("./" + target, setter);
+            _fieldStores.Add((target, setter));
+        }
+        else if (target != fromModulePath) AddPeer(target, setter);
+    }
+
     // 类型尚未分配到文件时只记录目标路径。合并后再计算相对地址和本地别名。
     public void Include(ModuleImports source)
     {
         foreach (var name in source._bindings.Names) Reserve(name);
         _parameters.UnionWith(source._parameters);
-        _shadows.UnionWith(source._shadows);
+        foreach (var ((path, symbol), users) in source._uses) Users(path, symbol).UnionWith(users);
         foreach (var path in source._evaluations) Evaluate(path);
         foreach (var (external, name) in source._external) AddExternal(external, name);
+        foreach (var (target, setter) in source._fieldStores) AddFieldStore(target, setter);
         foreach (var (path, names) in source._peerExports)
             foreach (var name in names)
                 AddPeer(path, name);

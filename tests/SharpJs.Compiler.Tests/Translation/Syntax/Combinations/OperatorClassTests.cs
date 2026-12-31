@@ -28,34 +28,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_Addition(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -86,34 +79,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Addition(V.op_Implicit(x), value));
@@ -146,34 +132,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_Addition(value, V.op_Implicit(2)));
@@ -208,34 +187,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Addition(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -269,44 +241,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_Addition(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -329,70 +290,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a + b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_Addition(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_Addition(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -422,34 +365,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Addition(V.op_Addition(value2, value), value));
@@ -483,31 +419,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Addition(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() + EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -541,34 +470,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_Subtraction(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -599,34 +521,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Subtraction(V.op_Implicit(x), value));
@@ -659,34 +574,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_Subtraction(value, V.op_Implicit(2)));
@@ -721,34 +629,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Subtraction(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -782,44 +683,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_Subtraction(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -842,70 +732,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a - b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_Subtraction(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_Subtraction(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -935,34 +807,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Subtraction(V.op_Subtraction(value2, value), value));
@@ -996,31 +861,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Subtraction(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
+            return new V(EnsureNotNull(a).get_N() - EnsureNotNull(b).get_N() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -1054,34 +912,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_Multiply(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -1112,34 +963,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Multiply(V.op_Implicit(x), value));
@@ -1172,34 +1016,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_Multiply(value, V.op_Implicit(2)));
@@ -1234,34 +1071,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Multiply(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -1295,44 +1125,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_Multiply(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -1355,70 +1174,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a * b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_Multiply(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_Multiply(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -1448,34 +1249,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Multiply(V.op_Multiply(value2, value), value));
@@ -1509,31 +1303,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Multiply(a, b) {
-            return V.$new(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(Math.imul(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -1568,34 +1355,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_Division(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -1627,34 +1407,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Division(V.op_Implicit(x), value));
@@ -1688,34 +1461,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_Division(value, V.op_Implicit(2)));
@@ -1751,34 +1517,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Division(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -1813,44 +1572,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_Division(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -1873,71 +1621,53 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a / b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_Division(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_Division(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -1968,34 +1698,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Division(V.op_Division(value2, value), value));
@@ -2030,31 +1753,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Division(a, b) {
-            return V.$new(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(DivideInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -2089,34 +1805,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_Modulus(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -2148,34 +1857,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Modulus(V.op_Implicit(x), value));
@@ -2209,34 +1911,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_Modulus(value, V.op_Implicit(2)));
@@ -2272,34 +1967,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Modulus(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -2334,44 +2022,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_Modulus(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2394,71 +2071,53 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a % b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_Modulus(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_Modulus(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -2489,34 +2148,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_Modulus(V.op_Modulus(value2, value), value));
@@ -2551,31 +2203,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Modulus(a, b) {
-            return V.$new(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
+            return new V(RemainderInt32(EnsureNotNull(a).get_N(), EnsureNotNull(b).get_N()));
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -2609,34 +2254,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_BitwiseAnd(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -2667,34 +2305,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseAnd(V.op_Implicit(x), value));
@@ -2727,34 +2358,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseAnd(value, V.op_Implicit(2)));
@@ -2789,34 +2413,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_BitwiseAnd(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -2850,44 +2467,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_BitwiseAnd(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2910,70 +2516,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a & b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_BitwiseAnd(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_BitwiseAnd(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -3003,34 +2591,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseAnd(V.op_BitwiseAnd(value2, value), value));
@@ -3064,31 +2645,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseAnd(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() & EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -3122,34 +2696,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_BitwiseOr(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -3180,34 +2747,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseOr(V.op_Implicit(x), value));
@@ -3240,34 +2800,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseOr(value, V.op_Implicit(2)));
@@ -3302,34 +2855,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_BitwiseOr(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -3363,44 +2909,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_BitwiseOr(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -3423,70 +2958,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a | b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_BitwiseOr(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_BitwiseOr(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -3516,34 +3033,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_BitwiseOr(V.op_BitwiseOr(value2, value), value));
@@ -3577,31 +3087,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_BitwiseOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() | EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;
@@ -3635,34 +3138,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(V.op_ExclusiveOr(V.op_Implicit(x), V.op_Implicit(2)));
         }
 
@@ -3693,34 +3189,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_ExclusiveOr(V.op_Implicit(x), value));
@@ -3753,34 +3242,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           V.op_Implicit(2);
           return V.op_Explicit(V.op_ExclusiveOr(value, V.op_Implicit(2)));
@@ -3815,34 +3297,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_ExclusiveOr(value, V.op_Implicit(2));
-          return Math.imul(EnsureNotNull(value).get_N(), 7) + EnsureNotNull(value2).get_N() | 0;
+          return EnsureNotNull(value).get_N() * 7 + EnsureNotNull(value2).get_N() | 0;
         }
 
         """u8,
@@ -3876,44 +3351,33 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const array = CreateArray(null, 2, "Probe/V", null);
           SetArrayElement(array, 0, value, false);
           SetArrayElement(array, 1, value2, false);
-          const value5 = array;
-          let total = 0;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          const reference = GetArrayElementReference(value5, value4, false, "Probe/V");
+          const reference = GetArrayElementReference(array, 0, false, "Probe/V");
           const value3 = reference.get();
           reference.set(V.op_ExclusiveOr(value3, value2));
-          return Math.imul(EnsureNotNull(GetArrayElement(value5, 0, false)).get_N(), 7) + total | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -3936,70 +3400,52 @@ public sealed class OperatorClassTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a ^ b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           a = null;
           b = null;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return V.op_ExclusiveOr(EnsureNotNull(this).a, EnsureNotNull(this).b);
+            return V.op_ExclusiveOr(this.a, this.b);
           }
         }
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = V.op_Implicit(x);
           value4.a = value3;
           const value2 = V.op_Implicit(2);
           value4.b = value2;
-          const callback = CreateDelegate(value4, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = V.op_Implicit(3);
+          const value = V.op_Implicit(x + 3 | 0);
           value4.a = value;
-          return V.op_Explicit(callback());
+          return V.op_Explicit(value4.$lambda$Run$0());
         }
 
         """u8,
@@ -4029,34 +3475,27 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_Explicit(v) {
             return EnsureNotNull(v).get_N();
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = V.op_Implicit(x);
           const value = V.op_Implicit(2);
           return V.op_Explicit(V.op_ExclusiveOr(V.op_ExclusiveOr(value2, value), value));
@@ -4090,31 +3529,24 @@ public sealed class OperatorClassTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class V {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/V", "System.Object"], V.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new V;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return EnsureNotNull(this)._3Cn_3EP;
           }
           static op_Implicit(v) {
-            return V.$new(v);
+            return new V(v);
           }
           static op_ExclusiveOr(a, b) {
-            return V.$new(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
+            return new V(EnsureNotNull(a).get_N() ^ EnsureNotNull(b).get_N());
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = V.op_Implicit(x);
           const value2 = V.op_Implicit(2);
           const result = x >= 0 ? value : null;

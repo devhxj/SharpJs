@@ -64,6 +64,12 @@ public static class TypePlan
     internal static string InternalTypeKey(LoadedAssembly assembly, TypeDefinitionHandle handle, ImmutableArray<TypeInfo> typeArgs) =>
         "[" + assembly.Name + "]" + assembly.TypeName(handle) + Instantiation.ArgumentsKey(typeArgs);
 
+    /// <summary>仅闭合的具名定义有与托管 newobj 相同的声明身份。数组和开放参数不得按显示名猜测。</summary>
+    internal static string? ClosedTypeKey(AssemblySet set, LoadedAssembly owner, TypeInfo type) =>
+        type.IsNamed && !TypeFacts.IsOpenGeneric(type.Args) &&
+        TypeFacts.TryResolve(set, owner, type, out var image, out var definition)
+            ? InternalTypeKey(image, definition, type.Args) : null;
+
     /// <summary>类声明保留 TypeDef 的简单名称。程序集、命名空间、嵌套关系和闭合实参只参与身份与模块归属。</summary>
     public static string InternalTypeJsName(LoadedAssembly assembly, TypeDefinitionHandle handle)
     {

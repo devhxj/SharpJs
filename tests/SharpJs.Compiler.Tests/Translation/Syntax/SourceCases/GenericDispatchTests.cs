@@ -43,7 +43,7 @@ public sealed class GenericDispatchTests : SyntaxTest
           return V.Project(n);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Project(x);
         }
 
@@ -71,7 +71,7 @@ public sealed class GenericDispatchTests : SyntaxTest
         """
         class I {
           static Project(n) {
-            return Math.imul(n, 3);
+            return n * 3 | 0;
           }
         }
 
@@ -79,7 +79,7 @@ public sealed class GenericDispatchTests : SyntaxTest
           return I.Project(n);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Project(x);
         }
 
@@ -139,7 +139,7 @@ public sealed class GenericDispatchTests : SyntaxTest
           return Clone(V.op_Addition(Clone(a), Clone(b)));
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(Add(V.$new(x), V.$new(2)));
           return v.get_N();
         }
@@ -188,23 +188,16 @@ public sealed class GenericDispatchTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Get(value) {
             return 0;
           }
-          static $new() {
-            const $o = new B;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          return (x >= 0 ? B.$new() : A.$new()).Get(x);
+          x |= 0;
+          return (x >= 0 ? new B : A.$new()).Get(x);
         }
 
         """u8,
@@ -243,21 +236,15 @@ public sealed class GenericDispatchTests : SyntaxTest
           Identity(value) {
             return 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FI$Identity($a0) {
             return this.Probe_2EI_2EIdentity($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          return Math.imul(c.Identity(x), 10) + c.$i$Example_Probe_2FI$Identity(x) | 0;
+          x |= 0;
+          const c = new C;
+          return c.Identity(x) * 10 + c.$i$Example_Probe_2FI$Identity(x) | 0;
         }
 
         """u8,
@@ -317,10 +304,10 @@ public sealed class GenericDispatchTests : SyntaxTest
         }
 
         function Call(v) {
-          return Math.imul(v.A(), 10) + v.B() | 0;
+          return v.A() * 10 + v.B() | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Call(S.$new(x));
         }
 

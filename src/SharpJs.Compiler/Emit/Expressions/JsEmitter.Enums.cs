@@ -26,7 +26,6 @@ public static partial class JsEmitter
         public void WriteEnumTables(ModuleDocument.Builder output)
         {
             if (_enumTables == null) return;
-            var format = OperationMember(RuntimeOp.EnumToString);
             output.InsertConstants(_enumTables.Values.Select(pair =>
             {
                 var table = pair.Table;
@@ -35,7 +34,7 @@ public static partial class JsEmitter
                     Property("unsigned", ExprBoolean(table.Unsigned)), Property("flags", ExprBoolean(table.Flags)),
                     Property("names", new ArrayExpression(NodeList.From<Expression?>(table.Entries.Select(e => Literal(e.Name))))),
                     Property("values", new ArrayExpression(NodeList.From<Expression?>(table.Entries.Select(e => BigIntegerValue(e.Bits))))),
-                    Property("format", new Identifier(format))));
+                    Property("format", OperationFunction(RuntimeOp.EnumToString))));
                 return new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(
                     new VariableDeclarator(new Identifier(pair.Name), data)));
             }));

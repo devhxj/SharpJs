@@ -5,13 +5,10 @@ namespace SharpJs.BCL;
 
 internal static partial class SpanModule
 {
-    /// <summary>窗口可能来自普通数组、栈内存或结构体向量。沿用 Fill 的逐元素写入和复制规则。</summary>
-    [Jazor(Op.Import, "instance void System.Span<T>::Clear()", Context = ImportContext.ElementDefault,
+    /// <summary>Clear 用闭合元素的默认值填充。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
+    [Jazor(Op.Import, RuntimeOp.SpanFill, "instance void System.Span<T>::Clear()", Context = ImportContext.ElementDefault,
         DifferentialCase = "language:arrays/SpanClear.cs")]
-    public static void ClearSpan(object? span, object? zero) => FillSpan(span, zero);
-
-    /// <summary>写入当前窗口。每个值类型元素拥有独立副本，引用类型元素保留对象身份。</summary>
-    [Jazor(Op.Import, "instance void System.Span<T>::Fill(T)",
+    [Jazor(Op.Import, RuntimeOp.SpanFill, "instance void System.Span<T>::Fill(T)",
         DifferentialCase = "Ranges.FillWindow")]
     public static void FillSpan(object? span, object? value)
     {
@@ -26,9 +23,9 @@ internal static partial class SpanModule
     }
 
     /// <summary>目标窗口不足时抛出参数异常，目标内容保持不变。</summary>
-    [Jazor(Op.Import, "instance void System.Span<T>::CopyTo(System.Span<T>)",
+    [Jazor(Op.Import, RuntimeOp.SpanCopyTo, "instance void System.Span<T>::CopyTo(System.Span<T>)",
         DifferentialCase = "Ranges.CopyWindow")]
-    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::CopyTo(System.Span<T>)",
+    [Jazor(Op.Import, RuntimeOp.SpanCopyTo, "instance void System.ReadOnlySpan<T>::CopyTo(System.Span<T>)",
         DifferentialCase = "Ranges.CopyTextWindow")]
     public static void CopySpanTo(object? source, object? destination)
     {

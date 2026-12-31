@@ -25,19 +25,97 @@ namespace SharpJs.Compiler.Ir.ILAst;
 /// <remarks>按原序保留构造和元素写入。异常处理器能观察到赋值时机时不能提前发布局部变量。</remarks>
 internal static class CopyPropagation
 {
-    /// <summary>分支折叠后，原本需要合流的地址可能只在同一基本块内依次指向局部或参数。</summary>
+    /// <summary>把 dup 后写回的标量直接存入目标。在下一次可能写入之前，读取目标即可得到原快照。</summary>
+    /// <remarks>局限在同一基本块内，必须找全剩余读取。分支汇合、延迟执行、取址和跨块快照不适用。</remarks>
+    internal static bool ReuseDestinations(StructuredMethodIr function)
+    {
+        bool changed = false;
+        foreach (var block in function.Blocks)
+        {
+            var stores = block.Statements;
+            for (int i = stores.Count - 2; i >= 0; i--)
+            {
+                if (stores[i] is not { Variable: { Kind: VariableKind.StackSlot, IsSingleDefinition: true,
+                        LoadCount: > 1, StackType: StackType.Int32 } temporary } producer) continue;
+                // 后缀更新先写回操作数，再把旧值存入结果。只允许越过不抛错、不读取结果的
+                // 普通整数写入。checked 溢出时，catch 必须仍能看到原来的结果变量。
+                int destination = i + 1;
+                if (stores[destination].Value is not LdLoc { Variable: var next } || next != temporary)
+                {
+                    if (i + 2 >= stores.Count || stores[destination].Variable is not { } updated ||
+                        !PlainInteger(updated) || !SemanticHelper.IsPure(stores[destination].Value.Flags))
+                        continue;
+                    destination++;
+                }
+                if (stores[destination] is not { Variable: { } target,
+                        Value: LdLoc { IsAddress: false } copy } write || copy.Variable != temporary ||
+                    !PlainInteger(target)) continue;
+
+                List<LdLoc> uses = [];
+                int beforeWrite = 0;
+                if (destination != i + 1)
+                {
+                    var update = stores[i + 1];
+                    if (update.Variable == target || update.Value.Reads(target)) continue;
+                    Collect(update.Value);
+                    // 更新的右值仍能直接读取原槽。后续表达式只能读取保存的旧值。
+                    if (producer.Value is LdLoc { IsAddress: false } old && old.Variable == update.Variable)
+                        beforeWrite = uses.Count;
+                }
+                int j = destination + 1;
+                for (; j < stores.Count && uses.Count < temporary.LoadCount - 1; j++)
+                {
+                    if ((stores[j].Value.Flags & InstructionFlags.MayWriteLocals) != 0) break;
+                    Collect(stores[j].Value);
+                    if (stores[j].Variable == target) break;
+                }
+                if (j == stores.Count && (block.Exit.Flags & InstructionFlags.MayWriteLocals) == 0)
+                    Collect(block.Exit);
+                if (uses.Count != temporary.LoadCount - 1) continue;
+                write.Children[0] = producer.Value;
+                for (int use = 0; use < uses.Count; use++)
+                    uses[use].Variable = use < beforeWrite ? stores[i + 1].Variable! : target;
+                stores[i] = write;
+                stores.RemoveAt(destination);
+                changed = true;
+                function.Rewrites++;
+
+                void Collect(ILInstruction node)
+                {
+                    if (node is ExpressionFactoryValue or ContainerValue) return;
+                    if (node is LdLoc load && load.Variable == temporary) uses.Add(load);
+                    foreach (var child in node.Children) Collect(child);
+                }
+            }
+        }
+        return changed;
+
+        bool PlainInteger(ILVariable variable) => variable is { AddressCount: 0, StackType: StackType.Int32 } &&
+            variable.Kind switch
+            {
+                VariableKind.Local when variable.Index != function.CapturedLocal =>
+                    function.Method.Locals[variable.Index] is { IsByRef: false, Marshal.Kind: Emit.ValueKind.Int32 or Emit.ValueKind.UInt32 },
+                VariableKind.Parameter =>
+                    function.Method.Parameters[variable.Index] is { IsByRef: false, Marshal.Kind: Emit.ValueKind.Int32 or Emit.ValueKind.UInt32 },
+                _ => false
+            };
+    }
+
+    /// <summary>消除同一基本块中只用于读取的临时地址，包括分支合流以及取长度后再切片的共享接收者。</summary>
     /// <remarks>在原解引用点读值。所有定义和读取必须在块内依次配对，真实 ref 传递或嵌套写入均保留原地址。</remarks>
     internal static bool CollapseLocalAddresses(StructuredMethodIr function)
     {
         var changed = false;
-        foreach (var cell in function.Merges)
+        LocalAddresses? active = null;
+        foreach (var cell in function.Merges.Concat(function.Locals).Concat(function.Temporaries))
         {
             if (cell is not { StackType: StackType.ManagedRef, AddressCount: 0, Definitions: [var first, ..] definitions } ||
                 first.Value is not Instruction { Operation: BoundMakeRef }) continue;
-            var block = function.Blocks.FirstOrDefault(b => b.Statements.Contains(first));
-            if (block == null) continue;
+            active ??= new LocalAddresses(function);
+            if (!active.Blocks.TryGetValue(first, out var block)) continue;
             ILVariable? location = null;
             bool canBorrow = false;
+            bool stable = false;
             List<(ILInstruction Parent, int Index, LdLoc Read)> reads = [];
             var count = 0;
             foreach (var store in block.Statements)
@@ -49,12 +127,17 @@ internal static class CopyPropagation
                     location = function.LocalStorage(reference);
                     if (location == null) break;
                     canBorrow = reference.AddressedValue == location.StackType;
+                    // 窗口的长度和下标可能共用同一个地址。这是唯一一次取址且唯一一次赋值已完成时，
+                    // 其余参数怎样求值都不会替换此局部。其他来源仍须检查是否存在中间写入。
+                    stable = location is { Kind: VariableKind.Local, AddressCount: 1, StoreCount: 1,
+                        Definitions: [var definition] } && location.Index != function.CapturedLocal &&
+                        block.Statements.IndexOf(definition) is >= 0 and var before && before < block.Statements.IndexOf(store);
                     count++;
                 }
                 else if (location != null) Observe(store);
             }
             if (count != definitions.Count) continue;
-            if (location != null) Observe(block.Exit);
+            if (location != null && block.Exit.End is MethodReturn) Observe(block.Exit);
             if (reads.Count != cell.LoadCount) continue;
             foreach (var (parent, index, read) in reads) parent.Children[index] = read;
             block.Statements.RemoveAll(s => s.Variable == cell);
@@ -63,6 +146,7 @@ internal static class CopyPropagation
 
             void Observe(ILInstruction parent)
             {
+                if (parent is ExpressionFactoryValue or ContainerValue) return;
                 for (int i = 0; i < parent.Children.Length; i++)
                 {
                     var child = parent.Children[i];
@@ -73,14 +157,36 @@ internal static class CopyPropagation
                     // 其余实参已在前缀求值时，局部读取可以直接替代自举入口的 Deref。
                     // 重算使用次数后，内联器会阻止经 ref 写入该局部的调用越过这次读取。
                     else if (i == 0 && canBorrow && child is LdLoc use && use.Variable == cell &&
-                        parent is Instruction call && function.Bindings?.ReferenceReads?.AcceptsValue(call.Operation) == true &&
-                        call.Children.Skip(1).All(ILInlining.IsStableOperand))
+                        parent is Instruction call && function.Bindings?.Runtime?.AcceptsValue(call.Operation) == true &&
+                        (stable || call.Children.Skip(1).All(ILInlining.IsStableOperand)))
                         reads.Add((parent, i, new LdLoc(location!, child.Origin)));
                     else Observe(child);
                 }
             }
         }
         return changed;
+    }
+
+    // 恢复循环与条件后，旧基本块和出口可能保留已移动的读点。只允许在仍然执行的
+    // 同一语句序列中消除地址，避免把别处的读取错配给失效定义。
+    private sealed class LocalAddresses : LexicalFlowVisitor
+    {
+        internal readonly Dictionary<StLoc, ILBlock> Blocks = [];
+
+        internal LocalAddresses(StructuredMethodIr function) => Visit(function.Body, Root);
+
+        protected override void Visit(MethodStructurer.Flow? flow, Scope scope)
+        {
+            if (flow is MethodStructurer.Operations(var block))
+            {
+                foreach (var store in block.Statements)
+                    if (store.Value is Instruction { Operation: BoundMakeRef }) Blocks[store] = block;
+                return;
+            }
+            base.Visit(flow, scope);
+        }
+
+        protected override void Read(ILInstruction instruction, Scope scope) { }
     }
 
     // Like TransformArrayInitializers.HandleSimpleArrayInitializer, match the
@@ -153,8 +259,9 @@ internal static class CopyPropagation
                     (addresses ??= [])[cell] = candidate;
                 if (store.Variable is { Kind: VariableKind.StackSlot or VariableKind.Local, AddressCount: 0 } slot)
                 {
+                    // 普通 i4 局部与求值栈保留同一位模式。窄整数、布尔和可见别名仍需经过存储边界。
                     if (store.Value is Instruction { Operation: BoundLoadConst literal } &&
-                        (literal.Value == null || slot.Kind == VariableKind.StackSlot && literal.Value is int))
+                        (literal.Value == null || Int32Folding.CanPropagate(function, slot, literal)))
                         (literals ??= [])[slot] = literal;
                     else literals?.Remove(slot);
                 }
@@ -188,8 +295,10 @@ internal static class CopyPropagation
                 {
                     var child = node.Children[i];
                     if (child is LdLoc { IsAddress: false } read &&
-                        node is StLoc { Variable.Kind: VariableKind.StackSlot } or Instruction { Operation: BoundCall { Target.Web: not null } } &&
-                        literals != null && literals.TryGetValue(read.Variable, out var literal))
+                        literals != null && literals.TryGetValue(read.Variable, out var literal) &&
+                        (literal.Value is int ||
+                            node is StLoc { Variable.Kind: VariableKind.StackSlot or VariableKind.Merge } or
+                                Instruction { Operation: BoundCall { Target.Web: not null } }))
                     {
                         read.Variable.LoadCount--;
                         node.Children[i] = new Instruction(literal, literal.Type, [], read.Origin);
@@ -205,7 +314,7 @@ internal static class CopyPropagation
                 }
                 if (addresses != null && node is Instruction { Children: [LdLoc operand, ..] } access &&
                     addresses.TryGetValue(operand.Variable, out var saved))
-                    saved.Observe(access, function.Bindings?.ReferenceReads);
+                    saved.Observe(access, function.Bindings?.Runtime);
             }
 
             bool CanCopy(ILVariable target, ILVariable source)
@@ -215,7 +324,7 @@ internal static class CopyPropagation
                 if (source.StackType == StackType.ManagedRef)
                     return target.Kind == VariableKind.StackSlot && source is { IsSingleDefinition: true,
                         Definitions: [var address] } && stores.IndexOf(address, 0, retained) >= 0;
-                if (source is { Kind: VariableKind.Parameter, StoreCount: 0, AddressCount: 0 })
+                if (source is { Kind: VariableKind.Parameter, AddressCount: 0 })
                     return function.Method.Parameters[source.Index] is { IsByRef: false, IsValueType: false,
                         Marshal.Kind: not Emit.ValueKind.Decimal };
                 // Reusing the reference to a freshly allocated object does
@@ -233,20 +342,52 @@ internal static class CopyPropagation
                     target.Kind == VariableKind.Local &&
                     function.Method.Parameters[source.Index].Type != function.Method.Locals[target.Index].Type)
                     return false;
-                var remaining = target.LoadCount - Count(block.Exit);
-                for (var i = index + 1; remaining > 0 && i < stores.Count; i++) remaining -= Count(stores[i]);
-                return remaining == 0;
+                // 形参可在另一条分支中写入。只要本块内全部读取都先于第一次写入，就无需快照。
+                // 写回先求右值，嵌套赋值和延迟执行的函数体则不能用外层语句的顺序证明。
+                var mutable = source.Kind == VariableKind.Parameter && source.StoreCount != 0;
+                var remaining = target.LoadCount;
+                for (var i = index + 1; remaining > 0 && i < stores.Count; i++)
+                {
+                    var next = stores[i];
+                    if (mutable && (next.Value.Flags & InstructionFlags.MayWriteLocals) != 0) return false;
+                    remaining -= Count(next.Value);
+                    if (next.Variable == source) return remaining == 0;
+                }
+                return remaining == 0 || (!mutable || (block.Exit.Flags & InstructionFlags.MayWriteLocals) == 0) &&
+                    remaining == Count(block.Exit);
 
-                int Count(ILInstruction node) => node is LdLoc load ? (load.Variable == target ? 1 : 0)
-                    : node.Children.Sum(Count);
+                int Count(ILInstruction node) => node switch
+                {
+                    LdLoc load => load.Variable == target ? 1 : 0,
+                    ExpressionFactoryValue when mutable => 0,
+                    _ => node.Children.Sum(Count)
+                };
             }
         }
         return changedAddresses;
     }
 
+    /// <summary>调用方已经证明下标有效。仍须证明同一词法块中的解引用覆盖了全部读取。</summary>
+    internal static Action? BorrowElement(List<StLoc> stores, StLoc definition, Action<Instruction>? onAccess = null)
+    {
+        if (definition is not { Variable: { StackType: StackType.ManagedRef, IsSingleDefinition: true } cell,
+            Value: Instruction { Operation: BoundArrayElemRef } address } ||
+            StoredAddress.TryCreate(definition, address) is not { } candidate) return null;
+        for (int i = stores.IndexOf(definition) + 1; i < stores.Count; i++) Observe(stores[i].Value);
+        return candidate.BorrowElement(stores, cell, onAccess);
+
+        void Observe(ILInstruction node)
+        {
+            if (node is ExpressionFactoryValue or ContainerValue) return;
+            if (node is Instruction { Children: [LdLoc load, ..] } access && load.Variable == cell)
+                candidate.Observe(access, null);
+            foreach (var child in node.Children) Observe(child);
+        }
+    }
+
     /// <summary>按全部使用点决定能否以结构体位置替代引用单元。标量字段保留外层位置和成员名。</summary>
     /// <remarks>ldflda 后的 dup 经常形成多次使用。任何一次逃逸、跨块读取或类型转换不一致都保留原引用。</remarks>
-    private sealed class StoredAddress(StLoc definition, BoundMakeFieldRef? field)
+    private sealed class StoredAddress(StLoc definition, BoundMakeFieldRef? field, BoundArrayElemRef? element = null)
     {
         private readonly List<(Instruction Access, BoundOperation Direct)> uses = [];
 
@@ -254,13 +395,24 @@ internal static class CopyPropagation
         {
             { Operation: BoundMakeFieldRef { ReceiverIsByRef: true, FieldIsStruct: false } member,
                 Children: [{ ResultType: StackType.ManagedRef }] } => new(store, member),
+            { Operation: BoundArrayElemRef { CloneStruct: false, ExpectedElementType: null } item,
+                Children: [LdLoc { IsAddress: false }, Instruction { Operation: BoundLoadConst { Value: int } }] } =>
+                new(store, null, item),
             { Operation.AddressedValue: StackType.ValueType } => new(store, null),
             _ => null
         };
 
-        internal void Observe(Instruction access, RuntimeReferenceReads? reads)
+        internal void Observe(Instruction access, RuntimeCallFacts? reads)
         {
-            if (field != null)
+            if (element != null)
+            {
+                if (access.Operation is BoundLoadIndirect { NeedsClone: false } read &&
+                    element.ImmediateRead(read.Type) is { } load)
+                    uses.Add((access, load));
+                else if (access.Operation is BoundStoreIndirect { NeedsClone: false } write)
+                    uses.Add((access, new BoundStoreElem(false, write.Marshal)));
+            }
+            else if (field != null)
             {
                 if (access.Operation is BoundLoadIndirect { NeedsClone: false } load)
                     uses.Add((access, new BoundLoadField(load.Type, field.FieldJsName, true, field.ReceiverIsValueType, false)));
@@ -278,6 +430,7 @@ internal static class CopyPropagation
         internal bool Promote(StructuredMethodIr function, ILVariable cell, List<StLoc> stores)
         {
             if (uses.Count == 0 || uses.Count != cell.LoadCount) return false;
+            if (element != null) return PromoteElement(stores);
             var receiver = field == null ? definition.Value : definition.Value.Children[0];
             var repeat = CanRepeat(receiver);
             var storage = receiver is Instruction { Operation.AddressedValue: StackType.ValueType } address && !repeat
@@ -300,17 +453,61 @@ internal static class CopyPropagation
                 if (repeat)
                 {
                     // 直接位置本身仍是地址。保留原接收者契约，只有间接标量访问改成字段操作。
-                    if (field != null) access.RewriteStorage(direct);
+                    if (field != null) access.Rewrite(direct);
                     access.Children[0] = CopyAddress(receiver);
                     continue;
                 }
                 var write = access.Operation is BoundStoreIndirect { NeedsClone: true };
-                access.RewriteStorage(field != null && borrowed != null ? direct.WithValueReceiver()! : direct);
+                access.Rewrite(field != null && borrowed != null ? direct.WithValueReceiver()! : direct);
                 if (borrowed != null) access.Children[0] = new LdLoc(borrowed, access.Children[0].Origin);
                 // Clone 先接收源值，目标是上面在原取址点保存的稳定位置。不能推迟原地址上的异常。
                 if (write) (access.Children[0], access.Children[1]) = (access.Children[1], access.Children[0]);
             }
             return true;
+        }
+
+        /// <summary>将局部数值向量的固定位置还原成元素读写。所有解引用都在同一块，
+        /// 下标已证明有效，去掉 ldelema 不会把异常推迟到右值求值之后。</summary>
+        private bool PromoteElement(List<StLoc> stores)
+        {
+            var array = (LdLoc)definition.Value.Children[0];
+            var index = definition.Value.Children[1];
+            // 数组初始化器的 dup 可能先保存到栈槽，再赋给局部。沿同块内严格更早的
+            // 单次定义回溯，避免把合流处或下一轮迭代的数组当成本次取址的数组。
+            var before = stores.IndexOf(definition);
+            var receiverSource = array;
+            while (true)
+            {
+                if (receiverSource.Variable is not { IsSingleDefinition: true, Definitions: [var source] } ||
+                    before <= 0 || (before = stores.IndexOf(source, 0, before)) < 0) return false;
+                if (source.Value is not LdLoc { IsAddress: false } alias)
+                {
+                    if (source.Value is not Instruction { Operation: BoundNewArray { Rank: 1, Layout.TypedArrayCtor: not null }
+                        allocation } vector || !LocalArrayAccess.InBounds(vector, allocation, index)) return false;
+                    break;
+                }
+                receiverSource = alias;
+            }
+            ReplaceElement(stores);
+            return true;
+        }
+
+        internal Action? BorrowElement(List<StLoc> stores, ILVariable cell, Action<Instruction>? onAccess) =>
+            element != null && uses.Count != 0 && uses.Count == cell.LoadCount ? () => ReplaceElement(stores, onAccess) : null;
+
+        private void ReplaceElement(List<StLoc> stores, Action<Instruction>? onAccess = null)
+        {
+            var array = definition.Value.Children[0];
+            var index = definition.Value.Children[1];
+            foreach (var (access, direct) in uses)
+            {
+                var receiver = CopyAddress(array);
+                var subscript = CopyAddress(index);
+                access.Rewrite(direct, direct is BoundLoadElem ? [receiver, subscript]
+                    : [receiver, subscript, access.Children[1]]);
+                onAccess?.Invoke(access);
+            }
+            stores.Remove(definition);
         }
 
         private static bool CanRepeat(ILInstruction value) => value switch

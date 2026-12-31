@@ -166,6 +166,18 @@ internal static partial class BindingDeclarationReader
         string key;
         string? target = null, declaredPath = null;
         RuntimeOp? operation = null;
+        // 同一 extern 既可在 BCL 中直接调用，也可由 CIL 操作索引。模板无须额外的 JS 导出。
+        if (op == Op.Inline && attr.Arguments is [_, int inlineCode, _])
+        {
+            if (!Enum.IsDefined((RuntimeOp)inlineCode) || attr.Arguments[2] != null || attr.Named.Count != 0 ||
+                !method.Attributes.HasFlag(MethodAttributes.Static) || method.RelativeVirtualAddress != 0 ||
+                method.GetGenericParameters().Count != 0 ||
+                !AttributeDecoder.TryReadSnippet(assembly, method, formatter, out var expression) ||
+                string.IsNullOrWhiteSpace(expression))
+                throw new InvalidDataException($"Invalid inline operation in {assembly.Name} at {token:X8}.");
+            result.RegisterInline((RuntimeOp)inlineCode, expression, method.DecodeSignature(formatter, Instantiation.Empty).ParameterTypes.Length);
+            return;
+        }
         if (op == Op.Compile || attr.Arguments is [_, int, _])
         {
             if (op is not (Op.Import or Op.Compile) || attr.Arguments is not [_, int id, var signature] || !Enum.IsDefined((RuntimeOp)id) ||

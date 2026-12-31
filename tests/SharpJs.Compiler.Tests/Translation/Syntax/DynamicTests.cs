@@ -18,7 +18,7 @@ public sealed class DynamicTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return DynamicConvert(DynamicBinary(Box("System.Int32", x, true), 3, "Add", 0), "System.Int32", 16, 1, null);
         }
 
@@ -40,10 +40,10 @@ public sealed class DynamicTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Box("System.Int32", x, true);
           const value2 = DynamicUnary(value, "Increment", 0);
-          return Math.imul(DynamicConvert(value, "System.Int32", 0, 1, ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]), 10) + DynamicConvert(value2, "System.Int32", 16, 1, null) | 0;
+          return DynamicConvert(value, "System.Int32", 0, 1, ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]) * 10 + DynamicConvert(value2, "System.Int32", 16, 1, null) | 0;
         }
 
         """u8,
@@ -64,10 +64,8 @@ public sealed class DynamicTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = Box("System.Int32", x, true);
-          result = DynamicBinary(result, 3, "Multiply", 0);
-          return DynamicConvert(result, "System.Int32", 16, 1, null);
+          x |= 0;
+          return DynamicConvert(DynamicBinary(Box("System.Int32", x, true), 3, "Multiply", 0), "System.Int32", 16, 1, null);
         }
 
         """u8,
@@ -87,7 +85,7 @@ public sealed class DynamicTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = Box("System.Boolean", x > 0 ? 1 : 0, true);
           if (DynamicIsFalse(value)) {
@@ -116,7 +114,7 @@ public sealed class DynamicTests : SyntaxTest
         import { Box } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return DynamicConvert(Box("System.Double", x * 1.5, true), "System.Int32", 16, 1, null);
         }
 
@@ -156,12 +154,6 @@ public sealed class DynamicTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(Box.prototype, 1704, "N", "get_N", 1, null, null, null, "System.Int32", null, null, null, false);
@@ -169,19 +161,18 @@ public sealed class DynamicTests : SyntaxTest
         DynamicRegisterMember(Box.prototype, 1705, "N", "set_N", 1, null, ["System.Int32"], [1], null, [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          let value2 = null;
-          const box = Box.$new();
+          x |= 0;
+          let value = null;
+          const box = new Box;
           box.set_N(x);
-          const value = box;
-          const flag = DynamicIsEvent(value, "N");
+          const flag = DynamicIsEvent(box, "N");
           if (!flag) {
-            value2 = DynamicGetMember(value, "N");
+            value = DynamicGetMember(box, "N");
           }
           if (flag) {
-            DynamicInvokeMember(value, "add_N", null, null, [2], ["System.Int32"], null);
+            DynamicInvokeMember(box, "add_N", null, null, [2], ["System.Int32"], null);
           } else {
-            DynamicSetMember(value, "N", DynamicBinary(value2, 2, "Add", 0), null);
+            DynamicSetMember(box, "N", DynamicBinary(value, 2, "Add", 0), null);
           }
           return DynamicConvert(DynamicGetMember(box, "N"), "System.Int32", 16, 1, null);
         }
@@ -218,12 +209,6 @@ public sealed class DynamicTests : SyntaxTest
           Get$554f07ec170520a4(s) {
             return 9;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(Box.prototype, 1708, "Get", "Get$ccfbf3b464e947bd", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -231,8 +216,8 @@ public sealed class DynamicTests : SyntaxTest
         DynamicRegisterMember(Box.prototype, 1708, "Get", "Get$554f07ec170520a4", 1, null, ["System.String"], [0], "System.Int32", null, null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          return DynamicConvert(DynamicInvokeMember(Box.$new(), "Get", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
+          x |= 0;
+          return DynamicConvert(DynamicInvokeMember(new Box, "Get", null, null, [x], ["System.Int32"], null), "System.Int32", 16, 1, null);
         }
 
         """u8,
@@ -267,15 +252,8 @@ public sealed class DynamicTests : SyntaxTest
             return this.n + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.n = value2 | 0;
+            this.n = value - i | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         DynamicRegisterMember(Box.prototype, 1707, "", "set_Item", 1, null, ["System.Int32", "System.Int32"], [1, 1], null, [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"], ["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
@@ -283,8 +261,8 @@ public sealed class DynamicTests : SyntaxTest
         DynamicRegisterMember(Box.prototype, 1706, "", "get_Item", 1, null, ["System.Int32"], [1], "System.Int32", [["System.Byte", "System.Char", "System.Int16", "System.SByte", "System.UInt16"]], null, null, false);
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           DynamicSetIndex(box, [x], 7, ["System.Int32", "System.Int32"]);
           return DynamicConvert(DynamicGetIndex(box, [1], ["System.Int32"]), "System.Int32", 16, 1, null);
         }

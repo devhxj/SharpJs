@@ -60,7 +60,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_Addition(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -123,7 +123,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Addition(Clone(V.op_Implicit(x)), Clone(v))));
@@ -188,7 +188,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Addition(value, Clone(V.op_Implicit(2)))));
@@ -252,12 +252,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_Addition(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -320,20 +320,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_Addition(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -356,14 +352,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a + b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -371,14 +367,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_Addition(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_Addition(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -425,14 +415,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -496,7 +486,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Addition(Clone(V.op_Addition(value, Clone(v))), Clone(v))));
@@ -560,7 +550,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -653,7 +643,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_Subtraction(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -716,7 +706,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Subtraction(Clone(V.op_Implicit(x)), Clone(v))));
@@ -781,7 +771,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Subtraction(value, Clone(V.op_Implicit(2)))));
@@ -845,12 +835,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_Subtraction(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -913,20 +903,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_Subtraction(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -949,14 +935,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a - b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -964,14 +950,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_Subtraction(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_Subtraction(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -1018,14 +998,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -1089,7 +1069,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Subtraction(Clone(V.op_Subtraction(value, Clone(v))), Clone(v))));
@@ -1153,7 +1133,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -1246,7 +1226,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_Multiply(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -1309,7 +1289,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Multiply(Clone(V.op_Implicit(x)), Clone(v))));
@@ -1374,7 +1354,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Multiply(value, Clone(V.op_Implicit(2)))));
@@ -1438,12 +1418,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_Multiply(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -1506,20 +1486,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_Multiply(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -1542,14 +1518,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a * b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -1557,14 +1533,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_Multiply(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_Multiply(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -1611,14 +1581,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -1682,7 +1652,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Multiply(Clone(V.op_Multiply(value, Clone(v))), Clone(v))));
@@ -1746,7 +1716,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -1840,7 +1810,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_Division(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -1904,7 +1874,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Division(Clone(V.op_Implicit(x)), Clone(v))));
@@ -1970,7 +1940,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Division(value, Clone(V.op_Implicit(2)))));
@@ -2035,12 +2005,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_Division(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -2104,20 +2074,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_Division(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2140,7 +2106,7 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a / b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
@@ -2148,7 +2114,7 @@ public sealed class OperatorStructTests : SyntaxTest
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -2156,14 +2122,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_Division(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_Division(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -2210,14 +2170,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -2282,7 +2242,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Division(Clone(V.op_Division(value, Clone(v))), Clone(v))));
@@ -2347,7 +2307,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -2441,7 +2401,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_Modulus(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -2505,7 +2465,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Modulus(Clone(V.op_Implicit(x)), Clone(v))));
@@ -2571,7 +2531,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Modulus(value, Clone(V.op_Implicit(2)))));
@@ -2636,12 +2596,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_Modulus(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -2705,20 +2665,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_Modulus(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -2741,7 +2697,7 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a % b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
@@ -2749,7 +2705,7 @@ public sealed class OperatorStructTests : SyntaxTest
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -2757,14 +2713,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_Modulus(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_Modulus(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -2811,14 +2761,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -2883,7 +2833,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_Modulus(Clone(V.op_Modulus(value, Clone(v))), Clone(v))));
@@ -2948,7 +2898,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -3041,7 +2991,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_BitwiseAnd(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -3104,7 +3054,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseAnd(Clone(V.op_Implicit(x)), Clone(v))));
@@ -3169,7 +3119,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseAnd(value, Clone(V.op_Implicit(2)))));
@@ -3233,12 +3183,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_BitwiseAnd(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -3301,20 +3251,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_BitwiseAnd(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -3337,14 +3283,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a & b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -3352,14 +3298,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_BitwiseAnd(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_BitwiseAnd(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -3406,14 +3346,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -3477,7 +3417,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseAnd(Clone(V.op_BitwiseAnd(value, Clone(v))), Clone(v))));
@@ -3541,7 +3481,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -3634,7 +3574,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_BitwiseOr(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -3697,7 +3637,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseOr(Clone(V.op_Implicit(x)), Clone(v))));
@@ -3762,7 +3702,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseOr(value, Clone(V.op_Implicit(2)))));
@@ -3826,12 +3766,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_BitwiseOr(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -3894,20 +3834,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_BitwiseOr(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -3930,14 +3866,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a | b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -3945,14 +3881,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_BitwiseOr(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_BitwiseOr(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -3999,14 +3929,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -4070,7 +4000,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_BitwiseOr(Clone(V.op_BitwiseOr(value, Clone(v))), Clone(v))));
@@ -4134,7 +4064,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;
@@ -4227,7 +4157,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return V.op_Explicit(Clone(V.op_ExclusiveOr(Clone(V.op_Implicit(x)), Clone(V.op_Implicit(2)))));
         }
 
@@ -4290,7 +4220,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_ExclusiveOr(Clone(V.op_Implicit(x)), Clone(v))));
@@ -4355,7 +4285,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_ExclusiveOr(value, Clone(V.op_Implicit(2)))));
@@ -4419,12 +4349,12 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           let v3 = Clone(v);
           v = Clone(V.op_ExclusiveOr(Clone(v), Clone(v2)), v);
-          return Math.imul(v3.get_N(), 7) + v.get_N() | 0;
+          return v3.get_N() * 7 + v.get_N() | 0;
         }
 
         """u8,
@@ -4487,20 +4417,16 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const v = Clone(V.op_Implicit(x));
           const v2 = Clone(V.op_Implicit(2));
           const array = CreateArray(null, 2, "Probe/V", () => new V);
           SetArrayElement(array, 0, v, true);
           SetArrayElement(array, 1, v2, true);
-          const value3 = array;
-          let total = 0;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(value3, value2, true);
+          const reference = GetArrayElementReference(array, 0, true);
           const value = Clone(reference.get());
           reference.set(V.op_ExclusiveOr(value, Clone(v2)));
-          return Math.imul(GetArrayElement(value3, 0, false).get_N(), 7) + total | 0;
+          return GetArrayElement(array, 0, false).get_N() * 7 + 1 | 0;
         }
 
         """u8,
@@ -4523,14 +4449,14 @@ public sealed class OperatorStructTests : SyntaxTest
             V a = x;
             V b = 2;
             Func<V> f = () => a ^ b;
-            a = 3;
+            a = x + 3;
             return (int)f();
         }
         """,
         """
         import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure1_0 {
           constructor() {
@@ -4538,14 +4464,8 @@ public sealed class OperatorStructTests : SyntaxTest
           }
           a = new V;
           b = new V;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return Clone(V.op_ExclusiveOr(Clone(EnsureNotNull(this).a), Clone(EnsureNotNull(this).b)));
+            return Clone(V.op_ExclusiveOr(Clone(this.a), Clone(this.b)));
           }
         }
 
@@ -4592,14 +4512,14 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value4 = Probe$Closure1_0.$new();
+          x |= 0;
+          const value4 = new Probe$Closure1_0;
           const value3 = Clone(V.op_Implicit(x));
           value4.a = Clone(value3, value4.a);
           const value2 = Clone(V.op_Implicit(2));
           value4.b = Clone(value2, value4.b);
           const callback = CreateDelegate(value4, ($t, ...$a) => V.$toObject(Clone(Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a))), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/0/[Example]Probe/V|", "System.Func<Probe/V>", 1, 0);
-          const value = Clone(V.op_Implicit(3));
+          const value = Clone(V.op_Implicit(x + 3 | 0));
           value4.a = Clone(value, value4.a);
           return V.op_Explicit(V.$fromObject(callback()));
         }
@@ -4663,7 +4583,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(V.op_Implicit(x));
           const v = Clone(V.op_Implicit(2));
           return V.op_Explicit(Clone(V.op_ExclusiveOr(Clone(V.op_ExclusiveOr(value, Clone(v))), Clone(v))));
@@ -4727,7 +4647,7 @@ public sealed class OperatorStructTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = null;
           let result2 = null;
           let merged;

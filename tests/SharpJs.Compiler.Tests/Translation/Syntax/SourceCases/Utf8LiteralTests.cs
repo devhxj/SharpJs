@@ -19,10 +19,9 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("abc");
-          const value2 = RemainderUInt32(x, GetSpanLength(value));
-          return GetSpanItemReference(value, value2).get();
+          x |= 0;
+          const value = Utf8("abc");
+          return GetSpanItemReference(value, RemainderUInt32(x, GetSpanLength(value))).get();
         }
 
         """u8,
@@ -43,22 +42,16 @@ public sealed class Utf8LiteralTests : SyntaxTest
         """,
         """
         import { Utf8 } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let value = Utf8("abc");
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Utf8("abc");
           const value2 = x & 1;
-          const value4 = SliceSpan(reference, value2, (GetSpanLength(reference) - 1 | 0) - value2 | 0);
+          const value3 = SliceSpan(value, value2, GetSpanLength(value) - 1 - value2 | 0);
           let total = x;
-          let value3 = value4;
           for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-            total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
+            total = total * 31 + GetSpanItemReference(value3, i).get() | 0;
           }
           return total;
         }
@@ -83,11 +76,11 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("abc");
+          x |= 0;
+          const value = Utf8("abc");
           const array = SpanToArray(value, "System.Byte[]", $array$uint8);
           SetArrayElement(array, 0, x & 255, false);
-          return Math.imul(GetSpanItemReference(value, 0).get(), 31) + (GetArrayElement(array, 0, false) & 255) | 0;
+          return GetSpanItemReference(value, 0).get() * 31 + (GetArrayElement(array, 0, false) & 255) | 0;
         }
 
         function $array$uint8($length) {
@@ -112,10 +105,9 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("a\u0000b");
-          const value2 = RemainderUInt32(x, GetSpanLength(value));
-          return GetSpanItemReference(value, value2).get();
+          x |= 0;
+          const value = Utf8("a\u0000b");
+          return GetSpanItemReference(value, RemainderUInt32(x, GetSpanLength(value))).get();
         }
 
         """u8,
@@ -136,22 +128,16 @@ public sealed class Utf8LiteralTests : SyntaxTest
         """,
         """
         import { Utf8 } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let value = Utf8("a\u0000b");
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Utf8("a\u0000b");
           const value2 = x & 1;
-          const value4 = SliceSpan(reference, value2, (GetSpanLength(reference) - 1 | 0) - value2 | 0);
+          const value3 = SliceSpan(value, value2, GetSpanLength(value) - 1 - value2 | 0);
           let total = x;
-          let value3 = value4;
           for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-            total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
+            total = total * 31 + GetSpanItemReference(value3, i).get() | 0;
           }
           return total;
         }
@@ -176,11 +162,11 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("a\u0000b");
+          x |= 0;
+          const value = Utf8("a\u0000b");
           const array = SpanToArray(value, "System.Byte[]", $array$uint8);
           SetArrayElement(array, 0, x & 255, false);
-          return Math.imul(GetSpanItemReference(value, 0).get(), 31) + (GetArrayElement(array, 0, false) & 255) | 0;
+          return GetSpanItemReference(value, 0).get() * 31 + (GetArrayElement(array, 0, false) & 255) | 0;
         }
 
         function $array$uint8($length) {
@@ -205,10 +191,9 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("aΩb");
-          const value2 = RemainderUInt32(x, GetSpanLength(value));
-          return GetSpanItemReference(value, value2).get();
+          x |= 0;
+          const value = Utf8("aΩb");
+          return GetSpanItemReference(value, RemainderUInt32(x, GetSpanLength(value))).get();
         }
 
         """u8,
@@ -229,22 +214,16 @@ public sealed class Utf8LiteralTests : SyntaxTest
         """,
         """
         import { Utf8 } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let value = Utf8("aΩb");
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Utf8("aΩb");
           const value2 = x & 1;
-          const value4 = SliceSpan(reference, value2, (GetSpanLength(reference) - 1 | 0) - value2 | 0);
+          const value3 = SliceSpan(value, value2, GetSpanLength(value) - 1 - value2 | 0);
           let total = x;
-          let value3 = value4;
           for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-            total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
+            total = total * 31 + GetSpanItemReference(value3, i).get() | 0;
           }
           return total;
         }
@@ -269,11 +248,11 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("aΩb");
+          x |= 0;
+          const value = Utf8("aΩb");
           const array = SpanToArray(value, "System.Byte[]", $array$uint8);
           SetArrayElement(array, 0, x & 255, false);
-          return Math.imul(GetSpanItemReference(value, 0).get(), 31) + (GetArrayElement(array, 0, false) & 255) | 0;
+          return GetSpanItemReference(value, 0).get() * 31 + (GetArrayElement(array, 0, false) & 255) | 0;
         }
 
         function $array$uint8($length) {
@@ -298,10 +277,9 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("\uD83D\uDE00a");
-          const value2 = RemainderUInt32(x, GetSpanLength(value));
-          return GetSpanItemReference(value, value2).get();
+          x |= 0;
+          const value = Utf8("\uD83D\uDE00a");
+          return GetSpanItemReference(value, RemainderUInt32(x, GetSpanLength(value))).get();
         }
 
         """u8,
@@ -322,22 +300,16 @@ public sealed class Utf8LiteralTests : SyntaxTest
         """,
         """
         import { Utf8 } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let value = Utf8("\uD83D\uDE00a");
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Utf8("\uD83D\uDE00a");
           const value2 = x & 1;
-          const value4 = SliceSpan(reference, value2, (GetSpanLength(reference) - 1 | 0) - value2 | 0);
+          const value3 = SliceSpan(value, value2, GetSpanLength(value) - 1 - value2 | 0);
           let total = x;
-          let value3 = value4;
           for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-            total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
+            total = total * 31 + GetSpanItemReference(value3, i).get() | 0;
           }
           return total;
         }
@@ -362,11 +334,11 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("\uD83D\uDE00a");
+          x |= 0;
+          const value = Utf8("\uD83D\uDE00a");
           const array = SpanToArray(value, "System.Byte[]", $array$uint8);
           SetArrayElement(array, 0, x & 255, false);
-          return Math.imul(GetSpanItemReference(value, 0).get(), 31) + (GetArrayElement(array, 0, false) & 255) | 0;
+          return GetSpanItemReference(value, 0).get() * 31 + (GetArrayElement(array, 0, false) & 255) | 0;
         }
 
         function $array$uint8($length) {
@@ -391,10 +363,9 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("Ω\n");
-          const value2 = RemainderUInt32(x, GetSpanLength(value));
-          return GetSpanItemReference(value, value2).get();
+          x |= 0;
+          const value = Utf8("Ω\n");
+          return GetSpanItemReference(value, RemainderUInt32(x, GetSpanLength(value))).get();
         }
 
         """u8,
@@ -415,22 +386,16 @@ public sealed class Utf8LiteralTests : SyntaxTest
         """,
         """
         import { Utf8 } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let value = Utf8("Ω\n");
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
+          x |= 0;
+          const value = Utf8("Ω\n");
           const value2 = x & 1;
-          const value4 = SliceSpan(reference, value2, (GetSpanLength(reference) - 1 | 0) - value2 | 0);
+          const value3 = SliceSpan(value, value2, GetSpanLength(value) - 1 - value2 | 0);
           let total = x;
-          let value3 = value4;
           for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-            total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
+            total = total * 31 + GetSpanItemReference(value3, i).get() | 0;
           }
           return total;
         }
@@ -455,11 +420,11 @@ public sealed class Utf8LiteralTests : SyntaxTest
         import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = Utf8("Ω\n");
+          x |= 0;
+          const value = Utf8("Ω\n");
           const array = SpanToArray(value, "System.Byte[]", $array$uint8);
           SetArrayElement(array, 0, x & 255, false);
-          return Math.imul(GetSpanItemReference(value, 0).get(), 31) + (GetArrayElement(array, 0, false) & 255) | 0;
+          return GetSpanItemReference(value, 0).get() * 31 + (GetArrayElement(array, 0, false) & 255) | 0;
         }
 
         function $array$uint8($length) {

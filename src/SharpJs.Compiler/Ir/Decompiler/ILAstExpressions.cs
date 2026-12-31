@@ -35,7 +35,15 @@ internal sealed partial class ILAstTranslation
         {
             List<StLoc> prefix = [];
             var value = Read(node, prefix);
+            RejectLazySuspension(node, prefix);
             return prefix.Count == 0 ? value : new OrderedValue(prefix, value);
+        }
+
+        // 短路右臂和循环条件会成为逗号表达式，不能在这里提升包含 try 的挂起语句。
+        private static void RejectLazySuspension(IL.ILInstruction node, List<StLoc> prefix)
+        {
+            if (prefix.Exists(s => s.Value is Instruction { Operation: BoundSuspend }))
+                throw new Rejected(node, "conditional suspension requires a statement scope");
         }
 
         protected override ILInstruction Default(IL.ILInstruction inst, List<StLoc> prefix) =>
@@ -61,13 +69,16 @@ internal sealed partial class ILAstTranslation
         protected override ILInstruction VisitLdLoca(IL.LdLoca address, List<StLoc> prefix)
         {
             var origin = owner.Origin(address);
-            // The ILSpy expression pass represents ldfld on an evaluation
-            // temporary by taking its address. There is no escaping cell or
-            // CIL ldloca when the consuming read was verified by value.
-            if (address.ILRangeIsEmpty && address.Variable.Kind == IL.VariableKind.StackSlot &&
-                address.Parent is IL.LdFlda { Parent: IL.LdObj read } &&
-                owner.Site(read) is [BoundLoadField { ReceiverIsByRef: false }])
-                return new LdLoc(owner.Variable(address.Variable), origin);
+            // ILSpy 会给按值读取的结构体补 ldloca。状态机恢复后它甚至带有原 ldloc 的 IL 范围。
+            // 消费方的已验证表示决定是否需要地址，否则会误读引用包装器上的同名字段。
+            if (address.Parent is IL.LdFlda { Parent: IL.LdObj read })
+            {
+                var synthetic = address.ILRangeIsEmpty && address.Variable.Kind == IL.VariableKind.StackSlot;
+                var source = owner.Site(read).LastOrDefault();
+                if (source is BoundLoadField { ReceiverIsByRef: false } field && (field.ReceiverIsValueType || synthetic) ||
+                    synthetic && source is BoundRuntimeCall { Operation: RuntimeOp.TupleGet })
+                    return new LdLoc(owner.Variable(address.Variable), origin);
+            }
             return owner.Site(address).LastOrDefault() switch
             {
                 BoundMakeRef reference => Operation(reference, origin),
@@ -270,6 +281,7 @@ internal sealed partial class ILAstTranslation
             List<StLoc> prefix = [];
             var test = Test(node, prefix);
             if (prefix.Count == 0) return test;
+            RejectLazySuspension(node, prefix);
             var value = new ComparisonValue(test);
             return new Transfer(new Predicate(true), [new OrderedValue(prefix, value)], test.Origin);
         }

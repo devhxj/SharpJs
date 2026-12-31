@@ -5,7 +5,6 @@ namespace SharpJs.BCL;
 
 /// <summary>
 /// System.String bindings use internal <see cref="JsRuntime"/> operations for CLR-specific null and UTF-16 semantics.
-/// Bound entry points use <c>_</c> + first 8 bytes (16 lowercase hex chars) of SHA-256 over the canonical signature.
 /// </summary>
 [SharpJs.Web.Chunk("bcl/StringModule.js")]
 internal static partial class StringModule
@@ -15,11 +14,19 @@ internal static partial class StringModule
         DifferentialCase = "Strings.Empty")]
     public static extern string _2ec7f43f56a03a17();
 
+    /// <summary>重复一个 UTF-16 码元。负次数在进入 JS repeat 前抛出 CLR 参数异常。</summary>
+    [Jazor(Op.Import, "instance void System.String::.ctor(char, int32)", DifferentialCase = "Strings.Repeat")]
+    public static string Repeat(char value, int count)
+    {
+        if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+        return JsRuntime.RepeatText(JsRuntime.FromCharCode(value), count);
+    }
+
     /// <summary>string System.String::Concat(string, string)</summary>
     [Jazor(Op.Import,
         "string System.String::Concat(string, string)",
         Note = "null operands coerce to empty string, matching System.String.Concat (GOAL §6.7).",
-        DifferentialCase = "Greetings.Create")]
+        Optimize = ScalarRewrite.Concatenate, DifferentialCase = "Greetings.Create")]
     public static string _ed4005d0c4e10889(string? a, string? b)
         => JsRuntime.Concat2(a, b);
 
@@ -27,7 +34,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "instance int32 System.String::get_Length()",
         Note = "Matches UTF-16 code unit length; throws NullReferenceException on null.",
-        DifferentialCase = "Strings.Length")]
+        Optimize = ScalarRewrite.StringLength, DifferentialCase = "Strings.Length")]
     public static int _108a0cebdc4430d6(string s)
     {
         if (s is null) throw new NullReferenceException();
@@ -95,7 +102,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "bool System.String::op_Equality(string, string)",
         Note = "Exact ordinal equality with null treated consistently.",
-        DifferentialCase = "Strings.CompareEq")]
+        Optimize = ScalarRewrite.StringEquality, DifferentialCase = "Strings.CompareEq")]
     public static bool _9b73fcd16f4f84ce(string? a, string? b)
         => JsRuntime.Equal(a, b);
 
@@ -103,7 +110,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "string System.String::Concat(string, string, string)",
         Note = "Self-hosted C# binding composed over JsRuntime.Concat2; null operands coerce to empty string.",
-        DifferentialCase = "Strings.Concat3")]
+        Optimize = ScalarRewrite.Concatenate, DifferentialCase = "Strings.Concat3")]
     public static string _8a1c3de10a2a14b1(string? a, string? b, string? c)
         => JsRuntime.Concat2(JsRuntime.Concat2(a, b), c);
 
@@ -111,7 +118,7 @@ internal static partial class StringModule
     [Jazor(Op.Import,
         "string System.String::Concat(string, string, string, string)",
         Note = "Self-hosted C# binding composed over JsRuntime.Concat2; null operands coerce to empty string.",
-        DifferentialCase = "Strings.Concat4")]
+        Optimize = ScalarRewrite.Concatenate, DifferentialCase = "Strings.Concat4")]
     public static string _850320c7647fe9a4(string? a, string? b, string? c, string? d)
         => JsRuntime.Concat2(JsRuntime.Concat2(a, b), JsRuntime.Concat2(c, d));
 

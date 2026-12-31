@@ -19,26 +19,16 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
-          N = 0;
-          static $new(n) {
-            const $o = new Box;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
+          constructor(n) {
             this.N = n | 0;
           }
+          N = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          return Box.$new(x).N;
+          x |= 0;
+          return new Box(x).N;
         }
 
         """u8,
@@ -90,7 +80,7 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Box.$new$d852f4746238e4fd().N + Box.$new$35299c1c32020173(x).N | 0;
         }
 
@@ -113,33 +103,19 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
+          constructor(x) {
+            this.A = x | 0;
+            this.B = x + 1 | 0;
           }
           A = 0;
           B = 0;
-          static $new(x) {
-            const $o = new Box;
-            $o.$ctor(x);
-            return $o;
-          }
-          $ctor(x) {
-            const value2 = x;
-            x = value2 + 1 | 0;
-            this.A = value2 | 0;
-            const value = x;
-            x = value + 1 | 0;
-            this.B = value | 0;
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new(x);
-          return Math.imul(box.A, 10) + box.B | 0;
+          x |= 0;
+          const box = new Box(x);
+          return box.A * 10 + box.B | 0;
         }
 
         """u8,
@@ -159,12 +135,7 @@ public sealed class ObjectCreationTests : SyntaxTest
         }.N;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -172,17 +143,11 @@ public sealed class ObjectCreationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -210,33 +175,17 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           A = 0;
           B = 0;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          const value3 = x;
-          x = value3 + 1 | 0;
-          box.A = value3 | 0;
-          const value2 = x;
-          x = value2 + 1 | 0;
-          box.B = value2 | 0;
-          const value = box;
-          return Math.imul(value.A, 10) + value.B | 0;
+          x |= 0;
+          const box = new Box;
+          box.A = x;
+          box.B = x + 1 | 0;
+          return box.A * 10 + box.B | 0;
         }
 
         """u8,
@@ -272,37 +221,23 @@ public sealed class ObjectCreationTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Outer {
           constructor() {
-            RegisterType(this, ["Probe/Outer", "System.Object"], Outer.prototype, null);
+            const box = new Box;
+            this.$backing$Inner = box;
           }
           $backing$Inner = null;
           get_Inner() {
             return this.$backing$Inner;
           }
-          static $new() {
-            const $o = new Outer;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            const box = Box.$new();
-            this.$backing$Inner = box;
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const outer = Outer.$new();
-          EnsureNotNull(outer.get_Inner()).N = x | 0;
+          x |= 0;
+          const outer = new Outer;
+          EnsureNotNull(outer.get_Inner()).N = x;
           return EnsureNotNull(outer.get_Inner()).N;
         }
 
@@ -323,11 +258,10 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+          constructor(x, Next) {
+            this._3Cx_3Ei__Field = x | 0;
+            this._3CNext_3Ei__Field = Next | 0;
           }
           _3CNext_3Ei__Field = 0;
           _3Cx_3Ei__Field = 0;
@@ -337,21 +271,12 @@ public sealed class ObjectCreationTests : SyntaxTest
           get_Next() {
             return this._3CNext_3Ei__Field;
           }
-          static $new(x, Next) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(x, Next);
-            return $o;
-          }
-          $ctor(x, Next) {
-            this._3Cx_3Ei__Field = x | 0;
-            this._3CNext_3Ei__Field = Next | 0;
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = _3C_3Ef__AnonymousType0.$new(x, x + 1 | 0);
-          return Math.imul(value.get_x(), 10) + value.get_Next() | 0;
+          x |= 0;
+          const value = new _3C_3Ef__AnonymousType0(x, x + 1 | 0);
+          return value.get_x() * 10 + value.get_Next() | 0;
         }
 
         """u8,
@@ -375,11 +300,10 @@ public sealed class ObjectCreationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class _3C_3Ef__AnonymousType0 {
-          constructor() {
-            RegisterType(this, ["<>f__AnonymousType0<System.Int32, System.Int32>", "System.Object"], _3C_3Ef__AnonymousType0.prototype, null, "<>f__AnonymousType0<int32, int32>");
+          constructor(x, Y) {
+            this._3Cx_3Ei__Field = x | 0;
+            this._3CY_3Ei__Field = Y | 0;
           }
           _3CY_3Ei__Field = 0;
           _3Cx_3Ei__Field = 0;
@@ -389,22 +313,13 @@ public sealed class ObjectCreationTests : SyntaxTest
           get_Y() {
             return this._3CY_3Ei__Field;
           }
-          static $new(x, Y) {
-            const $o = new _3C_3Ef__AnonymousType0;
-            $o.$ctor(x, Y);
-            return $o;
-          }
-          $ctor(x, Y) {
-            this._3Cx_3Ei__Field = x | 0;
-            this._3CY_3Ei__Field = Y | 0;
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = _3C_3Ef__AnonymousType0.$new(x, 2);
-          const value = _3C_3Ef__AnonymousType0.$new(value2.get_x(), x + 1 | 0);
-          return Math.imul(value2.get_Y(), 10) + value.get_Y() | 0;
+          x |= 0;
+          const value2 = new _3C_3Ef__AnonymousType0(x, 2);
+          const value = new _3C_3Ef__AnonymousType0(value2.get_x(), x + 1 | 0);
+          return value2.get_Y() * 10 + value.get_Y() | 0;
         }
 
         """u8,
@@ -435,9 +350,9 @@ public sealed class ObjectCreationTests : SyntaxTest
         })();
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = n + x | 0;
-          n = value | 0;
+          n = value;
           return value;
         }
 
@@ -463,24 +378,17 @@ public sealed class ObjectCreationTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class Box {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
-          N = 0;
-          static $new(n) {
-            const $o = new Box;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this.N = n | 0;
           }
+          N = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new(x);
-          return box === (x ? Box.$new(x) : box);
+          x |= 0;
+          const box = new Box(x);
+          return box === (x ? new Box(x) : box);
         }
 
         """u8,

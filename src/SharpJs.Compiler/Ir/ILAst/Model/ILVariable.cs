@@ -33,9 +33,13 @@ internal sealed class ILVariable(VariableKind kind, StackType type, int index = 
     // 多段生存期可能共用同一取址槽。只有 ILSpy 对所有段都证明先写后读时才省略隐式初值。
     public bool? UsesInitialValue;
     public int? SourceOffset;
+    /// <summary>由迭代协议保证的 i4 存储范围。普通 IEnumerable 的 Current 不能提供该证明。</summary>
+    internal Int32Range? IterationRange;
     // Recovered writes, including for initializers, steps and conditional stores.
     public List<StLoc>? Definitions;
     public bool IsSingleDefinition => StoreCount == 1 && AddressCount == 0;
+    // 唯一赋值支配全部读取。byref 局部即使不能就地声明，仍可能满足此条件。
+    public bool InitializedBeforeUse;
     public bool DeclareAtStore, IsCounter, LoopScoped, LambdaScoped, IsIterationVariable;
     public string? Name;
     public string? SnapshotReason;

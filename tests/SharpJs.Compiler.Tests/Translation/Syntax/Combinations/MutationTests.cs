@@ -17,10 +17,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x + 1 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x + 1 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -39,8 +38,8 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return ((Math.imul(x, 101) + Math.imul(x + 1 | 0, 7) | 0) + Math.imul(0, 17) | 0) + x | 0;
+          x |= 0;
+          return x * 101 + (x + 1) * 7 + x | 0;
         }
 
         """u8,
@@ -59,10 +58,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x - 1 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x - 1 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -81,8 +79,8 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return ((Math.imul(x, 101) + Math.imul(x - 1 | 0, 7) | 0) + Math.imul(0, 17) | 0) + x | 0;
+          x |= 0;
+          return x * 101 + (x - 1) * 7 + x | 0;
         }
 
         """u8,
@@ -101,11 +99,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x + 1 | 0;
-          x = value2;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x + 1 | 0;
+          return value * 101 + value * 7 + value | 0;
         }
 
         """u8,
@@ -124,10 +120,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x + (x + 2 | 0) | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x + (x + 2) | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -146,13 +141,10 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x;
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value3 = value2 - value4 | 0;
-          return ((Math.imul(value3, 101) + Math.imul(value3, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = x + 1 | 0;
+          const value = x - value2 | 0;
+          return value * 101 + value * 7 + value2 | 0;
         }
 
         """u8,
@@ -171,13 +163,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x;
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = Math.imul(value2, value4);
-          return ((Math.imul(value3, 101) + Math.imul(value3, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = Math.imul(x, x);
+          return value * 101 + value * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -195,13 +183,10 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = DivideInt32(x, 3);
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x / 3 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -219,13 +204,10 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = RemainderInt32(x, 3);
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x % 3 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -254,13 +236,12 @@ public sealed class MutationTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let total = x;
           try {
-            const value2 = AddCheckedInt32(total, 2);
-            total = value2;
-            return ((Math.imul(value2, 101) + Math.imul(total, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            total = AddCheckedInt32(total, 2);
+            return total * 101 + total * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return total;
@@ -285,7 +266,7 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
           const value3 = x;
@@ -297,7 +278,7 @@ public sealed class MutationTests : SyntaxTest
             x = merged;
           }
           const value2 = value3 + merged | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          return value2 * 101 + value2 * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -316,10 +297,9 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x + 4 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x + 4 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -342,12 +322,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a + 1 | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a + 1 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -370,12 +349,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const a2 = a;
           a = a2 + 1 | 0;
-          return ((Math.imul(a2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          return a2 * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -398,12 +376,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a - 1 | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a - 1 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -426,12 +403,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const a2 = a;
           a = a2 - 1 | 0;
-          return ((Math.imul(a2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          return a2 * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -454,13 +430,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = x + 1 | 0;
-          x = value2;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = x + 1 | 0;
+          a = value;
+          return value * 101 + a * 7 + value | 0;
         }
 
         """u8,
@@ -483,12 +457,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a + (x + 2 | 0) | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a + (x + 2) | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -511,15 +484,13 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const a2 = a;
-          const value3 = x + 1 | 0;
-          x = value3;
-          const value2 = a2 - value3 | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value2 = x + 1 | 0;
+          const value = a2 - value2 | 0;
+          a = value;
+          return value * 101 + a * 7 + value2 | 0;
         }
 
         """u8,
@@ -542,15 +513,11 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const a2 = a;
-          const value3 = x;
-          x = value3 + 1 | 0;
-          const value2 = Math.imul(a2, value3);
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = Math.imul(a, x);
+          a = value;
+          return value * 101 + a * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -570,17 +537,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = DivideInt32(a, 3);
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = (a | 0) / 3 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -600,17 +564,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = RemainderInt32(a, 3);
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = (a | 0) % 3 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -643,13 +604,13 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          a = x | 0;
+          a = x;
           try {
             const value2 = AddCheckedInt32(a, 2);
-            a = value2 | 0;
-            return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            a = value2;
+            return value2 * 101 + a * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return a;
@@ -678,7 +639,7 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
           a = x | 0;
@@ -691,8 +652,8 @@ public sealed class MutationTests : SyntaxTest
             x = merged;
           }
           const value2 = a2 + merged | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          a = value2;
+          return value2 * 101 + a * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -715,15 +676,13 @@ public sealed class MutationTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const a2 = a;
-          const value3 = 4;
-          a = value3 | 0;
-          const value2 = a2 + value3 | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          a = 4;
+          const value = a2 + 4 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -741,20 +700,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(array, value2, false);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -772,20 +723,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(array, value2, false);
-          const value = reference.get();
-          reference.set(value + 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value + 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -803,20 +746,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(array, value2, false);
-          const value = reference.get() - 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] - 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -834,20 +769,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(array, value2, false);
-          const value = reference.get();
-          reference.set(value - 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value - 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -865,21 +792,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = new Int32Array(2);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value2 = value4;
-          SetArrayElement(array, value5, value4 | 0, false);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = x + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -897,21 +815,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() + (x + 2 | 0) | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + (x + 2) | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -929,24 +838,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = GetArrayElementReference(array, value7, false);
-          const value6 = reference.get();
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value4 = value6 - value5 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value3 = array[0];
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -964,24 +863,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = GetArrayElementReference(array, value7, false);
-          const value6 = reference.get();
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value4 = Math.imul(value6, value5);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = Math.imul(array[0], x);
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -999,22 +886,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = DivideInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] / 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1032,22 +909,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = RemainderInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] % 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1072,25 +939,20 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          const array = array2;
+          const array = Int32Array.of(x, 2);
           try {
-            const value5 = value;
-            const value3 = AddCheckedInt32(value5, 1);
-            const reference = GetArrayElementReference(array, value5, false);
-            const value4 = AddCheckedInt32(reference.get(), 2);
-            const value2 = value4;
-            reference.set(value4 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const reference = GetArrayElementReference(array, value, false);
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return array[0];
@@ -1114,19 +976,15 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const reference = GetArrayElementReference(array, value6, false);
-          const value5 = reference.get();
+          const array = Int32Array.of(x, 2);
+          const value = 1;
+          const reference = GetArrayElementReference(array, 0, false);
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -1134,10 +992,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -1155,25 +1012,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value8 = value;
-          const value3 = value8 + 1 | 0;
-          const reference = GetArrayElementReference(array, value8, false);
-          const value7 = reference.get();
-          const value6 = 4;
-          const value2 = value6;
-          array[0] = value6;
-          const value5 = value7 + value2 | 0;
-          const value4 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value2 = array[0];
+          array[0] = 4;
+          const value = value2 + 4 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1200,18 +1046,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = array;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const reference = RectangularAddress(value, [0, value3]);
-          const value2 = reference.get() + 1 | 0;
-          reference.set(value2 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(RectangularGet(value, [0, 0]), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() + 1 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1238,18 +1080,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = array;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const reference = RectangularAddress(value, [0, value3]);
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(RectangularGet(value, [0, 0]), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get();
+          reference.set(value + 1 | 0);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1276,18 +1114,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = array;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const reference = RectangularAddress(value, [0, value3]);
-          const value2 = reference.get() - 1 | 0;
-          reference.set(value2 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(RectangularGet(value, [0, 0]), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() - 1 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1314,18 +1148,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = array;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const reference = RectangularAddress(value, [0, value3]);
-          const value2 = reference.get();
-          reference.set(value2 - 1 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(RectangularGet(value, [0, 0]), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get();
+          reference.set(value - 1 | 0);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1352,19 +1182,13 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value3 = value5;
-          RectangularSet(value2, [0, value6], value5);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const value = x + 1 | 0;
+          RectangularSet(array, [0, 0], value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -1391,19 +1215,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() + (x + 2 | 0) | 0;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() + (x + 2) | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1430,22 +1249,16 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value8 = value;
-          const value4 = value8 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value8]);
-          const value7 = reference.get();
-          const value6 = x + 1 | 0;
-          x = value6;
-          const value5 = value7 - value6 | 0;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value3 = reference.get();
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -1472,22 +1285,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value8 = value;
-          const value4 = value8 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value8]);
-          const value7 = reference.get();
-          const value6 = x;
-          x = value6 + 1 | 0;
-          const value5 = Math.imul(value7, value6);
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = Math.imul(reference.get(), x);
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -1512,22 +1317,16 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = DivideInt32(reference.get(), 3);
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = (reference.get() | 0) / 3 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1552,22 +1351,16 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = RemainderInt32(reference.get(), 3);
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = (reference.get() | 0) % 3 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1603,23 +1396,20 @@ public sealed class MutationTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
           try {
-            const value6 = value;
-            const value4 = AddCheckedInt32(value6, 1);
-            const reference = RectangularAddress(value2, [0, value6]);
-            const value5 = AddCheckedInt32(reference.get(), 2);
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const reference = RectangularAddress(array, [0, value]);
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + RectangularGet(array, [0, 0]) * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return RectangularGet(value2, [0, 0]);
+              return RectangularGet(array, [0, 0]);
             } else
               throw $caught;
           }
@@ -1649,17 +1439,14 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value7 = value;
-          const value4 = value7 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value7]);
-          const value6 = reference.get();
+          const value = 1;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -1667,10 +1454,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value5 = value6 + merged | 0;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + RectangularGet(array, [0, 0]) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -1697,23 +1483,16 @@ public sealed class MutationTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value9 = value;
-          const value4 = value9 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value9]);
-          const value8 = reference.get();
-          const value7 = 4;
-          const value3 = value7;
-          RectangularSet(value2, [0, 0], value7);
-          const value6 = value8 + value3 | 0;
-          const value5 = value6;
-          reference.set(value6 | 0);
-          return ((Math.imul(value5, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value2 = reference.get();
+          RectangularSet(array, [0, 0], 4);
+          const value = value2 + 4 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1731,23 +1510,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value2, false), 0, false);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1765,23 +1533,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value2, false), 0, false);
-          const value = reference.get();
-          reference.set(value + 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value + 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1799,23 +1556,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value2, false), 0, false);
-          const value = reference.get() - 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] - 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1833,23 +1579,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value2, false), 0, false);
-          const value = reference.get();
-          reference.set(value - 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value - 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1867,25 +1602,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value5 = GetArrayElement(array, value6, false);
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value2 = value4;
-          SetArrayElement(value5, 0, value4 | 0, false);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = x + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -1903,24 +1625,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() + (x + 2 | 0) | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + (x + 2) | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1938,27 +1648,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value7, false), 0, false);
-          const value6 = reference.get();
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value4 = value6 - value5 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value3 = array[0];
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -1976,27 +1673,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value7, false), 0, false);
-          const value6 = reference.get();
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value4 = Math.imul(value6, value5);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = Math.imul(array[0], x);
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -2014,25 +1696,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = DivideInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] / 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2050,25 +1719,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = RemainderInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] % 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2098,22 +1754,16 @@ public sealed class MutationTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
+          const array = CreateArray(null, 1, "System.Int32[]", null);
+          SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
           try {
-            const value5 = value;
-            const value3 = AddCheckedInt32(value5, 1);
-            const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-            const value4 = AddCheckedInt32(reference.get(), 2);
-            const value2 = value4;
-            reference.set(value4 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const reference = GetArrayElementReference(GetArrayElement(array, value, false), 0, false);
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + (GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0) * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0;
@@ -2137,22 +1787,15 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value6, false), 0, false);
-          const value5 = reference.get();
+          const array = Int32Array.of(x, 2);
+          const value = 1;
+          const reference = GetArrayElementReference(array, 0, false);
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -2160,10 +1803,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -2181,29 +1823,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value9 = value;
-          const value3 = value9 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value9, false), 0, false);
-          const value8 = reference.get();
-          const value7 = GetArrayElement(array, 0, false);
-          const value6 = 4;
-          const value2 = value6;
-          SetArrayElement(value7, 0, value6 | 0, false);
-          const value5 = value8 + value2 | 0;
-          const value4 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value2 = array[0];
+          array[0] = 4;
+          const value = value2 + 4 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2224,13 +1851,12 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value3 = reference.get() + 1 | 0;
-          reference.set(value3 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() + 1 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2251,14 +1877,13 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value3 = reference.get();
-          const value4 = value3 + 1 | 0;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get();
+          const value3 = value2 + 1 | 0;
+          reference.set(value3);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2279,13 +1904,12 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value3 = reference.get() - 1 | 0;
-          reference.set(value3 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() - 1 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2306,14 +1930,13 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value3 = reference.get();
-          const value4 = value3 - 1 | 0;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get();
+          const value3 = value2 - 1 | 0;
+          reference.set(value3);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2334,14 +1957,11 @@ public sealed class MutationTests : SyntaxTest
         import { TupleCreate, TupleGet, TupleSet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value3 = value4;
-          TupleSet(value2, 1, value4, 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const value2 = x + 1 | 0;
+          TupleSet(value, 1, value2, 0);
+          return value2 * 101 + TupleGet(value, 1) * 7 + value2 | 0;
         }
 
         """u8,
@@ -2362,14 +1982,12 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() + (x + 2 | 0) | 0;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() + (x + 2) | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2390,17 +2008,14 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value6 = reference.get();
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value4 = value6 - value5 | 0;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value4 = reference.get();
+          const value3 = x + 1 | 0;
+          const value2 = value4 - value3 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + value3 | 0;
         }
 
         """u8,
@@ -2421,17 +2036,12 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value6 = reference.get();
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value4 = Math.imul(value6, value5);
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = Math.imul(reference.get(), x);
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -2449,18 +2059,15 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = DivideInt32(reference.get(), 3);
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = (reference.get() | 0) / 3 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2478,18 +2085,15 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = RemainderInt32(reference.get(), 3);
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = (reference.get() | 0) % 3 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2519,15 +2123,14 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
           try {
             const reference = TupleAddress(value2, 1, 0);
-            const value4 = AddCheckedInt32(reference.get(), 2);
-            const value3 = value4;
-            reference.set(value4 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + TupleGet(value2, 1) * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return TupleGet(value2, 1);
@@ -2554,12 +2157,12 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
           const reference = TupleAddress(value2, 1, 0);
-          const value5 = reference.get();
+          const value4 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -2567,10 +2170,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value3 = value4 + merged | 0;
+          reference.set(value3);
+          return value3 * 101 + TupleGet(value2, 1) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -2591,18 +2193,14 @@ public sealed class MutationTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet, TupleSet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value7 = reference.get();
-          const value6 = 4;
-          const value3 = value6;
-          TupleSet(value2, 1, value6, 0);
-          const value5 = value7 + value3 | 0;
-          const value4 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value3 = reference.get();
+          TupleSet(value, 1, 4, 0);
+          const value2 = value3 + 4 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -2624,31 +2222,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value3);
-            const value2 = reference.get() + 1 | 0;
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2670,31 +2249,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value3);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value + 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2716,31 +2276,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value3);
-            const value2 = reference.get() - 1 | 0;
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] - 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2762,31 +2303,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value3);
-            const value2 = reference.get();
-            reference.set(value2 - 1 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0];
+          array[0] = value - 1;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2808,31 +2330,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value3);
-            const value2 = x = x + 1 | 0;
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = x = x + 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2854,32 +2357,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() + (x + 2 | 0) | 0;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] + (x + 2) | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2901,33 +2384,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value6 = LocAlloc(8);
-            MemoryStore(value6, x, 4, "Int32");
-            MemoryStore(value6 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value6, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value5);
-            const value4 = reference.get();
-            const value3 = x = x + 1 | 0;
-            const value2 = value4 - value3 | 0;
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value3 = array[0];
+          const value2 = x = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2949,34 +2413,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value6 = LocAlloc(8);
-            MemoryStore(value6, x, 4, "Int32");
-            MemoryStore(value6 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value6, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value5);
-            const value4 = reference.get();
-            const value3 = x;
-            x = value3 + 1 | 0;
-            const value2 = Math.imul(value4, value3);
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = Math.imul(array[0], x);
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -2998,33 +2440,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = DivideInt32(reference.get(), 3);
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] / 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3046,33 +2467,12 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = RemainderInt32(reference.get(), 3);
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] % 3 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3101,39 +2501,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
+          x |= 0;
+          const value = 0;
+          const array = Int32Array.of(x, 2);
           try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            try {
-              const reference2 = CreateReference(() => value2, $v => {
-                value2 = $v;
-              });
-              const value6 = value;
-              const value4 = AddCheckedInt32(value6, 1);
-              const reference = GetSpanItemReference(reference2, value6);
-              const value5 = AddCheckedInt32(reference.get(), 2);
-              const value3 = value5;
-              reference.set(value5 | 0);
-              return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-            } catch ($caught) {
-              if (IsInstance($caught, "System.OverflowException") !== null) {
-                return GetSpanItemReference(value2, 0).get();
-              } else
-                throw $caught;
-            }
-          } finally {
-            MemoryRelease($memoryMark);
+            const value2 = AddCheckedInt32(value, 1);
+            const value3 = AddCheckedInt32(array[value], 2);
+            array[value] = value3;
+            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
+          } catch ($caught) {
+            if (IsInstance($caught, "System.OverflowException") !== null) {
+              return array[0];
+            } else
+              throw $caught;
           }
         }
 
@@ -3156,40 +2540,22 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let merged;
-            let total = 0;
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value5, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value4 = total;
-            total = value4 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value4);
-            const value3 = reference.get();
-            if ((x | 0) >= 0) {
-              merged = x;
-              x = merged - 1 | 0;
-            } else {
-              merged = x + 1 | 0;
-              x = merged;
-            }
-            const value2 = value3 + merged | 0;
-            reference.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          let merged;
+          const array = Int32Array.of(x, 2);
+          const value = 1;
+          const value3 = array[0];
+          if ((x | 0) >= 0) {
+            merged = x;
+            x = merged - 1 | 0;
+          } else {
+            merged = x + 1 | 0;
+            x = merged;
           }
+          const value2 = value3 + merged | 0;
+          array[0] = value2;
+          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3211,35 +2577,14 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value6 = LocAlloc(8);
-            MemoryStore(value6, x, 4, "Int32");
-            MemoryStore(value6 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value6, 2, 4, "Int32", Int32Array);
-            const reference3 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const reference2 = GetSpanItemReference(reference3, value5);
-            const value4 = reference2.get();
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = 4;
-            reference.set(value3 | 0);
-            const value2 = value4 + value3 | 0;
-            reference2.set(value2 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(GetSpanItemReference(value, 0).get(), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value2 = array[0];
+          array[0] = 4;
+          const value = value2 + 4 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3265,30 +2610,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = value3.N + 1 | 0;
-          value3.N = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N + 1 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3314,30 +2646,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const n = value2.N;
-          value2.N = n + 1 | 0;
-          return ((Math.imul(n, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          return n * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3363,30 +2682,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = value3.N - 1 | 0;
-          value3.N = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N - 1 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3412,30 +2718,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const n = value2.N;
-          value2.N = n - 1 | 0;
-          return ((Math.imul(n, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n - 1 | 0;
+          return n * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3461,31 +2754,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = x + 1 | 0;
-          x = value3;
-          const value2 = value3;
-          c.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = x + 1 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + value | 0;
         }
 
         """u8,
@@ -3511,31 +2790,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N + (x + 2 | 0) | 0;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N + (x + 2) | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3561,34 +2826,19 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = c;
-          const n = value5.N;
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value3 = n - value4 | 0;
-          const value2 = value3;
-          value5.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          const value2 = x + 1 | 0;
+          const value = n - value2 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + value2 | 0;
         }
 
         """u8,
@@ -3614,34 +2864,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = c;
-          const n = value5.N;
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = Math.imul(n, value4);
-          const value2 = value3;
-          value5.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Math.imul(c.N, x);
+          c.N = value;
+          return value * 101 + c.N * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -3667,32 +2900,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = DivideInt32(value4.N, 3);
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.N | 0) / 3 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3718,32 +2936,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = RemainderInt32(value4.N, 3);
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.N | 0) % 3 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3776,38 +2979,25 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
+          const c = new C;
+          c.N = x;
           try {
-            const value5 = value2;
-            const value4 = AddCheckedInt32(value5.N, 2);
-            const value3 = value4;
-            value5.N = value4 | 0;
-            return ((Math.imul(value3, 101) + Math.imul(value2.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(c.N, 2);
+            c.N = value2;
+            return value2 * 101 + c.N * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return value2.N;
+              return c.N;
             } else
               throw $caught;
           }
@@ -3836,29 +3026,17 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
-          const c = C.$new();
+          const c = new C;
           c.N = x | 0;
-          const value4 = c;
-          const n = value4.N;
+          const n = c.N;
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -3866,10 +3044,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value3 = n + merged | 0;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value2 = n + merged | 0;
+          c.N = value2;
+          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3895,35 +3072,19 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value6 = c;
-          const n = value6.N;
-          const value5 = 4;
-          const value2 = value5;
-          c.N = value5 | 0;
-          const value4 = n + value2 | 0;
-          const value3 = value4;
-          value6.N = value4 | 0;
-          return ((Math.imul(value3, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = 4;
+          const value = n + 4 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -3967,19 +3128,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const value = GetArrayElement(array, value3, false);
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
           const value2 = value.N + 1 | 0;
-          value.N = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4023,19 +3180,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const value = GetArrayElement(array, value2, false);
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
           const n = value.N;
           value.N = n + 1 | 0;
-          return ((Math.imul(n, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          return n * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4079,19 +3232,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const value = GetArrayElement(array, value3, false);
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
           const value2 = value.N - 1 | 0;
-          value.N = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4135,19 +3284,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const value = GetArrayElement(array, value2, false);
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
           const n = value.N;
           value.N = n - 1 | 0;
-          return ((Math.imul(n, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          return n * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4191,21 +3336,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = x + 1 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -4249,20 +3388,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N + (x + 2 | 0) | 0;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N + (x + 2) | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4306,23 +3440,17 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const value4 = GetArrayElement(array, value7, false);
-          const n = value4.N;
-          const value6 = x + 1 | 0;
-          x = value6;
-          const value5 = n - value6 | 0;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const n = value.N;
+          const value3 = x + 1 | 0;
+          const value2 = n - value3 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + value3 | 0;
         }
 
         """u8,
@@ -4366,23 +3494,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const value4 = GetArrayElement(array, value7, false);
-          const n = value4.N;
-          const value6 = x;
-          x = value6 + 1 | 0;
-          const value5 = Math.imul(n, value6);
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = Math.imul(value.N, x);
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -4412,7 +3532,6 @@ public sealed class MutationTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
 
         class C {
           constructor() {
@@ -4427,20 +3546,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = DivideInt32(value4.N, 3);
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = (value.N | 0) / 3 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4470,7 +3584,6 @@ public sealed class MutationTests : SyntaxTest
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         class C {
           constructor() {
@@ -4485,20 +3598,15 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = RemainderInt32(value4.N, 3);
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = (value.N | 0) % 3 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4551,21 +3659,18 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
           try {
-            const value6 = value;
-            const value3 = AddCheckedInt32(value6, 1);
-            const value4 = GetArrayElement(array, value6, false);
-            const value5 = AddCheckedInt32(value4.N, 2);
-            const value2 = value5;
-            value4.N = value5 | 0;
-            return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const value3 = GetArrayElement(array, value, false);
+            const value4 = AddCheckedInt32(value3.N, 2);
+            value3.N = value4;
+            return value4 * 101 + GetArrayElement(array, 0, false).N * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return GetArrayElement(array, 0, false).N;
@@ -4616,20 +3721,17 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
           c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
+          SetArrayElement(array, 0, c, true);
+          const value = 1;
           const reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value6, false));
-          const value5 = reference.get();
+          }))(GetArrayElement(array, 0, false));
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -4637,10 +3739,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -4684,25 +3785,17 @@ public sealed class MutationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value9 = value;
-          const value3 = value9 + 1 | 0;
-          const value6 = GetArrayElement(array, value9, false);
-          const n = value6.N;
-          const value5 = GetArrayElement(array, 0, false);
-          const value8 = 4;
-          const value2 = value8;
-          value5.N = value8 | 0;
-          const value7 = n + value2 | 0;
-          const value4 = value7;
-          value6.N = value7 | 0;
-          return ((Math.imul(value4, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const n = value.N;
+          GetArrayElement(array, 0, false).N = 4;
+          const value2 = n + 4 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -4728,12 +3821,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4741,23 +3829,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value3 = c;
-          const value2 = value3.get_N() + 1 | 0;
-          value3.set_N(value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -4783,12 +3863,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4796,23 +3871,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = c;
-          const n = value2.get_N();
-          value2.set_N(n + 1 | 0);
-          return ((Math.imul(n, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          return n * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -4838,12 +3905,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4851,23 +3913,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value3 = c;
-          const value2 = value3.get_N() - 1 | 0;
-          value3.set_N(value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() - 1 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -4893,12 +3947,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4906,23 +3955,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = c;
-          const n = value2.get_N();
-          value2.set_N(n - 1 | 0);
-          return ((Math.imul(n, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const n = c.get_N();
+          c.set_N(n - 1 | 0);
+          return n * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -4948,12 +3989,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4961,24 +3997,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value3 = x + 1 | 0;
-          x = value3;
-          const value2 = value3;
-          c.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = x + 1 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + value | 0;
         }
 
         """u8,
@@ -5004,12 +4031,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5017,24 +4039,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() + (x + 2 | 0) | 0;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() + (x + 2) | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -5060,12 +4073,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5073,27 +4081,17 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value5 = c;
-          const n = value5.get_N();
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value3 = n - value4 | 0;
-          const value2 = value3;
-          value5.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const n = c.get_N();
+          const value2 = x + 1 | 0;
+          const value = n - value2 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + value2 | 0;
         }
 
         """u8,
@@ -5119,12 +4117,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5132,27 +4125,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value5 = c;
-          const n = value5.get_N();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = Math.imul(n, value4);
-          const value2 = value3;
-          value5.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = Math.imul(c.get_N(), x);
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -5178,13 +4159,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5192,24 +4167,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = DivideInt32(value4.get_N(), 3);
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = (c.get_N() | 0) / 3 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -5235,13 +4201,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5249,24 +4209,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = RemainderInt32(value4.get_N(), 3);
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = (c.get_N() | 0) % 3 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -5299,14 +4250,10 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5314,29 +4261,20 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const c = C.$new();
+          const c = new C;
           c.set_N(x);
-          const value2 = c;
           try {
-            const value5 = value2;
-            const value4 = AddCheckedInt32(value5.get_N(), 2);
-            const value3 = value4;
-            value5.set_N(value4);
-            return ((Math.imul(value3, 101) + Math.imul(value2.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(c.get_N(), 2);
+            c.set_N(value2);
+            return value2 * 101 + c.get_N() * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return value2.get_N();
+              return c.get_N();
             } else
               throw $caught;
           }
@@ -5365,12 +4303,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5378,22 +4311,15 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
-          const c = C.$new();
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const n = value4.get_N();
+          const n = c.get_N();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -5401,10 +4327,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value3 = n + merged | 0;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value2 = n + merged | 0;
+          c.set_N(value2);
+          return value2 * 101 + c.get_N() * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -5430,12 +4355,7 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -5443,28 +4363,17 @@ public sealed class MutationTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value6 = c;
-          const n = value6.get_N();
-          const value5 = 4;
-          const value3 = value5;
-          c.set_N(value5);
-          const value4 = n + value3 | 0;
-          const value2 = value4;
-          value6.set_N(value4);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const n = c.get_N();
+          c.set_N(4);
+          const value = n + 4 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -5491,37 +4400,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = value3.get_V() + 1 | 0;
-          value3.set_V(value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() + 1 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5548,37 +4443,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const v = value2.get_V();
-          value2.set_V(v + 1 | 0);
-          return ((Math.imul(v, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const v = c.get_V();
+          c.set_V(v + 1 | 0);
+          return v * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5605,37 +4486,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = value3.get_V() - 1 | 0;
-          value3.set_V(value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() - 1 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5662,37 +4529,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const v = value2.get_V();
-          value2.set_V(v - 1 | 0);
-          return ((Math.imul(v, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const v = c.get_V();
+          c.set_V(v - 1 | 0);
+          return v * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5719,35 +4572,20 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = x + 1 | 0;
-          x = value3;
-          const value2 = value3;
-          c.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = x + 1 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + value | 0;
         }
 
         """u8,
@@ -5774,38 +4612,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() + (x + 2 | 0) | 0;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() + (x + 2) | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -5832,41 +4655,25 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = c;
-          const v = value5.get_V();
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value3 = v - value4 | 0;
-          const value2 = value3;
-          value5.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const v = c.get_V();
+          const value2 = x + 1 | 0;
+          const value = v - value2 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + value2 | 0;
         }
 
         """u8,
@@ -5893,41 +4700,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = c;
-          const v = value5.get_V();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = Math.imul(v, value4);
-          const value2 = value3;
-          value5.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Math.imul(c.get_V(), x);
+          c.set_V(value);
+          return value * 101 + c.N * 7 + (x + 1) | 0;
         }
 
         """u8,
@@ -5954,39 +4743,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = DivideInt32(value4.get_V(), 3);
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.get_V() | 0) / 3 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -6013,39 +4786,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = RemainderInt32(value4.get_V(), 3);
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.get_V() | 0) % 3 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -6079,45 +4836,31 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
+          const c = new C;
+          c.N = x;
           try {
-            const value5 = value2;
-            const value4 = AddCheckedInt32(value5.get_V(), 2);
-            const value3 = value4;
-            value5.set_V(value4);
-            return ((Math.imul(value3, 101) + Math.imul(value2.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(c.get_V(), 2);
+            c.set_V(value2);
+            return value2 * 101 + c.N * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return value2.N;
+              return c.N;
             } else
               throw $caught;
           }
@@ -6147,36 +4890,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
-          const c = C.$new();
+          const c = new C;
           c.N = x | 0;
-          const value4 = c;
-          const v = value4.get_V();
+          const v = c.get_V();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -6184,10 +4914,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value3 = v + merged | 0;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value2 = v + merged | 0;
+          c.set_V(value2);
+          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -6214,42 +4943,25 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value6 = c;
-          const v = value6.get_V();
-          const value5 = 4;
-          const value3 = value5;
-          c.N = value5 | 0;
-          const value4 = v + value3 | 0;
-          const value2 = value4;
-          value6.set_V(value4);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const v = c.get_V();
+          c.N = 4;
+          const value = v + 4 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -6276,41 +4988,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          let total = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          value = value3;
-          const value2 = value4.get_Item(value) + 1 | 0;
-          value4.set_Item(value, value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) + 1 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6337,41 +5031,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          let total = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          value = value2;
-          const item = value3.get_Item(value);
-          value3.set_Item(value, item + 1 | 0);
-          return ((Math.imul(item, 101) + Math.imul(c.N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const item = c.get_Item(0);
+          c.set_Item(0, item + 1 | 0);
+          return item * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6398,41 +5074,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          let total = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          value = value3;
-          const value2 = value4.get_Item(value) - 1 | 0;
-          value4.set_Item(value, value2);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) - 1 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6459,41 +5117,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let value;
-          let total = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          value = value2;
-          const item = value3.get_Item(value);
-          value3.set_Item(value, item - 1 | 0);
-          return ((Math.imul(item, 101) + Math.imul(c.N, 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const item = c.get_Item(0);
+          c.set_Item(0, item - 1 | 0);
+          return item * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6520,37 +5160,20 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value2 = value4;
-          c.set_Item(value5, value4);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = x + 1 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -6577,41 +5200,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) + (x + 2 | 0) | 0;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) + (x + 2) | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6638,44 +5243,25 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value8 = value;
-          const value5 = value8 + 1 | 0;
-          const value3 = value8;
-          const item = value2.get_Item(value3);
-          const value7 = x + 1 | 0;
-          x = value7;
-          const value6 = item - value7 | 0;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const item = c.get_Item(0);
+          const value2 = x + 1 | 0;
+          const value = item - value2 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -6702,44 +5288,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value8 = value;
-          const value5 = value8 + 1 | 0;
-          const value3 = value8;
-          const item = value2.get_Item(value3);
-          const value7 = x;
-          x = value7 + 1 | 0;
-          const value6 = Math.imul(item, value7);
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Math.imul(c.get_Item(0), x);
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -6766,42 +5331,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = DivideInt32(value2.get_Item(value3), 3);
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.get_Item(0) | 0) / 3 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6828,42 +5374,23 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = RemainderInt32(value2.get_Item(value3), 3);
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = (c.get_Item(0) | 0) % 3 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -6897,48 +5424,32 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { AddCheckedInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
+          const c = new C;
+          c.N = x;
           try {
-            const value3 = value2;
-            const value8 = value;
-            const value6 = AddCheckedInt32(value8, 1);
-            const value4 = value8;
-            const value7 = AddCheckedInt32(value3.get_Item(value4), 2);
-            const value5 = value7;
-            value3.set_Item(value4, value7);
-            return ((Math.imul(value5, 101) + Math.imul(value2.N, 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const value3 = AddCheckedInt32(c.get_Item(value), 2);
+            c.set_Item(value, value3);
+            return value3 * 101 + c.N * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return value2.N;
+              return c.N;
             } else
               throw $caught;
           }
@@ -6968,41 +5479,24 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const c = C.$new();
+          const c = new C;
           c.N = x | 0;
-          const value2 = c;
-          const value9 = value;
-          const value5 = value9 + 1 | 0;
-          const value3 = value9;
-          const value8 = value2;
-          const value7 = value3;
-          const item = value2.get_Item(value3);
+          const value = 1;
+          const value3 = 0;
+          const item = c.get_Item(0);
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -7010,10 +5504,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value6 = item + merged | 0;
-          const value4 = value6;
-          value8.set_Item(value7, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          const value2 = item + merged | 0;
+          c.set_Item(value3, value2);
+          return value2 * 101 + c.N * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -7040,45 +5533,25 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value9 = value;
-          const value6 = value9 + 1 | 0;
-          const value3 = value9;
-          const item = value2.get_Item(value3);
-          const value8 = 4;
-          const value5 = value8;
-          c.N = value8 | 0;
-          const value7 = item + value5 | 0;
-          const value4 = value7;
-          value2.set_Item(value3, value7);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const item = c.get_Item(0);
+          c.N = 4;
+          const value = item + 4 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7103,20 +5576,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value2;
-          let total = 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, x);
-          Add(value6, 2);
-          const value = value6;
-          const value5 = value;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          value2 = value4;
-          const value3 = GetItem(value5, value2) + 1 | 0;
-          SetItem(value5, value2, value3);
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value, 0), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) + 1 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7141,20 +5607,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value2;
-          let total = 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, x);
-          Add(value6, 2);
-          const value = value6;
-          const value5 = value;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          value2 = value4;
-          const value3 = GetItem(value5, value2);
-          SetItem(value5, value2, value3 + 1 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value, 0), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0);
+          SetItem(value2, 0, value + 1 | 0);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7179,20 +5638,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value2;
-          let total = 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, x);
-          Add(value6, 2);
-          const value = value6;
-          const value5 = value;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          value2 = value4;
-          const value3 = GetItem(value5, value2) - 1 | 0;
-          SetItem(value5, value2, value3);
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value, 0), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) - 1 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7217,20 +5669,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value2;
-          let total = 0;
-          const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value6, x);
-          Add(value6, 2);
-          const value = value6;
-          const value5 = value;
-          const value4 = total;
-          total = value4 + 1 | 0;
-          value2 = value4;
-          const value3 = GetItem(value5, value2);
-          SetItem(value5, value2, value3 - 1 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value, 0), 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0);
+          SetItem(value2, 0, value - 1 | 0);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7255,19 +5700,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value7 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value7, x);
-          Add(value7, 2);
-          const value2 = value7;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value3 = value5;
-          SetItem(value2, value6, value5);
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = x + 1 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -7292,20 +5731,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) + (x + 2 | 0) | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) + (x + 2) | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7330,23 +5762,15 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value11 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value11, x);
-          Add(value11, 2);
-          const value2 = value11;
-          const value3 = value2;
-          const value10 = value;
-          const value6 = value10 + 1 | 0;
-          const value4 = value10;
-          const value9 = GetItem(value3, value4);
-          const value8 = x + 1 | 0;
-          x = value8;
-          const value7 = value9 - value8 | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value4, x);
+          Add(value4, 2);
+          const value3 = GetItem(value4, 0);
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          SetItem(value4, 0, value);
+          return value * 101 + GetItem(value4, 0) * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -7371,23 +5795,13 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value11 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value11, x);
-          Add(value11, 2);
-          const value2 = value11;
-          const value3 = value2;
-          const value10 = value;
-          const value6 = value10 + 1 | 0;
-          const value4 = value10;
-          const value9 = GetItem(value3, value4);
-          const value8 = x;
-          x = value8 + 1 | 0;
-          const value7 = Math.imul(value9, value8);
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = Math.imul(GetItem(value2, 0), x);
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -7410,23 +5824,15 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = DivideInt32(GetItem(value3, value4), 3);
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = (GetItem(value2, 0) | 0) / 3 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7449,23 +5855,15 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = RemainderInt32(GetItem(value3, value4), 3);
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = (GetItem(value2, 0) | 0) % 3 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7499,24 +5897,19 @@ public sealed class MutationTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
+          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value4, x);
+          Add(value4, 2);
           try {
-            const value3 = value2;
-            const value8 = value;
-            const value6 = AddCheckedInt32(value8, 1);
-            const value4 = value8;
-            const value7 = AddCheckedInt32(GetItem(value3, value4), 2);
-            const value5 = value7;
-            SetItem(value3, value4, value7);
-            return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const value3 = AddCheckedInt32(GetItem(value4, value), 2);
+            SetItem(value4, value, value3);
+            return value3 * 101 + GetItem(value4, 0) * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return GetItem(value2, 0);
+              return GetItem(value4, 0);
             } else
               throw $caught;
           }
@@ -7544,20 +5937,14 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const value12 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value12, x);
-          Add(value12, 2);
-          const value2 = value12;
-          const value3 = value2;
-          const value11 = value;
-          const value6 = value11 + 1 | 0;
-          const value4 = value11;
-          const value10 = value3;
-          const value9 = value4;
-          const value8 = GetItem(value3, value4);
+          const value5 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value5, x);
+          Add(value5, 2);
+          const value = 1;
+          const value4 = 0;
+          const value3 = GetItem(value5, 0);
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -7565,10 +5952,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value7 = value8 + merged | 0;
-          const value5 = value7;
-          SetItem(value10, value9, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          SetItem(value5, value4, value2);
+          return value2 * 101 + GetItem(value5, 0) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -7593,24 +5979,15 @@ public sealed class MutationTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value12 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value12, x);
-          Add(value12, 2);
-          const value2 = value12;
-          const value3 = value2;
-          const value11 = value;
-          const value7 = value11 + 1 | 0;
-          const value4 = value11;
-          const value10 = GetItem(value3, value4);
-          const value9 = 4;
-          const value6 = value9;
-          SetItem(value2, 0, value9);
-          const value8 = value10 + value6 | 0;
-          const value5 = value8;
-          SetItem(value3, value4, value8);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value7, 17) | 0) + x | 0;
+          x |= 0;
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 2);
+          const value2 = GetItem(value3, 0);
+          SetItem(value3, 0, 4);
+          const value = value2 + 4 | 0;
+          SetItem(value3, 0, value);
+          return value * 101 + GetItem(value3, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7634,18 +6011,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value8 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value8, 0, x, "System.Int32");
-          const value2 = value8;
-          const value7 = value2;
-          const value6 = value;
-          const value5 = value6 + 1 | 0;
-          const value3 = value6;
-          const value4 = GetItem(value7, value3, "System.Int32") + 1 | 0;
-          SetItem(value7, value3, value4, "System.Int32");
-          return ((Math.imul(value4, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") + 1 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7669,18 +6040,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value8 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value8, 0, x, "System.Int32");
-          const value2 = value8;
-          const value7 = value2;
-          const value6 = value;
-          const value5 = value6 + 1 | 0;
-          const value3 = value6;
-          const value4 = GetItem(value7, value3, "System.Int32");
-          SetItem(value7, value3, value4 + 1 | 0, "System.Int32");
-          return ((Math.imul(value4, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32");
+          SetItem(value2, 0, value + 1 | 0, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7704,18 +6069,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value8 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value8, 0, x, "System.Int32");
-          const value2 = value8;
-          const value7 = value2;
-          const value6 = value;
-          const value5 = value6 + 1 | 0;
-          const value3 = value6;
-          const value4 = GetItem(value7, value3, "System.Int32") - 1 | 0;
-          SetItem(value7, value3, value4, "System.Int32");
-          return ((Math.imul(value4, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") - 1 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7739,18 +6098,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value8 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value8, 0, x, "System.Int32");
-          const value2 = value8;
-          const value7 = value2;
-          const value6 = value;
-          const value5 = value6 + 1 | 0;
-          const value3 = value6;
-          const value4 = GetItem(value7, value3, "System.Int32");
-          SetItem(value7, value3, value4 - 1 | 0, "System.Int32");
-          return ((Math.imul(value4, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32");
+          SetItem(value2, 0, value - 1 | 0, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7774,18 +6127,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value7 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value7, 0, x, "System.Int32");
-          const value2 = value7;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value3 = value5;
-          SetItem(value2, value6, value5, "System.Int32");
-          return ((Math.imul(value3, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = x + 1 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -7809,19 +6156,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") + (x + 2 | 0) | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") + (x + 2) | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7845,22 +6185,14 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value11 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value11, 0, x, "System.Int32");
-          const value2 = value11;
-          const value3 = value2;
-          const value10 = value;
-          const value6 = value10 + 1 | 0;
-          const value4 = value10;
-          const value9 = GetItem(value3, value4, "System.Int32");
-          const value8 = x + 1 | 0;
-          x = value8;
-          const value7 = value9 - value8 | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value4 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value4, 0, x, "System.Int32");
+          const value3 = GetItem(value4, 0, "System.Int32");
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          SetItem(value4, 0, value, "System.Int32");
+          return value * 101 + GetItem(value4, 0, "System.Int32") * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -7884,22 +6216,12 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value11 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value11, 0, x, "System.Int32");
-          const value2 = value11;
-          const value3 = value2;
-          const value10 = value;
-          const value6 = value10 + 1 | 0;
-          const value4 = value10;
-          const value9 = GetItem(value3, value4, "System.Int32");
-          const value8 = x;
-          x = value8 + 1 | 0;
-          const value7 = Math.imul(value9, value8);
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = Math.imul(GetItem(value2, 0, "System.Int32"), x);
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -7921,22 +6243,14 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = DivideInt32(GetItem(value3, value4, "System.Int32"), 3);
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = (GetItem(value2, 0, "System.Int32") | 0) / 3 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -7958,22 +6272,14 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = RemainderInt32(GetItem(value3, value4, "System.Int32"), 3);
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = (GetItem(value2, 0, "System.Int32") | 0) % 3 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8006,23 +6312,18 @@ public sealed class MutationTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
+          const value4 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value4, 0, x, "System.Int32");
           try {
-            const value3 = value2;
-            const value8 = value;
-            const value6 = AddCheckedInt32(value8, 1);
-            const value4 = value8;
-            const value7 = AddCheckedInt32(GetItem(value3, value4, "System.Int32"), 2);
-            const value5 = value7;
-            SetItem(value3, value4, value7, "System.Int32");
-            return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const value3 = AddCheckedInt32(GetItem(value4, value, "System.Int32"), 2);
+            SetItem(value4, value, value3, "System.Int32");
+            return value3 * 101 + GetItem(value4, 0, "System.Int32") * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return GetItem(value2, 0, "System.Int32");
+              return GetItem(value4, 0, "System.Int32");
             } else
               throw $caught;
           }
@@ -8049,19 +6350,13 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const value12 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value12, 0, x, "System.Int32");
-          const value2 = value12;
-          const value3 = value2;
-          const value11 = value;
-          const value6 = value11 + 1 | 0;
-          const value4 = value11;
-          const value10 = value3;
-          const value9 = value4;
-          const value8 = GetItem(value3, value4, "System.Int32");
+          const value5 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value5, 0, x, "System.Int32");
+          const value = 1;
+          const value4 = 0;
+          const value3 = GetItem(value5, 0, "System.Int32");
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -8069,10 +6364,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value7 = value8 + merged | 0;
-          const value5 = value7;
-          SetItem(value10, value9, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          SetItem(value5, value4, value2, "System.Int32");
+          return value2 * 101 + GetItem(value5, 0, "System.Int32") * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8096,23 +6390,14 @@ public sealed class MutationTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value12 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value12, 0, x, "System.Int32");
-          const value2 = value12;
-          const value3 = value2;
-          const value11 = value;
-          const value7 = value11 + 1 | 0;
-          const value4 = value11;
-          const value10 = GetItem(value3, value4, "System.Int32");
-          const value9 = 4;
-          const value6 = value9;
-          SetItem(value2, 0, value9, "System.Int32");
-          const value8 = value10 + value6 | 0;
-          const value5 = value8;
-          SetItem(value3, value4, value8, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value7, 17) | 0) + x | 0;
+          x |= 0;
+          const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value3, 0, x, "System.Int32");
+          const value2 = GetItem(value3, 0, "System.Int32");
+          SetItem(value3, 0, 4, "System.Int32");
+          const value = value2 + 4 | 0;
+          SetItem(value3, 0, value, "System.Int32");
+          return value * 101 + GetItem(value3, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8138,17 +6423,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = At(array, value2);
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
           const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8174,17 +6454,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = At(array, value2);
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8210,17 +6485,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = At(array, value2);
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
           const value = reference.get() - 1 | 0;
-          reference.set(value | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8246,17 +6516,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = At(array, value2);
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
           const value = reference.get();
           reference.set(value - 1 | 0);
-          return ((Math.imul(value, 101) + Math.imul(array[0], 7) | 0) + Math.imul(total, 17) | 0) + x | 0;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8282,19 +6547,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = x + 1 | 0;
-          x = value4;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = x + 1 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + value | 0;
         }
 
         """u8,
@@ -8320,18 +6578,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() + (x + 2 | 0) | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() + (x + 2) | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8357,21 +6609,14 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = At(array, value7);
-          const value6 = reference.get();
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value4 = value6 - value5 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value3 = reference.get();
+          const value2 = x + 1 | 0;
+          const value = value3 - value2 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + value2 | 0;
         }
 
         """u8,
@@ -8397,21 +6642,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = value;
-          const value3 = value7 + 1 | 0;
-          const reference = At(array, value7);
-          const value6 = reference.get();
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value4 = Math.imul(value6, value5);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = Math.imul(reference.get(), x);
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -8432,24 +6668,17 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = DivideInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = (reference.get() | 0) / 3 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8470,24 +6699,17 @@ public sealed class MutationTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         function At(a, i) {
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = RemainderInt32(reference.get(), 3);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = (reference.get() | 0) % 3 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8522,20 +6744,15 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          const array = array2;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
           try {
-            const value5 = value;
-            const value3 = AddCheckedInt32(value5, 1);
-            const reference = At(array, value5);
-            const value4 = AddCheckedInt32(reference.get(), 2);
-            const value2 = value4;
-            reference.set(value4 | 0);
-            return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+            const value2 = AddCheckedInt32(value, 1);
+            const reference = At(array, value);
+            const value3 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value3);
+            return value3 * 101 + array[0] * 7 + value2 * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return array[0];
@@ -8567,16 +6784,12 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const reference = At(array, value6);
-          const value5 = reference.get();
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const value = 1;
+          const reference = At(array, 0);
+          const value3 = reference.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -8584,10 +6797,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value4 = value5 + merged | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          const value2 = value3 + merged | 0;
+          reference.set(value2);
+          return value2 * 101 + array[0] * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8613,22 +6825,14 @@ public sealed class MutationTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value8 = value;
-          const value3 = value8 + 1 | 0;
-          const reference = At(array, value8);
-          const value7 = reference.get();
-          const value6 = 4;
-          const value2 = value6;
-          array[0] = value6;
-          const value5 = value7 + value2 | 0;
-          const value4 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value2 = reference.get();
+          array[0] = 4;
+          const value = value2 + 4 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -8650,7 +6854,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8660,8 +6864,8 @@ public sealed class MutationTests : SyntaxTest
             value2 = $v | 0;
           });
           const value4 = reference.get() + 1 | 0;
-          reference.set(value4 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          reference.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8683,7 +6887,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8694,7 +6898,7 @@ public sealed class MutationTests : SyntaxTest
           });
           const value4 = reference.get();
           reference.set(value4 + 1 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8716,7 +6920,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8726,8 +6930,8 @@ public sealed class MutationTests : SyntaxTest
             value2 = $v | 0;
           });
           const value4 = reference.get() - 1 | 0;
-          reference.set(value4 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          reference.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8749,7 +6953,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8760,7 +6964,7 @@ public sealed class MutationTests : SyntaxTest
           });
           const value4 = reference.get();
           reference.set(value4 - 1 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8782,20 +6986,18 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
-          const result = (x | 0) <= 0 ? CreateReference(() => value3, $v => {
+          const result = x <= 0 ? CreateReference(() => value3, $v => {
             value3 = $v | 0;
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = x + 1 | 0;
-          x = value5;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = x + 1 | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + value4 | 0;
         }
 
         """u8,
@@ -8817,7 +7019,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8826,10 +7028,9 @@ public sealed class MutationTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() + (x + 2 | 0) | 0;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() + (x + 2) | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8851,22 +7052,20 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
-          const result = (x | 0) <= 0 ? CreateReference(() => value3, $v => {
+          const result = x <= 0 ? CreateReference(() => value3, $v => {
             value3 = $v | 0;
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value7 = result.get();
-          const value6 = x + 1 | 0;
-          x = value6;
-          const value5 = value7 - value6 | 0;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value6 = result.get();
+          const value5 = x + 1 | 0;
+          const value4 = value6 - value5 | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + value5 | 0;
         }
 
         """u8,
@@ -8888,7 +7087,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8897,13 +7096,9 @@ public sealed class MutationTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value7 = result.get();
-          const value6 = x;
-          x = value6 + 1 | 0;
-          const value5 = Math.imul(value7, value6);
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = Math.imul(result.get(), x);
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + (x + 1) | 0;
         }
 
         """u8,
@@ -8922,11 +7117,10 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8935,10 +7129,9 @@ public sealed class MutationTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = DivideInt32(result.get(), 3);
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = (result.get() | 0) / 3 | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -8957,11 +7150,10 @@ public sealed class MutationTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -8970,10 +7162,9 @@ public sealed class MutationTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = RemainderInt32(result.get(), 3);
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = (result.get() | 0) % 3 | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -9003,7 +7194,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
           const value = 0;
           let value2 = x;
@@ -9014,13 +7205,12 @@ public sealed class MutationTests : SyntaxTest
             value2 = $v | 0;
           });
           try {
-            const value5 = AddCheckedInt32(reference.get(), 2);
-            const value4 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+            const value4 = AddCheckedInt32(reference.get(), 2);
+            reference.set(value4);
+            return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
-              return Math.imul(value2, 10) + value3 | 0;
+              return value2 * 10 + value3 | 0;
             } else
               throw $caught;
           }
@@ -9045,7 +7235,7 @@ public sealed class MutationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           const value = 0;
           let value2 = x;
@@ -9055,7 +7245,7 @@ public sealed class MutationTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value6 = result.get();
+          const value5 = result.get();
           if ((x | 0) >= 0) {
             merged = x;
             x = merged - 1 | 0;
@@ -9063,10 +7253,9 @@ public sealed class MutationTests : SyntaxTest
             merged = x + 1 | 0;
             x = merged;
           }
-          const value5 = value6 + merged | 0;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = value5 + merged | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,

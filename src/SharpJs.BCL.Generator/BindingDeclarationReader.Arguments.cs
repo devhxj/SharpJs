@@ -60,6 +60,16 @@ internal static partial class BindingDeclarationReader
         int receiver = target.IsInstance && !constructor ? 1 : 0;
         bool expectsVoid = result.Base == "void" && result.Suffix.Length == 0;
         int count = target.Parameters.Length + receiver;
+        // 只有声明中的委托形参才允许擦除调用列表。T 即使在某一调用点恰好
+        // 闭合为委托，也可能是要加入集合或按引用相等性比较的数据。
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].DefinitionName != typeof(IInvocationCallback).FullName) continue;
+            if (!Marker(parameters[i], typeof(IInvocationCallback)) || i < receiver || i >= count ||
+                target.Parameters[i - receiver].Suffix.Length != 0 ||
+                typeof(object).Assembly.GetType(target.Parameters[i - receiver].DefinitionName)?.BaseType != typeof(MulticastDelegate))
+                throw new InvalidDataException($"IInvocationCallback requires a declared delegate parameter in {key}.");
+        }
         // 非 void 实现可以为 void 调用提供副作用，反向不能丢失返回值。
         bool missingValue = returnsVoid && !expectsVoid;
         if (parameters is [.., var factoryParameter] && factoryParameter.DefinitionName == typeof(ResultFactory).FullName)

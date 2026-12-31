@@ -70,7 +70,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -97,10 +97,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           let box2 = Clone(box);
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -172,7 +172,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -199,10 +199,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           let box2 = UnboxAny(Box$1("Probe/Box", box, true), "Probe/Box", true);
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -275,7 +275,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -302,10 +302,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
           box.Item.Child.N = box.Item.Child.N + 2 | 0;
-          return Math.imul(box.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -381,7 +381,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -408,11 +408,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
-          return Math.imul(GetArrayElement(array, 0, false).Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return GetArrayElement(array, 0, false).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -490,7 +490,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -517,13 +517,13 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           const child = GetArrayElement(array, 0, false).Item.Child;
           SetArrayElement(array, 0, Make(7), true);
-          return Math.imul(child.Next() + Math.imul(GetArrayElement(array, 0, false).Item.Child.N, 10) | 0, 31) + box.Item.Child.N | 0;
+          return (child.Next() + GetArrayElement(array, 0, false).Item.Child.N * 10) * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -596,7 +596,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -623,11 +623,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
-          return Math.imul(Step(CreateReference(() => box, $v => {
+          return Step(CreateReference(() => box, $v => {
             box = Clone($v, box);
-          })), 31) + box.Item.Child.N | 0;
+          })) * 31 + box.Item.Child.N | 0;
         }
         function Step(item) {
           let leaf = Clone(item.get().Item.Child);
@@ -727,16 +727,15 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
           Write(CreateReference(() => box.Item.Child.N, $v => {
             box.Item.Child.N = $v | 0;
           }));
-          return Math.imul(box.Item.Child.N, 31) + box.Item.Child.N | 0;
+          return box.Item.Child.N * 31 + box.Item.Child.N | 0;
         }
         function Write(n) {
-          const value = n.get();
-          n.set(value + 2 | 0);
+          n.set(n.get() + 2 | 0);
         }
 
         """u8,
@@ -776,7 +775,7 @@ public sealed class NestedValueTests : SyntaxTest
         {
             Box a = Make(x);
             ref int n = ref a.Item.Child.N;
-            a = Make(7);
+            a = Make(x + 7);
             int r = ++n;
             return r * 31 + a.Item.Child.N;
         }
@@ -831,12 +830,12 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
-          box = Clone(Make(7), box);
+          box = Clone(Make(x + 7 | 0), box);
           const value = box.Item.Child.N + 1 | 0;
-          box.Item.Child.N = value | 0;
-          return Math.imul(value, 31) + box.Item.Child.N | 0;
+          box.Item.Child.N = value;
+          return value * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -909,7 +908,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -936,10 +935,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
-          let value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
-          return Math.imul(TupleGet(value, 1).Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          const value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
+          return TupleGet(value, 1).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -1015,7 +1014,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1042,12 +1041,12 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const value = Create("System.Collections.Generic.List<Probe/Box>", "Probe/Box");
           Add(value, Clone(box));
           let box2 = Clone(GetItem(value, 0));
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -1092,23 +1091,13 @@ public sealed class NestedValueTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = new Box;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return EnsureNotNull(this).a.Item.Child.Next();
+            return this.a.Item.Child.Next();
           }
         }
 
@@ -1136,7 +1125,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1163,12 +1152,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure4_0.$new();
+          x |= 0;
+          const value = new Probe$Closure4_0;
           const value2 = Clone(Make(x));
           value.a = Clone(value2, value.a);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + value.a.Item.Child.N | 0;
+          return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + value.a.Item.Child.N | 0;
         }
 
         """u8,
@@ -1241,7 +1229,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1268,13 +1256,13 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const callback = CreateDelegate(Box$1("Probe/Leaf", box.Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
           }, "[Example]Probe/Leaf::Next|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + box.Item.Child.N | 0;
+          return (callback() * 10 + callback()) * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -1327,12 +1315,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1347,7 +1329,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1365,7 +1347,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1375,9 +1357,9 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
-          return Math.imul(EnsureNotNull(value).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1430,12 +1412,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1450,7 +1426,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1468,7 +1444,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1478,9 +1454,9 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
-          return Math.imul(EnsureNotNull(CastClass(value, "Probe/Box")).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(CastClass(value, "Probe/Box")).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1534,12 +1510,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1554,7 +1524,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1572,7 +1542,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1582,11 +1552,11 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           const child = EnsureNotNull(value).Item.Child;
           child.N = child.N + 2 | 0;
-          return Math.imul(EnsureNotNull(value).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1643,12 +1613,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1663,7 +1627,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1681,7 +1645,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1691,11 +1655,11 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", null);
           SetArrayElement(array, 0, value, false);
-          return Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1754,12 +1718,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1774,7 +1732,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1792,7 +1750,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1802,13 +1760,13 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           const array = CreateArray(null, 1, "Probe/Box", null);
           SetArrayElement(array, 0, value, false);
           const child = EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child;
           SetArrayElement(array, 0, Make(7), false);
-          return Math.imul(child.Next() + Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.N, 10) | 0, 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return (child.Next() + EnsureNotNull(GetArrayElement(array, 0, false)).Item.Child.N * 10) * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -1862,12 +1820,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -1882,7 +1834,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -1900,7 +1852,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -1910,11 +1862,11 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Make(x);
-          return Math.imul(Step(CreateReference(() => value, $v => {
+          return Step(CreateReference(() => value, $v => {
             value = $v;
-          })), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          })) * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
         function Step(item) {
           return EnsureNotNull(item.get()).Item.Child.Next();
@@ -1972,12 +1924,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2005,7 +1951,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2015,16 +1961,15 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           Write(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(value).Item.Child));
-          return Math.imul(EnsureNotNull(value).Item.Child.N, 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.N * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
         function Write(n) {
-          const value = n.get();
-          n.set(value + 2 | 0);
+          n.set(n.get() + 2 | 0);
         }
 
         """u8,
@@ -2078,12 +2023,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2111,7 +2050,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2121,12 +2060,12 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const child = EnsureNotNull(Make(x)).Item.Child;
           const value = Make(7);
           const value2 = child.N + 1 | 0;
-          child.N = value2 | 0;
-          return Math.imul(value2, 31) + EnsureNotNull(value).Item.Child.N | 0;
+          child.N = value2;
+          return value2 * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -2173,19 +2112,12 @@ public sealed class NestedValueTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Box {
           constructor() {
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2200,7 +2132,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2218,7 +2150,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2228,9 +2160,9 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
-          return Math.imul(EnsureNotNull(TupleGet(TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 0, [value, x]), 1)).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(value).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -2287,12 +2219,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2307,7 +2233,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2325,7 +2251,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2335,11 +2261,11 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           const value2 = Create("System.Collections.Generic.List<Probe/Box>", null);
           Add(value2, value);
-          return Math.imul(EnsureNotNull(GetItem(value2, 0)).Item.Child.Next(), 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return EnsureNotNull(GetItem(value2, 0)).Item.Child.Next() * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -2384,23 +2310,13 @@ public sealed class NestedValueTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return EnsureNotNull(EnsureNotNull(this).a).Item.Child.Next();
+            return EnsureNotNull(this.a).Item.Child.Next();
           }
         }
 
@@ -2409,12 +2325,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2429,7 +2339,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2447,7 +2357,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2457,12 +2367,11 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure4_0.$new();
+          x |= 0;
+          const value = new Probe$Closure4_0;
           const value2 = Make(x);
           value.a = value2;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + EnsureNotNull(value.a).Item.Child.N | 0;
+          return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + EnsureNotNull(value.a).Item.Child.N | 0;
         }
 
         """u8,
@@ -2516,12 +2425,6 @@ public sealed class NestedValueTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           Item = new Middle;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         class Leaf {
@@ -2536,7 +2439,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2554,7 +2457,7 @@ public sealed class NestedValueTests : SyntaxTest
         }
 
         function Make(n) {
-          const box = Box.$new();
+          const box = new Box;
           let middle = new Middle;
           let leaf = new Leaf;
           leaf.N = n | 0;
@@ -2564,13 +2467,13 @@ public sealed class NestedValueTests : SyntaxTest
           return box;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Make(x);
           const callback = CreateDelegate(Box$1("Probe/Leaf", EnsureNotNull(value).Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
           }, "[Example]Probe/Leaf::Next|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + EnsureNotNull(value).Item.Child.N | 0;
+          return (callback() * 10 + callback()) * 31 + EnsureNotNull(value).Item.Child.N | 0;
         }
 
         """u8,
@@ -2642,7 +2545,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2669,10 +2572,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           let box2 = Clone(box);
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -2744,7 +2647,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2771,10 +2674,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           let box2 = UnboxAny(Box$1("Probe/Box", box, true), "Probe/Box", true);
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -2847,7 +2750,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2874,10 +2777,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
           box.Item.Child.N = box.Item.Child.N + 2 | 0;
-          return Math.imul(box.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -2953,7 +2856,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -2980,11 +2883,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
-          return Math.imul(GetArrayElement(array, 0, false).Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return GetArrayElement(array, 0, false).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -3062,7 +2965,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3089,13 +2992,13 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const array = CreateArray(null, 1, "Probe/Box", () => new Box);
           SetArrayElement(array, 0, box, true);
           const child = GetArrayElement(array, 0, false).Item.Child;
           SetArrayElement(array, 0, Make(7), true);
-          return Math.imul(child.Next() + Math.imul(GetArrayElement(array, 0, false).Item.Child.N, 10) | 0, 31) + box.Item.Child.N | 0;
+          return (child.Next() + GetArrayElement(array, 0, false).Item.Child.N * 10) * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -3168,7 +3071,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3195,11 +3098,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
-          return Math.imul(Step(CreateReference(() => box, $v => {
+          return Step(CreateReference(() => box, $v => {
             box = Clone($v, box);
-          })), 31) + box.Item.Child.N | 0;
+          })) * 31 + box.Item.Child.N | 0;
         }
         function Step(item) {
           let leaf = Clone(item.get().Item.Child);
@@ -3299,16 +3202,15 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
           Write(CreateReference(() => box.Item.Child.N, $v => {
             box.Item.Child.N = $v | 0;
           }));
-          return Math.imul(box.Item.Child.N, 31) + box.Item.Child.N | 0;
+          return box.Item.Child.N * 31 + box.Item.Child.N | 0;
         }
         function Write(n) {
-          const value = n.get();
-          n.set(value + 2 | 0);
+          n.set(n.get() + 2 | 0);
         }
 
         """u8,
@@ -3348,7 +3250,7 @@ public sealed class NestedValueTests : SyntaxTest
         {
             Box a = Make(x);
             ref int n = ref a.Item.Child.N;
-            a = Make(7);
+            a = Make(x + 7);
             int r = ++n;
             return r * 31 + a.Item.Child.N;
         }
@@ -3403,12 +3305,12 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box = Clone(Make(x));
-          box = Clone(Make(7), box);
+          box = Clone(Make(x + 7 | 0), box);
           const value = box.Item.Child.N + 1 | 0;
-          box.Item.Child.N = value | 0;
-          return Math.imul(value, 31) + box.Item.Child.N | 0;
+          box.Item.Child.N = value;
+          return value * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -3481,7 +3383,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3508,10 +3410,10 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
-          let value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
-          return Math.imul(TupleGet(value, 1).Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          const value = TupleCreate("System.ValueTuple<Probe/Box, System.Int32>", 1, [Clone(box), x]);
+          return TupleGet(value, 1).Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -3587,7 +3489,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3614,12 +3516,12 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const value = Create("System.Collections.Generic.List<Probe/Box>", "Probe/Box");
           Add(value, Clone(box));
           let box2 = Clone(GetItem(value, 0));
-          return Math.imul(box2.Item.Child.Next(), 31) + box.Item.Child.N | 0;
+          return box2.Item.Child.Next() * 31 + box.Item.Child.N | 0;
         }
 
         """u8,
@@ -3664,23 +3566,13 @@ public sealed class NestedValueTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure4_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass4_0", "System.Object"], Probe$Closure4_0.prototype, null);
-          }
           a = new Box;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            return EnsureNotNull(this).a.Item.Child.Next();
+            return this.a.Item.Child.Next();
           }
         }
 
@@ -3708,7 +3600,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3735,12 +3627,11 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure4_0.$new();
+          x |= 0;
+          const value = new Probe$Closure4_0;
           const value2 = Clone(Make(x));
           value.a = Clone(value2, value.a);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + value.a.Item.Child.N | 0;
+          return (value.$lambda$Run$0() * 10 + value.$lambda$Run$0()) * 31 + value.a.Item.Child.N | 0;
         }
 
         """u8,
@@ -3813,7 +3704,7 @@ public sealed class NestedValueTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
@@ -3840,13 +3731,13 @@ public sealed class NestedValueTests : SyntaxTest
           return Clone(box);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const box = Clone(Make(x));
           const callback = CreateDelegate(Box$1("Probe/Leaf", box.Item.Child, true), $t => {
             const $v0 = UnboxReference($t, "Probe/Leaf");
             return $v0.get().Next();
           }, "[Example]Probe/Leaf::Next|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-          return Math.imul(Math.imul(callback(), 10) + callback() | 0, 31) + box.Item.Child.N | 0;
+          return (callback() * 10 + callback()) * 31 + box.Item.Child.N | 0;
         }
 
         """u8,

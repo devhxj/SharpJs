@@ -1,6 +1,7 @@
 using ICSharpCode.Decompiler.Metadata;
 using System.Reflection.Metadata;
 using SharpJs.Compiler.Dispatching;
+using SharpJs.Compiler.Ir;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Modules;
 using MethodAttributes = System.Reflection.MethodAttributes;
@@ -16,6 +17,9 @@ internal static partial class ReachabilityAnalyzer
             ModuleRecord Module, TypeInfo? Components)> _allocatedTypes = [];
         private readonly HashSet<(string Slot, string? Bridge, ReceiverLimit? Limit)> _virtualSlotKeys = [];
         private readonly List<VirtualSlot> _virtualSlots = [];
+        private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> _uncheckedReceivers = [];
+        private readonly Dictionary<(LoadedAssembly, MethodDefinitionHandle),
+            HashSet<(LoadedAssembly, MethodDefinitionHandle)>> _forwardedReceivers = [];
         private readonly HashSet<(MethodDispatch.Owner Receiver, MethodDispatch.Method Declaration,
             MethodDispatch.Method Implementation, string? FixedName)> _bridges = [];
 
@@ -42,12 +46,35 @@ internal static partial class ReachabilityAnalyzer
             else
                 EnqueueMethod(target, opcode.GetDisplayName(), item.Module);
 
+            // 任意一个可能传入 null 的调用点都足以保留方法体内的解引用检查。
             if (opcode is ILOpCode.Call or ILOpCode.Ldftn && !attributes.HasFlag(MethodAttributes.Static))
-                _uncheckedReceivers.Add((target.Assembly, target.Handle));
+            {
+                var callee = (target.Assembly, target.Handle);
+                if (site.Receiver == ILAstSites.ReceiverOrigin.Unknown)
+                    _uncheckedReceivers.Add(callee);
+                else if (site.Receiver == ILAstSites.ReceiverOrigin.This)
+                {
+                    var caller = (item.Assembly, item.Handle);
+                    if (!_forwardedReceivers.TryGetValue(caller, out var edges)) _forwardedReceivers.Add(caller, edges = []);
+                    edges.Add(callee);
+                }
+            }
             if (opcode == ILOpCode.Newobj)
                 AllocateType(target.Assembly, target.DeclaringType, new(target.Inst.TypeArgs, []), item.Module);
             else if (opcode is ILOpCode.Callvirt or ILOpCode.Ldvirtftn && attributes.HasFlag(MethodAttributes.Virtual))
                 ProcessVirtualCall(item, target, site);
+        }
+
+        /// <summary>call 可以把 null 传给实例方法。沿同一 this 的转发关系传播到不动点，
+        /// 包括递归、基类调用及闭合委托。callvirt 已在调用时判空，不传播这条边。</summary>
+        private void PropagateUncheckedReceivers()
+        {
+            if (_forwardedReceivers.Count == 0) return;
+            var work = new Queue<(LoadedAssembly, MethodDefinitionHandle)>(_uncheckedReceivers);
+            while (work.TryDequeue(out var caller))
+                if (_forwardedReceivers.TryGetValue(caller, out var targets))
+                    foreach (var target in targets)
+                        if (_uncheckedReceivers.Add(target)) work.Enqueue(target);
         }
 
         private void EnqueueStaticImplementation(MethodDispatch.Method declaration, TypeInfo constraint, ModuleRecord module)

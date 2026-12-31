@@ -27,7 +27,8 @@ public static partial class JsEmitter
             if (!candidates.Contains(owner)) return;
             var imports = plan.Imports;
             var tag = TypeFacts.RuntimeTypeTag(module.Assembly.DefinitionType(module.TypeHandle));
-            var registration = plan.Dynamic = new(tag, imports.ReserveDeclaration("$dynamic"));
+            var registration = new DynamicModulePlan(tag, imports.ReserveDeclaration("$dynamic"));
+            plan.Dynamic.Add(registration);
             imports.UseHelper(RuntimeOp.DynamicRegisterType);
             imports.UseHelper(RuntimeOp.DynamicRegisterMember);
             foreach (var entry in candidates[owner])

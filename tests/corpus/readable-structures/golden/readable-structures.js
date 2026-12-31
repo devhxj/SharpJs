@@ -2,7 +2,6 @@ import { CombineDelegates, CreateDelegate } from "./bcl/DelegateModule.js";
 import { RegisterType } from "./bcl/MetadataModule.js";
 import { DivideInt32, SubtractCheckedInt32 } from "./bcl/NumericModule.js";
 import { CastClass, Clone, CreateReference, EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
-import { _108a0cebdc4430d6, _ed4005d0c4e10889 } from "./bcl/StringModule.js";
 
 class Accumulator {
   constructor() {
@@ -26,7 +25,7 @@ class Accumulator {
     return EnsureNotNull(this).value;
   }
   Adjust(amount) {
-    return Accumulator.prototype.Add.call(this, amount);
+    return this.Add(amount);
   }
 }
 
@@ -58,20 +57,13 @@ class CounterPair {
 }
 
 class DoubleAccumulator extends Accumulator {
-  constructor() {
+  constructor(initial) {
     super();
     RegisterType(this, ["DoubleAccumulator", "Accumulator", "System.Object"], DoubleAccumulator.prototype, null);
-  }
-  static $new(initial) {
-    const $o = new DoubleAccumulator;
-    $o.$ctor(initial);
-    return $o;
-  }
-  $ctor(initial) {
     Accumulator.prototype.$ctor.call(this, initial);
   }
   Adjust(amount) {
-    return Accumulator.prototype.Add.call(this, Math.imul(amount, 2));
+    return this.Add(amount * 2 | 0);
   }
 }
 
@@ -87,54 +79,24 @@ class ReadableStructures$Closure76_0 {
     RegisterType(this, ["ReadableStructures/<>c__DisplayClass76_0", "System.Object"], ReadableStructures$Closure76_0.prototype, null);
   }
   item = 0;
-  static $new() {
-    const $o = new ReadableStructures$Closure76_0;
-    $o.$ctor();
-    return $o;
-  }
-  $ctor() { }
   $lambda$IterationCaptures$0() {
-    Record(EnsureNotNull(this).item);
+    Record(this.item);
   }
 }
 
 class ReadableStructures$Closure77_0 {
-  constructor() {
-    RegisterType(this, ["ReadableStructures/<>c__DisplayClass77_0", "System.Object"], ReadableStructures$Closure77_0.prototype, null);
-  }
   value = 0;
-  static $new() {
-    const $o = new ReadableStructures$Closure77_0;
-    $o.$ctor();
-    return $o;
-  }
-  $ctor() { }
   $lambda$SharedCapture$0() {
-    const value = EnsureNotNull(this).value + 1 | 0;
-    EnsureNotNull(this).value = value | 0;
+    const value = this.value + 1 | 0;
+    this.value = value;
     return value;
   }
   $lambda$SharedCapture$1() {
-    return EnsureNotNull(this).value;
-  }
-}
-
-class ReadableStructures$Closure87_0 {
-  constructor() {
-    RegisterType(this, ["ReadableStructures/<>c__DisplayClass87_0", "System.ValueType", "System.Object"], ReadableStructures$Closure87_0.prototype, ReadableStructures$Closure87_0.$copy);
-  }
-  value = 0;
-  static $copy($source, $c) {
-    $c ??= new ReadableStructures$Closure87_0;
-    $c.value = $source.value;
-    return $c;
+    return this.value;
   }
 }
 
 class Assignments {
-  constructor() {
-    RegisterType(this, ["ReadableStructures/Assignments", "System.Object"], Assignments.prototype, null);
-  }
   result = 0;
   set_First(value) {
     Record(2);
@@ -142,18 +104,12 @@ class Assignments {
   }
   set_Second(value) {
     Record(3);
-    const value2 = Math.imul(this.result, 10) + value | 0;
-    this.result = value2 | 0;
+    const value2 = this.result * 10 + value | 0;
+    this.result = value2;
   }
   Read() {
     return this.result;
   }
-  static $new() {
-    const $o = new Assignments;
-    $o.$ctor();
-    return $o;
-  }
-  $ctor() { }
 }
 
 let calls = 0;
@@ -167,18 +123,15 @@ function AdjustOrDefault(receiver) {
   return receiver?.Adjust(5) ?? -1;
 }
 export function Alias(value) {
-  value = value | 0;
-  return Math.imul(value, 10) + Change(CreateReference(() => value, $v => {
+  value |= 0;
+  return value * 10 + Change(CreateReference(() => value, $v => {
     value = $v | 0;
   })) | 0;
 }
 export function Bits(value, count) {
-  value = value | 0;
-  count = count | 0;
-  value ^= 5;
-  value <<= count;
-  value >>= count & 7;
-  return value & 255;
+  value |= 0;
+  count |= 0;
+  return (value ^ 5) << count >> (count & 7) & 255;
 }
 function BoundRelay(value) {
   return Increment(value);
@@ -191,7 +144,7 @@ export function CacheText(text, clear) {
   return savedText ??= ReadText(text, 1);
 }
 export function CachedMethod(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   const callback = ReadableStructures$Delegates.$cached$Record$0 ??= CreateDelegate(null, Record, "[Example]ReadableStructures::Record|0/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 1, 1);
   callback(value);
@@ -200,7 +153,7 @@ export function CachedMethod(value) {
   return calls;
 }
 export function CachedSnapshot(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   current = null;
   let merged = current;
@@ -221,26 +174,26 @@ export function CachedSnapshot(value) {
   return calls;
 }
 export function CapturedOffset(value) {
-  value = value | 0;
+  value |= 0;
   function AddOffset(n) {
     return n + value | 0;
   }
   return AddOffset(3) + AddOffset(4) | 0;
 }
 export function Chain(left, right) {
-  left = left | 0;
-  right = right | 0;
+  left |= 0;
+  right |= 0;
   calls = 0;
   left = right = Record(left + right | 0);
-  return (left + right | 0) + calls | 0;
+  return left + right + calls | 0;
 }
 function Change(value) {
   const value2 = value.get() + 1 | 0;
-  value.set(value2 | 0);
+  value.set(value2);
   return value2;
 }
 export function CheckType(kind) {
-  kind = kind | 0;
+  kind |= 0;
   let merged;
   switch (kind) {
     case 1:
@@ -250,14 +203,14 @@ export function CheckType(kind) {
       merged = null;
       break;
     default:
-      merged = DoubleAccumulator.$new(3);
+      merged = new DoubleAccumulator(3);
       break;
   }
   return MatchType(merged);
 }
 export function CheckedSelector(value) {
-  value = value | 0;
-  switch (SubtractCheckedInt32(value, 1) | 0) {
+  value |= 0;
+  switch (SubtractCheckedInt32(value, 1)) {
     case 0:
       return 101;
     case 1:
@@ -278,47 +231,47 @@ export function CleanupCount() {
   return calls;
 }
 export function CompetingFailure(present, divisor) {
-  divisor = divisor | 0;
+  divisor |= 0;
   calls = 0;
   const result = present ? Accumulator.$new(1) : null;
   const value = DivideInt32(Record(2), divisor);
   return EnsureNotNull(result).Add(value);
 }
 export function Conditional(value) {
-  value = value | 0;
-  return value < 0 ? -value | 0 : Math.imul(value, 2);
+  value |= 0;
+  return value < 0 ? -value | 0 : value * 2 | 0;
 }
 export function ConditionalProbe(first, value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   return !first ? Boolean(Probe(-value | 0) && Probe(value + 5 | 0)) : Boolean(Probe(value));
 }
 export function ConstructAndCall(initial, amount) {
-  initial = initial | 0;
-  amount = amount | 0;
+  initial |= 0;
+  amount |= 0;
   return Accumulator.$new(initial).Add(amount);
 }
 export function CopyAndMutate(initial, amount) {
-  initial = initial | 0;
-  amount = amount | 0;
+  initial |= 0;
+  amount |= 0;
   let counter = new Counter;
-  counter.Value = initial | 0;
+  counter.Value = initial;
   const value = Clone(counter);
   let copy = Clone(value);
   copy.Increase(amount);
-  return Math.imul(value.Value, 100) + copy.Value | 0;
+  return value.Value * 100 + copy.Value | 0;
 }
 export function DefaultText(text) {
   return text ?? "default";
 }
 export function Direct(present) {
-  return AddOrDefault(present ? DoubleAccumulator.$new(3) : null);
+  return AddOrDefault(present ? new DoubleAccumulator(3) : null);
 }
 export function Dispatch(derived) {
-  return AdjustOrDefault(derived ? DoubleAccumulator.$new(3) : Accumulator.$new(3));
+  return AdjustOrDefault(derived ? new DoubleAccumulator(3) : Accumulator.$new(3));
 }
 export function DoWhileLoop(value) {
-  value = value | 0;
+  value |= 0;
   let total = 0;
   do {
     value = value - 1 | 0;
@@ -327,7 +280,7 @@ export function DoWhileLoop(value) {
   return total;
 }
 export function DoWhileProbe(value) {
-  value = value | 0;
+  value |= 0;
   let value2;
   calls = 0;
   do {
@@ -339,12 +292,12 @@ export function DoWhileProbe(value) {
   return calls;
 }
 export function Either(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   return Boolean(Probe(value) || Probe(-value | 0));
 }
 export function EscapingCounter(limit) {
-  limit = limit | 0;
+  limit |= 0;
   let i = 0;
   for (; i < limit; i++) {
     Record(i);
@@ -352,7 +305,7 @@ export function EscapingCounter(limit) {
   return i;
 }
 export function ForLoop(limit) {
-  limit = limit | 0;
+  limit |= 0;
   let total = 0;
   for (let i = 0; i < limit; i++) {
     total = total + i | 0;
@@ -360,19 +313,19 @@ export function ForLoop(limit) {
   return total;
 }
 export function ForwardIdentity(value) {
-  value = value | 0;
+  value |= 0;
   return (ReadableStructures$Delegates.$cached$BoundRelay$3 ??= CreateDelegate(null, BoundRelay, "[Example]ReadableStructures::BoundRelay|0/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 1, 1))(value) + BoundRelay(value) | 0;
 }
 export function ForwardValue(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
-  return Math.imul(Increment(Record(value)), 10) + calls | 0;
+  return Increment(Record(value)) * 10 + calls | 0;
 }
 function GetScore(input) {
   return Record(input + 1 | 0);
 }
 export function Guard(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   if (value && Probe(DivideInt32(12, value))) {
     calls = calls + 10 | 0;
@@ -380,7 +333,7 @@ export function Guard(value) {
   return calls;
 }
 export function GuardedVoid(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   if (value) {
     Record(1);
@@ -391,7 +344,7 @@ export function GuardedVoid(value) {
 }
 export function HashBucket(value) {
   calls = 0;
-  if ((value ?? null) === null || (Record(_108a0cebdc4430d6(value) & 3) | 0) !== 3) {
+  if ((value ?? null) === null || (Record(value.length & 3) | 0) !== 3) {
     return -1;
   }
   switch (value) {
@@ -409,13 +362,11 @@ function Increment(value) {
   return value + 1 | 0;
 }
 export function IndexedArray(first, second) {
-  first = first | 0;
-  second = second | 0;
+  first |= 0;
+  second |= 0;
   let total = 0;
-  const array = new Int32Array(2);
-  array[0] = first;
-  array[1] = second;
-  for (let i = 0; i < (array.length | 0); i++) {
+  const array = Int32Array.of(first, second);
+  for (let i = 0; i < array.length; i++) {
     total = total + Math.imul(array[i], i) | 0;
   }
   return total;
@@ -424,40 +375,39 @@ function InitialOrDefault(receiver) {
   return receiver?.Initial ?? Record(2);
 }
 export function InitializeObject(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   const accumulator = Accumulator.$new(Record(1));
-  accumulator.Initial = value | 0;
+  accumulator.Initial = value;
   accumulator.Label = "abc";
   const initial = accumulator.Initial;
   const value2 = Record(2);
   return initial + accumulator.Add(value2) | 0;
 }
 export function IterationCaptures(count) {
-  count = count | 0;
+  count |= 0;
   calls = 0;
   let result = null;
   for (let i = 0; i < count; i++) {
-    const value = ReadableStructures$Closure76_0.$new();
-    const value2 = i + 1 | 0;
-    value.item = value2 | 0;
+    const value = new ReadableStructures$Closure76_0;
+    value.item = i + 1 | 0;
     result = CastClass(CombineDelegates(result, CreateDelegate(value, ($t, ...$a) => ReadableStructures$Closure76_0.prototype.$lambda$IterationCaptures$0.call($t, ...$a), "[Example]ReadableStructures/<>c__DisplayClass76_0::<IterationCaptures>b__0|32/0/0/void|", "System.Action", 1, 0)), "System.Action");
   }
   result?.();
   return calls;
 }
 export function Joined(value) {
-  return _ed4005d0c4e10889("ab", value);
+  return "ab" + (value ?? "");
 }
 export function LocalScale(value) {
-  value = value | 0;
+  value |= 0;
   function Scale(n) {
-    return Math.imul(n, 3);
+    return n * 3 | 0;
   }
   return Scale(value) + Scale(value + 1 | 0) | 0;
 }
 export function LoopExits(count) {
-  count = count | 0;
+  count |= 0;
   calls = 0;
   while (count > 0) {
     count = count - 1 | 0;
@@ -472,54 +422,45 @@ export function LoopExits(count) {
   return calls;
 }
 export function MappedFailure(divisor) {
-  divisor = divisor | 0;
+  divisor |= 0;
   return DivideInt32(120, divisor) + 1 | 0;
 }
 function MatchType(item) {
   return IsInstance(item, "DoubleAccumulator") === null ? -1 : item.Initial;
 }
 export function MutableOffset(value) {
-  value = value | 0;
-  function Increase(amount, arg1) {
-    const value2 = arg1.get().value + amount | 0;
-    const value = value2;
-    arg1.get().value = value2 | 0;
-    return value;
+  value |= 0;
+  function Increase(amount) {
+    return value = value + amount | 0;
   }
-  let value2 = new ReadableStructures$Closure87_0;
-  value2.value = value | 0;
-  return Math.imul(Increase(1, CreateReference(() => value2, $v => {
-    value2 = Clone($v, value2);
-  })), 10) + Increase(2, CreateReference(() => value2, $v => {
-    value2 = Clone($v, value2);
-  })) | 0;
+  return Increase(1) * 10 + Increase(2) | 0;
 }
 function MutateSharedCounter(first, second, left, right) {
   first.get().Increase(left);
   const value = first.get().Value;
   second.get().Increase(right);
-  return Math.imul(value, 100) + first.get().Value | 0;
+  return value * 100 + first.get().Value | 0;
 }
 export function NegatedComparison(dividend, divisor) {
-  dividend = dividend | 0;
-  divisor = divisor | 0;
+  dividend |= 0;
+  divisor |= 0;
   return !(dividend / divisor > 0);
 }
 export function NestedCopy(value) {
-  value = value | 0;
+  value |= 0;
   let counterPair = new CounterPair;
   let counter = new Counter;
-  counter.Value = value | 0;
+  counter.Value = value;
   counterPair.First = Clone(counter, counterPair.First);
   const value2 = Clone(counterPair);
   let copy = Clone(value2);
   Change(CreateReference(() => copy.First.Value, $v => {
     copy.First.Value = $v | 0;
   }));
-  return Math.imul(value2.First.Value, 10) + copy.First.Value | 0;
+  return value2.First.Value * 10 + copy.First.Value | 0;
 }
 export function NestedReturn(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   if (value < 0) {
     return Record(1);
@@ -527,14 +468,14 @@ export function NestedReturn(value) {
   return value ? Record(3) : Record(2);
 }
 export function NestedScope(limit) {
-  limit = limit | 0;
+  limit |= 0;
   calls = 0;
   let total = 0;
   for (let i = 3; i > limit; i--) {
     if (i !== 2) {
       const value = Record(i);
       Record(4);
-      total = total + (value + value | 0) | 0;
+      total = total + (value + value) | 0;
     }
   }
   return total;
@@ -559,20 +500,20 @@ function Observe(value) {
   Record(value + 1 | 0);
 }
 export function OptionalCall(present, amount) {
-  amount = amount | 0;
+  amount |= 0;
   calls = 0;
   const result = present ? Accumulator.$new(4) : null;
   Pick(result)?.Adjust(3);
   return result?.Adjust(amount) ?? Record(2);
 }
 export function OptionalDelegate(present, divisor) {
-  divisor = divisor | 0;
+  divisor |= 0;
   calls = 0;
   Notify(present ? CreateDelegate(null, Observe, "[Example]ReadableStructures::Observe|0/0/1/void<int32>|", "System.Action<System.Int32>", 1, 1) : null, divisor);
   return calls;
 }
 export function OptionalField(present, initial) {
-  initial = initial | 0;
+  initial |= 0;
   calls = 0;
   return InitialOrDefault(Pick(present ? Accumulator.$new(initial) : null));
 }
@@ -591,25 +532,25 @@ export function OptionalLabel(present, text) {
 export function Order() {
   calls = 0;
   const value = Accumulator.$new(Record(1)).Add(Record(2));
-  return Math.imul(calls, 10) + value | 0;
+  return calls * 10 + value | 0;
 }
 export function OrderedSetters(second) {
-  second = second | 0;
+  second |= 0;
   calls = 0;
-  const assignments = Assignments.$new();
+  const assignments = new Assignments;
   const value2 = Record(1);
   assignments.set_First(value2);
   const value = Record(DivideInt32(8, second));
   assignments.set_Second(value);
-  return Math.imul(assignments.Read(), 10000) + calls | 0;
+  return assignments.Read() * 10000 + calls | 0;
 }
 export function ParameterCopy(value, amount) {
-  value = value | 0;
-  amount = amount | 0;
+  value |= 0;
+  amount |= 0;
   let counter2 = new Counter;
-  counter2.Value = value | 0;
+  counter2.Value = value;
   const counter = Clone(counter2);
-  return Math.imul(UpdateParameter(Clone(counter), amount), 100) + counter.Value | 0;
+  return UpdateParameter(Clone(counter), amount) * 100 + counter.Value | 0;
 }
 function Pick(receiver) {
   Record(1);
@@ -620,7 +561,7 @@ function Probe(value) {
   return (value | 0) > 0 ? 1 : 0;
 }
 export function Protected(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   try {
     return DivideInt32(42, value);
@@ -634,8 +575,8 @@ export function Protected(value) {
   }
 }
 export function ProtectedLoops(count, divisor) {
-  count = count | 0;
-  divisor = divisor | 0;
+  count |= 0;
+  divisor |= 0;
   calls = 0;
   try {
     for (let i = 0; i < count; i++) {
@@ -655,7 +596,7 @@ export function ProtectedLoops(count, divisor) {
   return calls;
 }
 export function ProtectedSwitch(key) {
-  key = key | 0;
+  key |= 0;
   let result;
   calls = 0;
   try {
@@ -686,18 +627,18 @@ export function ProtectedSwitch(key) {
   return calls;
 }
 export function RangeSelection(key) {
-  key = key | 0;
+  key |= 0;
   let result;
   calls = 0;
   const value = Record(1);
   if (key >= 20) {
-    result = key > 1000000 ? Record(5) : Record(4);
+    result = key <= 1000000 ? Record(4) : Record(5);
   } else if (key >= -1000000) {
-    result = key > -20 ? Record(6) : Record(3);
+    result = key <= -20 ? Record(3) : Record(6);
   } else {
     result = Record(2);
   }
-  return Math.imul(value + result | 0, 100) + calls | 0;
+  return (value + result) * 100 + calls | 0;
 }
 function ReadLabel(receiver) {
   return (receiver ?? null) === null ? ReadText("missing", 2) : receiver.Label;
@@ -707,11 +648,11 @@ function ReadText(text, mark) {
   return text;
 }
 export function Reassign(input) {
-  input = input | 0;
+  input |= 0;
   return input + 1 | 0;
 }
 function Record(value) {
-  calls = Math.imul(calls, 10) + value | 0;
+  calls = calls * 10 + value | 0;
   return value;
 }
 function Replace(value) {
@@ -720,12 +661,11 @@ function Replace(value) {
 }
 function ReplaceSharedAccumulator(first, second, added, replacement) {
   const value = EnsureNotNull(first.get()).Add(added);
-  const accumulator = Accumulator.$new(replacement);
-  second.set(accumulator);
-  return (Math.imul(value, 1000) + Math.imul(EnsureNotNull(first.get()).Initial, 100) | 0) + EnsureNotNull(second.get()).Initial | 0;
+  second.set(Accumulator.$new(replacement));
+  return value * 1000 + EnsureNotNull(first.get()).Initial * 100 + EnsureNotNull(second.get()).Initial | 0;
 }
 export function ResetAliased(amount) {
-  amount = amount | 0;
+  amount |= 0;
   let counter2 = new Counter;
   counter2.Value = 17;
   let counter = Clone(counter2);
@@ -734,7 +674,7 @@ export function ResetAliased(amount) {
   return counter.Value;
 }
 export function Select(value) {
-  value = value | 0;
+  value |= 0;
   switch (value) {
     case 0:
       return 13;
@@ -749,7 +689,7 @@ export function Select(value) {
   }
 }
 export function SelectEffect(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   switch (value) {
     case 0:
@@ -769,7 +709,7 @@ export function SelectEffect(value) {
   }
 }
 export function SeparateTests(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   if (value === -5) {
     return 1;
@@ -782,43 +722,41 @@ export function SeparateTests(value) {
   return value === 20 ? 3 : 4;
 }
 export function SharedCapture(value) {
-  value = value | 0;
-  const value2 = ReadableStructures$Closure77_0.$new();
-  value2.value = value | 0;
-  const callback = CreateDelegate(value2, ($t, ...$a) => ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$0.call($t, ...$a), "[Example]ReadableStructures/<>c__DisplayClass77_0::<SharedCapture>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-  const callback2 = CreateDelegate(value2, ($t, ...$a) => ReadableStructures$Closure77_0.prototype.$lambda$SharedCapture$1.call($t, ...$a), "[Example]ReadableStructures/<>c__DisplayClass77_0::<SharedCapture>b__1|32/0/0/int32|", "System.Func<System.Int32>", 1, 0);
-  return (Math.imul(callback(), 100) + Math.imul(callback2(), 10) | 0) + callback() | 0;
+  value |= 0;
+  const value2 = new ReadableStructures$Closure77_0;
+  value2.value = value;
+  return value2.$lambda$SharedCapture$0() * 100 + value2.$lambda$SharedCapture$1() * 10 + value2.$lambda$SharedCapture$0() | 0;
 }
 export function SharedCounterAliases(initial, left, right) {
-  initial = initial | 0;
-  left = left | 0;
-  right = right | 0;
+  initial |= 0;
+  left |= 0;
+  right |= 0;
   let counter2 = new Counter;
-  counter2.Value = initial | 0;
+  counter2.Value = initial;
   let counter = Clone(counter2);
-  return Math.imul(MutateSharedCounter(CreateReference(() => counter, $v => {
+  return MutateSharedCounter(CreateReference(() => counter, $v => {
     counter = Clone($v, counter);
   }), CreateReference(() => counter, $v => {
     counter = Clone($v, counter);
-  }), left, right), 100) + counter.Value | 0;
+  }), left, right) * 100 + counter.Value | 0;
 }
 export function SharedReferenceAliases(initial, added, replacement) {
-  initial = initial | 0;
-  added = added | 0;
-  replacement = replacement | 0;
+  initial |= 0;
+  added |= 0;
+  replacement |= 0;
   let accumulator = Accumulator.$new(initial);
-  return Math.imul(ReplaceSharedAccumulator(CreateReference(() => accumulator, $v => {
+  return ReplaceSharedAccumulator(CreateReference(() => accumulator, $v => {
     accumulator = $v;
   }), CreateReference(() => accumulator, $v => {
     accumulator = $v;
-  }), added, replacement), 100) + EnsureNotNull(accumulator).Initial | 0;
+  }), added, replacement) * 100 + EnsureNotNull(accumulator).Initial | 0;
 }
 export function ShiftWide(value, count) {
-  count = count | 0;
+  count |= 0;
   return Number(BigInt.asIntN(64, BigInt(value) << BigInt(count & 63)));
 }
 export function Shifted(value) {
-  value = value | 0;
+  value |= 0;
   switch (value) {
     case -12:
       return 7;
@@ -833,17 +771,17 @@ export function Shifted(value) {
   }
 }
 export function ShortCircuit(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   const result = (Probe(value) && Probe(value - 1 | 0)) | 0;
-  return Math.imul(calls, 10) + (result !== 0 ? 1 : 0) | 0;
+  return calls * 10 + ((result | 0) !== 0) | 0;
 }
 export function ShortCircuitReceiver(skip, present, divisor) {
-  divisor = divisor | 0;
+  divisor |= 0;
   let value2;
   calls = 0;
   const value = present ? Accumulator.$new(1) : null;
-  return skip || (value2 = DivideInt32(Record(2), divisor), (EnsureNotNull(value).Add(value2) | 0) > 0) ? Math.imul(calls, 10) + 1 | 0 : Math.imul(calls, 10);
+  return skip || (value2 = DivideInt32(Record(2), divisor), (EnsureNotNull(value).Add(value2) | 0) > 0) ? calls * 10 + 1 | 0 : calls * 10 | 0;
 }
 export function SingleAdd(left, right) {
   left = Math.fround(left);
@@ -851,7 +789,7 @@ export function SingleAdd(left, right) {
   return Math.fround(left + right);
 }
 export function Sparse(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   switch (Record(value) | 0) {
     case -2147483648:
@@ -870,8 +808,8 @@ export function Sparse(value) {
   }
 }
 export function StepAndExit(limit, stop) {
-  limit = limit | 0;
-  stop = stop | 0;
+  limit |= 0;
+  stop |= 0;
   calls = 0;
   let total = 0;
   let total2 = 0;
@@ -886,14 +824,13 @@ export function StepAndExit(limit, stop) {
     } finally {
       Record(3);
     }
-    const value = total2;
-    total2 = value + (total2 & 1 ? Record(2) : Record(1)) | 0;
+    total2 = total2 + (total2 & 1 ? Record(2) : Record(1)) | 0;
     continue;
   }
-  return Math.imul(total, 100000) + calls | 0;
+  return total * 100000 + calls | 0;
 }
 export function StopInsideLoop(value) {
-  value = value | 0;
+  value |= 0;
   calls = 0;
   for (let i = 0; i < value; i++) {
     if (i === 2) {
@@ -945,12 +882,10 @@ export function StringPartition(value) {
   }
 }
 export function SumArray(first, second) {
-  first = first | 0;
-  second = second | 0;
+  first |= 0;
+  second |= 0;
   let total = 0;
-  const array = new Int32Array(2);
-  array[0] = first;
-  array[1] = second;
+  const array = Int32Array.of(first, second);
   for (const item of array) {
     total = total + item | 0;
   }
@@ -967,24 +902,20 @@ export function SumEmpty() {
 export function SumSingles(left, right) {
   left = Math.fround(left);
   right = Math.fround(right);
-  let total = Math.fround(0);
-  const array = new Float32Array(2);
-  array[0] = left;
-  array[1] = right;
+  let total = 0;
+  const array = Float32Array.of(left, right);
   for (const item of array) {
     total = Math.fround(total + item);
   }
   return Math.fround(total);
 }
 export function SumUnsigned(left, right) {
-  left = left | 0;
-  right = right | 0;
+  left |= 0;
+  right |= 0;
   let total = 0;
-  const array = new Uint32Array(2);
-  array[0] = left;
-  array[1] = right;
+  const array = Uint32Array.of(left, right);
   for (const item of array) {
-    total = total + (item | 0) | 0;
+    total = total + item | 0;
   }
   return total;
 }
@@ -992,25 +923,20 @@ export function SumWide(left, right) {
   left = left >= 9.223372036854776E+18 ? Math.min(-1, left - 1.8446744073709552E+19) : left;
   right = right >= 9.223372036854776E+18 ? Math.min(-1, right - 1.8446744073709552E+19) : right;
   let total = 0;
-  const array = new Float64Array(2);
-  array[0] = left;
-  array[1] = right;
+  const array = Float64Array.of(left, right);
   for (const item of array) {
     total += item;
   }
   return total;
 }
 export function SwapValues(left, right) {
-  left = left | 0;
-  right = right | 0;
+  left |= 0;
+  right |= 0;
   calls = 0;
-  const value = Record(right);
-  right = Record(left);
-  left = value;
-  return Math.imul(Math.imul(left, 10) + right | 0, 100) + calls | 0;
+  return (Record(right) * 10 + Record(left)) * 100 + calls | 0;
 }
 export function SwitchInLoop(count) {
-  count = count | 0;
+  count |= 0;
   let result;
   let total = 0;
   while (count > 0) {
@@ -1037,7 +963,7 @@ export function SwitchInLoop(count) {
   return total;
 }
 export function SwitchWithStep(limit) {
-  limit = limit | 0;
+  limit |= 0;
   calls = 0;
   let total = 0;
   for (let i = 0; i < limit; i++) {
@@ -1063,7 +989,7 @@ export function SwitchWithStep(limit) {
   return total;
 }
 export function TestAndStep(n) {
-  n = n | 0;
+  n |= 0;
   let total = 0;
   while (n > 0) {
     n = n - 1 | 0;
@@ -1077,14 +1003,14 @@ export function TestAndStep(n) {
   return total;
 }
 export function Twice(score) {
-  score = score | 0;
+  score |= 0;
   calls = 0;
   const score2 = GetScore(score);
   Record(2);
   return score2 + score2 | 0;
 }
 export function TwoRanges(limit) {
-  limit = limit | 0;
+  limit |= 0;
   calls = 0;
   for (let i = 0; i < limit; i++) {
     Record(i);
@@ -1106,14 +1032,14 @@ export function UseText(text) {
   return ReadText(text ?? ReadText("fallback", 2), 3);
 }
 export function VirtualDelegate(present, amount) {
-  amount = amount | 0;
+  amount |= 0;
   calls = 0;
-  const callback = CreateDelegate(EnsureNotNull(present ? DoubleAccumulator.$new(3) : null), ($t, ...$a) => EnsureNotNull($t).Adjust(...$a), "[Example]Accumulator::Adjust|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
+  const callback = CreateDelegate(EnsureNotNull(present ? new DoubleAccumulator(3) : null), ($t, ...$a) => EnsureNotNull($t).Adjust(...$a), "[Example]Accumulator::Adjust|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
   const value = Record(amount);
   return callback(value);
 }
 export function WhileLoop(value) {
-  value = value | 0;
+  value |= 0;
   let total = 0;
   while (value > 0) {
     value = value - 1 | 0;
@@ -1145,10 +1071,10 @@ export function WideSelection(key) {
       result = Record(7);
       break;
   }
-  return Math.imul(value + result | 0, 100) + calls | 0;
+  return (value + result) * 100 + calls | 0;
 }
 export function WrapCounter(limit) {
-  limit = limit | 0;
+  limit |= 0;
   let i = 2147483647;
   for (; i === limit; i = i + 1 | 0) {
     Record(1);

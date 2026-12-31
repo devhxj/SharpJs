@@ -45,8 +45,12 @@ internal static partial class LoopRecovery
             case While loop:
                 return AnnotateEnumeratorIteration(function, loop with { Body = Visit(loop.Body) });
             case Forever forever:
-                if (ExtractExit(forever.Body, out var guard, out var rest, out var exit) && rest != null)
-                    return new Sequence(new While(guard, Visit(rest)), Visit(exit));
+                if (ExtractExit(forever.Body, out var guard, out var rest, out var exit) && rest != null &&
+                    (exit == null || !ContainsTransfer(rest, false)))
+                {
+                    var loop = new While(guard, Visit(rest));
+                    return exit == null ? loop : new Sequence(loop, Visit(exit));
+                }
                 return new Forever(Visit(forever.Body));
             // 有标签的外层循环仍是 continue 的目标，不能把其首个分支移出标签。
             case Label { Iteration: true, Body: Forever outer } label:
@@ -68,7 +72,7 @@ internal static partial class LoopRecovery
                 result = (Flow?)MatchArrayIteration(function, prefix, translated) ?? translated;
                 return true;
             }
-            if (following is not While loop || ContainsContinue(loop.Body) ||
+            if (following is not While loop || ContainsTransfer(loop.Body, true) ||
                 FlowSequence.Last(loop.Body) is not Operations { Block: var tail } ||
                 CountedLoop(prefix.Statements, loop.Condition, tail.Statements.LastOrDefault(), loop.Body) is not { } counted)
                 return false;
@@ -98,15 +102,16 @@ internal static partial class LoopRecovery
     // Early returns can make a pre-test loop look infinite during region
     // reduction. Only a leading test with no preceding work can move to the
     // while header. Its return arm then becomes the loop's continuation.
-    private static bool ExtractExit(Flow flow, out Guard guard, out Flow? rest, out Flow exit)
+    // break 直接落入原循环后继。若首个分支是 return，另一个 break 不能误入移出的返回臂。
+    private static bool ExtractExit(Flow flow, out Guard guard, out Flow? rest, out Flow? exit)
     {
         if (flow is Sequence(Operations { Block.Statements.Count: 0 }, Choice choice) &&
             (choice.Yes is null || choice.No is null) &&
-            (choice.Yes ?? choice.No) is Operations { Block.Exit.End: MethodReturn } arm)
+            (choice.Yes ?? choice.No) is Operations { Block.Exit.End: MethodReturn } or LoopTransfer(false))
         {
             guard = new Guard(choice.Test, choice.Yes is null);
             rest = null;
-            exit = arm;
+            exit = (choice.Yes ?? choice.No) as Operations;
             return true;
         }
         if (flow is Sequence(var first, var next) && ExtractExit(first, out guard, out rest, out exit))
@@ -167,18 +172,18 @@ internal static partial class LoopRecovery
         return true;
     }
 
-    // 只检查本层循环。若 continue 直接返回条件，提取步进会使它多执行一次。
-    private static bool ContainsContinue(Flow? flow) => flow switch
+    // 只检查本层循环。switch 消费自身的 break，但其 continue 仍可能绕过本层的步进。
+    private static bool ContainsTransfer(Flow? flow, bool isContinue) => flow switch
     {
-        LoopTransfer transfer => transfer.Continue,
-        Exit { Continue: true } => true,
-        Dispatch dispatch => dispatch.Arms.Any(ContainsContinue),
-        Sequence sequence => ContainsContinue(sequence.First) || ContainsContinue(sequence.Next),
-        Choice choice => ContainsContinue(choice.Yes) || ContainsContinue(choice.No),
-        Selection selection => selection.Arms.Any(arm => ContainsContinue(arm.Body)),
-        Label { Iteration: false } label => ContainsContinue(label.Body),
-        Protected region => ContainsContinue(region.Body) || ContainsContinue(region.Cleanup) ||
-            region.Handlers.Any(h => ContainsContinue(h.Body)),
+        LoopTransfer transfer => transfer.Continue == isContinue,
+        Exit { Continue: true } => isContinue,
+        Dispatch dispatch => dispatch.Arms.Any(arm => ContainsTransfer(arm, isContinue)),
+        Sequence sequence => ContainsTransfer(sequence.First, isContinue) || ContainsTransfer(sequence.Next, isContinue),
+        Choice choice => ContainsTransfer(choice.Yes, isContinue) || ContainsTransfer(choice.No, isContinue),
+        Selection selection => isContinue && selection.Arms.Any(arm => ContainsTransfer(arm.Body, true)),
+        Label { Iteration: false } label => ContainsTransfer(label.Body, isContinue),
+        Protected region => ContainsTransfer(region.Body, isContinue) || ContainsTransfer(region.Cleanup, isContinue) ||
+            region.Handlers.Any(h => ContainsTransfer(h.Body, isContinue)),
         _ => false
     };
 }

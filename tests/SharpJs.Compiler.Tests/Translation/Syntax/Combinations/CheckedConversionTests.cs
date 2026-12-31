@@ -26,7 +26,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return ConvertChecked(value, 0, 255, false, false);
@@ -62,7 +62,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return value;
@@ -99,7 +99,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -136,7 +136,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -172,7 +172,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return value;
@@ -209,7 +209,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             return ConvertChecked(value, 0, 4294967295, false, false);
@@ -245,7 +245,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             const value2 = value;
@@ -283,7 +283,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
@@ -321,7 +321,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return ConvertChecked(value >>> 0, -128, 127, false, false);
@@ -357,7 +357,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return value;
@@ -393,7 +393,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return value;
@@ -429,7 +429,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return value;
@@ -465,7 +465,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return value;
@@ -501,7 +501,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             return value;
@@ -537,7 +537,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             const value2 = value >>> 0;
@@ -574,7 +574,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 255;
           try {
             const value2 = value >>> 0;
@@ -612,7 +612,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return ConvertChecked(value, -128, 127, false, false);
@@ -649,7 +649,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return ConvertChecked(value, 0, 255, false, false);
@@ -686,7 +686,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -723,7 +723,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -759,7 +759,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return value;
@@ -796,7 +796,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             return ConvertChecked(value, 0, 4294967295, false, false);
@@ -832,7 +832,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             const value2 = value;
@@ -870,7 +870,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
@@ -908,7 +908,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return ConvertChecked(value >>> 0, -128, 127, false, false);
@@ -945,7 +945,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return ConvertChecked(value >>> 0, 0, 255, false, false);
@@ -982,7 +982,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return ConvertChecked(value >>> 0, -32768, 32767, false, false);
@@ -1018,7 +1018,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return value;
@@ -1054,7 +1054,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return value;
@@ -1090,7 +1090,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             return value;
@@ -1126,7 +1126,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             const value2 = value >>> 0;
@@ -1163,7 +1163,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x & 65535;
           try {
             const value2 = value >>> 0;
@@ -1201,7 +1201,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ConvertChecked(ch >>> 0, -128, 127, false, false);
@@ -1238,7 +1238,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ConvertChecked(ch >>> 0, 0, 255, false, false);
@@ -1275,7 +1275,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ConvertChecked(ch >>> 0, -32768, 32767, false, false);
@@ -1311,7 +1311,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ch;
@@ -1347,7 +1347,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ch;
@@ -1383,7 +1383,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             return ch;
@@ -1419,7 +1419,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             const value = ch >>> 0;
@@ -1456,7 +1456,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const ch = x & 65535;
           try {
             const value = ch >>> 0;
@@ -1494,10 +1494,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, -128, 127, false, false);
+            return ConvertChecked(x, -128, 127, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1531,10 +1530,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, 0, 255, false, false);
+            return ConvertChecked(x, 0, 255, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1568,10 +1566,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, -32768, 32767, false, false);
+            return ConvertChecked(x, -32768, 32767, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1605,10 +1602,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(x, 0, 65535, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1642,10 +1638,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, 0, 65535, false, false);
+            return ConvertChecked(x, 0, 65535, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1679,10 +1674,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value, 0, 4294967295, false, false);
+            return ConvertChecked(x, 0, 4294967295, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1715,11 +1709,10 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            const value = x;
+            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1753,11 +1746,10 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            const value = ConvertChecked(x, 0, 1.8446744073709552E+19, true, false);
+            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1791,10 +1783,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, -128, 127, false, false);
+            return ConvertChecked(x >>> 0, -128, 127, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1828,10 +1819,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, 0, 255, false, false);
+            return ConvertChecked(x >>> 0, 0, 255, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1865,10 +1855,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, -32768, 32767, false, false);
+            return ConvertChecked(x >>> 0, -32768, 32767, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1902,10 +1891,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, 0, 65535, false, false);
+            return ConvertChecked(x >>> 0, 0, 65535, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1939,10 +1927,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, 0, 65535, false, false);
+            return ConvertChecked(x >>> 0, 0, 65535, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -1976,10 +1963,9 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            return ConvertChecked(value >>> 0, -2147483648, 2147483647, false, false);
+            return ConvertChecked(x >>> 0, -2147483648, 2147483647, false, false);
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2012,11 +1998,10 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
+            const value = x >>> 0;
+            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2049,11 +2034,10 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
+          x |= 0;
           try {
-            const value2 = value >>> 0;
-            return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
+            const value = x >>> 0;
+            return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -19;
@@ -2087,7 +2071,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, -128, 127, false, false);
@@ -2124,7 +2108,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, 0, 255, false, false);
@@ -2161,7 +2145,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, -32768, 32767, false, false);
@@ -2198,7 +2182,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -2235,7 +2219,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -2272,7 +2256,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, -2147483648, 2147483647, false, false);
@@ -2309,7 +2293,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value, 0, 4294967295, false, false);
@@ -2346,7 +2330,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, false);
@@ -2384,7 +2368,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -128, 127, false, false);
@@ -2421,7 +2405,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 255, false, false);
@@ -2458,7 +2442,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -32768, 32767, false, false);
@@ -2495,7 +2479,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 65535, false, false);
@@ -2532,7 +2516,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 65535, false, false);
@@ -2569,7 +2553,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, -2147483648, 2147483647, false, false);
@@ -2606,7 +2590,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             return ConvertChecked(value < 0 ? value + 1.8446744073709552E+19 : value, 0, 4294967295, false, false);
@@ -2643,7 +2627,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           try {
             const value2 = ConvertChecked(value, 0, 9.223372036854776E+18, true, false);
@@ -2681,8 +2665,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, -128, 127, false, false);
           } catch ($caught) {
@@ -2718,8 +2702,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, 0, 255, false, false);
           } catch ($caught) {
@@ -2755,8 +2739,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, -32768, 32767, false, false);
           } catch ($caught) {
@@ -2792,8 +2776,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, 0, 65535, false, false);
           } catch ($caught) {
@@ -2829,8 +2813,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, 0, 65535, false, false);
           } catch ($caught) {
@@ -2866,8 +2850,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, -2147483648, 2147483647, false, false);
           } catch ($caught) {
@@ -2903,8 +2887,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             return ConvertChecked(value, 0, 4294967295, false, false);
           } catch ($caught) {
@@ -2940,8 +2924,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
             return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asIntN(64, BigInt(value2)) >> 32n));
@@ -2978,8 +2962,8 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = Math.fround(Math.fround(x) / Math.fround(2));
+          x |= 0;
+          const value = Math.fround(Math.fround(x) / 2);
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
             return Number(BigInt.asIntN(32, BigInt(value2) ^ BigInt.asUintN(64, BigInt(value2)) >> 32n));
@@ -3016,7 +3000,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, -128, 127, false, false);
@@ -3053,7 +3037,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, 0, 255, false, false);
@@ -3090,7 +3074,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, -32768, 32767, false, false);
@@ -3127,7 +3111,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -3164,7 +3148,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, 0, 65535, false, false);
@@ -3201,7 +3185,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, -2147483648, 2147483647, false, false);
@@ -3238,7 +3222,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             return ConvertChecked(value, 0, 4294967295, false, false);
@@ -3275,7 +3259,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             const value2 = ConvertChecked(value, -9.223372036854776E+18, 9.223372036854776E+18, true, true);
@@ -3313,7 +3297,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x / 2;
           try {
             const value2 = ConvertChecked(value, 0, 1.8446744073709552E+19, true, true);
@@ -3351,7 +3335,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
             return _87bb8767b60b19b0(value);
@@ -3388,7 +3372,7 @@ public sealed class CheckedConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
             const value2 = _64bfd71b3ca51c19(value);

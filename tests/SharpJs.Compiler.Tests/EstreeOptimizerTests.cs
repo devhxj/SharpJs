@@ -1,5 +1,6 @@
 using Acornima;
 using Acornima.Ast;
+using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Emit;
 using Xunit;
 
@@ -13,6 +14,37 @@ public sealed class EstreeOptimizerTests
 
     private static FunctionDeclaration Function(Module module, string name) =>
         module.Body.OfType<FunctionDeclaration>().Single(function => function.Id?.Name == name);
+
+    [Fact]
+    public void LiteralGuardsPreserveLazyEffectsAndUnboundMethodCalls()
+    {
+        var module = Optimize("""
+            function f(obj) {
+              return [1 === 1 && obj.read() > 0, 1 !== 1 || obj.next() === 2,
+                1 === 2 && obj.skip(), 2 !== 3 || obj.skip(), (true && obj.run)(), false && obj.skip()];
+            }
+            """);
+        var values = Assert.IsType<ArrayExpression>(Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, "f").Body.Body)).Argument).Elements;
+        Assert.Equal(Operator.GreaterThan, Assert.IsType<NonLogicalBinaryExpression>(values[0]).Operator);
+        Assert.Equal(Operator.StrictEquality, Assert.IsType<NonLogicalBinaryExpression>(values[1]).Operator);
+        Assert.False(Assert.IsType<BooleanLiteral>(values[2]).Value);
+        Assert.True(Assert.IsType<BooleanLiteral>(values[3]).Value);
+        Assert.IsType<LogicalExpression>(Assert.IsType<CallExpression>(values[4]).Callee);
+        Assert.False(Assert.IsType<BooleanLiteral>(values[5]).Value);
+    }
+
+    [Fact]
+    public void OnlyTheBoundGlobalBooleanCallIsAlreadyNormalized()
+    {
+        var call = Assert.IsType<CallExpression>(new Parser().ParseExpression("Boolean(flag)"));
+        Assert.False(JsEmitter.IsBooleanExpression(call));
+        JsGlobal.Mark(Assert.IsType<Identifier>(call.Callee));
+        Assert.True(JsEmitter.IsBooleanExpression(call));
+        var number = Assert.IsType<CallExpression>(new Parser().ParseExpression("Number(flag)"));
+        JsGlobal.Mark(Assert.IsType<Identifier>(number.Callee));
+        Assert.False(JsEmitter.IsBooleanExpression(number));
+    }
 
     [Fact]
     public void CollapsesNullableConditionalIntoNullishCoalescing()
@@ -161,7 +193,7 @@ public sealed class EstreeOptimizerTests
     [InlineData("!(x < y)")]
     [InlineData("(x && y) | 0")]
     [InlineData("((x ? 1 : 2) | 0) !== 0")]
-    [InlineData("false && x()")]
+    [InlineData("x && y()")]
     [InlineData("!!x")]
     [InlineData("(0, x.method)()")]
     [InlineData("x['1key']")]
@@ -207,6 +239,27 @@ public sealed class EstreeOptimizerTests
             Left: CallExpression { Callee: Identifier { Name: "a" } }, Right: StringLiteral { Value: "ok" } });
         Assert.True(and.Right is NonLogicalBinaryExpression { Operator: Operator.StrictInequality,
             Left: NumericLiteral { Value: 3 }, Right: CallExpression { Callee: Identifier { Name: "b" } } });
+    }
+
+    [Fact]
+    public void FallbackOnlyReplacesNullAndKeepsShadowedConversionsAndNegativeZero()
+    {
+        var module = Optimize("""
+            function a(test, miss) { return (test() ? "ok" : null) ?? miss(); }
+            function b(test, miss) { return (test() ? null : 0) ?? miss(); }
+            function c(String, miss) { return String.fromCharCode(97) ?? miss(); }
+            function d() { return -0 | 0; }
+            function e() { return -1 | 0; }
+            """);
+        Expression Result(string name) => Assert.IsType<ReturnStatement>(
+            Assert.Single(Function(module, name).Body.Body)).Argument!;
+        Assert.True(Result("a") is ConditionalExpression { Test: CallExpression, Consequent: StringLiteral,
+            Alternate: CallExpression { Callee: Identifier { Name: "miss" } } });
+        Assert.True(Result("b") is ConditionalExpression { Test: CallExpression, Alternate: NumericLiteral { Value: 0 },
+            Consequent: CallExpression { Callee: Identifier { Name: "miss" } } });
+        Assert.IsType<LogicalExpression>(Result("c"));
+        Assert.Equal(Operator.BitwiseOr, Assert.IsType<NonLogicalBinaryExpression>(Result("d")).Operator);
+        Assert.Equal(Operator.UnaryNegation, Assert.IsType<NonUpdateUnaryExpression>(Result("e")).Operator);
     }
 
     [Fact]

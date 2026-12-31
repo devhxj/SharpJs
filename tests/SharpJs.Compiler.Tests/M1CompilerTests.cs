@@ -91,16 +91,14 @@ public sealed class M1CompilerTests
         Assert.DoesNotContain(result.Reachability.Methods, static m => m.Assembly.Name == "System.Private.CoreLib");
         var concatExport = JsNaming.HashName("string System.String::Concat(string, string)");
         Assert.Contains(result.Reachability.BoundReferences, r => r.Binding.RuntimeExport == concatExport);
-        Assert.Contains(result.Files, f =>
-            f.RelativePath == "bcl/StringModule.js" &&
-            f.Content.Contains($"export function {concatExport}(", StringComparison.Ordinal) &&
-            f.Content.Contains(" * string System.String::Concat(string, string)\n", StringComparison.Ordinal) &&
-            f.Content.Contains("return (a ?? \"\") + (b ?? \"\");", StringComparison.Ordinal));
-        Assert.Equal("bcl/StringModule.js", Assert.Single(result.GeneratedModules.Paths));
+        // 依赖分析仍要解析到实际绑定。优化完成后只保留最终表达式用到的模块。
+        Assert.Contains("ILAst whitelist: string System.String::Concat(string, string)",
+            result.MethodTranslations.SelectMany(m => m.Decisions));
+        Assert.Empty(result.GeneratedModules.Paths);
+        Assert.Empty(result.ModuleDependencies);
         var moduleJs = Assert.Single(result.Files, static f => f.RelativePath == "features/greetings.js").Content;
-        Assert.Contains("from \"../bcl/StringModule.js\"", moduleJs, StringComparison.Ordinal);
-        Assert.Contains($"import {{ {concatExport} }}", moduleJs, StringComparison.Ordinal);
-        Assert.Contains($"return {concatExport}(\"Hello, \", arg0);", moduleJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("import ", moduleJs, StringComparison.Ordinal);
+        Assert.Contains("return \"Hello, \" + (arg0 ?? \"\");", moduleJs, StringComparison.Ordinal);
     }
 
     [Fact]

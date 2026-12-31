@@ -33,30 +33,21 @@ public sealed class ResourceTests : SyntaxTest
             RegisterType(this, ["Probe/D", "System.IDisposable", "System.Object"], D.prototype, null);
           }
           Dispose() {
-            __set_n(n + 1 | 0);
+            n = n + 1 | 0;
           }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let n = 0;
-        function __set_n($v) {
-          n = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
-          n = x | 0;
-          const d = D.$new();
+          x |= 0;
+          n = x;
+          const d = new D;
           try {
-            n = Math.imul(n, 2) | 0;
+            n = n * 2 | 0;
           } finally {
             d.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
           }
@@ -91,20 +82,13 @@ public sealed class ResourceTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class D {
-          constructor() {
+          constructor(v) {
             RegisterType(this, ["Probe/D", "System.IDisposable", "System.Object"], D.prototype, null);
-          }
-          _3Cv_3EP = 0;
-          static $new(v) {
-            const $o = new D;
-            $o.$ctor(v);
-            return $o;
-          }
-          $ctor(v) {
             this._3Cv_3EP = v | 0;
           }
+          _3Cv_3EP = 0;
           Dispose() {
-            __set_n(Math.imul(n, 10) + this._3Cv_3EP | 0);
+            n = n * 10 + this._3Cv_3EP | 0;
           }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
@@ -112,22 +96,15 @@ public sealed class ResourceTests : SyntaxTest
         }
 
         let n = 0;
-        function __set_n($v) {
-          n = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
-          n = x | 0;
-          const d2 = D.$new(1);
+          x |= 0;
+          n = x;
+          const d = new D(1);
           try {
-            const d = D.$new(2);
-            try { }
-            finally {
-              d.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
-            }
+            new D(2).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
           } finally {
-            d2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
+            d.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
           }
           return n;
         }
@@ -164,32 +141,23 @@ public sealed class ResourceTests : SyntaxTest
             RegisterType(this, ["Probe/D", "System.IDisposable", "System.Object"], D.prototype, null);
           }
           Dispose() {
-            __set_n(n + 1 | 0);
+            n = n + 1 | 0;
           }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let n = 0;
-        function __set_n($v) {
-          n = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           n = 0;
-          const value = x >= 0 ? D.$new() : null;
+          const value = x >= 0 ? new D : null;
           try {
             n = n + x | 0;
           } finally {
-            if ((value ?? null) !== null) {
+            if (value !== null) {
               value.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
@@ -235,29 +203,20 @@ public sealed class ResourceTests : SyntaxTest
             RegisterType(this, ["Probe/D", "System.IDisposable", "System.Object"], D.prototype, null);
           }
           Dispose() {
-            __set_n(Math.imul(n, 2));
+            n = n * 2 | 0;
           }
-          static $new() {
-            const $o = new D;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let n = 0;
-        function __set_n($v) {
-          n = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
-          n = x | 0;
+          x |= 0;
+          n = x;
           try {
-            const d = D.$new();
+            const d = new D;
             try {
               if (x < 0) {
                 throw CreateException(["System.Exception", "System.Object"], "Exception of type 'System.Exception' was thrown.", null, null);
@@ -302,7 +261,7 @@ public sealed class ResourceTests : SyntaxTest
         })();
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const gate = Gate;
           MonitorAcquire(gate);
           try {
@@ -356,7 +315,7 @@ public sealed class ResourceTests : SyntaxTest
         })();
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             const gate2 = Gate;
             MonitorAcquire(gate2);

@@ -38,6 +38,11 @@ internal delegate object? ResultFactory();
 /// <remarks>它只在自举声明中区分格式化观察与普通的 object 载体。实现按对象协议读取，不能测试该接口的运行时身份。</remarks>
 internal interface IFormattedValue;
 
+/// <summary>标记只按闭合委托签名调用的自举形参。允许判空、延迟调用和多次调用。</summary>
+/// <remarks>实现不得向调用方返回该委托、比较其身份、访问目标或读取调用列表。
+/// 验证器先核对开放签名中的委托位置，作为普通泛型数据传入的委托仍保留完整身份。</remarks>
+internal interface IInvocationCallback;
+
 /// <summary>
 /// Declares a SharpJs whitelist rule on a binding type, static method or assembly,
 /// following Jazor's <c>[Jazor(Op.*)]</c> convention.
@@ -58,7 +63,8 @@ internal sealed class JazorAttribute : Attribute
         ModulePath = modulePath;
     }
 
-    /// <summary>导入自举实现或指定编译器介入的成员。只有纯 CIL 操作的 Import 可以省略成员。</summary>
+    /// <summary>将操作绑定到自举方法、带 Snippet 的 extern 或需要调用点语义的成员。
+    /// 纯 CIL 操作省略成员签名，Inline 直接使用 extern 上的表达式。</summary>
     public JazorAttribute(Op op, RuntimeOp operation, string? member = null)
     {
         Op = op;

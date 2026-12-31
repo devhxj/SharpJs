@@ -20,25 +20,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(12);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            MemoryStore(value3 + 2 * 4, 3, 4, "Int32");
-            const value = SpanFromPointer(value3, 3, 4, "Int32", Int32Array);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + GetSpanItemReference(value, 2).get() | 0);
-            return GetSpanItemReference(value, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3);
+          array[0] += array[2];
+          return array[0];
         }
 
         """u8,
@@ -56,18 +42,14 @@ public sealed class SpanTests : SyntaxTest
         """,
         """
         import { LocAllocSpan } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = LocAllocSpan(x, Int32Array);
-          const reference2 = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference = GetSpanItemReference(reference2, GetSpanLength(reference2) - 1 | 0);
-          const value2 = Math.imul(x, 3);
-          reference.set(value2 | 0);
+          x |= 0;
+          const value = LocAllocSpan(x, Int32Array);
+          const reference = GetSpanItemReference(value, GetSpanLength(value) - 1 | 0);
+          const value2 = x * 3 | 0;
+          reference.set(value2);
           return GetSpanItemReference(value, x - 1 | 0).get();
         }
 
@@ -86,19 +68,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = array;
-          const reference = GetSpanItemReference(WritableSpan(value2, null), 0);
-          const value = reference.get();
-          reference.set(value + 1 | 0);
-          return value2[0];
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -116,26 +90,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = 1;
-          array[1] = x;
-          array[2] = 3;
-          const value3 = array;
-          let value = WritableSpan(value3, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const reference2 = GetSpanItemReference(SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0), 0);
-          const value2 = reference2.get();
-          reference2.set(Math.imul(value2, 3) | 0);
-          return value3[1];
+          x |= 0;
+          const array = Int32Array.of(1, x, 3);
+          array[1] *= 3;
+          return array[1];
         }
 
         """u8,
@@ -153,20 +112,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { GetSpanItemReference, SpanFromArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value = SpanFromArray(value3);
-          const reference = GetArrayElementReference(value3, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return GetSpanItemReference(value, 0).get();
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -188,27 +138,13 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            const value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value3 = reference.get();
-              reference.set(value3 + x | 0);
-            }
-            return GetSpanItemReference(value, 0).get() + GetSpanItemReference(value, 1).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          for (let i = 0; i < 2; i++) {
+            array[i] += x;
           }
+          return array[0] + array[1] | 0;
         }
 
         """u8,
@@ -230,23 +166,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(12);
-            MemoryStore(value2, x, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            const value = SpanFromPointer(value2, 3, 4, "Int32", Int32Array);
-            CopySpanTo(SliceSpan(value, 0, 2), SliceSpanFrom(value, 1));
-            return Math.imul(GetSpanItemReference(value, 1).get(), 10) + GetSpanItemReference(value, 2).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3);
+          array.copyWithin(1, 0, 2);
+          return array[1] * 10 + array[2] | 0;
         }
 
         """u8,
@@ -268,23 +192,11 @@ public sealed class SpanTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(12);
-            MemoryStore(value2, x + 1 | 0, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            const value = SpanFromPointer(value2, 3, 4, "Int32", Int32Array);
-            FillSpan(SliceSpan(value, 1, 2), x);
-            return (GetSpanItemReference(value, 0).get() + GetSpanItemReference(value, 1).get() | 0) + GetSpanItemReference(value, 2).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x + 1, 2, 3);
+          array.fill(x, 1, 3);
+          return array[0] + array[1] + array[2] | 0;
         }
 
         """u8,

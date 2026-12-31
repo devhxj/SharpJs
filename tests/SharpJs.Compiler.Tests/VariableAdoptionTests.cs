@@ -186,7 +186,7 @@ public sealed class VariableAdoptionTests : TranslationTest
     }
 
     [Fact]
-    public void NestsMutableFunctionAndRetainsAliasedFrame()
+    public void NestedMutableFunctionWritesTheOuterParameterWithoutAFrame()
     {
         var result = WithSymbols();
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -194,9 +194,15 @@ public sealed class VariableAdoptionTests : TranslationTest
         var mutable = Function(module, "MutableCapture");
         var nested = Assert.Single(mutable.Body.ChildNodes.OfType<FunctionDeclaration>());
         Assert.Equal("Increase", nested.Id!.Name);
-        Assert.Equal(2, nested.Params.Count);
-        Assert.Equal(2, Descendants(mutable).OfType<CallExpression>().Count(call =>
-            call.Callee is Identifier { Name: "CreateReference" }));
+        Assert.Single(nested.Params);
+        Assert.Contains(Descendants(nested).OfType<AssignmentExpression>(),
+            write => write.Left is Identifier { Name: "value" });
+        Assert.DoesNotContain(Descendants(mutable).OfType<CallExpression>(), call =>
+            call.Callee is Identifier { Name: "CreateReference" or "Clone" });
+        var uses = Descendants(mutable).OfType<CallExpression>().Where(call =>
+            call.Callee is Identifier { Name: "Increase" }).ToArray();
+        Assert.Equal(2, uses.Length);
+        Assert.All(uses, call => Assert.Single(call.Arguments));
     }
 
     [Fact]
@@ -237,7 +243,7 @@ public sealed class VariableAdoptionTests : TranslationTest
     }
 
     [Fact]
-    public void LiftsForwardingLocalFunctionAndKeepsDelegateIdentityExplicit()
+    public void LiftsForwardingLocalFunctionAndCallsUnobservedDelegateDirectly()
     {
         var result = WithSymbols();
         Assert.True(result.Success, string.Join("\n", result.Diagnostics));
@@ -254,8 +260,9 @@ public sealed class VariableAdoptionTests : TranslationTest
 
         var delegated = Function(module, "DelegateLocal");
         Assert.Empty(delegated.Body.ChildNodes.OfType<FunctionDeclaration>());
-        Assert.Contains(Descendants(delegated).OfType<CallExpression>(),
-            call => call.Callee is Identifier { Name: "CreateDelegate" });
+        var call = Assert.Single(Descendants(delegated).OfType<CallExpression>());
+        Assert.IsType<MemberExpression>(call.Callee);
+        Assert.Equal(3, Assert.IsType<NumericLiteral>(Assert.Single(call.Arguments)).Value);
     }
 
     [Fact]

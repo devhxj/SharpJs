@@ -24,6 +24,7 @@ internal static class Program
     private const string EntryMethod = "Run";
     private const string DecompilerAssembly = "ICSharpCode.Decompiler";
     private const string FastenshteinAssembly = "Fastenshtein";
+    private static readonly int[] PackedSizes = [31, 53, 54, 64, 193];
 
     private static readonly (string Assembly, string Type, string Method)[] RequiredRealMethods =
     [
@@ -166,6 +167,11 @@ internal static class Program
             var type = assembly.GetType(EntryType) ?? throw new MissingMemberException($"CoreCLR type '{EntryType}' not found.");
             var method = type.GetMethod(EntryMethod, BindingFlags.Public | BindingFlags.Static)
                 ?? throw new MissingMethodException($"CoreCLR method '{EntryMethod}' not found.");
+            var packed = type.GetMethod("PackedBits", BindingFlags.Public | BindingFlags.Static)
+                ?? throw new MissingMethodException("CoreCLR method 'PackedBits' not found.");
+            foreach (int size in PackedSizes)
+                if (packed.Invoke(null, [size]) is not int bits || bits != PackedResult(size, round: false))
+                    throw new InvalidOperationException($"PackedBits({size}) did not match the exact word model.");
             long before = GC.GetAllocatedBytesForCurrentThread();
             var stopwatch = Stopwatch.StartNew();
             var value = method.Invoke(null, null);
@@ -326,15 +332,45 @@ internal static class Program
         return moduleCount;
     }
 
+    /// <summary>Compare the unmodified library's packed words with an independent model.
+    /// A stored signed 64-bit word on the number path rounds at each write, including the union.</summary>
+    private static int PackedResult(int size, bool round)
+    {
+        long Store(long value) => round ? (long)(double)value : value;
+        var words = new long[(size + 63) / 64];
+        var odd = new long[words.Length];
+        for (int i = 0; i < size; i += 3) words[i / 64] = Store(words[i / 64] | 1L << (i % 64));
+        for (int i = 1; i < size; i += 2) odd[i / 64] = Store(odd[i / 64] | 1L << (i % 64));
+        int result = words.Where((word, i) => (word & odd[i]) != 0).Any() ? 17 : 0;
+        for (int i = 0; i < words.Length; i++) words[i] = Store(words[i] | odd[i]);
+        result = result * 31 + (odd.Where((word, i) => (word & ~words[i]) != 0).Any() ? 0 : 1);
+        for (int i = 0; i < words.Length; i++) words[i] = Store(words[i] & odd[i]);
+        result = result * 31 + (words.SequenceEqual(odd) ? 1 : 0);
+        for (int i = size - 1; i >= 0; i--)
+        {
+            long bit = 1L << (i % 64);
+            result = unchecked(result * 31 + ((words[i / 64] & bit) == 0 ? 0 : i));
+            words[i / 64] = Store(words[i / 64] & ~bit);
+        }
+        return unchecked(result * 31 + (words.Any(word => word != 0) ? 1 : 0));
+    }
+
     private static (string Stdout, double ElapsedMs, long AllocatedBytes) RunSharpJs(CompilationResult compilation, string outDir)
     {
         Directory.CreateDirectory(outDir);
         compilation.WriteTo(outDir);
         var runnerPath = Path.Combine(outDir, "__real-library-runner.mjs");
-        File.WriteAllText(runnerPath, """
+        var packed = string.Join(",", PackedSizes.Select(size => FormattableString.Invariant($"[{size},{PackedResult(size, round: true)}]")));
+        File.WriteAllText(runnerPath, $$"""
             const module = await import("./real-library.js");
             if (typeof module.Run !== "function") throw new TypeError("Run export is not callable");
-            process.stdout.write(String(module.Run()) + "\n");
+            for (const [size, expected] of [{{packed}}]) {
+              const actual = module.PackedBits(size);
+              if (actual !== expected) throw new Error(`PackedBits(${size}) expected ${expected}, got ${actual}`);
+            }
+            const result = module.Run();
+            if (typeof result !== "bigint") throw new TypeError("Exact checksum must be bigint");
+            process.stdout.write(String(result) + "\n");
             """, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
         long before = GC.GetAllocatedBytesForCurrentThread();

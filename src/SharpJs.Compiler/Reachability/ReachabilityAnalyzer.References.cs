@@ -129,7 +129,10 @@ internal static partial class ReachabilityAnalyzer
                             EnqueueMethod(ResolvedMethod.From(implementation), "override", item.Module);
                         break;
                     }
-                    var site = new CallSite(opcode, constrainedType, receiver.Sources);
+                    var site = new CallSite(opcode, constrainedType, receiver.Sources)
+                    {
+                        Receiver = input.Sites.ReceiverSource(instruction.NextOffset)
+                    };
                     if (ResolveMethod(item, call, site) is { } target)
                     {
                         if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Newobj)

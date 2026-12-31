@@ -15,24 +15,16 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
-          }
+          x |= 0;
+          const result = x >= 0 ? Int32Array.of(x, 2) : null;
           const value = 0;
-          if ((merged ?? null) === null) {
+          if (result === null) {
             return 7;
           }
-          return GetArrayElement(merged, value, false) | 0;
+          return GetArrayElement(result, value, false) | 0;
         }
 
         """u8,
@@ -49,33 +41,20 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
-          }
-          let total = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            if ((GetArrayElement(merged, value2, false) | 0) === 0) {
-              const value = x + 1 | 0;
-              x = value;
-              if (value > 0) {
+          x |= 0;
+          const result2 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 !== null) {
+            result = 1;
+            if (result2[0] === 0) {
+              x = x + 1 | 0;
+              if (x > 0) {
                 return x;
               }
             }
           }
-          return total;
+          return result;
         }
 
         """u8,
@@ -92,29 +71,14 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
-          }
-          const value = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value4 = value;
-            const value2 = value4 + 1 | 0;
-            if ((GetArrayElement(merged, value4, false) | 0) === 0) {
-              const value3 = x + 1 | 0;
-              x = value3;
-              if (value3 <= 0) {
-                return value2;
+          x |= 0;
+          const result = x >= 0 ? Int32Array.of(x, 2) : null;
+          if (result !== null) {
+            if (result[0] === 0) {
+              x = x + 1 | 0;
+              if (x <= 0) {
+                return 1;
               }
             }
           }
@@ -135,30 +99,19 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
+          const result2 = (x | 0) >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 === null) {
+            merged = x + 1 | 0;
+            x = merged;
           } else {
-            merged = null;
+            result = 1;
+            merged = result2[0];
           }
-          let total = 0;
-          if ((merged ?? null) === null) {
-            merged2 = x + 1 | 0;
-            x = merged2;
-          } else {
-            const value = total;
-            total = value + 1 | 0;
-            merged2 = GetArrayElement(merged, value, false) | 0;
-          }
-          return Math.imul(merged2, 10) + total | 0;
+          return merged * 10 + result | 0;
         }
 
         """u8,
@@ -175,52 +128,30 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
+        import { ThrowIndexOutOfRange } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
           let merged2;
-          let merged3;
-          let merged4;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
-          }
+          const result = x >= 0 ? Int32Array.of(x, 2) : null;
           let total = 0;
-          const value5 = merged;
-          if ((value5 ?? null) === null) {
-            result = null;
-            merged2 = result;
+          if (result === null) {
+            merged = null;
           } else {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            merged2 = GetArrayElement(value5, value4, false) | 0;
+            total = 1;
+            merged = result[0];
           }
-          let value = merged2;
-          if ((merged ?? null) === null) {
-            result = null;
-            merged3 = result;
+          const value = merged;
+          if (result === null) {
+            merged2 = null;
           } else {
             const value3 = total;
             total = value3 + 1 | 0;
-            merged3 = GetArrayElement(merged, value3, false) | 0;
+            merged2 = result[value3] ?? ThrowIndexOutOfRange();
           }
-          let value2 = merged3;
-          if ((value ?? null) !== null & (value2 ?? null) !== null) {
-            merged4 = (value ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result = null;
-            merged4 = result;
-          }
-          result = merged4;
-          return NullableDefault(result, total);
+          const value2 = merged2;
+          return (value ?? null) === null || (value2 ?? null) === null ? total : value + value2 | 0;
         }
 
         """u8,
@@ -237,30 +168,19 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
+          const result2 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 === null) {
             merged = null;
-          }
-          let total = 0;
-          if ((merged ?? null) === null) {
-            merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(merged, value2, false) | 0;
+            result = 1;
+            merged = result2[0];
           }
-          let value = merged2;
-          return (value ?? null) !== null ? (value ?? 0) + total | 0 : 7;
+          const value = merged;
+          return (value ?? null) !== null ? value + result | 0 : 7;
         }
 
         """u8,
@@ -282,33 +202,22 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
+          const result2 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 === null) {
             merged = null;
-          }
-          let total = 0;
-          if ((merged ?? null) === null) {
-            merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(merged, value2, false) | 0;
+            result = 1;
+            merged = result2[0];
           }
-          let value = merged2;
+          const value = merged;
           if ((value ?? null) === null) {
             return x;
           }
-          return ((value ?? 0) | 0) > 0 ? total : 3;
+          return ((value ?? 0) | 0) > 0 ? result : 3;
         }
 
         """u8,
@@ -326,29 +235,16 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
+          x |= 0;
+          const result2 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 !== null) {
+            result = 1;
+            x = x + 1 | 0;
+            result2[0] = x;
           }
-          let total = 0;
-          const value3 = merged;
-          if ((value3 ?? null) !== null) {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            const value = x + 1 | 0;
-            x = value;
-            SetArrayElement(value3, value2, value | 0, false);
-          }
-          return (Math.imul((merged ?? null) === null ? 9 : GetArrayElement(merged, 0, false) | 0, 10) + x | 0) + total | 0;
+          return (result2 === null ? 9 : result2[0]) * 10 + x + result | 0;
         }
 
         """u8,
@@ -366,32 +262,17 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
+          x |= 0;
+          const result2 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result2 !== null) {
+            result = 1;
+            const value = result2[0];
+            x = x + 1 | 0;
+            result2[0] = value + x;
           }
-          let total = 0;
-          const value5 = merged;
-          if ((value5 ?? null) !== null) {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            const reference = GetArrayElementReference(value5, value4, false);
-            const value3 = reference.get();
-            const value2 = x + 1 | 0;
-            x = value2;
-            const value = value3 + value2 | 0;
-            reference.set(value | 0);
-          }
-          return (Math.imul((merged ?? null) === null ? 9 : GetArrayElement(merged, 0, false) | 0, 10) + x | 0) + total | 0;
+          return (result2 === null ? 9 : result2[0]) * 10 + x + result | 0;
         }
 
         """u8,
@@ -410,22 +291,11 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           a = null;
           i = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const a = EnsureNotNull(this).a;
             if ((a ?? null) === null) {
@@ -438,25 +308,12 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          const value = Probe$Closure0_0.$new();
-          const value3 = value;
-          if (x >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
-            merged = null;
-          }
-          value3.a = merged;
+          x |= 0;
+          const value = new Probe$Closure0_0;
+          const result = x >= 0 ? CreateArray(Int32Array, 2, "System.Int32", [x, 2]) : null;
+          value.a = result;
           value.i = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/System.Nullable`1<int32>|", "System.Func<System.Nullable<System.Int32>>", 1, 0);
-          let result = callback();
-          const value2 = result ?? 7;
-          result = callback();
-          return (value2 + (result ?? 3) | 0) + value.i | 0;
+          return (value.$lambda$Run$0() ?? 7) + (value.$lambda$Run$0() ?? 3) + value.i | 0;
         }
 
         """u8,
@@ -480,24 +337,15 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElement } from "./bcl/ArrayModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 2;
-            merged = array2;
-          } else {
-            merged = null;
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? Int32Array.of(x, 2) : null;
           let total = 0;
           try {
-            if ((array ?? null) === null) {
+            if (array === null) {
               throw CreateException(["System.Exception", "System.Object"], "Exception of type 'System.Exception' was thrown.", null, null);
             }
             const value = total;
@@ -524,37 +372,20 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { NullableValue } from "./bcl/NullableModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          let merged2;
-          if ((x | 0) >= 0) {
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            merged = array;
-          } else {
+          const result3 = x >= 0 ? Int32Array.of(x, 2) : null;
+          let result = 0;
+          if (result3 === null) {
             merged = null;
-          }
-          let total = 0;
-          if ((merged ?? null) === null) {
-            merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(merged, value2, false) | 0;
+            result = 1;
+            merged = result3[0];
           }
-          let result = merged2;
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            result = value;
-          }
-          return NullableValue(result) + total | 0;
+          let result2 = merged;
+          result2 ??= x = x + 1 | 0;
+          return result2 + result | 0;
         }
 
         """u8,
@@ -578,7 +409,7 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -616,30 +447,27 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            merged = value3;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            if ((GetItem(merged, value2) | 0) === 0) {
-              const value = x + 1 | 0;
-              x = value;
-              if (value > 0) {
+          let result = 0;
+          if ((merged ?? null) !== null) {
+            result = 1;
+            if ((GetItem(merged, 0) | 0) === 0) {
+              x = x + 1 | 0;
+              if (x > 0) {
                 return x;
               }
             }
           }
-          return total;
+          return result;
         }
 
         """u8,
@@ -663,26 +491,21 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value5 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value5, x);
-            Add(value5, 2);
-            merged = value5;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            merged = value;
           } else {
             merged = null;
           }
-          const value = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value4 = value;
-            const value2 = value4 + 1 | 0;
-            if ((GetItem(merged, value4) | 0) === 0) {
-              const value3 = x + 1 | 0;
-              x = value3;
-              if (value3 <= 0) {
-                return value2;
+          if ((merged ?? null) !== null) {
+            if ((GetItem(merged, 0) | 0) === 0) {
+              x = x + 1 | 0;
+              if (x <= 0) {
+                return 1;
               }
             }
           }
@@ -710,27 +533,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if ((x | 0) >= 0) {
-            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value2, x);
-            Add(value2, 2);
-            merged = value2;
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = x + 1 | 0;
             x = merged2;
           } else {
-            const value = total;
-            total = value + 1 | 0;
-            merged2 = GetItem(merged, value);
+            result = 1;
+            merged2 = GetItem(merged, 0);
           }
-          return Math.imul(merged2, 10) + total | 0;
+          return merged2 * 10 + result | 0;
         }
 
         """u8,
@@ -752,51 +574,38 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
           let merged2;
           let merged3;
-          let merged4;
           if (x >= 0) {
-            const value6 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value6, x);
-            Add(value6, 2);
-            merged = value6;
+            const value5 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value5, x);
+            Add(value5, 2);
+            merged = value5;
           } else {
             merged = null;
           }
           let total = 0;
-          const value5 = merged;
-          if ((value5 ?? null) === null) {
-            result = null;
-            merged2 = result;
+          const value4 = merged;
+          if ((value4 ?? null) === null) {
+            merged2 = null;
           } else {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            merged2 = GetItem(value5, value4);
+            total = 1;
+            merged2 = GetItem(value4, 0);
           }
-          let value = merged2;
+          const value = merged2;
           if ((merged ?? null) === null) {
-            result = null;
-            merged3 = result;
+            merged3 = null;
           } else {
             const value3 = total;
             total = value3 + 1 | 0;
             merged3 = GetItem(merged, value3);
           }
-          let value2 = merged3;
-          if ((value ?? null) !== null & (value2 ?? null) !== null) {
-            merged4 = (value ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result = null;
-            merged4 = result;
-          }
-          result = merged4;
-          return NullableDefault(result, total);
+          const value2 = merged3;
+          return (value ?? null) === null || (value2 ?? null) === null ? total : value + value2 | 0;
         }
 
         """u8,
@@ -820,27 +629,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value2, x);
+            Add(value2, 2);
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2);
+            result = 1;
+            merged2 = GetItem(merged, 0);
           }
-          let value = merged2;
-          return (value ?? null) !== null ? (value ?? 0) + total | 0 : 7;
+          const value = merged2;
+          return (value ?? null) !== null ? value + result | 0 : 7;
         }
 
         """u8,
@@ -869,30 +677,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value2, x);
+            Add(value2, 2);
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2);
+            result = 1;
+            merged2 = GetItem(merged, 0);
           }
-          let value = merged2;
+          const value = merged2;
           if ((value ?? null) === null) {
             return x;
           }
-          return ((value ?? 0) | 0) > 0 ? total : 3;
+          return ((value ?? 0) | 0) > 0 ? result : 3;
         }
 
         """u8,
@@ -917,26 +724,24 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value4, x);
-            Add(value4, 2);
-            merged = value4;
+          if (x >= 0) {
+            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value2, x);
+            Add(value2, 2);
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
-          const value3 = merged;
-          if ((value3 ?? null) !== null) {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            const value = x + 1 | 0;
-            x = value;
-            SetItem(value3, value2, value);
+          let result = 0;
+          const value = merged;
+          if ((value ?? null) !== null) {
+            result = 1;
+            x = x + 1 | 0;
+            SetItem(value, 0, x);
           }
-          return (Math.imul((merged ?? null) === null ? 9 : GetItem(merged, 0), 10) + x | 0) + total | 0;
+          return ((merged ?? null) === null ? 9 : GetItem(merged, 0)) * 10 + x + result | 0;
         }
 
         """u8,
@@ -961,29 +766,25 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value7 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value7, x);
-            Add(value7, 2);
-            merged = value7;
+          if (x >= 0) {
+            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value3, x);
+            Add(value3, 2);
+            merged = value3;
           } else {
             merged = null;
           }
-          let total = 0;
-          const value6 = merged;
-          if ((value6 ?? null) !== null) {
-            const value = value6;
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const value2 = value5;
-            const value4 = GetItem(value, value2);
-            const value3 = x + 1 | 0;
-            x = value3;
-            SetItem(value, value2, value4 + value3 | 0);
+          let result = 0;
+          const value2 = merged;
+          if ((value2 ?? null) !== null) {
+            result = 1;
+            const value = GetItem(value2, 0);
+            x = x + 1 | 0;
+            SetItem(value2, 0, value + x | 0);
           }
-          return (Math.imul((merged ?? null) === null ? 9 : GetItem(merged, 0), 10) + x | 0) + total | 0;
+          return ((merged ?? null) === null ? 9 : GetItem(merged, 0)) * 10 + x + result | 0;
         }
 
         """u8,
@@ -1005,23 +806,12 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           a = null;
           i = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const a = EnsureNotNull(this).a;
             if ((a ?? null) === null) {
@@ -1034,25 +824,20 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          const value4 = value;
+          const value = new Probe$Closure0_0;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value2, x);
+            Add(value2, 2);
+            merged = value2;
           } else {
             merged = null;
           }
-          value4.a = merged;
+          value.a = merged;
           value.i = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/System.Nullable`1<int32>|", "System.Func<System.Nullable<System.Int32>>", 1, 0);
-          let result = callback();
-          const value2 = result ?? 7;
-          result = callback();
-          return (value2 + (result ?? 3) | 0) + value.i | 0;
+          return (value.$lambda$Run$0() ?? 7) + (value.$lambda$Run$0() ?? 3) + value.i | 0;
         }
 
         """u8,
@@ -1084,7 +869,7 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -1129,36 +914,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/ListT1Module.js";
-        import { NullableValue } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
-          if ((x | 0) >= 0) {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            merged = value3;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2);
+            result = 1;
+            merged2 = GetItem(merged, 0);
           }
-          let result = merged2;
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            result = value;
-          }
-          return NullableValue(result) + total | 0;
+          let result2 = merged2;
+          result2 ??= x = x + 1 | 0;
+          return result2 + result | 0;
         }
 
         """u8,
@@ -1188,7 +966,7 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
@@ -1232,30 +1010,27 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value3, 0, x, "System.Int32");
-            Add(value3, 1, 2, "System.Int32");
-            merged = value3;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value, 0, x, "System.Int32");
+            Add(value, 1, 2, "System.Int32");
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            if ((GetItem(merged, value2, "System.Int32") | 0) === 0) {
-              const value = x + 1 | 0;
-              x = value;
-              if (value > 0) {
+          let result = 0;
+          if ((merged ?? null) !== null) {
+            result = 1;
+            if ((GetItem(merged, 0, "System.Int32") | 0) === 0) {
+              x = x + 1 | 0;
+              if (x > 0) {
                 return x;
               }
             }
           }
-          return total;
+          return result;
         }
 
         """u8,
@@ -1285,26 +1060,21 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value5 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value5, 0, x, "System.Int32");
-            Add(value5, 1, 2, "System.Int32");
-            merged = value5;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value, 0, x, "System.Int32");
+            Add(value, 1, 2, "System.Int32");
+            merged = value;
           } else {
             merged = null;
           }
-          const value = 0;
-          if ((merged ?? null) === null) { }
-          else {
-            const value4 = value;
-            const value2 = value4 + 1 | 0;
-            if ((GetItem(merged, value4, "System.Int32") | 0) === 0) {
-              const value3 = x + 1 | 0;
-              x = value3;
-              if (value3 <= 0) {
-                return value2;
+          if ((merged ?? null) !== null) {
+            if ((GetItem(merged, 0, "System.Int32") | 0) === 0) {
+              x = x + 1 | 0;
+              if (x <= 0) {
+                return 1;
               }
             }
           }
@@ -1338,27 +1108,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if ((x | 0) >= 0) {
-            const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value2, 0, x, "System.Int32");
-            Add(value2, 1, 2, "System.Int32");
-            merged = value2;
+            const value = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value, 0, x, "System.Int32");
+            Add(value, 1, 2, "System.Int32");
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = x + 1 | 0;
             x = merged2;
           } else {
-            const value = total;
-            total = value + 1 | 0;
-            merged2 = GetItem(merged, value, "System.Int32");
+            result = 1;
+            merged2 = GetItem(merged, 0, "System.Int32");
           }
-          return Math.imul(merged2, 10) + total | 0;
+          return merged2 * 10 + result | 0;
         }
 
         """u8,
@@ -1386,51 +1155,38 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
           let merged2;
           let merged3;
-          let merged4;
           if (x >= 0) {
-            const value6 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value6, 0, x, "System.Int32");
-            Add(value6, 1, 2, "System.Int32");
-            merged = value6;
+            const value5 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value5, 0, x, "System.Int32");
+            Add(value5, 1, 2, "System.Int32");
+            merged = value5;
           } else {
             merged = null;
           }
           let total = 0;
-          const value5 = merged;
-          if ((value5 ?? null) === null) {
-            result = null;
-            merged2 = result;
+          const value4 = merged;
+          if ((value4 ?? null) === null) {
+            merged2 = null;
           } else {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            merged2 = GetItem(value5, value4, "System.Int32");
+            total = 1;
+            merged2 = GetItem(value4, 0, "System.Int32");
           }
-          let value = merged2;
+          const value = merged2;
           if ((merged ?? null) === null) {
-            result = null;
-            merged3 = result;
+            merged3 = null;
           } else {
             const value3 = total;
             total = value3 + 1 | 0;
             merged3 = GetItem(merged, value3, "System.Int32");
           }
-          let value2 = merged3;
-          if ((value ?? null) !== null & (value2 ?? null) !== null) {
-            merged4 = (value ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result = null;
-            merged4 = result;
-          }
-          result = merged4;
-          return NullableDefault(result, total);
+          const value2 = merged3;
+          return (value ?? null) === null || (value2 ?? null) === null ? total : value + value2 | 0;
         }
 
         """u8,
@@ -1460,27 +1216,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value3, 0, x, "System.Int32");
-            Add(value3, 1, 2, "System.Int32");
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value2, 0, x, "System.Int32");
+            Add(value2, 1, 2, "System.Int32");
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2, "System.Int32");
+            result = 1;
+            merged2 = GetItem(merged, 0, "System.Int32");
           }
-          let value = merged2;
-          return (value ?? null) !== null ? (value ?? 0) + total | 0 : 7;
+          const value = merged2;
+          return (value ?? null) !== null ? value + result | 0 : 7;
         }
 
         """u8,
@@ -1515,30 +1270,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value3, 0, x, "System.Int32");
-            Add(value3, 1, 2, "System.Int32");
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value2, 0, x, "System.Int32");
+            Add(value2, 1, 2, "System.Int32");
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2, "System.Int32");
+            result = 1;
+            merged2 = GetItem(merged, 0, "System.Int32");
           }
-          let value = merged2;
+          const value = merged2;
           if ((value ?? null) === null) {
             return x;
           }
-          return ((value ?? 0) | 0) > 0 ? total : 3;
+          return ((value ?? 0) | 0) > 0 ? result : 3;
         }
 
         """u8,
@@ -1569,26 +1323,24 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value4 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value4, 0, x, "System.Int32");
-            Add(value4, 1, 2, "System.Int32");
-            merged = value4;
+          if (x >= 0) {
+            const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value2, 0, x, "System.Int32");
+            Add(value2, 1, 2, "System.Int32");
+            merged = value2;
           } else {
             merged = null;
           }
-          let total = 0;
-          const value3 = merged;
-          if ((value3 ?? null) !== null) {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            const value = x + 1 | 0;
-            x = value;
-            SetItem(value3, value2, value, "System.Int32");
+          let result = 0;
+          const value = merged;
+          if ((value ?? null) !== null) {
+            result = 1;
+            x = x + 1 | 0;
+            SetItem(value, 0, x, "System.Int32");
           }
-          return (Math.imul((merged ?? null) === null ? 9 : GetItem(merged, 0, "System.Int32"), 10) + x | 0) + total | 0;
+          return ((merged ?? null) === null ? 9 : GetItem(merged, 0, "System.Int32")) * 10 + x + result | 0;
         }
 
         """u8,
@@ -1619,29 +1371,25 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const value7 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value7, 0, x, "System.Int32");
-            Add(value7, 1, 2, "System.Int32");
-            merged = value7;
+          if (x >= 0) {
+            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value3, 0, x, "System.Int32");
+            Add(value3, 1, 2, "System.Int32");
+            merged = value3;
           } else {
             merged = null;
           }
-          let total = 0;
-          const value6 = merged;
-          if ((value6 ?? null) !== null) {
-            const value = value6;
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const value2 = value5;
-            const value4 = GetItem(value, value2, "System.Int32");
-            const value3 = x + 1 | 0;
-            x = value3;
-            SetItem(value, value2, value4 + value3 | 0, "System.Int32");
+          let result = 0;
+          const value2 = merged;
+          if ((value2 ?? null) !== null) {
+            result = 1;
+            const value = GetItem(value2, 0, "System.Int32");
+            x = x + 1 | 0;
+            SetItem(value2, 0, value + x | 0, "System.Int32");
           }
-          return (Math.imul((merged ?? null) === null ? 9 : GetItem(merged, 0, "System.Int32"), 10) + x | 0) + total | 0;
+          return ((merged ?? null) === null ? 9 : GetItem(merged, 0, "System.Int32")) * 10 + x + result | 0;
         }
 
         """u8,
@@ -1669,23 +1417,12 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           a = null;
           i = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const a = EnsureNotNull(this).a;
             if ((a ?? null) === null) {
@@ -1698,25 +1435,20 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          const value4 = value;
+          const value = new Probe$Closure0_0;
           if (x >= 0) {
-            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value3, 0, x, "System.Int32");
-            Add(value3, 1, 2, "System.Int32");
-            merged = value3;
+            const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value2, 0, x, "System.Int32");
+            Add(value2, 1, 2, "System.Int32");
+            merged = value2;
           } else {
             merged = null;
           }
-          value4.a = merged;
+          value.a = merged;
           value.i = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/System.Nullable`1<int32>|", "System.Func<System.Nullable<System.Int32>>", 1, 0);
-          let result = callback();
-          const value2 = result ?? 7;
-          result = callback();
-          return (value2 + (result ?? 3) | 0) + value.i | 0;
+          return (value.$lambda$Run$0() ?? 7) + (value.$lambda$Run$0() ?? 3) + value.i | 0;
         }
 
         """u8,
@@ -1754,7 +1486,7 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateException } from "./bcl/ExceptionModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
@@ -1805,36 +1537,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { Add, Create, GetItem } from "./bcl/DictionaryT2Module.js";
-        import { NullableValue } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
-          if ((x | 0) >= 0) {
-            const value3 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-            Add(value3, 0, x, "System.Int32");
-            Add(value3, 1, 2, "System.Int32");
-            merged = value3;
+          if (x >= 0) {
+            const value = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+            Add(value, 0, x, "System.Int32");
+            Add(value, 1, 2, "System.Int32");
+            merged = value;
           } else {
             merged = null;
           }
-          let total = 0;
+          let result = 0;
           if ((merged ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetItem(merged, value2, "System.Int32");
+            result = 1;
+            merged2 = GetItem(merged, 0, "System.Int32");
           }
-          let result = merged2;
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            result = value;
-          }
-          return NullableValue(result) + total | 0;
+          let result2 = merged2;
+          result2 ??= x = x + 1 | 0;
+          return result2 + result | 0;
         }
 
         """u8,
@@ -1855,15 +1580,12 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
@@ -1893,33 +1615,27 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+          if (x >= 0) {
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          if ((result ?? null) === null) { }
-          else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            if ((GetArrayElement(result, value2, false) | 0) === 0) {
-              const value = x + 1 | 0;
-              x = value;
-              if (value > 0) {
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) !== null) {
+            result = 1;
+            if ((GetArrayElement(result2, 0, false) | 0) === 0) {
+              x = x + 1 | 0;
+              if (x > 0) {
                 return x;
               }
             }
           }
-          return total;
+          return result;
         }
 
         """u8,
@@ -1940,29 +1656,21 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+          if (x >= 0) {
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
           const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          const value = 0;
-          if ((result ?? null) === null) { }
-          else {
-            const value4 = value;
-            const value2 = value4 + 1 | 0;
-            if ((GetArrayElement(result, value4, false) | 0) === 0) {
-              const value3 = x + 1 | 0;
-              x = value3;
-              if (value3 <= 0) {
-                return value2;
+          if ((result ?? null) !== null) {
+            if ((GetArrayElement(result, 0, false) | 0) === 0) {
+              x = x + 1 | 0;
+              if (x <= 0) {
+                return 1;
               }
             }
           }
@@ -1987,30 +1695,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          if ((result ?? null) === null) {
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) === null) {
             merged2 = x + 1 | 0;
             x = merged2;
           } else {
-            const value = total;
-            total = value + 1 | 0;
-            merged2 = GetArrayElement(result, value, false) | 0;
+            result = 1;
+            merged2 = GetArrayElement(result2, 0, false) | 0;
           }
-          return Math.imul(merged2, 10) + total | 0;
+          return merged2 * 10 + result | 0;
         }
 
         """u8,
@@ -2029,54 +1733,37 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
           let merged2;
           let merged3;
-          let merged4;
           if (x >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
           let total = 0;
-          const value5 = result2;
-          if ((value5 ?? null) === null) {
-            result = null;
-            merged2 = result;
+          if ((result ?? null) === null) {
+            merged2 = null;
           } else {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            merged2 = GetArrayElement(value5, value4, false) | 0;
+            total = 1;
+            merged2 = GetArrayElement(result, 0, false) | 0;
           }
-          let value = merged2;
-          if ((result2 ?? null) === null) {
-            result = null;
-            merged3 = result;
+          const value = merged2;
+          if ((result ?? null) === null) {
+            merged3 = null;
           } else {
             const value3 = total;
             total = value3 + 1 | 0;
-            merged3 = GetArrayElement(result2, value3, false) | 0;
+            merged3 = GetArrayElement(result, value3, false) | 0;
           }
-          let value2 = merged3;
-          if ((value ?? null) !== null & (value2 ?? null) !== null) {
-            merged4 = (value ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result = null;
-            merged4 = result;
-          }
-          result = merged4;
-          return NullableDefault(result, total);
+          const value2 = merged3;
+          return (value ?? null) === null || (value2 ?? null) === null ? total : value + value2 | 0;
         }
 
         """u8,
@@ -2097,30 +1784,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          if ((result ?? null) === null) {
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(result, value2, false) | 0;
+            result = 1;
+            merged2 = GetArrayElement(result2, 0, false) | 0;
           }
-          let value = merged2;
-          return (value ?? null) !== null ? (value ?? 0) + total | 0 : 7;
+          const value = merged2;
+          return (value ?? null) !== null ? value + result | 0 : 7;
         }
 
         """u8,
@@ -2146,33 +1829,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
           if (x >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          if ((result ?? null) === null) {
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(result, value2, false) | 0;
+            result = 1;
+            merged2 = GetArrayElement(result2, 0, false) | 0;
           }
-          let value = merged2;
+          const value = merged2;
           if ((value ?? null) === null) {
             return x;
           }
-          return ((value ?? 0) | 0) > 0 ? total : 3;
+          return ((value ?? 0) | 0) > 0 ? result : 3;
         }
 
         """u8,
@@ -2194,29 +1873,23 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+          if (x >= 0) {
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          const value3 = result;
-          if ((value3 ?? null) !== null) {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            const value = x + 1 | 0;
-            x = value;
-            SetArrayElement(value3, value2, value | 0, false);
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) !== null) {
+            result = 1;
+            x = x + 1 | 0;
+            SetArrayElement(result2, 0, x, false);
           }
-          return (Math.imul((result ?? null) === null ? 9 : GetArrayElement(result, 0, false) | 0, 10) + x | 0) + total | 0;
+          return ((result2 ?? null) === null ? 9 : GetArrayElement(result2, 0, false) | 0) * 10 + x + result | 0;
         }
 
         """u8,
@@ -2238,32 +1911,26 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+          if (x >= 0) {
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          const value5 = result;
-          if ((value5 ?? null) !== null) {
-            const value4 = total;
-            total = value4 + 1 | 0;
-            const reference = GetArrayElementReference(value5, value4, false);
-            const value3 = reference.get();
-            const value2 = x + 1 | 0;
-            x = value2;
-            const value = value3 + value2 | 0;
-            reference.set(value | 0);
+          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result2 ?? null) !== null) {
+            result = 1;
+            const reference = GetArrayElementReference(result2, 0, false);
+            const value2 = reference.get();
+            x = x + 1 | 0;
+            const value = value2 + x | 0;
+            reference.set(value);
           }
-          return (Math.imul((result ?? null) === null ? 9 : GetArrayElement(result, 0, false) | 0, 10) + x | 0) + total | 0;
+          return ((result2 ?? null) === null ? 9 : GetArrayElement(result2, 0, false) | 0) * 10 + x + result | 0;
         }
 
         """u8,
@@ -2283,22 +1950,11 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           a = null;
           i = 0;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             const a = EnsureNotNull(this).a;
             if ((a ?? null) === null) {
@@ -2311,29 +1967,21 @@ public sealed class ConditionalElementTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
+          const value = new Probe$Closure0_0;
           if (x >= 0) {
-            const array3 = CreateArray(null, 1, "System.Int32[]", null);
-            const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 2;
-            SetArrayElement(array3, 0, array2, false);
-            merged = array3;
+            const array2 = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array2, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array2;
           } else {
             merged = null;
           }
           const array = merged;
-          const value3 = value;
-          const result2 = (array ?? null) === null ? null : GetArrayElement(array, 0, false);
-          value3.a = result2;
+          const result = (array ?? null) === null ? null : GetArrayElement(array, 0, false);
+          value.a = result;
           value.i = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/System.Nullable`1<int32>|", "System.Func<System.Nullable<System.Int32>>", 1, 0);
-          let result = callback();
-          const value2 = result ?? 7;
-          result = callback();
-          return (value2 + (result ?? 3) | 0) + value.i | 0;
+          return (value.$lambda$Run$0() ?? 7) + (value.$lambda$Run$0() ?? 3) + value.i | 0;
         }
 
         """u8,
@@ -2362,15 +2010,12 @@ public sealed class ConditionalElementTests : SyntaxTest
         import { CreateException } from "./bcl/ExceptionModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
-            const array3 = CreateArray(null, 1, "System.Int32[]", null);
-            const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-            array2[0] = x;
-            array2[1] = 2;
-            SetArrayElement(array3, 0, array2, false);
-            merged = array3;
+            const array2 = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array2, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array2;
           } else {
             merged = null;
           }
@@ -2406,39 +2051,29 @@ public sealed class ConditionalElementTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { NullableValue } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let merged2;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(null, 1, "System.Int32[]", null);
-            const array = CreateArray(Int32Array, 2, "System.Int32", null);
-            array[0] = x;
-            array[1] = 2;
-            SetArrayElement(array2, 0, array, false);
-            merged = array2;
+          if (x >= 0) {
+            const array = CreateArray(null, 1, "System.Int32[]", null);
+            SetArrayElement(array, 0, CreateArray(Int32Array, 2, "System.Int32", [x, 2]), false);
+            merged = array;
           } else {
             merged = null;
           }
-          const result2 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
-          let total = 0;
-          if ((result2 ?? null) === null) {
+          const result3 = (merged ?? null) === null ? null : GetArrayElement(merged, 0, false);
+          let result = 0;
+          if ((result3 ?? null) === null) {
             merged2 = null;
           } else {
-            const value2 = total;
-            total = value2 + 1 | 0;
-            merged2 = GetArrayElement(result2, value2, false) | 0;
+            result = 1;
+            merged2 = GetArrayElement(result3, 0, false) | 0;
           }
-          let result = merged2;
-          result ?? 0;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            result = value;
-          }
-          return NullableValue(result) + total | 0;
+          let result2 = merged2;
+          result2 ??= x = x + 1 | 0;
+          return result2 + result | 0;
         }
 
         """u8,

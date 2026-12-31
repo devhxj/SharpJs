@@ -205,7 +205,7 @@
 | P02 | P | Boundary | `ProtocolAnalysis.ProtocolAnalysis` | 恢复点按状态、字段与继续目标关联 |
 | P03 | P | Boundary | `ProtocolAnalysis.ProtocolSite` | catch/finally 恢复与清理异常顺序保留 |
 | P04 | P | Export | `ILAstTranslation.Recover` | 独立同步与异步 yield 导出、循环、嵌套清理与生成器关闭 |
-| P05 | P | Boundary | `JsEmitter.cctorIr` | 静态初始化、类型模块与 TLA 依赖图复核 |
+| P05 | P | Boundary | `JsEmitter.BuildModule` 调用 `InvokeInitializer` | 静态初始化、类型模块与 TLA 依赖图复核 |
 | I01 | I | Enabled | `ILAstPipeline.GetILTransforms` | `ControlFlowSimplification` 保留 |
 | I02 | I | Mixed | `ILAstPipeline.GetILTransforms` | `SplitVariables` 保留，`RemoveDeadVariableInit` 仅非保守 Deconstruct 条件启用，`CopyPropagation` 关闭 |
 | I03 | I | Enabled | `ILAstPipeline.GetILTransforms` | `ILInlining` 保留 |

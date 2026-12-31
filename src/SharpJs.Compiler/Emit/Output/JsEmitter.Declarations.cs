@@ -37,7 +37,7 @@ public static partial class JsEmitter
             var annotations = types.Signature(ir);
             var generic = types.Parameters(ir);
             // 相同的 JS 签名可能有不同实现。公开原始签名，方便 TS 消费方按 CIL 重载选择直接导出名。
-            if (plan.Declaration?.Exports.GetValueOrDefault(ir.MethodHandle).CilSignature is { } signature)
+            if (ir.OwnerModule?.Exports.GetValueOrDefault(ir.MethodHandle).CilSignature is { } signature)
                 sb.Append("/** CIL ").Append(EscapeJsDoc(signature)).Append(" */\n");
             sb.Append("export function ").Append(name).Append(generic.Header).Append('(');
             if (selector != null)

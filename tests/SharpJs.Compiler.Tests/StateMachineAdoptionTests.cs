@@ -47,7 +47,7 @@ public sealed class StateMachineAdoptionTests : TranslationTest
         var script = compiled.Files.Single(file => file.RelativePath == "native.mjs").Content;
         Assert.Contains("async function Pause(", script);
         Assert.Contains("await 0", script);
-        Assert.DoesNotContain("async function Ready(", script);
+        Assert.Contains("async function Ready(", script);
         Assert.DoesNotContain("async function Called(", script);
         Assert.Contains(compiled.MethodTranslations, row => row.CompletedStages.Contains("NativeAsync"));
         await Check(compiled, """
@@ -57,9 +57,12 @@ public sealed class StateMachineAdoptionTests : TranslationTest
             queueMicrotask(() => order.push("tick"));
             order.push("now");
             await result;
-            order.push(await Relay(5), await Ready(7));
+            order.push(await Relay(5));
+            const ready = Ready(7).then(n => order.push(n));
+            queueMicrotask(() => order.push("after ready"));
+            await ready;
             process.stdout.write(JSON.stringify(order));
-            """, """["now","tick",-2147483648,7,7]""");
+            """, """["now","tick",-2147483648,7,7,"after ready"]""");
     }
 
     [Fact]

@@ -38,26 +38,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -65,14 +57,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -87,7 +79,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         {
             for (int i = 0; i < x; i++)
             {
-                yield return i;
+                yield return i + 1;
             }
         }
 
@@ -113,26 +105,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -140,14 +125,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              yield i;
+              yield i + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -189,28 +174,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -219,14 +195,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -267,28 +243,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -296,14 +265,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -349,36 +318,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -386,14 +341,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -408,7 +363,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         {
             for (int i = 0; i < x; i++)
             {
-                yield return i;
+                yield return i + 1;
             }
         }
 
@@ -438,35 +393,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -475,14 +415,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              yield i;
+              yield i + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -512,14 +452,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 {
                     foreach (var item in values)
                     {
-                        if (item == 1)
+                        if (item == 3)
                             break;
                         sum += item;
                     }
                 }
                 finally
                 {
-                    trace *= 5;
+                    trace = trace * 5 + 1;
                 }
             }
             catch (InvalidOperationException)
@@ -531,35 +471,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 3) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 + 1 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -567,14 +498,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -615,28 +546,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -644,14 +566,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
               yield i;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -691,26 +613,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -718,15 +632,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -767,26 +681,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -794,15 +701,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -844,28 +751,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -874,15 +772,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -923,28 +821,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -952,15 +843,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1006,36 +897,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1043,15 +920,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1096,35 +973,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -1133,15 +995,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1190,35 +1052,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1226,15 +1079,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1275,28 +1128,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1304,15 +1148,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) >= 0) {
               yield x + 1 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1357,26 +1201,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1384,17 +1220,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               yield x;
               yield x + 1 | 0;
             } finally {
               trace = trace + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1440,26 +1276,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1467,17 +1296,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               yield x;
               yield x + 1 | 0;
             } finally {
               trace = trace + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1524,28 +1353,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -1554,17 +1374,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               yield x;
               yield x + 1 | 0;
             } finally {
               trace = trace + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1617,7 +1437,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -1639,7 +1459,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -1700,36 +1520,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1737,17 +1543,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               yield x;
               yield x + 1 | 0;
             } finally {
               trace = trace + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1803,29 +1609,23 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
+            const value3 = GetCollectionEnumerator(value);
             try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
+              while (MoveNextCollectionEnumerator(value3)) {
+                const value2 = GetCollectionEnumeratorCurrent(value3);
+                for (const item of value) {
+                  total = total + Math.imul(value2, item) | 0;
+                  break;
                 }
               }
             } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+              if ((value3 ?? null) !== null) {
+                DisposeCollectionEnumerator(value3);
               }
             }
           } catch ($caught) {
@@ -1834,7 +1634,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -1898,35 +1698,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -1934,17 +1725,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               yield x;
               yield x + 1 | 0;
             } finally {
               trace = trace + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -1996,7 +1787,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -2019,7 +1810,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2082,26 +1873,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2109,10 +1892,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               try {
                 yield x;
@@ -2121,9 +1904,9 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2177,26 +1960,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2204,10 +1980,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               try {
                 yield x;
@@ -2216,9 +1992,9 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2273,28 +2049,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -2303,10 +2070,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               try {
                 yield x;
@@ -2315,9 +2082,9 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2378,7 +2145,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -2400,7 +2167,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2412,7 +2179,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
           } }, true, null, "System.Int32", 0);
         }
@@ -2473,36 +2240,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2510,10 +2263,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               try {
                 yield x;
@@ -2522,9 +2275,9 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2588,29 +2341,23 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
+            const value3 = GetCollectionEnumerator(value);
             try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
+              while (MoveNextCollectionEnumerator(value3)) {
+                const value2 = GetCollectionEnumeratorCurrent(value3);
+                for (const item of value) {
+                  total = total + Math.imul(value2, item) | 0;
+                  break;
                 }
               }
             } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+              if ((value3 ?? null) !== null) {
+                DisposeCollectionEnumerator(value3);
               }
             }
           } catch ($caught) {
@@ -2619,7 +2366,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2631,7 +2378,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
           } }, true, null, "System.Int32", 0);
         }
@@ -2695,35 +2442,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2731,10 +2469,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             try {
               try {
                 yield x;
@@ -2743,9 +2481,9 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2805,7 +2543,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -2828,7 +2566,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
@@ -2840,7 +2578,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
               }
               yield x + 1 | 0;
             } finally {
-              trace = Math.imul(trace, 10) + 3 | 0;
+              trace = trace * 10 + 3 | 0;
             }
           } }, true, null, "System.Int32", 0);
         }
@@ -2882,27 +2620,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2910,16 +2640,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -2960,27 +2690,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -2988,16 +2711,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3039,29 +2762,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -3070,16 +2784,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3120,28 +2834,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3149,16 +2856,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3204,37 +2911,23 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3242,16 +2935,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3296,36 +2989,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -3334,16 +3012,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3392,36 +3070,27 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3429,16 +3098,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3479,29 +3148,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3509,16 +3169,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             yield x;
             if ((x | 0) < 0) {
               throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
             }
             yield x + 1 | 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3565,26 +3225,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3592,10 +3244,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -3606,7 +3258,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3654,26 +3306,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3681,10 +3326,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -3695,7 +3340,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3744,28 +3389,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -3774,10 +3410,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -3788,7 +3424,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3836,28 +3472,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3865,10 +3494,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -3879,7 +3508,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -3932,36 +3561,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -3969,10 +3584,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -3983,7 +3598,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4035,35 +3650,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -4072,10 +3672,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -4086,7 +3686,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4142,35 +3742,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -4178,10 +3769,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -4192,7 +3783,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4240,28 +3831,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -4269,10 +3851,10 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             switch (x | 0) {
               case 0:
                 return;
@@ -4283,7 +3865,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 break;
             }
             yield x;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4329,48 +3911,31 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                typeof EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -4378,18 +3943,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+          return { *[Symbol.iterator]() {
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
             } finally {
               item.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4436,48 +4001,32 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                typeof EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -4485,18 +4034,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+          return { *[Symbol.iterator]() {
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
             } finally {
               item.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4544,50 +4093,32 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -4596,18 +4127,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+          return { *[Symbol.iterator]() {
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
             } finally {
               item.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4664,26 +4195,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -4705,11 +4227,11 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
@@ -4768,58 +4290,35 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                typeof EnsureNotNull(value2).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value2.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -4827,18 +4326,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+          return { *[Symbol.iterator]() {
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
             } finally {
               item.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -4898,48 +4397,33 @@ public sealed class IteratorDisposalTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
+            const value3 = GetCollectionEnumerator(value);
             try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
-                  }
+              while (MoveNextCollectionEnumerator(value3)) {
+                const value2 = GetCollectionEnumeratorCurrent(value3);
+                for (const item of value) {
+                  total = total + Math.imul(value2, item) | 0;
+                  break;
                 }
               }
             } finally {
-              if ((value4 ?? null) !== null) {
-                typeof EnsureNotNull(value4).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value4.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value4);
+              if ((value3 ?? null) !== null) {
+                typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
               }
             }
           } catch ($caught) {
@@ -4948,11 +4432,11 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
@@ -5014,57 +4498,39 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
+        import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  typeof EnsureNotNull(value3).$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose === "function" ? value3.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() : DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5072,18 +4538,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+          return { *[Symbol.iterator]() {
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
             } finally {
               item.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5139,26 +4605,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_trace(trace + 1 | 0);
+            trace = trace + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let trace = 0;
-        function __set_trace($v) {
-          trace = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
@@ -5181,11 +4638,11 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
           return IteratorCursor({ *[Symbol.iterator]() {
-            const item = Lease.$new();
+            const item = new Lease;
             try {
               yield x;
               yield x + 2 | 0;
@@ -5231,7 +4688,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5251,24 +4707,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5276,19 +4725,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5328,7 +4777,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5348,24 +4796,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5373,19 +4815,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5426,7 +4868,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5446,26 +4887,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -5474,19 +4907,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5526,7 +4959,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
@@ -5547,25 +4979,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5573,19 +4999,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5630,7 +5056,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5650,34 +5075,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5685,19 +5097,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5741,7 +5153,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5761,33 +5172,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -5796,19 +5193,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5856,7 +5253,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5876,33 +5272,25 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -5910,19 +5298,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -5962,7 +5350,6 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference, IsInstance } from "./bcl/RuntimeModule.js";
 
@@ -5982,26 +5369,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         function $local$Values$Next$1_0(arg0) {
           const value = arg0.get().x + 1 | 0;
-          arg0.get().x = value | 0;
+          arg0.get().x = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6009,19 +5388,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let I_0 = new Probe$Closure1_0;
-            I_0.x = x | 0;
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+          return { *[Symbol.iterator]() {
+            let value = new Probe$Closure1_0;
+            value.x = x | 0;
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-            yield $local$Values$Next$1_0(CreateReference(() => I_0, $v => {
-              I_0 = Clone($v, I_0);
+            yield $local$Values$Next$1_0(CreateReference(() => value, $v => {
+              value = Clone($v, value);
             }));
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6068,26 +5447,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6095,18 +5466,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6154,26 +5522,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6181,18 +5542,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6241,28 +5599,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -6271,18 +5620,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6330,28 +5676,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6359,18 +5698,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6423,36 +5759,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6460,18 +5782,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6523,35 +5842,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -6560,18 +5864,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6627,35 +5928,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6663,18 +5955,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6722,28 +6011,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6751,18 +6031,15 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(3);
-            I_0[0] = x;
-            I_0[1] = x + 1 | 0;
-            I_0[2] = 3;
-            for (let I_1 = 0; I_1 < (I_0.length | 0); I_1++) {
-              yield I_0[I_1];
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, x + 1, 3);
+            for (let i = 0; i < array.length; i++) {
+              yield array[i];
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6800,26 +6077,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6827,17 +6096,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6856,7 +6125,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         public static int Run(int x)
         {
-            trace = 0;
+            trace = x;
             int sum = 0;
             var values = Values(x);
             try
@@ -6876,26 +6145,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
-          trace = 0;
+          x |= 0;
+          trace = x;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -6903,17 +6165,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -6953,28 +6215,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -6983,17 +6236,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7012,7 +6265,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         public static int Run(int x)
         {
-            trace = 0;
+            trace = x;
             int sum = 0;
             var values = Values(x);
             try
@@ -7032,28 +6285,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
-          trace = 0;
+          x |= 0;
+          trace = x;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7061,17 +6307,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7115,36 +6361,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7152,17 +6384,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7205,35 +6437,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -7242,17 +6459,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7271,7 +6488,7 @@ public sealed class IteratorDisposalTests : SyntaxTest
 
         public static int Run(int x)
         {
-            trace = 0;
+            trace = x;
             int sum = 0;
             var values = Values(x);
             try
@@ -7299,35 +6516,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
-          trace = 0;
+          x |= 0;
+          trace = x;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7335,17 +6543,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7384,28 +6592,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7413,17 +6612,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             const value2 = trace + 1 | 0;
-            trace = value2 | 0;
+            trace = value2;
             yield value2;
             const value = trace + x | 0;
-            trace = value | 0;
+            trace = value;
             yield value;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7464,26 +6663,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7491,17 +6682,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7543,26 +6734,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7570,17 +6754,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7623,28 +6807,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -7653,17 +6828,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7705,28 +6880,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7734,17 +6902,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7791,36 +6959,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -7828,17 +6982,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7884,35 +7038,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -7921,17 +7060,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -7981,35 +7120,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8017,17 +7147,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -8069,28 +7199,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8098,17 +7219,17 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             if ((x | 0) > 0) {
               yield x;
             } else {
               yield -x | 0;
             }
             yield 2;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -8147,27 +7268,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8175,14 +7287,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8222,27 +7333,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8250,14 +7353,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8298,29 +7400,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -8329,14 +7421,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8376,29 +7467,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8406,14 +7489,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8458,37 +7540,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8496,14 +7563,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8547,36 +7613,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -8585,14 +7635,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8640,36 +7689,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8677,14 +7716,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8724,29 +7762,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8754,14 +7782,13 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let pair = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-            yield TupleGet(pair, 1);
-            yield TupleGet(pair, 2);
-          } }, true, null, "System.Int32", 0);
+          return { *[Symbol.iterator]() {
+            yield x;
+            yield x + 1 | 0;
+          } };
         }
 
         """u8,
@@ -8800,26 +7827,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8827,14 +7846,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -8874,26 +7893,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -8901,14 +7913,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -8949,28 +7961,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -8979,14 +7982,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9026,28 +8029,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9055,14 +8051,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9107,36 +8103,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9144,14 +8126,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9195,35 +8177,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -9232,14 +8199,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9287,35 +8254,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9323,14 +8281,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9370,28 +8328,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9399,14 +8348,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            let value = (x | 0) >= 0 ? x : null;
+          return { *[Symbol.iterator]() {
+            const value = (x | 0) >= 0 ? x : null;
             yield value ?? 7;
             yield value ?? 0;
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9448,27 +8397,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9476,16 +8416,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9528,27 +8468,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9556,16 +8488,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9609,29 +8541,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -9640,16 +8562,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9692,29 +8614,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9722,16 +8636,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9779,37 +8693,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -9817,16 +8716,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9873,36 +8772,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -9911,16 +8794,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -9952,14 +8835,14 @@ public sealed class IteratorDisposalTests : SyntaxTest
                 {
                     foreach (var item in values)
                     {
-                        if (item == 1)
+                        if (item == 3)
                             break;
                         sum += item;
                     }
                 }
                 finally
                 {
-                    trace *= 5;
+                    trace = trace * 5 + 1;
                 }
             }
             catch (InvalidOperationException)
@@ -9971,36 +8854,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 3) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 + 1 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10008,16 +8881,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10060,29 +8933,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10090,16 +8953,16 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
+          return { *[Symbol.iterator]() {
             for (let i = 0; i < (x | 0); i++) {
-              if (RemainderInt32(i, 2)) {
+              if (i % 2 | 0) {
                 yield i;
               }
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10147,26 +9010,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 11) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 11 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10174,20 +9029,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10236,26 +9089,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10263,20 +9109,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10326,28 +9170,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                if (!((value2 | 0) <= 0)) {
-                  total = total + value2 | 0;
-                }
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
+            for (const item of value) {
+              if ((item | 0) > 0) {
+                total = total + item | 0;
               }
             }
           } catch ($caught) {
@@ -10356,20 +9191,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10418,28 +9251,21 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { CreateException } from "./bcl/ExceptionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value2)) {
-                total = GetCollectionEnumeratorCurrent(value2);
-                throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = item;
+              throw CreateException(["System.InvalidOperationException", "System.SystemException", "System.Exception", "System.Object"], "Operation is not valid due to the current state of the object.", null, null);
+              break;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10447,20 +9273,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10514,36 +9338,22 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              if (MoveNextCollectionEnumerator(value3)) {
-                total = GetCollectionEnumeratorCurrent(value3);
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item2 of value) {
+              total = item2;
+              break;
             }
-            const value2 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value2)) {
-                total = Math.imul(total, 3) + GetCollectionEnumeratorCurrent(value2) | 0;
-              }
-            } finally {
-              if ((value2 ?? null) !== null) {
-                DisposeCollectionEnumerator(value2);
-              }
+            for (const item of value) {
+              total = total * 3 + item | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10551,20 +9361,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10617,35 +9425,20 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value4 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value4)) {
-                const value2 = GetCollectionEnumeratorCurrent(value4);
-                const value3 = GetCollectionEnumerator(value);
-                try {
-                  if (MoveNextCollectionEnumerator(value3)) {
-                    total = total + Math.imul(value2, GetCollectionEnumeratorCurrent(value3)) | 0;
-                  }
-                } finally {
-                  if ((value3 ?? null) !== null) {
-                    DisposeCollectionEnumerator(value3);
-                  }
-                }
-              }
-            } finally {
-              if ((value4 ?? null) !== null) {
-                DisposeCollectionEnumerator(value4);
+            for (const item of value) {
+              for (const item2 of value) {
+                total = total + Math.imul(item, item2) | 0;
+                break;
               }
             }
           } catch ($caught) {
@@ -10654,20 +9447,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10724,35 +9515,26 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
             try {
-              const value3 = GetCollectionEnumerator(value);
-              try {
-                while (MoveNextCollectionEnumerator(value3)) {
-                  const value2 = GetCollectionEnumeratorCurrent(value3);
-                  if ((value2 | 0) !== 1) {
-                    total = total + value2 | 0;
-                    continue;
-                  }
-                  break;
+              for (const item of value) {
+                if ((item | 0) !== 1) {
+                  total = total + item | 0;
+                  continue;
                 }
-              } finally {
-                if ((value3 ?? null) !== null) {
-                  DisposeCollectionEnumerator(value3);
-                }
+                break;
               }
             } finally {
-              trace = Math.imul(trace, 5) | 0;
+              trace = trace * 5 | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10760,20 +9542,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,
@@ -10822,28 +9602,19 @@ public sealed class IteratorDisposalTests : SyntaxTest
         }
         """,
         """
-        import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, IteratorCursor, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         let trace = 0;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           trace = 0;
           let total = 0;
           const value = Values(x);
           try {
-            const value3 = GetCollectionEnumerator(value);
-            try {
-              while (MoveNextCollectionEnumerator(value3)) {
-                const value2 = GetCollectionEnumeratorCurrent(value3);
-                trace = trace + value2 | 0;
-                total = total + trace | 0;
-              }
-            } finally {
-              if ((value3 ?? null) !== null) {
-                DisposeCollectionEnumerator(value3);
-              }
+            for (const item of value) {
+              trace = trace + item | 0;
+              total = total + trace | 0;
             }
           } catch ($caught) {
             if (IsInstance($caught, "System.InvalidOperationException") !== null) {
@@ -10851,20 +9622,18 @@ public sealed class IteratorDisposalTests : SyntaxTest
             } else
               throw $caught;
           }
-          return Math.imul(total, 31) + trace | 0;
+          return total * 31 + trace | 0;
         }
         function Values(x) {
-          return IteratorCursor({ *[Symbol.iterator]() {
-            const I_0 = new Int32Array(2);
-            I_0[0] = x;
-            for (const item of I_0) {
-              const V_1 = item;
-              if ((V_1 | 0) < 0) {
+          return { *[Symbol.iterator]() {
+            const array = Int32Array.of(x, 0);
+            for (const item of array) {
+              if ((item | 0) < 0) {
                 return;
               }
-              yield V_1;
+              yield item;
             }
-          } }, true, null, "System.Int32", 0);
+          } };
         }
 
         """u8,

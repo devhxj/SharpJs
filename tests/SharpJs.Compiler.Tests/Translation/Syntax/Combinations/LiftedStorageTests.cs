@@ -17,26 +17,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) + (value2 ?? 0) | 0 : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value + result | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -62,12 +46,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -75,40 +54,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) + (result2 ?? 0) | 0 : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n + result | 0) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -125,36 +79,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) + (value ?? 0) | 0 : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value + value2 | 0) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -180,27 +110,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) + (n2 ?? 0) | 0 : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 + n2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -217,35 +132,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) + (value2 ?? 0) | 0 : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 + value | 0) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -264,26 +155,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) - (value2 ?? 0) | 0 : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value - result | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -309,12 +184,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -322,40 +192,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) - (result2 ?? 0) | 0 : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n - result | 0) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -372,36 +217,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) - (value ?? 0) | 0 : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value - value2 | 0) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -427,27 +248,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) - (n2 ?? 0) | 0 : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 - n2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -464,35 +270,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) - (value2 ?? 0) | 0 : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 - value | 0) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -511,26 +293,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? Math.imul(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : Math.imul(value, result)) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -556,12 +322,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -569,40 +330,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? Math.imul(result ?? 0, result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : Math.imul(n, result)) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -619,36 +355,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? Math.imul(result ?? 0, value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : Math.imul(value, value2)) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -674,27 +386,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? Math.imul(result ?? 0, n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : Math.imul(m2, n2)) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -711,35 +408,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? Math.imul(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : Math.imul(value2, value)) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -760,26 +433,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? DivideInt32(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : DivideInt32(value, result)) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -805,13 +462,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -819,40 +472,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? DivideInt32(result ?? 0, result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : DivideInt32(n, result)) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -869,37 +497,14 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? DivideInt32(result ?? 0, value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : DivideInt32(value, value2)) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -927,27 +532,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? DivideInt32(result ?? 0, n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : DivideInt32(m2, n2)) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -965,35 +555,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? DivideInt32(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : DivideInt32(value2, value)) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -1014,26 +581,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? RemainderInt32(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : RemainderInt32(value, result)) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -1059,13 +610,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1073,40 +620,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? RemainderInt32(result ?? 0, result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : RemainderInt32(n, result)) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -1123,37 +645,14 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? RemainderInt32(result ?? 0, value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : RemainderInt32(value, value2)) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -1181,27 +680,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? RemainderInt32(result ?? 0, n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : RemainderInt32(m2, n2)) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -1219,35 +703,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? RemainderInt32(result ?? 0, value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : RemainderInt32(value2, value)) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -1266,26 +727,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) & (value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value & result) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -1311,12 +756,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1324,40 +764,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) & (result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n & result) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -1374,36 +789,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) & (value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value & value2) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -1429,27 +820,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) & (n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 & n2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -1466,35 +842,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) & (value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 & value) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -1513,26 +865,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) | (value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value | result) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -1558,12 +894,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1571,40 +902,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) | (result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n | result) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -1621,36 +927,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) | (value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value | value2) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -1676,27 +958,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) | (n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 | n2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -1713,35 +980,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) | (value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 | value) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -1760,26 +1003,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) ^ (value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value ^ result) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -1805,12 +1032,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -1818,40 +1040,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) ^ (result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n ^ result) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -1868,36 +1065,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) ^ (value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value ^ value2) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -1923,27 +1096,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) ^ (n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 ^ n2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -1960,35 +1118,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) ^ (value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 ^ value) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -2007,26 +1141,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) << (value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value << result) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -2052,12 +1170,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2065,40 +1178,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) << (result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n << result) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -2115,36 +1203,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) << (value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value << value2) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -2170,27 +1234,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) << (n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 << n2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -2207,35 +1256,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) << (value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 << value) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -2254,26 +1279,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) >> (value2 ?? 0) : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value >> result) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -2299,12 +1308,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2312,40 +1316,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) >> (result2 ?? 0) : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n >> result) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -2362,36 +1341,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) >> (value ?? 0) : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value >> value2) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -2417,27 +1372,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) >> (n2 ?? 0) : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 >> n2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -2454,35 +1394,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) >> (value2 ?? 0) : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 >> value) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -2501,26 +1417,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value;
-          let value2 = merged2;
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) >>> (value2 ?? 0) | 0 : null) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          return (value === null || result === null ? 17 : value >>> result | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -2546,12 +1446,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2559,40 +1454,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          result = value.get_N();
-          let result2 = merged2;
-          const value2 = Math.imul(((result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) >>> (result2 ?? 0) | 0 : null) ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result = x ? 2 : null;
+          const n = c.get_N();
+          return ((n ?? null) === null || result === null ? 17 : n >>> result | 0) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -2609,36 +1479,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let value = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) >>> (value ?? 0) | 0 : null) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value2 = array[1];
+          return ((value ?? null) === null || (value2 ?? null) === null ? 17 : value >>> value2 | 0) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -2664,27 +1510,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          return Math.imul(((result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) >>> (n2 ?? 0) | 0 : null) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 >>> n2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -2701,35 +1532,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let value2 = TupleGet(value, 2);
-          return Math.imul(((result ?? null) !== null & (value2 ?? null) !== null ? (result ?? 0) >>> (value2 ?? 0) | 0 : null) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 === null || value === null ? 17 : value2 >>> value | 0) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -2748,26 +1555,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          result = value;
-          return Math.imul(result ?? value2 ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const value2 = x ? 2 : null;
+          return (value ?? value2 ?? 17) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -2793,12 +1584,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -2806,40 +1592,14 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value4 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value4.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          result = value.get_N();
-          const value3 = Math.imul(result ?? value2 ?? 17, 11);
-          result = value.get_N();
-          return value3 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const value = x ? 2 : null;
+          return (c.get_N() ?? value ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -2856,35 +1616,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          return Math.imul(result ?? GetArrayElement(array, 1, false) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          return (array[0] ?? array[1] ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -2910,26 +1645,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          return Math.imul(result ?? n ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (m ?? n ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -2946,34 +1665,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value2);
-          result = TupleGet(value, 1);
-          return Math.imul(result ?? TupleGet(value, 2) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return (value2 ?? value ?? 17) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -2992,33 +1688,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
-          let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result2 = null;
-            merged2 = result2;
-          }
-          const value = merged2;
-          result2 = result;
-          if ((result2 ?? null) === null) {
-            merged3 = value;
-            result = merged3;
-          } else {
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (result ?? 7) | 0;
+          x |= 0;
+          let result = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return ((result ??= value) ?? 17) * 11 + (result ?? 7) | 0;
         }
 
         """u8,
@@ -3044,12 +1717,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3057,50 +1725,22 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const c = C.$new();
-          const value7 = c;
-          if (x >= 0) {
-            merged = x;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const value = x ? 2 : null;
+          const n = c.get_N();
+          if ((n ?? null) === null) {
+            c.set_N(value);
+            merged = value;
           } else {
-            result = null;
-            merged = result;
+            merged = n;
           }
-          value7.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          const value3 = value;
-          result = value3.get_N();
-          if ((result ?? null) === null) {
-            const value6 = value2;
-            const value4 = value6;
-            value3.set_N(value6);
-            merged3 = value4;
-          } else {
-            merged3 = result;
-          }
-          const value5 = Math.imul(merged3 ?? 17, 11);
-          result = value.get_N();
-          return value5 + (result ?? 7) | 0;
+          return (merged ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -3117,46 +1757,25 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let reference;
           let merged;
-          let merged2;
-          let merged3;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array2;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array2;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
-          const array = array2;
+          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference = GetArrayElementReference(array, 0, false);
-          result = reference.get();
-          if ((result ?? null) === null) {
-            const value2 = GetArrayElement(array, 1, false);
-            const value = value2;
+          const value = reference.get();
+          if ((value ?? null) === null) {
+            const value2 = array[1];
             reference.set(value2);
-            merged3 = value;
+            merged = value2;
           } else {
-            merged3 = result;
+            merged = value;
           }
-          return Math.imul(merged3 ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -3182,33 +1801,18 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          if ((m2 ?? null) === null) {
+            merged = n;
+            m = merged;
           } else {
-            result = null;
-            merged = result;
+            merged = m2;
           }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          if ((result ?? null) === null) {
-            merged3 = n;
-            m = merged3;
-          } else {
-            merged3 = result;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (m ?? 7) | 0;
+          return (merged ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -3225,45 +1829,23 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
+          x |= 0;
           let reference;
           let merged;
-          let merged2;
-          let merged3;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value4 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference2.set(value4);
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           reference = TupleAddress(value, 1, 0);
-          result = reference.get();
-          if ((result ?? null) === null) {
+          const value2 = reference.get();
+          if ((value2 ?? null) === null) {
             const value3 = TupleGet(value, 2);
-            const value2 = value3;
             reference.set(value3);
-            merged3 = value2;
+            merged = value3;
           } else {
-            merged3 = result;
+            merged = value2;
           }
-          return Math.imul(merged3 ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -3282,20 +1864,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          const value = result;
-          result2 = value;
-          result = (result2 ?? null) === null ? null : (result2 ?? 0) + 1 | 0;
-          return Math.imul(value ?? 17, 11) + (result ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value ?? 17) * 11 + (value === null ? 7 : value + 1 | 0) | 0;
         }
 
         """u8,
@@ -3321,12 +1892,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3334,36 +1900,15 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const c = C.$new();
-          const value5 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value5.set_N(merged);
-          const value = c;
-          const value4 = value;
-          result = value4.get_N();
-          let value2 = result;
-          const result2 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-          value4.set_N(result2);
-          const value3 = Math.imul(result ?? 17, 11);
-          result = value.get_N();
-          return value3 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const n = c.get_N();
+          c.set_N((n ?? null) === null ? null : n + 1 | 0);
+          return (n ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -3380,39 +1925,18 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
+          x |= 0;
+          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           const reference = GetArrayElementReference(array, 0, false);
-          result = reference.get();
-          let value = result;
-          const result2 = (value ?? null) === null ? null : (value ?? 0) + 1 | 0;
-          reference.set(result2);
-          return Math.imul(result ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          const value = reference.get();
+          const result = (value ?? null) === null ? null : value + 1 | 0;
+          reference.set(result);
+          return (value ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -3438,28 +1962,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
           const m2 = m;
-          result = m2;
-          m = (result ?? null) === null ? null : (result ?? 0) + 1 | 0;
-          return Math.imul(m2 ?? 17, 11) + (m ?? 7) | 0;
+          m = (m2 ?? null) === null ? null : m2 + 1 | 0;
+          return (m2 ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -3476,38 +1984,16 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference2.set(value3);
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           const reference = TupleAddress(value, 1, 0);
-          result = reference.get();
-          let value2 = result;
-          const result2 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-          reference.set(result2);
-          return Math.imul(result ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          const value2 = reference.get();
+          const result = (value2 ?? null) === null ? null : value2 + 1 | 0;
+          reference.set(result);
+          return (value2 ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -3526,20 +2012,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          result2 = result;
-          const result3 = (result2 ?? null) === null ? null : (result2 ?? 0) - 1 | 0;
-          result = result3;
-          return Math.imul(result3 ?? 17, 11) + (result ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = value === null ? null : value - 1 | 0;
+          return (result ?? 17) * 11 + (result ?? 7) | 0;
         }
 
         """u8,
@@ -3565,12 +2041,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3578,35 +2049,16 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const c = C.$new();
-          const value4 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value4.set_N(merged);
-          const value = c;
-          const value3 = value;
-          let n = value3.get_N();
-          result = (n ?? null) === null ? null : (n ?? 0) - 1 | 0;
-          value3.set_N(result);
-          const value2 = Math.imul(result ?? 17, 11);
-          result = value.get_N();
-          return value2 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const n = c.get_N();
+          const value = (n ?? null) === null ? null : n - 1 | 0;
+          c.set_N(value);
+          return (value ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -3623,38 +2075,18 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
+          x |= 0;
+          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           const reference = GetArrayElementReference(array, 0, false);
-          let value = reference.get();
-          result = (value ?? null) === null ? null : (value ?? 0) - 1 | 0;
-          reference.set(result);
-          return Math.imul(result ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          const value = reference.get();
+          const value2 = (value ?? null) === null ? null : value - 1 | 0;
+          reference.set(value2);
+          return (value2 ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -3680,28 +2112,13 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          const result2 = (result ?? null) === null ? null : (result ?? 0) - 1 | 0;
-          m = result2;
-          return Math.imul(result2 ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const result = (m2 ?? null) === null ? null : m2 - 1 | 0;
+          m = result;
+          return (result ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -3718,37 +2135,16 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference2.set(value3);
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           const reference = TupleAddress(value, 1, 0);
-          let value2 = reference.get();
-          result = (value2 ?? null) === null ? null : (value2 ?? 0) - 1 | 0;
-          reference.set(result);
-          return Math.imul(result ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          const value2 = reference.get();
+          const value3 = (value2 ?? null) === null ? null : value2 - 1 | 0;
+          reference.set(value3);
+          return (value3 ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -3767,18 +2163,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          result = value;
-          return Math.imul(((result ?? null) === null ? null : -(result ?? 0) | 0) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : -value | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -3804,12 +2191,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -3817,32 +2199,14 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          result = value.get_N();
-          const value2 = Math.imul(((result ?? null) === null ? null : -(result ?? 0) | 0) ?? 17, 11);
-          result = value.get_N();
-          return value2 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const n = c.get_N();
+          return ((n ?? null) === null ? 17 : -n | 0) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -3859,35 +2223,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          return Math.imul(((result ?? null) === null ? null : -(result ?? 0) | 0) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          return ((value ?? null) === null ? 17 : -value | 0) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -3913,26 +2253,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          return Math.imul(((result ?? null) === null ? null : -(result ?? 0) | 0) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          return ((m2 ?? null) === null ? 17 : -m2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -3949,34 +2274,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value2);
-          result = TupleGet(value, 1);
-          return Math.imul(((result ?? null) === null ? null : -(result ?? 0) | 0) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : -value | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -3995,18 +2296,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          result = value;
-          return Math.imul(((result ?? null) === null ? null : ~(result ?? 0)) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : ~value) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4032,12 +2324,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4045,32 +2332,14 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          result = value.get_N();
-          const value2 = Math.imul(((result ?? null) === null ? null : ~(result ?? 0)) ?? 17, 11);
-          result = value.get_N();
-          return value2 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const n = c.get_N();
+          return ((n ?? null) === null ? 17 : ~n) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -4087,35 +2356,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          return Math.imul(((result ?? null) === null ? null : ~(result ?? 0)) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          return ((value ?? null) === null ? 17 : ~value) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -4141,26 +2386,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          return Math.imul(((result ?? null) === null ? null : ~(result ?? 0)) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          return ((m2 ?? null) === null ? 17 : ~m2) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -4177,34 +2407,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value2);
-          result = TupleGet(value, 1);
-          return Math.imul(((result ?? null) === null ? null : ~(result ?? 0)) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : ~value) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4223,25 +2429,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          return Math.imul((x <= 0 ? value2 : value) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const value2 = x ? 2 : null;
+          return ((x <= 0 ? value2 : value) ?? 17) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4267,12 +2458,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4280,39 +2466,14 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value4 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value4.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          const value3 = Math.imul((x <= 0 ? value2 : value.get_N()) ?? 17, 11);
-          result = value.get_N();
-          return value3 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const value = x ? 2 : null;
+          return ((x <= 0 ? value : c.get_N()) ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -4329,34 +2490,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
-          return Math.imul((x <= 0 ? GetArrayElement(array, 1, false) : GetArrayElement(array, 0, false)) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          return ((x <= 0 ? array[1] : array[0]) ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -4382,25 +2519,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          return Math.imul((x <= 0 ? n : m) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return ((x <= 0 ? n : m) ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -4417,33 +2539,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value2);
-          return Math.imul((x <= 0 ? TupleGet(value, 2) : TupleGet(value, 1)) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value2 = x >= 0 ? x : null;
+          const value = x ? 2 : null;
+          return ((x <= 0 ? value : value2) ?? 17) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -4462,18 +2562,9 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          const value = merged;
-          result = value;
-          return Math.imul(((result ?? null) === null ? null : (result ?? 0) << 16 >> 16) ?? 17, 11) + (value ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : value << 16 >> 16) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4499,12 +2590,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4512,32 +2598,14 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          result = value.get_N();
-          const value2 = Math.imul(((result ?? null) === null ? null : (result ?? 0) << 16 >> 16) ?? 17, 11);
-          result = value.get_N();
-          return value2 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const n = c.get_N();
+          return ((n ?? null) === null ? 17 : n << 16 >> 16) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -4554,35 +2622,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          return Math.imul(((result ?? null) === null ? null : (result ?? 0) << 16 >> 16) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          return ((value ?? null) === null ? 17 : value << 16 >> 16) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -4608,26 +2652,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          return Math.imul(((result ?? null) === null ? null : (result ?? 0) << 16 >> 16) ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          return ((m2 ?? null) === null ? 17 : m2 << 16 >> 16) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -4644,34 +2673,10 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value2);
-          result = TupleGet(value, 1);
-          return Math.imul(((result ?? null) === null ? null : (result ?? 0) << 16 >> 16) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return (value === null ? 17 : value << 16 >> 16) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4690,34 +2695,19 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const value = x >= 0 ? x : null;
+          const result2 = x ? 2 : null;
+          let result = result2;
+          const value2 = (result ?? null) === null ? null : (result ?? 0) * 2 | 0;
+          if (value === null || value2 === null) {
             result = null;
-            merged = result;
-          }
-          const value = merged;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value + value2 | 0;
           }
-          result = value;
-          let result2 = merged2;
-          let value2 = (result2 ?? null) === null ? null : Math.imul(result2 ?? 0, 2);
-          if ((result ?? null) !== null & (value2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (value ?? 7) | 0;
+          return (merged ?? 17) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -4743,12 +2733,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -4756,48 +2741,24 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result2 = x ? 2 : null;
+          const n = c.get_N();
+          let result = result2;
+          const value = (result ?? null) === null ? null : (result ?? 0) * 2 | 0;
+          if ((n ?? null) === null || value === null) {
             result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = n + value | 0;
           }
-          result = value.get_N();
-          let result3 = merged2;
-          let result2 = (result3 ?? null) === null ? null : Math.imul(result3 ?? 0, 2);
-          if ((result ?? null) !== null & (result2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (result2 ?? 0) | 0;
-          } else {
-            result3 = null;
-            merged3 = result3;
-          }
-          const value2 = Math.imul(merged3 ?? 17, 11);
-          result2 = value.get_N();
-          return value2 + (result2 ?? 7) | 0;
+          return (merged ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -4814,44 +2775,20 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          let result = array[1];
+          const value2 = (result ?? null) === null ? null : (result ?? 0) * 2 | 0;
+          if ((value ?? null) === null || value2 === null) {
             result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value + value2 | 0;
           }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          let result2 = GetArrayElement(array, 1, false);
-          let value = (result2 ?? null) === null ? null : Math.imul(result2 ?? 0, 2);
-          if ((result ?? null) !== null & (value ?? null) !== null) {
-            merged3 = (result ?? 0) + (value ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -4877,35 +2814,20 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          let result = n;
+          const value = (result ?? null) === null ? null : (result ?? 0) * 2 | 0;
+          if ((m2 ?? null) === null || value === null) {
             result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = m2 + value | 0;
           }
-          n = merged2;
-          result = m;
-          let result2 = n;
-          let value = (result2 ?? null) === null ? null : Math.imul(result2 ?? 0, 2);
-          if ((result ?? null) !== null & (value ?? null) !== null) {
-            merged3 = (result ?? 0) + (value ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (m ?? 7) | 0;
+          return (merged ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -4922,43 +2844,19 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const value2 = x >= 0 ? x : null;
+          let result = x ? 2 : null;
+          const value = (result ?? null) === null ? null : (result ?? 0) * 2 | 0;
+          if (value2 === null || value === null) {
             result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value2 + value | 0;
           }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          result = TupleGet(value, 1);
-          let result2 = TupleGet(value, 2);
-          let value2 = (result2 ?? null) === null ? null : Math.imul(result2 ?? 0, 2);
-          if ((result ?? null) !== null & (value2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (value2 ?? 7) | 0;
         }
 
         """u8,
@@ -4977,28 +2875,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result2 = null;
-            merged2 = result2;
-          }
-          result2 = result;
-          let value = merged2;
-          const result3 = (result2 ?? null) !== null & (value ?? null) !== null ? (result2 ?? 0) + (value ?? 0) | 0 : null;
-          result = result3;
-          return Math.imul(result3 ?? 17, 11) + (result ?? 7) | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
+          const result2 = value === null || result === null ? null : value + result | 0;
+          return (result2 ?? 17) * 11 + (result2 ?? 7) | 0;
         }
 
         """u8,
@@ -5024,12 +2905,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5037,45 +2913,17 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const c = C.$new();
-          const value6 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value6.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = merged2;
-          const value5 = value;
-          let n = value5.get_N();
-          let value3 = value2;
-          const result2 = (n ?? null) !== null & (value3 ?? null) !== null ? (n ?? 0) + (value3 ?? 0) | 0 : null;
-          result = result2;
-          value5.set_N(result2);
-          const value4 = Math.imul(result ?? 17, 11);
-          result = value.get_N();
-          return value4 + (result ?? 7) | 0;
+          x |= 0;
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const value = x ? 2 : null;
+          const n = c.get_N();
+          const result = (n ?? null) === null || value === null ? null : n + value | 0;
+          c.set_N(result);
+          return (result ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -5092,40 +2940,19 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value4 = array2;
-          const value3 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value4, value3, merged, false);
-          const value2 = array2;
-          const value = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value2, value, merged2, false);
-          const array = array2;
+          x |= 0;
+          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           const reference = GetArrayElementReference(array, 0, false);
-          result = reference.get();
-          let result2 = GetArrayElement(array, 1, false);
-          const result3 = (result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) + (result2 ?? 0) | 0 : null;
-          result2 = result3;
-          reference.set(result3);
-          return Math.imul(result2 ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          const value = reference.get();
+          const value2 = array[1];
+          const result = (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
+          reference.set(result);
+          return (result ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -5151,29 +2978,14 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
-          let n2 = n;
-          const result2 = (result ?? null) !== null & (n2 ?? null) !== null ? (result ?? 0) + (n2 ?? 0) | 0 : null;
-          m = result2;
-          return Math.imul(result2 ?? 17, 11) + (m ?? 7) | 0;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
+          const n2 = n;
+          const result = (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 + n2 | 0;
+          m = result;
+          return (result ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -5190,39 +3002,17 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference2.set(value2);
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           const reference = TupleAddress(value, 1, 0);
-          result = reference.get();
-          let result2 = TupleGet(value, 2);
-          const result3 = (result ?? null) !== null & (result2 ?? null) !== null ? (result ?? 0) + (result2 ?? 0) | 0 : null;
-          result2 = result3;
-          reference.set(result3);
-          return Math.imul(result2 ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          const value2 = reference.get();
+          const value3 = TupleGet(value, 2);
+          const result = (value2 ?? null) === null || (value3 ?? null) === null ? null : value2 + value3 | 0;
+          reference.set(result);
+          return (result ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -5241,27 +3031,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result2 = null;
-            merged2 = result2;
-          }
-          result2 = result;
-          result = merged2;
-          let value = merged2;
-          return Math.imul(((result2 ?? null) !== null & (value ?? null) !== null ? (result2 ?? 0) + (value ?? 0) | 0 : null) ?? 17, 11) + (result ?? 7) | 0;
+          x |= 0;
+          let result = x >= 0 ? x : null;
+          const result2 = x ? 2 : null;
+          const value = result;
+          result = result2;
+          return ((value ?? null) === null || result2 === null ? 17 : value + result2 | 0) * 11 + (result ?? 7) | 0;
         }
 
         """u8,
@@ -5287,12 +3062,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5300,51 +3070,25 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const c = C.$new();
-          const value5 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const value = x ? 2 : null;
+          const n = c.get_N();
+          let result = value;
+          c.set_N(value);
+          const value2 = result;
+          if ((n ?? null) === null || (value2 ?? null) === null) {
             result = null;
-            merged = result;
-          }
-          value5.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = n + value2 | 0;
           }
-          const value2 = merged2;
-          result = value.get_N();
-          const value4 = value2;
-          let result3 = value4;
-          value.set_N(value4);
-          let result2 = result3;
-          if ((result ?? null) !== null & (result2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (result2 ?? 0) | 0;
-          } else {
-            result3 = null;
-            merged3 = result3;
-          }
-          const value3 = Math.imul(merged3 ?? 17, 11);
-          result2 = value.get_N();
-          return value3 + (result2 ?? 7) | 0;
+          return (merged ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -5361,46 +3105,22 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array2;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value = array[0];
+          const value3 = array[1];
+          let result = value3;
+          array[0] = value3;
+          const value2 = result;
+          if ((value ?? null) === null || (value2 ?? null) === null) {
             result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array2;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value + value2 | 0;
           }
-          SetArrayElement(value4, value3, merged2, false);
-          const array = array2;
-          result = GetArrayElement(array, 0, false);
-          const value2 = GetArrayElement(array, 1, false);
-          let result2 = value2;
-          SetArrayElement(array, 0, value2, false);
-          let value = result2;
-          if ((result ?? null) !== null & (value ?? null) !== null) {
-            merged3 = (result ?? 0) + (value ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -5426,29 +3146,13 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = m;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          const m2 = m;
           const n2 = n;
           m = n2;
-          let value = n2;
-          return Math.imul(((result ?? null) !== null & (value ?? null) !== null ? (result ?? 0) + (value ?? 0) | 0 : null) ?? 17, 11) + (m ?? 7) | 0;
+          return ((m2 ?? null) === null || (n2 ?? null) === null ? 17 : m2 + n2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -5465,45 +3169,24 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleCreate, TupleGet, TupleSet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          const value2 = TupleGet(value, 1);
+          const value4 = TupleGet(value, 2);
+          let result = value4;
+          TupleSet(value, 1, value4, 0);
+          const value3 = result;
+          if ((value2 ?? null) === null || (value3 ?? null) === null) {
             result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value2 + value3 | 0;
           }
-          const value4 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value4);
-          result = TupleGet(value, 1);
-          const value3 = TupleGet(value, 2);
-          let result2 = value3;
-          TupleSet(value, 1, value3, 0);
-          let value2 = result2;
-          if ((result ?? null) !== null & (value2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (value2 ?? 0) | 0;
-          } else {
-            result2 = null;
-            merged3 = result2;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -5522,36 +3205,20 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result2 = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          let result = x >= 0 ? x : null;
+          const result3 = x ? 2 : null;
+          const value = result;
+          let result2 = value;
+          result = (result2 ?? null) === null ? null : (result2 ?? 0) + 1 | 0;
+          if ((value ?? null) === null || result3 === null) {
             result2 = null;
-            merged = result2;
-          }
-          let result = merged;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result2 = null;
-            merged2 = result2;
+            merged = value + result3 | 0;
           }
-          const value2 = result;
-          let result3 = value2;
-          result = (result3 ?? null) === null ? null : (result3 ?? 0) + 1 | 0;
-          result2 = value2;
-          let value = merged2;
-          if ((result2 ?? null) !== null & (value ?? null) !== null) {
-            merged3 = (result2 ?? 0) + (value ?? 0) | 0;
-          } else {
-            result3 = null;
-            merged3 = result3;
-          }
-          return Math.imul(merged3 ?? 17, 11) + (result ?? 7) | 0;
+          return (merged ?? 17) * 11 + (result ?? 7) | 0;
         }
 
         """u8,
@@ -5577,12 +3244,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5590,52 +3252,25 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const c = C.$new();
-          const value5 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result2 = x ? 2 : null;
+          let result = c.get_N();
+          const value2 = result;
+          c.set_N((value2 ?? null) === null ? null : value2 + 1 | 0);
+          const value = result;
+          if ((value ?? null) === null || result2 === null) {
             result = null;
-            merged = result;
-          }
-          value5.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value + result2 | 0;
           }
-          const value4 = value;
-          let result3 = value4.get_N();
-          let value2 = result3;
-          const result4 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-          value4.set_N(result4);
-          result = result3;
-          let result2 = merged2;
-          if ((result ?? null) !== null & (result2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (result2 ?? 0) | 0;
-          } else {
-            result3 = null;
-            merged3 = result3;
-          }
-          const value3 = Math.imul(merged3 ?? 17, 11);
-          result2 = value.get_N();
-          return value3 + (result2 ?? 7) | 0;
+          return (merged ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -5652,48 +3287,28 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array2;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array2;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
-          const array = array2;
+          const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           const reference = GetArrayElementReference(array, 0, false);
-          let result2 = reference.get();
-          let value2 = result2;
-          const result3 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-          reference.set(result3);
-          result = result2;
-          let value = GetArrayElement(array, 1, false);
-          if ((result ?? null) !== null & (value ?? null) !== null) {
-            merged3 = (result ?? 0) + (value ?? 0) | 0;
+          let result = reference.get();
+          const value3 = result;
+          const result2 = (value3 ?? null) === null ? null : value3 + 1 | 0;
+          reference.set(result2);
+          const value = result;
+          const value2 = array[1];
+          if ((value ?? null) === null || (value2 ?? null) === null) {
+            result = null;
+            merged = null;
           } else {
-            result2 = null;
-            merged3 = result2;
+            merged = value + value2 | 0;
           }
-          return Math.imul(merged3 ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -5719,37 +3334,21 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
           const m2 = m;
-          let result2 = m2;
-          m = (result2 ?? null) === null ? null : (result2 ?? 0) + 1 | 0;
-          result = m2;
-          let n2 = n;
-          if ((result ?? null) !== null & (n2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (n2 ?? 0) | 0;
+          let result = m2;
+          m = (result ?? null) === null ? null : (result ?? 0) + 1 | 0;
+          const n2 = n;
+          if ((m2 ?? null) === null || (n2 ?? null) === null) {
+            result = null;
+            merged = null;
           } else {
-            result2 = null;
-            merged3 = result2;
+            merged = m2 + n2 | 0;
           }
-          return Math.imul(merged3 ?? 17, 11) + (m ?? 7) | 0;
+          return (merged ?? 17) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -5766,47 +3365,26 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const reference2 = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value4 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference2.set(value4);
+          const value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
           const reference = TupleAddress(value, 1, 0);
-          let result2 = reference.get();
-          let value3 = result2;
-          const result3 = (value3 ?? null) === null ? null : (value3 ?? 0) + 1 | 0;
-          reference.set(result3);
-          result = result2;
-          let value2 = TupleGet(value, 2);
-          if ((result ?? null) !== null & (value2 ?? null) !== null) {
-            merged3 = (result ?? 0) + (value2 ?? 0) | 0;
+          let result = reference.get();
+          const value4 = result;
+          const result2 = (value4 ?? null) === null ? null : value4 + 1 | 0;
+          reference.set(result2);
+          const value2 = result;
+          const value3 = TupleGet(value, 2);
+          if ((value2 ?? null) === null || (value3 ?? null) === null) {
+            result = null;
+            merged = null;
           } else {
-            result2 = null;
-            merged3 = result2;
+            merged = value2 + value3 | 0;
           }
-          return Math.imul(merged3 ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          return (merged ?? 17) * 11 + (TupleGet(value, 1) ?? 7) | 0;
         }
 
         """u8,
@@ -5825,26 +3403,11 @@ public sealed class LiftedStorageTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          let value = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          const result = x ? 2 : null;
           const value2 = value ?? 0;
-          result = merged2;
-          return Math.imul(((result ?? null) === null ? null : value2 + (result ?? 0) | 0) ?? 17, 11) + (value ?? 7) | 0;
+          return (result === null ? 17 : value2 + result | 0) * 11 + (value ?? 7) | 0;
         }
 
         """u8,
@@ -5870,12 +3433,7 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             return this.$backing$N;
@@ -5883,48 +3441,23 @@ public sealed class LiftedStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
+          x |= 0;
           let merged;
-          let merged2;
-          let merged3;
-          const c = C.$new();
-          const value4 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
+          const result2 = x ? 2 : null;
+          let result = c.get_N();
+          const value = result ?? 0;
+          if (result2 === null) {
             result = null;
-            merged = result;
-          }
-          value4.set_N(merged);
-          const value = c;
-          if (x) {
-            merged2 = 2;
+            merged = null;
           } else {
-            result = null;
-            merged2 = result;
+            merged = value + result2 | 0;
           }
-          let result2 = value.get_N();
-          const value2 = result2 ?? 0;
-          result = merged2;
-          if ((result ?? null) === null) {
-            result2 = null;
-            merged3 = result2;
-          } else {
-            merged3 = value2 + (result ?? 0) | 0;
-          }
-          const value3 = Math.imul(merged3 ?? 17, 11);
-          result = value.get_N();
-          return value3 + (result ?? 7) | 0;
+          return (merged ?? 17) * 11 + (c.get_N() ?? 7) | 0;
         }
 
         """u8,
@@ -5941,36 +3474,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          const array2 = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value5 = array2;
-          const value4 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value5, value4, merged, false);
-          const value3 = array2;
-          const value2 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value3, value2, merged2, false);
-          const array = array2;
-          const value = GetArrayElement(array, 0, false) ?? 0;
-          result = GetArrayElement(array, 1, false);
-          return Math.imul(((result ?? null) === null ? null : value + (result ?? 0) | 0) ?? 17, 11) + (GetArrayElement(array, 0, false) ?? 7) | 0;
+          x |= 0;
+          const array = [x >= 0 ? x : null, x ? 2 : null];
+          const value2 = array[0] ?? 0;
+          const value = array[1];
+          return ((value ?? null) === null ? 17 : value2 + value | 0) * 11 + (array[0] ?? 7) | 0;
         }
 
         """u8,
@@ -5996,27 +3505,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
+          x |= 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
           const value = m ?? 0;
-          result = n;
-          return Math.imul(((result ?? null) === null ? null : value + (result ?? 0) | 0) ?? 17, 11) + (m ?? 7) | 0;
+          const n2 = n;
+          return ((n2 ?? null) === null ? 17 : value + n2 | 0) * 11 + (m ?? 7) | 0;
         }
 
         """u8,
@@ -6033,35 +3527,12 @@ public sealed class LiftedStorageTests : SyntaxTest
         }
         """,
         """
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let value = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [null, null]);
-          let result = null;
-          let merged;
-          let merged2;
-          const reference = CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          reference.set(value3);
-          const value2 = TupleGet(value, 1) ?? 0;
-          result = TupleGet(value, 2);
-          return Math.imul(((result ?? null) === null ? null : value2 + (result ?? 0) | 0) ?? 17, 11) + (TupleGet(value, 1) ?? 7) | 0;
+          x |= 0;
+          const value3 = x >= 0 ? x : null;
+          const value2 = x ? 2 : null;
+          const value = value3 ?? 0;
+          return (value2 === null ? 17 : value + value2 | 0) * 11 + (value3 ?? 7) | 0;
         }
 
         """u8,

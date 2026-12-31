@@ -14,8 +14,8 @@ public static partial class JsEmitter
         var web = target.Web;
         WrapCallArguments(imports, args, web, target is IrModuleCallTarget { IsBoundary: true });
         if (target is IrBoundCallTarget { Callbacks: { Length: > 0 } callbacks })
-            foreach (var (index, signature) in callbacks)
-                args[index] = ImportedCallback(imports, args[index], signature);
+            foreach (var (index, signature, _) in callbacks)
+                if (signature != null) args[index] = ImportedCallback(imports, args[index], signature);
         if (target is IrBoundCallTarget { ArrayFactory: { } layout })
             args = [.. args, Literal(layout.ElemTypeTag + "[]"), imports.ArrayFactory(layout)];
         if (target is IrBoundCallTarget { ValueProjection: { } projection })
@@ -64,10 +64,14 @@ public static partial class JsEmitter
         return imports.WrapInboundExpr(value, result) ?? value;
     }
 
-    private static Identifier ModuleFunction(IrModuleCallTarget method, ModuleScope imports) =>
-        new(!method.IsCrossModule && imports.NestedFunctions is { } nested &&
+    private static Identifier ModuleFunction(IrModuleCallTarget method, ModuleScope imports)
+    {
+        var reference = new Identifier(imports.OwnsMember(method.FromModulePath) && imports.NestedFunctions is { } nested &&
             nested.Names.TryGetValue(method.JsName, out var local)
                 ? local : imports.ModuleMember(method.FromModulePath, method.JsName));
+        if (method.NativeIteration) reference.UserData = method;
+        return reference;
+    }
 
     private static Expression HostCall(HostMember target, Expression[] args, ModuleScope imports)
     {

@@ -24,31 +24,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            MemoryStore(value3, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value3 + 1, 2, 1, "Int8");
-            MemoryStore(value3 + 2, 3, 1, "Int8");
-            MemoryStore(value3 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value3, 4, 1, "Int8", Int8Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -74,30 +58,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            MemoryStore(value2, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value2 + 1, 2, 1, "Int8");
-            MemoryStore(value2 + 2, 3, 1, "Int8");
-            MemoryStore(value2 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value2, 4, 1, "Int8", Int8Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -123,30 +92,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            MemoryStore(value2, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value2 + 1, 2, 1, "Int8");
-            MemoryStore(value2 + 2, 3, 1, "Int8");
-            MemoryStore(value2 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value2, 4, 1, "Int8", Int8Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x << 24 >> 24);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array.fill(x << 24 >> 24, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -173,44 +127,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value5, 4, 1, "Int8", Int8Array);
-            let value2 = value;
-            let total2 = 0;
-            while (true) {
-              if (total2 >= (GetSpanLength(value2) | 0)) {
-                break;
-              }
-              const reference = GetSpanItemReference(value2, total2);
-              const value4 = (reference.get() + 1 | 0) << 24 >> 24;
-              reference.set(value4 | 0);
-              total2 = total2 + 1 | 0;
-            }
-            let total = 0;
-            let value3 = value;
-            let total3 = 0;
-            while (true) {
-              if (total3 >= (GetSpanLength(value3) | 0)) {
-                break;
-              }
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, total3).get() | 0;
-              total3 = total3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -237,43 +164,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(4);
-            MemoryStore(value8, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value8 + 1, 2, 1, "Int8");
-            MemoryStore(value8 + 2, 3, 1, "Int8");
-            MemoryStore(value8 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            let value = SpanFromPointer(value8, 4, 1, "Int8", Int8Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -297,27 +196,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value4, 4, 1, "Int8", Int8Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set((value3 + 1 | 0) << 24 >> 24);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -344,38 +227,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            let value = SpanFromPointer(value5, 4, 1, "Int8", Int8Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -399,32 +259,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            let value = SpanFromPointer(value4, 4, 1, "Int8", Int8Array);
-            const value3 = SpanToArray(value, "System.SByte[]", $array$int8);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) << 24 >> 24);
-            return Math.imul(GetArrayElement(value3, 0, false) << 24 >> 24, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$int8($length) {
-          return CreateArray(Int8Array, $length, "System.SByte", null);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -452,34 +292,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            const value = SpanFromPointer(value5, 4, 1, "Int8", Int8Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set((value3 + 1 | 0) << 24 >> 24);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -506,33 +328,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            let value = SpanFromPointer(value4, 4, 1, "Int8", Int8Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -560,33 +366,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x << 24 >> 24, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) << 24 >> 24, 1, "Int8");
-            let result = SpanFromPointer(value4, 4, 1, "Int8", Int8Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -612,31 +400,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            MemoryStore(value3, x & 255, 1, "Int8");
-            MemoryStore(value3 + 1, 2, 1, "Int8");
-            MemoryStore(value3 + 2, 3, 1, "Int8");
-            MemoryStore(value3 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value3, 4, 1, "Uint8", Uint8Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -662,30 +434,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            MemoryStore(value2, x & 255, 1, "Int8");
-            MemoryStore(value2 + 1, 2, 1, "Int8");
-            MemoryStore(value2 + 2, 3, 1, "Int8");
-            MemoryStore(value2 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -711,30 +468,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            MemoryStore(value2, x & 255, 1, "Int8");
-            MemoryStore(value2 + 1, 2, 1, "Int8");
-            MemoryStore(value2 + 2, 3, 1, "Int8");
-            MemoryStore(value2 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x & 255);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array.fill(x & 255, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -761,44 +503,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x & 255, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value5, 4, 1, "Uint8", Uint8Array);
-            let value2 = value;
-            let total2 = 0;
-            while (true) {
-              if (total2 >= (GetSpanLength(value2) | 0)) {
-                break;
-              }
-              const reference = GetSpanItemReference(value2, total2);
-              const value4 = (reference.get() + 1 | 0) & 255;
-              reference.set(value4 | 0);
-              total2 = total2 + 1 | 0;
-            }
-            let total = 0;
-            let value3 = value;
-            let total3 = 0;
-            while (true) {
-              if (total3 >= (GetSpanLength(value3) | 0)) {
-                break;
-              }
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, total3).get() | 0;
-              total3 = total3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -825,43 +540,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(4);
-            MemoryStore(value8, x & 255, 1, "Int8");
-            MemoryStore(value8 + 1, 2, 1, "Int8");
-            MemoryStore(value8 + 2, 3, 1, "Int8");
-            MemoryStore(value8 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            let value = SpanFromPointer(value8, 4, 1, "Uint8", Uint8Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -885,27 +572,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x & 255, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value4, 4, 1, "Uint8", Uint8Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set((value3 + 1 | 0) & 255);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -932,38 +603,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x & 255, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            let value = SpanFromPointer(value5, 4, 1, "Uint8", Uint8Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -987,32 +635,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x & 255, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            let value = SpanFromPointer(value4, 4, 1, "Uint8", Uint8Array);
-            const value3 = SpanToArray(value, "System.Byte[]", $array$uint8);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 255);
-            return Math.imul(GetArrayElement(value3, 0, false) & 255, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$uint8($length) {
-          return CreateArray(Uint8Array, $length, "System.Byte", null);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -1040,34 +668,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(4);
-            MemoryStore(value5, x & 255, 1, "Int8");
-            MemoryStore(value5 + 1, 2, 1, "Int8");
-            MemoryStore(value5 + 2, 3, 1, "Int8");
-            MemoryStore(value5 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            const value = SpanFromPointer(value5, 4, 1, "Uint8", Uint8Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set((value3 + 1 | 0) & 255);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1094,33 +704,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x & 255, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            let value = SpanFromPointer(value4, 4, 1, "Uint8", Uint8Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -1148,33 +742,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(4);
-            MemoryStore(value4, x & 255, 1, "Int8");
-            MemoryStore(value4 + 1, 2, 1, "Int8");
-            MemoryStore(value4 + 2, 3, 1, "Int8");
-            MemoryStore(value4 + 3, (x + 1 | 0) & 255, 1, "Int8");
-            let result = SpanFromPointer(value4, 4, 1, "Uint8", Uint8Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1200,31 +776,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value3 + 2, 2, 2, "Int16");
-            MemoryStore(value3 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value3 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value3, 4, 2, "Int16", Int16Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1250,30 +810,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1299,30 +844,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x << 16 >> 16);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array.fill(x << 16 >> 16, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1349,44 +879,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Int16", Int16Array);
-            let value2 = value;
-            let total2 = 0;
-            while (true) {
-              if (total2 >= (GetSpanLength(value2) | 0)) {
-                break;
-              }
-              const reference = GetSpanItemReference(value2, total2);
-              const value4 = (reference.get() + 1 | 0) << 16 >> 16;
-              reference.set(value4 | 0);
-              total2 = total2 + 1 | 0;
-            }
-            let total = 0;
-            let value3 = value;
-            let total3 = 0;
-            while (true) {
-              if (total3 >= (GetSpanLength(value3) | 0)) {
-                break;
-              }
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, total3).get() | 0;
-              total3 = total3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -1413,43 +916,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(8);
-            MemoryStore(value8, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value8 + 2, 2, 2, "Int16");
-            MemoryStore(value8 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value8 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value8, 4, 2, "Int16", Int16Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1473,27 +948,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value4, 4, 2, "Int16", Int16Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set((value3 + 1 | 0) << 16 >> 16);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -1520,38 +979,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value5, 4, 2, "Int16", Int16Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1575,32 +1011,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Int16", Int16Array);
-            const value3 = SpanToArray(value, "System.Int16[]", $array$int16);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) << 16 >> 16);
-            return Math.imul(GetArrayElement(value3, 0, false) << 16 >> 16, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -1628,34 +1044,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Int16", Int16Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set((value3 + 1 | 0) << 16 >> 16);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1682,33 +1080,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Int16", Int16Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -1736,33 +1118,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x << 16 >> 16, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) << 16 >> 16, 2, "Int16");
-            let result = SpanFromPointer(value4, 4, 2, "Int16", Int16Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1788,31 +1152,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x & 65535, 2, "Int16");
-            MemoryStore(value3 + 2, 2, 2, "Int16");
-            MemoryStore(value3 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value3 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1838,30 +1186,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1887,30 +1220,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.fill(x & 65535, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -1937,44 +1255,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            let value2 = value;
-            let total2 = 0;
-            while (true) {
-              if (total2 >= (GetSpanLength(value2) | 0)) {
-                break;
-              }
-              const reference = GetSpanItemReference(value2, total2);
-              const value4 = (reference.get() + 1 | 0) & 65535;
-              reference.set(value4 | 0);
-              total2 = total2 + 1 | 0;
-            }
-            let total = 0;
-            let value3 = value;
-            let total3 = 0;
-            while (true) {
-              if (total3 >= (GetSpanLength(value3) | 0)) {
-                break;
-              }
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, total3).get() | 0;
-              total3 = total3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -2001,43 +1292,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(8);
-            MemoryStore(value8, x & 65535, 2, "Int16");
-            MemoryStore(value8 + 2, 2, 2, "Int16");
-            MemoryStore(value8 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value8 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value8, 4, 2, "Uint16", Uint16Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2061,27 +1324,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set((value3 + 1 | 0) & 65535);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -2108,38 +1355,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2163,32 +1387,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value3 = SpanToArray(value, "System.UInt16[]", $array$uint16);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 65535);
-            return Math.imul(GetArrayElement(value3, 0, false) & 65535, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$uint16($length) {
-          return CreateArray(Uint16Array, $length, "System.UInt16", null);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -2216,34 +1420,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set((value3 + 1 | 0) & 65535);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2270,33 +1456,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -2324,33 +1494,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let result = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2376,31 +1528,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x & 65535, 2, "Int16");
-            MemoryStore(value3 + 2, 2, 2, "Int16");
-            MemoryStore(value3 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value3 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2426,30 +1562,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2475,30 +1596,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            MemoryStore(value2 + 2, 2, 2, "Int16");
-            MemoryStore(value2 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value2 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array.fill(x & 65535, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2525,44 +1631,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            let value2 = value;
-            let total2 = 0;
-            while (true) {
-              if (total2 >= (GetSpanLength(value2) | 0)) {
-                break;
-              }
-              const reference = GetSpanItemReference(value2, total2);
-              const value4 = (reference.get() + 1 | 0) & 65535;
-              reference.set(value4 | 0);
-              total2 = total2 + 1 | 0;
-            }
-            let total = 0;
-            let value3 = value;
-            let total3 = 0;
-            while (true) {
-              if (total3 >= (GetSpanLength(value3) | 0)) {
-                break;
-              }
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, total3).get() | 0;
-              total3 = total3 + 1 | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -2589,43 +1668,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(8);
-            MemoryStore(value8, x & 65535, 2, "Int16");
-            MemoryStore(value8 + 2, 2, 2, "Int16");
-            MemoryStore(value8 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value8 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value8, 4, 2, "Uint16", Uint16Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2649,27 +1700,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set((value3 + 1 | 0) & 65535);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -2696,38 +1731,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2751,32 +1763,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value3 = SpanToArray(value, "System.Char[]", $array$char);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 65535);
-            return Math.imul(GetArrayElement(value3, 0, false) & 65535, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -2804,34 +1796,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(8);
-            MemoryStore(value5, x & 65535, 2, "Int16");
-            MemoryStore(value5 + 2, 2, 2, "Int16");
-            MemoryStore(value5 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value5 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            const value = SpanFromPointer(value5, 4, 2, "Uint16", Uint16Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set((value3 + 1 | 0) & 65535);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2858,33 +1832,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let value = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -2912,33 +1870,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x & 65535, 2, "Int16");
-            MemoryStore(value4 + 2, 2, 2, "Int16");
-            MemoryStore(value4 + 2 * 2, 3, 2, "Int16");
-            MemoryStore(value4 + 3 * 2, (x + 1 | 0) & 65535, 2, "Int16");
-            let result = SpanFromPointer(value4, 4, 2, "Uint16", Uint16Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -2964,31 +1904,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            MemoryStore(value3 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value3 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value3, 4, 4, "Int32", Int32Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3014,30 +1938,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, x, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value2 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3063,30 +1972,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, x, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value2 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3113,34 +2007,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value5, 4, 4, "Int32", Int32Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(value4 + 1 | 0);
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -3167,43 +2044,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(16);
-            MemoryStore(value8, x, 4, "Int32");
-            MemoryStore(value8 + 4, 2, 4, "Int32");
-            MemoryStore(value8 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value8 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value8, 4, 4, "Int32", Int32Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3227,27 +2076,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value4, 4, 4, "Int32", Int32Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(value3 + 1 | 0);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0];
         }
 
         """u8,
@@ -3274,38 +2107,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value5, 4, 4, "Int32", Int32Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3329,32 +2139,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value4, 4, 4, "Int32", Int32Array);
-            const value3 = SpanToArray(value, "System.Int32[]", $array$int32);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -3382,34 +2172,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value5, 4, 4, "Int32", Int32Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set(value3 + 1 | 0);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3436,33 +2208,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value4, 4, 4, "Int32", Int32Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -3490,33 +2246,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let result = SpanFromPointer(value4, 4, 4, "Int32", Int32Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3542,31 +2280,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            MemoryStore(value3 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value3 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value3, 4, 4, "Int32", Uint32Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3592,30 +2314,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, x, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value2 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Uint32Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3641,30 +2348,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, x, 4, "Int32");
-            MemoryStore(value2 + 4, 2, 4, "Int32");
-            MemoryStore(value2 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value2 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Uint32Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3691,34 +2383,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value5, 4, 4, "Int32", Uint32Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(value4 + 1 | 0);
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -3745,43 +2420,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(16);
-            MemoryStore(value8, x, 4, "Int32");
-            MemoryStore(value8 + 4, 2, 4, "Int32");
-            MemoryStore(value8 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value8 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value8, 4, 4, "Int32", Uint32Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7 | 0);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value6, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3805,27 +2452,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value4, 4, 4, "Int32", Uint32Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(value3 + 1 | 0);
-            return GetSpanItemReference(value2, 0).get();
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array[0]++;
+          return array[0] | 0;
         }
 
         """u8,
@@ -3852,38 +2483,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value5, 4, 4, "Int32", Uint32Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4 | 0);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value3, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -3907,32 +2515,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value4, 4, 4, "Int32", Uint32Array);
-            const value3 = SpanToArray(value, "System.UInt32[]", $array$uint32);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + GetSpanItemReference(value, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$uint32($length) {
-          return CreateArray(Uint32Array, $length, "System.UInt32", null);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          const value = array.slice();
+          array[0]++;
+          return value[0] * 10 + array[0] | 0;
         }
 
         """u8,
@@ -3960,34 +2548,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, x, 4, "Int32");
-            MemoryStore(value5 + 4, 2, 4, "Int32");
-            MemoryStore(value5 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value5 + 3 * 4, x + 1 | 0, 4, "Int32");
-            const value = SpanFromPointer(value5, 4, 4, "Int32", Uint32Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4 | 0);
-            const value3 = reference2.get();
-            reference2.set(value3 + 1 | 0);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4014,33 +2584,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let value = SpanFromPointer(value4, 4, 4, "Int32", Uint32Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3 | 0);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, j).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + array[j] | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -4068,33 +2622,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            MemoryStore(value4 + 2 * 4, 3, 4, "Int32");
-            MemoryStore(value4 + 3 * 4, x + 1 | 0, 4, "Int32");
-            let result = SpanFromPointer(value4, 4, 4, "Int32", Uint32Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3 | 0);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + GetSpanItemReference(value2, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint32Array.of(x, 2, 3, x + 1);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + array[i + 1] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4120,31 +2656,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            MemoryStore(value3, x, 8, "BigInt64");
-            MemoryStore(value3 + 8, 2, 8, "BigInt64");
-            MemoryStore(value3 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value3 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4170,30 +2690,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4219,30 +2724,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4269,34 +2759,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(value4 + 1);
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value3, j).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (array[j] | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -4323,43 +2796,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(32);
-            MemoryStore(value8, x, 8, "BigInt64");
-            MemoryStore(value8 + 8, 2, 8, "BigInt64");
-            MemoryStore(value8 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value8 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value8, 4, 8, "BigInt64", Float64Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value6, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4383,27 +2828,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(value3 + 1);
-            return GetSpanItemReference(value2, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[0]++;
+          return array[0] | 0;
         }
 
         """u8,
@@ -4430,38 +2859,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value3, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4485,32 +2891,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value3 = SpanToArray(value, "System.Int64[]", $array$int64);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + (GetSpanItemReference(value, 0).get() | 0) | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          const value = array.slice();
+          array[0]++;
+          return (value[0] | 0) * 10 + (array[0] | 0) | 0;
         }
 
         """u8,
@@ -4538,34 +2924,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4);
-            const value3 = reference2.get();
-            reference2.set(value3 + 1);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4592,33 +2960,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, j).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (array[j] | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -4646,33 +2998,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let result = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + (array[i + 1] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4698,31 +3032,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            MemoryStore(value3, x, 8, "BigInt64");
-            MemoryStore(value3 + 8, 2, 8, "BigInt64");
-            MemoryStore(value3 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value3 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4748,30 +3066,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4797,30 +3100,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            MemoryStore(value2 + 8, 2, 8, "BigInt64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4847,34 +3135,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(value4 + 1);
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value3, j).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (array[j] | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -4901,43 +3172,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(32);
-            MemoryStore(value8, x, 8, "BigInt64");
-            MemoryStore(value8 + 8, 2, 8, "BigInt64");
-            MemoryStore(value8 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value8 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value8, 4, 8, "BigInt64", Float64Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value6, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -4961,27 +3204,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(value3 + 1);
-            return GetSpanItemReference(value2, 0).get() | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[0]++;
+          return array[0] | 0;
         }
 
         """u8,
@@ -5008,38 +3235,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value3, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5063,32 +3267,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value3 = SpanToArray(value, "System.UInt64[]", $array$uint64);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            return Math.imul(GetArrayElement(value3, 0, false) | 0, 10) + (GetSpanItemReference(value, 0).get() | 0) | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$uint64($length) {
-          return CreateArray(Float64Array, $length, "System.UInt64", null, "BigInt64");
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          const value = array.slice();
+          array[0]++;
+          return (value[0] | 0) * 10 + (array[0] | 0) | 0;
         }
 
         """u8,
@@ -5116,34 +3300,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "BigInt64");
-            MemoryStore(value5 + 8, 2, 8, "BigInt64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            const value = SpanFromPointer(value5, 4, 8, "BigInt64", Float64Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4);
-            const value3 = reference2.get();
-            reference2.set(value3 + 1);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (array[i] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5170,33 +3336,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let value = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, j).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (array[j] | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -5224,33 +3374,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "BigInt64");
-            MemoryStore(value4 + 8, 2, 8, "BigInt64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "BigInt64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "BigInt64");
-            let result = SpanFromPointer(value4, 4, 8, "BigInt64", Float64Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + (GetSpanItemReference(value2, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + (array[i + 1] | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5276,32 +3408,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            MemoryStore(value3, Math.fround(x), 4, "Float32");
-            MemoryStore(value3 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value3 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value3 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value3, 4, 4, "Float32", Float32Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5327,31 +3442,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, Math.fround(x), 4, "Float32");
-            MemoryStore(value2 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value2 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value2 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5377,31 +3476,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            MemoryStore(value2, Math.fround(x), 4, "Float32");
-            MemoryStore(value2 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value2 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value2 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, Math.fround(x));
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array.fill(Math.fround(x), 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5428,35 +3511,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, Math.fround(x), 4, "Float32");
-            MemoryStore(value5 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value5 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value5 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value5, 4, 4, "Float32", Float32Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(Math.fround(Math.fround(value4 + Math.fround(1))));
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value3, j).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (Math.min(Math.max(array[j], -2147483648), 2147483647) | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -5483,44 +3548,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(16);
-            MemoryStore(value8, Math.fround(x), 4, "Float32");
-            MemoryStore(value8 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value8 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value8 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            let value = SpanFromPointer(value8, 4, 4, "Float32", Float32Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(Math.fround(value7));
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value6, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5544,28 +3580,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, Math.fround(x), 4, "Float32");
-            MemoryStore(value4 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value4 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value4 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value4, 4, 4, "Float32", Float32Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(Math.fround(Math.fround(value3 + Math.fround(1))));
-            return FloatToInt32(GetSpanItemReference(value2, 0).get(), -2147483648, 2147483647);
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array[0]++;
+          return Math.min(Math.max(array[0], -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -5592,39 +3611,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, Math.fround(x), 4, "Float32");
-            MemoryStore(value5 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value5 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value5 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            let value = SpanFromPointer(value5, 4, 4, "Float32", Float32Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(Math.fround(value4));
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value3, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5648,33 +3643,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, Math.fround(x), 4, "Float32");
-            MemoryStore(value4 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value4 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value4 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            let value = SpanFromPointer(value4, 4, 4, "Float32", Float32Array);
-            const value3 = SpanToArray(value, "System.Single[]", $array$float32);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
-            return Math.imul(FloatToInt32(Math.fround(GetArrayElement(value3, 0, false)), -2147483648, 2147483647), 10) + FloatToInt32(GetSpanItemReference(value, 0).get(), -2147483648, 2147483647) | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          const value = array.slice();
+          array[0]++;
+          return (Math.min(Math.max(value[0], -2147483648), 2147483647) | 0) * 10 + (Math.min(Math.max(array[0], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -5702,35 +3676,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(16);
-            MemoryStore(value5, Math.fround(x), 4, "Float32");
-            MemoryStore(value5 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value5 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value5 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            const value = SpanFromPointer(value5, 4, 4, "Float32", Float32Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(Math.fround(value4));
-            const value3 = reference2.get();
-            reference2.set(Math.fround(Math.fround(value3 + Math.fround(1))));
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5757,34 +3712,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, Math.fround(x), 4, "Float32");
-            MemoryStore(value4 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value4 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value4 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            let value = SpanFromPointer(value4, 4, 4, "Float32", Float32Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(Math.fround(value3));
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, j).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (Math.min(Math.max(array[j], -2147483648), 2147483647) | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -5812,34 +3750,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(16);
-            MemoryStore(value4, Math.fround(x), 4, "Float32");
-            MemoryStore(value4 + 4, Math.fround(2), 4, "Float32");
-            MemoryStore(value4 + 2 * 4, Math.fround(3), 4, "Float32");
-            MemoryStore(value4 + 3 * 4, Math.fround(x + 1 | 0), 4, "Float32");
-            let result = SpanFromPointer(value4, 4, 4, "Float32", Float32Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(Math.fround(value3));
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i + 1], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5865,32 +3784,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpan, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            MemoryStore(value3, x, 8, "Float64");
-            MemoryStore(value3 + 8, 2, 8, "Float64");
-            MemoryStore(value3 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value3 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value3, 4, 8, "Float64", Float64Array);
-            let result = SliceSpan(value, 0, 3);
-            const value2 = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value2);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(1, 0, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5916,31 +3818,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CopySpanTo, GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "Float64");
-            MemoryStore(value2 + 8, 2, 8, "Float64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            let result = SliceSpanFrom(value, 1);
-            CopySpanTo(result, value);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.copyWithin(0, 1, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -5966,31 +3852,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            MemoryStore(value2, x, 8, "Float64");
-            MemoryStore(value2 + 8, 2, 8, "Float64");
-            MemoryStore(value2 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value2 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            let result = SliceSpan(value, 1, 2);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6017,35 +3887,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "Float64");
-            MemoryStore(value5 + 8, 2, 8, "Float64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value5, 4, 8, "Float64", Float64Array);
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              const reference = GetSpanItemReference(value2, i);
-              const value4 = reference.get();
-              reference.set(value4 + 1);
-            }
-            let total = 0;
-            let value3 = value;
-            for (let j = 0; j < (GetSpanLength(value3) | 0); j++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value3, j).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 0; i < 4; i++) {
+            array[i]++;
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (Math.min(Math.max(array[j], -2147483648), 2147483647) | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -6072,44 +3924,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, FromStart, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { Create as Create$1, End, Start as Start$1 } from "./bcl/RangeModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value8 = LocAlloc(32);
-            MemoryStore(value8, x, 8, "Float64");
-            MemoryStore(value8 + 8, 2, 8, "Float64");
-            MemoryStore(value8 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value8 + 3 * 8, x + 1 | 0, 8, "Float64");
-            let value = SpanFromPointer(value8, 4, 8, "Float64", Float64Array);
-            const value2 = Create$1(FromStart(1), Create(1, 1));
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let value3 = value2;
-            const value4 = GetSpanLength(reference2);
-            let result = Start$1(value3);
-            const value5 = GetOffset(result, value4);
-            result = End(value3);
-            const reference = GetSpanItemReference(SliceSpan(reference2, value5, GetOffset(result, value4) - value5 | 0), 0);
-            const value7 = GetSpanItemReference(value, 0).get();
-            reference.set(value7);
-            let total = 0;
-            let value6 = value;
-            for (let i = 0; i < (GetSpanLength(value6) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value6, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6133,28 +3956,11 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "Float64");
-            MemoryStore(value4 + 8, 2, 8, "Float64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value4, 4, 8, "Float64", Float64Array);
-            const value2 = value;
-            const reference = GetSpanItemReference(value, 0);
-            const value3 = reference.get();
-            reference.set(value3 + 1);
-            return FloatToInt32(GetSpanItemReference(value2, 0).get(), -2147483648, 2147483647);
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[0]++;
+          return Math.min(Math.max(array[0], -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -6181,39 +3987,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { Create, GetOffset } from "./bcl/IndexModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "Float64");
-            MemoryStore(value5 + 8, 2, 8, "Float64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "Float64");
-            let value = SpanFromPointer(value5, 4, 8, "Float64", Float64Array);
-            const value2 = Create(1 + (x & 1) | 0, 1);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const reference2 = GetSpanItemReference(reference, GetOffset(value2, GetSpanLength(reference)));
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference2.set(value4);
-            let total = 0;
-            let value3 = value;
-            for (let i = 0; i < (GetSpanLength(value3) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value3, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[3 - (x & 1)] = array[0];
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6237,33 +4019,12 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, SpanToArray } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "Float64");
-            MemoryStore(value4 + 8, 2, 8, "Float64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "Float64");
-            let value = SpanFromPointer(value4, 4, 8, "Float64", Float64Array);
-            const value3 = SpanToArray(value, "System.Double[]", $array$float64);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            return Math.imul(FloatToInt32(GetArrayElement(value3, 0, false), -2147483648, 2147483647), 10) + FloatToInt32(GetSpanItemReference(value, 0).get(), -2147483648, 2147483647) | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          const value = array.slice();
+          array[0]++;
+          return (Math.min(Math.max(value[0], -2147483648), 2147483647) | 0) * 10 + (Math.min(Math.max(array[0], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -6291,35 +4052,16 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value5 = LocAlloc(32);
-            MemoryStore(value5, x, 8, "Float64");
-            MemoryStore(value5 + 8, 2, 8, "Float64");
-            MemoryStore(value5 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value5 + 3 * 8, x + 1 | 0, 8, "Float64");
-            const value = SpanFromPointer(value5, 4, 8, "Float64", Float64Array);
-            const reference2 = GetSpanItemReference(value, 1);
-            const reference = GetSpanItemReference(value, 1);
-            const value4 = GetSpanItemReference(value, 0).get();
-            reference.set(value4);
-            const value3 = reference2.get();
-            reference2.set(value3 + 1);
-            let total = 0;
-            let value2 = value;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          array[1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,
@@ -6346,34 +4088,17 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "Float64");
-            MemoryStore(value4 + 8, 2, 8, "Float64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "Float64");
-            let value = SpanFromPointer(value4, 4, 8, "Float64", Float64Array);
-            for (let i = GetSpanLength(value) - 1 | 0; i > 0; i--) {
-              const reference = GetSpanItemReference(value, i);
-              const value3 = GetSpanItemReference(value, i - 1 | 0).get();
-              reference.set(value3);
-            }
-            let total = 0;
-            let value2 = value;
-            for (let j = 0; j < (GetSpanLength(value2) | 0); j++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, j).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          for (let i = 3; i > 0; i--) {
+            array[i] = array[i - 1];
           }
+          let total = 0;
+          for (let j = 0; j < 4; j++) {
+            total = total * 31 + (Math.min(Math.max(array[j], -2147483648), 2147483647) | 0) | 0;
+          }
+          return total;
         }
 
         """u8,
@@ -6401,34 +4126,15 @@ public sealed class SpanStackTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { GetSpanItemReference, GetSpanLength, SliceSpanFrom } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value4 = LocAlloc(32);
-            MemoryStore(value4, x, 8, "Float64");
-            MemoryStore(value4 + 8, 2, 8, "Float64");
-            MemoryStore(value4 + 2 * 8, 3, 8, "Float64");
-            MemoryStore(value4 + 3 * 8, x + 1 | 0, 8, "Float64");
-            let result = SpanFromPointer(value4, 4, 8, "Float64", Float64Array);
-            const value = result;
-            result = SliceSpanFrom(result, 1);
-            const reference = GetSpanItemReference(result, 0);
-            const value3 = GetSpanItemReference(value, 0).get();
-            reference.set(value3);
-            let total = 0;
-            let value2 = result;
-            for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
-              total = Math.imul(total, 31) + FloatToInt32(GetSpanItemReference(value2, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 2, 3, x + 1 | 0);
+          array[1] = array[0];
+          let total = 0;
+          for (let i = 0; i < 3; i++) {
+            total = total * 31 + (Math.min(Math.max(array[i + 1], -2147483648), 2147483647) | 0) | 0;
           }
+          return total;
         }
 
         """u8,

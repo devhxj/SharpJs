@@ -82,7 +82,11 @@ public static partial class JsEmitter
                 case BoundRuntimeCall runtime:
                     return TranslateRuntimeCall(instruction, runtime);
                 case BoundNewObj ctor:
-                    return Invoke(Member(new Identifier(imports.TypeName(ctor.TypeKey)), ctor.FactoryName), Arguments(instruction, 0));
+                    var type = new Identifier(imports.TypeName(ctor.TypeKey));
+                    var inputs = Arguments(instruction, 0);
+                    return imports.UsesNativeConstructor(ctor.TypeKey, ctor.FactoryName)
+                        ? new NewExpression(type, NodeList.From(inputs))
+                        : Invoke(Member(type, ctor.FactoryName), inputs);
                 case BoundInvokeDelegate invoke:
                     var callback = Lower(children[0]);
                     if (!KnownNonNull(children[0])) callback = imports.RuntimeCall(RuntimeOp.NullCheck, callback);
@@ -94,13 +98,12 @@ public static partial class JsEmitter
                 case BoundCall { Target: IrInstanceCallTarget target } instance:
                     var receiver = TranslateTarget(target, children[0]);
                     var arguments = Arguments(instruction, 1);
-                    // An exact, fresh reference cannot be a subclass or
-                    // null. Base calls and non-virtual dispatch on a widened
-                    // receiver still require the declaring prototype.
-                    bool exact = !target.IsConstructorCall && !target.ReceiverIsByRef &&
-                        children[0] is Instruction { Operation: BoundNewObj { IsValueType: false } fresh } &&
-                        fresh.TypeKey == target.DeclaringTypeKey;
-                    var call = exact || target.UseMemberAccess || target.ConstrainedNeedsBox
+                    // call 允许 null 进入方法体。只有非空且槽不可被重写，或实际构造类型恰为声明类时，
+                    // 才能提前做 JS 成员查找。base 对虚方法的直接调用仍须指定声明原型。
+                    bool direct = !target.IsConstructorCall && !target.ReceiverIsByRef && !target.NativeReceiver &&
+                        (target.FixedImplementation && target.HasManagedOwner && KnownNonNull(children[0]) ||
+                         ReferenceFacts.ConstructedType(children[0]) == target.DeclaringTypeKey);
+                    var call = direct || target.UseMemberAccess || target.ConstrainedNeedsBox
                         ? Invoke(Member(receiver, target.MethodJsName), arguments)
                         : Invoke(PrototypeCall(imports.TypeName(target.DeclaringTypeKey), target.MethodJsName), [receiver, .. arguments]);
                     return Clone(call, instance.CloneReturn);
@@ -143,12 +146,14 @@ public static partial class JsEmitter
                     return Invoke(imports.RuntimeCall(operation, Lower(children[0])), Arguments(instruction, 1));
                 case RuntimeOp.MemoryArglist:
                     return imports.RuntimeCall(operation, new Identifier("arguments"), Lower(children[0]));
-                case RuntimeOp.NullableHasValue when children is [{ ResultType: not StackType.ManagedRef }]:
-                    return NullishTest(Lower(children[0]), present: true);
-                case RuntimeOp.NullableDefault when !call.CloneReturn &&
-                    children is [{ ResultType: not StackType.ManagedRef }, Instruction { Operation: BoundLoadConst }]:
-                    // 只有编译器提供的基元常量允许延迟求值。
-                    return Logical(Operator.NullishCoalescing, Lower(children[0]), Lower(children[1]));
+                case RuntimeOp.NullableHasValue when children is [{ ResultType: not StackType.ManagedRef } value]:
+                    return ReferenceTest(value, true);
+                case RuntimeOp.NullableValue when children is [LdLoc { NonNull: true, Variable.StackType: StackType.Object } present]:
+                    return Clone(Lower(present), call.CloneReturn);
+                case RuntimeOp.NullableDefault when children is [{ ResultType: not StackType.ManagedRef } receiver, var fallback]
+                    && NullableFacts.CanDefer(fallback):
+                    // GetValueOrDefault 的实参总在调用前求值。只有不可观察的读取才可移入 ?? 的右侧。
+                    return Clone(Coalesce(receiver, fallback), call.CloneReturn);
             }
             if (call.CallbackSlot is { } callbackSlot)
             {

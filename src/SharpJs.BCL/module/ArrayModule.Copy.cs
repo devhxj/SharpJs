@@ -34,7 +34,7 @@ internal static partial class ArrayModule
     }
 
     /// <summary>按闭合结果签名缓存空向量，保留枚举、可空值、结构体及引用数组的类型身份。</summary>
-    [Jazor(Op.Import, "generic<1> T[] System.Array::Empty()",
+    [Jazor(Op.Import, RuntimeOp.EmptyArray, "generic<1> T[] System.Array::Empty()",
         Context = ImportContext.Sequence, DifferentialCase = "language:arrays/SequenceArrays.cs")]
     public static object Empty(string type, object factory) =>
         CachedVector(_emptyArrays ??= new Map<string, object>(), type, factory);

@@ -92,7 +92,7 @@ public sealed class StateMachineProofTests : TranslationTest, IDisposable
         var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
         var dts = Assert.Single(result.Files, f => f.RelativePath == "probe.d.ts").Content;
         Assert.Contains("export async function Calc(", js);
-        Assert.Contains("n + 1 | 0) & 255", js);
+        Assert.Contains("n + 1 & 255", js);
         Assert.Contains("export async function Regions(", js);
         Assert.Contains("DivideInt32(", js);
         Assert.Contains("export let wire: number", dts);

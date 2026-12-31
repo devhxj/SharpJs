@@ -18,11 +18,11 @@ internal static class IndexModule
         DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? End() => Create(0, true);
 
-    [Jazor(Op.Import, "System.Index System.Index::op_Implicit(int32)",
+    [Jazor(Op.Import, RuntimeOp.IndexFromStart, "System.Index System.Index::op_Implicit(int32)",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? FromStart(int value) => Create(value, false);
 
-    [Jazor(Op.Import, "instance void System.Index::.ctor(int32, bool)",
+    [Jazor(Op.Import, RuntimeOp.IndexCreate, "instance void System.Index::.ctor(int32, bool)",
         DifferentialCase = "Ranges.IndexNegativeThrows")]
     public static object? Create(int value, bool fromEnd)
     {
@@ -43,7 +43,7 @@ internal static class IndexModule
     public static bool IsFromEnd(object? index)
         => Encoded(index) < 0;
 
-    [Jazor(Op.Import, "instance int32 System.Index::GetOffset(int32)",
+    [Jazor(Op.Import, RuntimeOp.IndexOffset, "instance int32 System.Index::GetOffset(int32)",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static int GetOffset(object? index, int length)
     {

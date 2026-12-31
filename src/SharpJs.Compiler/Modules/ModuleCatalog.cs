@@ -13,6 +13,7 @@ internal sealed class ModuleCatalog(AssemblySet set)
 {
     public GeneratedModules Outputs { get; set; } = GeneratedModules.Empty;
     public required IReadOnlyList<ModuleRecord> Roots { get; init; }
+    internal List<ModuleRecord[]> Files { get; } = [];
     public required ExternalMembers External { get; init; }
     public List<ModuleRecord> Producers { get; } = [];
     public Dictionary<(int Assembly, int Type), ModuleRecord> ByType { get; } = [];
@@ -31,31 +32,38 @@ internal sealed class ModuleCatalog(AssemblySet set)
         List<Diagnostic> diagnostics, BindingTable bindings, SourceSymbols symbols)
     {
         var external = new ExternalMembers(formatter, diagnostics);
+        var files = ReadRoots(set, formatter, diagnostics, bindings, external, symbols);
         var catalog = new ModuleCatalog(set)
         {
             External = external,
-            Roots = ReadRoots(set, formatter, diagnostics, bindings, external, symbols)
+            Roots = [.. files.SelectMany(file => file).OrderBy(m => m.Assembly.Name, StringComparer.Ordinal)
+                .ThenBy(m => m.TypeName, StringComparer.Ordinal)]
         };
         foreach (var (assembly, source) in bindings.Sources)
             foreach (var declaration in source.Modules)
-                catalog.Producers.Add(ModuleRecord.Describe(assembly, declaration, formatter, diagnostics));
-        foreach (var module in catalog.Roots.Concat(catalog.Producers))
+                catalog.Producers.Add(ModuleRecord.Describe(assembly, declaration, diagnostics));
+        catalog.Files.AddRange(files);
+        foreach (var producer in catalog.Producers) catalog.Files.Add([producer]);
+        foreach (var file in catalog.Files)
         {
-            catalog.ByType.Add((set.IndexOf(module.Assembly), module.TypeToken), module);
+            ModuleRecord.AssignNames(file, formatter);
+            foreach (var module in file)
+                catalog.ByType.Add((set.IndexOf(module.Assembly), module.TypeToken), module);
         }
         return catalog;
     }
 
     /// <summary>应用根只来自业务程序集。已核实的内部映像由实际引用请求。</summary>
-    private static List<ModuleRecord> ReadRoots(AssemblySet set, TypeNameFormatter formatter,
+    private static List<ModuleRecord[]> ReadRoots(AssemblySet set, TypeNameFormatter formatter,
         List<Diagnostic> diagnostics, BindingTable bindings, ExternalMembers external, SourceSymbols symbols)
     {
-        var modules = new List<ModuleRecord>();
+        var files = new List<ModuleRecord[]>();
         // 闭合重载参数时可能按需加载定义映像。这些解析出的依赖不应改变正在枚举的入口集合。
         foreach (var assembly in set.Assemblies.ToArray())
         {
             // 按本次加载的映像排除整份声明，空表和只含排除项的生产者也不产生入口。
             if (WebProjection.IsPlatform(assembly) || bindings.IsProducer(assembly)) continue;
+            var declarations = new List<(ModuleRecord Module, string? Document)>();
             // 模块身份属于类型。即使元数据重复标注，同一个类型也只能成为一个入口。
             foreach (var (handle, attribute) in ModuleRecord.Declarations(assembly, formatter).DistinctBy(d => d.Handle))
             {
@@ -69,7 +77,8 @@ internal sealed class ModuleCatalog(AssemblySet set)
 
                 // 只有无参构造器请求按文档定位。空字符串、null 和解码失败均不能隐式改用另一文件。
                 var byDocument = attribute.ArgumentsComplete && attribute.Arguments.IsEmpty;
-                var rawPath = byDocument ? symbols.SourceModule(assembly, handle)
+                var source = byDocument ? symbols.SourceModule(assembly, handle) : null;
+                var rawPath = byDocument ? source?.Path
                     : attribute.ArgumentsComplete && attribute.Arguments is [string path] ? path : null;
                 if (!ModuleOutputPath.TryNormalize(rawPath, out var normalizedPath, out var reason))
                 {
@@ -78,17 +87,16 @@ internal sealed class ModuleCatalog(AssemblySet set)
                     diagnostics.Add(new Diagnostic(DiagnosticIds.ModuleWithoutPath, DiagnosticSeverity.Error, $"模块类 {assembly.Name}::{typeName} 输出路径无效（{reason}）；GOAL §4.1 要求有效的相对路径。"));
                 }
 
-                modules.Add(ModuleRecord.Describe(assembly, ModuleDeclaration.Read(assembly, handle, normalizedPath, formatter), formatter, diagnostics));
+                var declaration = ModuleDeclaration.Read(assembly, handle, normalizedPath, formatter);
+                declarations.Add((ModuleRecord.Describe(assembly, declaration, diagnostics), source?.Document));
             }
+            foreach (var group in ModuleOutputPath.GroupFiles(declarations, d => (d.Module.OutputPath, d.Document)))
+                files.Add([.. group.Select(d => d.Module).OrderBy(m => m.TypeName, StringComparer.Ordinal)]);
         }
 
-        modules.Sort(static (left, right) =>
-        {
-            var byAssembly = string.CompareOrdinal(left.Assembly.Name, right.Assembly.Name);
-            return byAssembly != 0 ? byAssembly : string.CompareOrdinal(left.TypeName, right.TypeName);
-        });
-
-        var outputs = modules.Select(module => (Path: module.OutputPath, Owner: module.Assembly.Name + "::" + module.TypeName));
+        var outputs = files.OrderBy(file => file[0].Assembly.Name, StringComparer.Ordinal)
+            .ThenBy(file => file[0].TypeName, StringComparer.Ordinal)
+            .Select(file => (Path: file[0].OutputPath, Owner: string.Join("、", file.Select(m => m.Assembly.Name + "::" + m.TypeName))));
         foreach (var (path, owners) in ModuleOutputPath.FindConflicts(outputs, static item => item.Path,
                      external: external.Files.Select(file => (Path: file, Owner: "[Chunk(Import)] " + file))))
         {
@@ -96,6 +104,6 @@ internal sealed class ModuleCatalog(AssemblySet set)
             diagnostics.Add(new Diagnostic(DiagnosticIds.DuplicateModulePath, DiagnosticSeverity.Error, $"输出路径 {path} 存在冲突，涉及模块类 {names}。"));
         }
 
-        return modules;
+        return files;
     }
 }

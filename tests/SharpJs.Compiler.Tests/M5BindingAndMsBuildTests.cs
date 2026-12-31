@@ -181,6 +181,7 @@ public sealed class M5BindingAndMsBuildTests
         var exclusions = new List<OptimizationExclusion>();
         var rawStackSignatures = new HashSet<string>(StringComparer.Ordinal);
         var operations = new Dictionary<RuntimeOp, int>();
+        var inline = new Dictionary<RuntimeOp, int>();
         foreach (var handle in assembly.Metadata.MethodDefinitions)
         foreach (var attr in AttributeDecoder.Decode(assembly, assembly.Metadata.GetMethodDefinition(handle).GetCustomAttributes(), formatter))
         {
@@ -191,6 +192,15 @@ public sealed class M5BindingAndMsBuildTests
             {
                 var operation = (RuntimeOp)id;
                 var token = MetadataTokens.GetToken(handle);
+                if ((SharpJs.BCL.Contracts.Op)op == SharpJs.BCL.Contracts.Op.Inline)
+                {
+                    Assert.Null(signature);
+                    Assert.True(BindingScanner.TryReadInlineAttribute(assembly, handle, formatter, out var template));
+                    int arity = assembly.Metadata.GetMethodDefinition(handle).DecodeSignature(formatter, Instantiation.Empty).ParameterTypes.Length;
+                    Assert.True(InlineTemplate.TryParse(template, arity, out _, out var error), error);
+                    inline.Add(operation, arity);
+                    continue;
+                }
                 Assert.True(operations.TryAdd(operation, token) || operations[operation] == token);
                 if (signature == null)
                 {
@@ -218,10 +228,12 @@ public sealed class M5BindingAndMsBuildTests
             if (attr.Named.GetValueOrDefault("RawStack") is true) rawStackSignatures.Add(key);
         }
         Assert.NotEmpty(expected);
-        Assert.Equal(Enum.GetValues<RuntimeOp>().Order(), operations.Keys.Order());
+        Assert.NotEmpty(inline);
+        Assert.Equal(Enum.GetValues<RuntimeOp>().Order(), operations.Keys.Concat(inline.Keys).Order());
         Assert.Empty(BindingTable.Default.Entries);
         var diagnostics = new List<Diagnostic>();
         var allBindings = BindingScanner.LoadBuiltIns(bclSet, diagnostics);
+        Assert.Equal(inline.OrderBy(p => p.Key), allBindings.InlineOperations.ToDictionary(p => p.Key, p => p.Value.Arity).OrderBy(p => p.Key));
         Assert.Equal(operations.OrderBy(p => p.Key), allBindings.Operations.ToDictionary(p => p.Key, p => p.Value.Token).OrderBy(p => p.Key));
         Assert.Empty(diagnostics);
         var actual = allBindings.Entries.Select(e => (e.TargetAssembly, e.FullSignature));
@@ -498,15 +510,23 @@ public sealed class M5BindingAndMsBuildTests
         var dir = Path.Combine(Path.GetDirectoryName(main)!, "out");
         var greetings = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
             "corpus", "greetings", "bin", "Release", "net11.0", "Greetings.dll"));
+        // 拼接可以完全内联。先用确实需要运行时的模块验证自举文件和用户文件能在同一目录共存。
+        var modules = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..",
+            "corpus", "two-modules", "bin", "Release", "net11.0", "TwoModules.dll"));
         var options = incremental ? " --incremental" : "";
-        var emit = RunDotnet($"\"{CliDll}\" emit \"{greetings}\" --out \"{dir}\" --ref \"{TestRuntime.Directory}\" --source-map{options}");
-        Assert.True(emit.ExitCode == 0, emit.Stdout + emit.Stderr);
-        var stamp = Path.Combine(dir, IncrementalCache.StampFileName);
-        var initial = File.ReadAllLines(stamp);
-        Assert.Contains("bcl/StringModule.js", initial);
-        Assert.Contains("features/greetings.js.map", initial);
+        var first = RunDotnet($"\"{CliDll}\" emit \"{modules}\" --out \"{dir}\" --ref \"{TestRuntime.Directory}\"{options}");
+        Assert.True(first.ExitCode == 0, first.Stdout + first.Stderr);
+        var helper = Path.Combine(dir, "bcl", "DelegateModule.js");
+        Assert.True(File.Exists(helper));
         var own = Path.Combine(dir, "bcl", "mine.mjs");
         File.WriteAllText(own, "export default 1;");
+        var emit = RunDotnet($"\"{CliDll}\" emit \"{greetings}\" --out \"{dir}\" --ref \"{TestRuntime.Directory}\" --source-map{options}");
+        Assert.True(emit.ExitCode == 0, emit.Stdout + emit.Stderr);
+        Assert.False(File.Exists(helper));
+        var stamp = Path.Combine(dir, IncrementalCache.StampFileName);
+        var initial = File.ReadAllLines(stamp);
+        Assert.DoesNotContain(initial, path => path.StartsWith("bcl/", StringComparison.Ordinal));
+        Assert.Contains("features/greetings.js.map", initial);
         var failure = RunDotnet($"\"{CliDll}\" emit \"{invalid}\" --out \"{dir}\"");
         Assert.NotEqual(0, failure.ExitCode);
         Assert.Contains("SJS0005", failure.Stderr);

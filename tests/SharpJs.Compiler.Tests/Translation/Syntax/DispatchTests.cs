@@ -45,23 +45,16 @@ public sealed class DispatchTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Get() {
             return 2;
           }
-          static $new() {
-            const $o = new B;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          return (x >= 0 ? B.$new() : A.$new()).Get();
+          x |= 0;
+          return (x >= 0 ? new B : A.$new()).Get();
         }
 
         """u8,
@@ -104,23 +97,16 @@ public sealed class DispatchTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Get(n) {
-            return Math.imul(A.prototype.Get.call(this, n), 2);
-          }
-          static $new() {
-            const $o = new B;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
+            return A.prototype.Get.call(this, n) * 2 | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          return B.$new().Get(x);
+          x |= 0;
+          return (new B).Get(x);
         }
 
         """u8,
@@ -167,24 +153,17 @@ public sealed class DispatchTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Get$f3eb3a7b() {
             return 2;
           }
-          static $new() {
-            const $o = new B;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const b = B.$new();
-          return (Math.imul(b.Get(), 10) + b.Get$f3eb3a7b() | 0) + x | 0;
+          x |= 0;
+          const b = new B;
+          return b.Get() * 10 + b.Get$f3eb3a7b() + x | 0;
         }
 
         """u8,
@@ -217,28 +196,21 @@ public sealed class DispatchTests : SyntaxTest
         }
 
         class B extends A {
-          constructor() {
+          constructor(n) {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new B;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
             A.prototype.$ctor.call(this);
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          return B.$new(x).get_N();
+          x |= 0;
+          return new B(x).get_N();
         }
 
         """u8,
@@ -268,18 +240,11 @@ public sealed class DispatchTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new C;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           Probe_2EI_2EGet() {
             return this._3Cn_3EP + 1 | 0;
           }
@@ -292,9 +257,9 @@ public sealed class DispatchTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(x);
-          return Math.imul(c.Get(), 10) + c.$i$Example_Probe_2FI$Get() | 0;
+          x |= 0;
+          const c = new C(x);
+          return c.Get() * 10 + c.$i$Example_Probe_2FI$Get() | 0;
         }
 
         """u8,
@@ -325,18 +290,11 @@ public sealed class DispatchTests : SyntaxTest
         import { RegisterType } from "./bcl/MetadataModule.js";
 
         class C {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new C;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_N() {
             return this._3Cn_3EP;
           }
@@ -355,8 +313,8 @@ public sealed class DispatchTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          return C.$new(x).$i$Example_Probe_2FI$Get();
+          x |= 0;
+          return new C(x).$i$Example_Probe_2FI$Get();
         }
 
         """u8,
@@ -397,25 +355,18 @@ public sealed class DispatchTests : SyntaxTest
         }
 
         class B extends A {
-          constructor() {
+          constructor(n) {
             super();
             RegisterType(this, ["Probe/B", "Probe/A", "System.Object"], B.prototype, null);
-          }
-          N = 0;
-          static $new(n) {
-            const $o = new B;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this.N = n | 0;
             A.prototype.$ctor.call(this);
           }
+          N = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? B.$new(x) : A.$new();
+          x |= 0;
+          const result = x >= 0 ? new B(x) : A.$new();
           return IsInstance(result, "Probe/B")?.N ?? 7;
         }
 
@@ -462,7 +413,7 @@ public sealed class DispatchTests : SyntaxTest
           }
           Next() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
           $i$Example_Probe_2FI$Next() {
@@ -471,11 +422,11 @@ public sealed class DispatchTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           const s = Clone(s2);
-          return Math.imul(Box("Probe/S", s, true).$i$Example_Probe_2FI$Next(), 10) + s.N | 0;
+          return Box("Probe/S", s, true).$i$Example_Probe_2FI$Next() * 10 + s.N | 0;
         }
 
         """u8,

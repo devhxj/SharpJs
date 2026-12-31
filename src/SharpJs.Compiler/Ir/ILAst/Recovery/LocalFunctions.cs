@@ -15,6 +15,8 @@ internal sealed partial class LocalFunctions
     public Dictionary<IrMethod, List<IrMethod>> Children { get; } = new(ReferenceEqualityComparer.Instance);
     public Dictionary<string, string> Names { get; } = new(StringComparer.Ordinal);
     private readonly Dictionary<IrMethod, HashSet<string>> visible = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<IrMethod, IrMethod> parents = new(ReferenceEqualityComparer.Instance);
+    private Func<string, bool>? moduleReserved;
 
     /// <summary>同一组局部函数可相互调用，只有它们与外层函数共享这一组名称。</summary>
     internal void ReserveVisible(IrMethod method, JsNameScope scope)
@@ -25,23 +27,35 @@ internal sealed partial class LocalFunctions
             foreach (var name in projection.Captures.Values) scope.Reserve(name);
     }
 
+    /// <summary>嵌套函数引用模块符号时，每一层形参都可能遮蔽导入，即使它没有被函数捕获。</summary>
+    internal void ReserveEnclosingParameters(IrMethod method, JsNameScope scope)
+    {
+        while (parents.TryGetValue(method, out var parent))
+        {
+            foreach (var parameter in parent.Parameters) scope.Reserve(parameter.Name);
+            method = parent;
+        }
+    }
+
     public Dictionary<IrMethod, Projection> Projections { get; } = new(ReferenceEqualityComparer.Instance);
     public HashSet<IrMethod> Forwarders { get; } = new(ReferenceEqualityComparer.Instance);
 
     internal sealed record Candidate(IrMethod Method, IrMethod Owner, string Name);
+    internal sealed record ResumedOwner(IrMethod MoveNext, StructuredMethodIr Body);
 
-    public static LocalFunctions Analyze(List<(IrMethod Ir, bool IsExport)> methods, IrMethod? initializer,
+    public static LocalFunctions Analyze(List<(IrMethod Ir, bool IsExport)> methods, IReadOnlyList<IrMethod> initializers,
         IReadOnlyDictionary<IrMethod, Candidate> potential, IReadOnlySet<string>? required,
-        Func<string, bool> reserved, Func<ILAstSession> inspection)
+        Func<string, bool> reserved, Func<ILAstSession> inspection,
+        IReadOnlyDictionary<IrMethod, ResumedOwner> resumed)
     {
-        var result = new LocalFunctions();
+        var result = new LocalFunctions { moduleReserved = reserved };
         var candidates = Allocate(potential.Values, required, reserved);
         // Reuse the inspection pipeline's real LocalFunctionDecompiler,
         // DelegateConstruction and TransformDisplayClassUsage results. The
         // inspection session is owned by the caller; execution semantics
         // continue to use the verified CFG.
         var proofs = candidates.Count > 0 ? LocalFunctionUseSites.Prove(candidates, inspection()) : [];
-        result.Build(methods, initializer, required, candidates, proofs);
+        result.Build(methods, initializers, required, candidates, proofs, resumed);
         return result;
     }
 

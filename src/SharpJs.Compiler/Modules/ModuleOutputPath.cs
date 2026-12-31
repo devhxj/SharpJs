@@ -21,27 +21,52 @@ internal static class ModuleOutputPath
         return path + ".d.ts";
     }
 
+    /// <summary>原始文档名只在同一份编译中判等，不能进入 JS 名称、稳定键或输出目录。</summary>
+    internal sealed class SourceFile(string document, string path)
+    {
+        internal string Document { get; } = document;
+        internal string Path { get; } = path;
+    }
+
     /// <summary>源文件只提供文件名，目录来自声明的命名空间。绝对路径和构建机目录不进入产物。</summary>
     /// <remarks>partial 类型优先归入同名文件。跨文件的声明顺序不稳定，按文件名进行第二次选择。</remarks>
-    internal static string? FromSource(string ns, string typeName, IEnumerable<string> documents)
+    internal static SourceFile? FromSource(string ns, string typeName, IEnumerable<string> documents)
     {
         string? selected = null;
+        string? origin = null;
+        SortedSet<string>? tied = null;
         foreach (var document in documents)
         {
             var file = document.Substring(Math.Max(document.LastIndexOf('/'), document.LastIndexOf('\\')) + 1);
             var extension = file.LastIndexOf('.');
             var stem = extension > 0 ? file.Substring(0, extension) : file;
             if (stem.Length == 0 || stem == "." || stem == "..") continue;
-            if (stem == typeName)
+            if (stem == selected)
+            {
+                // 同名 partial 可分布在不同目录。仅当候选文档集合相同时才能合并，不能任取首个 PDB 行。
+                (tied ??= new(StringComparer.Ordinal) { origin! }).Add(document);
+            }
+            else if (selected == null || stem == typeName || selected != typeName && string.CompareOrdinal(stem, selected) < 0)
             {
                 selected = stem;
-                break;
+                origin = document;
+                tied = null;
             }
-            if (selected == null || string.CompareOrdinal(stem, selected) < 0) selected = stem;
         }
-        if (selected == null) return null;
+        if (origin == null) return null;
         var directory = ns.Length == 0 ? "" : ns.Replace('.', '/') + "/";
-        return directory + selected + ".js";
+        return new SourceFile(tied == null ? origin : string.Join("\0", tied), directory + selected + ".js");
+    }
+
+    /// <summary>仅合并同一程序集、同一文档和命名空间的隐式入口。显式路径各自占用一个文件。</summary>
+    internal static IEnumerable<T[]> GroupFiles<T>(IEnumerable<T> declarations,
+        Func<T, (string Path, string? Document)> key)
+    {
+        foreach (var group in declarations.GroupBy(key))
+        {
+            if (group.Key.Document != null) yield return group.ToArray();
+            else foreach (var declaration in group) yield return [declaration];
+        }
     }
 
     internal static bool TryNormalize(string? rawPath, out string normalized, out string? reason)

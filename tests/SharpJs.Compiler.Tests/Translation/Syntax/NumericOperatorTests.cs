@@ -11,7 +11,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return -x | 0;
         }
 
@@ -25,7 +25,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return ~x;
         }
 
@@ -39,7 +39,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + 1 | 0;
         }
 
@@ -53,7 +53,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x - 1 | 0;
         }
 
@@ -67,8 +67,8 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 100003);
+          x |= 0;
+          return x * 100003 | 0;
         }
 
         """u8,
@@ -80,11 +80,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => x / 3;
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x, 3);
+          x |= 0;
+          return x / 3 | 0;
         }
 
         """u8,
@@ -96,11 +94,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => x % 3;
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x, 3);
+          x |= 0;
+          return x % 3 | 0;
         }
 
         """u8,
@@ -112,11 +108,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => (int)((uint)x / 3u);
         """,
         """
-        import { DivideUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return DivideUInt32(x, 3);
+          x |= 0;
+          return (x >>> 0) / 3 | 0;
         }
 
         """u8,
@@ -128,11 +122,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => (int)((uint)x % 7u);
         """,
         """
-        import { RemainderUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return RemainderUInt32(x, 7);
+          x |= 0;
+          return (x >>> 0) % 7 | 0;
         }
 
         """u8,
@@ -144,11 +136,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => (x + 2) * (x - 3) - x / 2;
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x + 2 | 0, x - 3 | 0) - DivideInt32(x, 2) | 0;
+          x |= 0;
+          return Math.imul(x + 2, x - 3) - (x / 2 | 0) | 0;
         }
 
         """u8,
@@ -161,7 +151,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return 3 << x;
         }
 
@@ -175,7 +165,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return -7 >> x;
         }
 
@@ -189,7 +179,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return -7 >>> x | 0;
         }
 
@@ -203,7 +193,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255 | (x ^ 15) << 8;
         }
 
@@ -217,7 +207,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(1) << BigInt(x & 63)) >> 32n));
         }
 
@@ -231,7 +221,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x * 1000000001)) >> 32n));
         }
 
@@ -245,7 +235,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> 61n));
         }
 
@@ -258,11 +248,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => (int)((float)x + 1f) - x;
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) + Math.fround(1)), -2147483648, 2147483647) - x | 0;
+          x |= 0;
+          return (Math.min(Math.max(Math.fround(Math.fround(x) + 1), -2147483648), 2147483647) | 0) - x | 0;
         }
 
         """u8,
@@ -274,11 +262,9 @@ public sealed class NumericOperatorTests : SyntaxTest
         public static int Run(int x) => (int)(x / 2.0 * 3.0);
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2 * 3, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x / 2 * 3, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -293,7 +279,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         import { DecimalConstant, _01c3eef23f897238, _73803c605efacb8d, _87bb8767b60b19b0, _d8444f4532723413 } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return _87bb8767b60b19b0(_73803c605efacb8d(_d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0)), DecimalConstant("3", 0)));
         }
 
@@ -320,7 +306,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return AddCheckedInt32(x, 1);
           } catch ($caught) {
@@ -357,7 +343,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return SubtractCheckedInt32(0, x);
           } catch ($caught) {
@@ -391,7 +377,7 @@ public sealed class NumericOperatorTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           try {
             return DivideInt32(14, x);
           } catch ($caught) {

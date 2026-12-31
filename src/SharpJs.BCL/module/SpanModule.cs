@@ -76,29 +76,29 @@ internal static partial class SpanModule
     }
 
     // 可写窗口在范围校验之前拒绝引用数组协变。ReadOnlySpan<T> 可以安全读取同一数组。
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
-    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
-    [Jazor(Op.Import, "System.Span<T> System.Span<T>::op_Implicit(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritable, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritable, "instance void System.Span<T>::.ctor(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritable, "System.Span<T> System.Span<T>::op_Implicit(T[])", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
     public static object? WritableSpan(object? array, string? element)
     {
         if (JsRuntime.IsNotNullish(array)) ArrayModule.CheckWritableElement(array, element);
         return SpanFromArray(array);
     }
 
-    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[])", DifferentialCase = "Ranges.ReadOnlyWindow")]
-    [Jazor(Op.Import, "System.ReadOnlySpan<T> System.ReadOnlySpan<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SpanRangeSum")]
+    [Jazor(Op.Import, RuntimeOp.SpanFromArray, "instance void System.ReadOnlySpan<T>::.ctor(T[])", DifferentialCase = "Ranges.ReadOnlyWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanFromArray, "System.ReadOnlySpan<T> System.ReadOnlySpan<T>::op_Implicit(T[])", DifferentialCase = "Ranges.SpanRangeSum")]
     public static object? SpanFromArray(object? array)
         => JsRuntime.IsNullish(array) ? CreateEmptySpan() : MakeSpan(array, 0, JsRuntime.Length(array), false);
 
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32, int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
-    [Jazor(Op.Import, "instance void System.Span<T>::.ctor(T[], int32, int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritableSlice, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32, int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritableSlice, "instance void System.Span<T>::.ctor(T[], int32, int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
     public static object? WritableSlice(object? array, int start, int length, string? element)
     {
         if (JsRuntime.IsNotNullish(array)) ArrayModule.CheckWritableElement(array, element);
         return SpanFromSlice(array, start, length);
     }
 
-    [Jazor(Op.Import, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
+    [Jazor(Op.Import, RuntimeOp.SpanWritableFrom, "generic<1> System.Span<T> System.MemoryExtensions::AsSpan(T[], int32)", Context = ImportContext.ArrayElement, DifferentialCase = WindowCase)]
     public static object? WritableFrom(object? array, int start, string? element)
     {
         int length = JsRuntime.IsNullish(array) ? 0 : JsRuntime.Length(array);
@@ -123,7 +123,7 @@ internal static partial class SpanModule
         return RangeModule.RangeWindow(array, range, false);
     }
 
-    [Jazor(Op.Import, "instance void System.ReadOnlySpan<T>::.ctor(T[], int32, int32)", DifferentialCase = "SliceCases.ArrayWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanFromSlice, "instance void System.ReadOnlySpan<T>::.ctor(T[], int32, int32)", DifferentialCase = "SliceCases.ArrayWindow")]
     public static object? SpanFromSlice(object? array, int start, int length)
     {
         if (JsRuntime.IsNullish(array))
@@ -135,8 +135,8 @@ internal static partial class SpanModule
         return MakeSpan(array, start, length, false);
     }
 
-    [Jazor(Op.Import, "instance int32 System.Span<T>::get_Length()", DifferentialCase = "Ranges.MutableWindow")]
-    [Jazor(Op.Import, "instance int32 System.ReadOnlySpan<T>::get_Length()", DifferentialCase = "SliceCases.ArrayWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanLength, "instance int32 System.Span<T>::get_Length()", DifferentialCase = "Ranges.MutableWindow")]
+    [Jazor(Op.Import, RuntimeOp.SpanLength, "instance int32 System.ReadOnlySpan<T>::get_Length()", DifferentialCase = "SliceCases.ArrayWindow")]
     public static int GetSpanLength(object? span)
     {
         var s = RuntimeModule.Deref(span);

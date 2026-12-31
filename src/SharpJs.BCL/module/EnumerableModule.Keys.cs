@@ -140,7 +140,7 @@ internal static partial class EnumerableModule
     /// <summary>字典先算出两个实参再插入。即使键重复或为 null，也要执行本次元素选择器。</summary>
     [Jazor(Op.Import, "generic<3> System.Collections.Generic.Dictionary<TKey, TElement> System.Linq.Enumerable::ToDictionary(System.Collections.Generic.IEnumerable<T>, System.Func<T, TKey>, System.Func<T, TElement>, System.Collections.Generic.IEqualityComparer<TKey>)",
         ComparisonType = "TKey", Compare = ComparisonUse.Key, Context = ImportContext.Sequence, Comparer = ComparerUse.Slots, DifferentialCase = MaterializeCase)]
-    public static object ToDictionaryWithComparer(object? source, object? keySelector, object? elementSelector,
+    public static object ToDictionaryWithComparer(object? source, IInvocationCallback? keySelector, IInvocationCallback? elementSelector,
         object? comparer, string types, object? box, string tag, string? equals, string? hash)
     {
         RequireSelectors(source, keySelector, elementSelector);

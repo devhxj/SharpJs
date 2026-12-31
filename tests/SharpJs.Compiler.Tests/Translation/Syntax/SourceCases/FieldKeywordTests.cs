@@ -23,37 +23,23 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
-          const value2 = box;
-          const value = value2;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return value2.get_N();
+          const n = box.get_N();
+          box.set_N(n + 1 | 0);
+          return box.get_N();
         }
 
         """u8,
@@ -77,12 +63,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N + 1 | 0;
@@ -90,17 +71,11 @@ public sealed class FieldKeywordTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -136,46 +111,34 @@ public sealed class FieldKeywordTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = this;
             if ((value | 0) < 0) {
               throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "Value does not fall within the expected range.", null, null);
             }
-            value2.$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(7);
-          const value = box;
           try {
-            value.set_N(x);
+            box.set_N(x);
           } catch ($caught) {
             if (IsInstance($caught, "System.ArgumentException") !== null) {
-              return value.get_N();
+              return box.get_N();
             } else
               throw $caught;
           }
-          return value.get_N() + 10 | 0;
+          return box.get_N() + 10 | 0;
         }
 
         """u8,
@@ -199,31 +162,19 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = value + 2 | 0;
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value + 2 | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -249,21 +200,16 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableValue } from "./bcl/NullableModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             let merged;
             const value = this.$backing$N ?? 0;
             if ((this.$backing$N ?? null) === null) {
-              const value2 = 3;
-              this.$backing$N = value2;
-              merged = value2;
+              this.$backing$N = 3;
+              merged = 3;
             } else {
               merged = value;
             }
@@ -272,29 +218,13 @@ public sealed class FieldKeywordTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const box = Box.$new();
-          const value = box;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value.set_N(merged);
-          result = box.get_N();
-          return NullableValue(result);
+          x |= 0;
+          const box = new Box;
+          box.set_N(x >= 0 ? x : null);
+          return NullableValue(box.get_N());
         }
 
         """u8,
@@ -319,31 +249,19 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = value + 1 | 0;
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value + 1 | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -387,12 +305,12 @@ public sealed class FieldKeywordTests : SyntaxTest
             return this.$backing$N;
           }
           set_N(value) {
-            this.$backing$N = Math.imul(value, 2) | 0;
+            this.$backing$N = value * 2 | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -443,7 +361,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -509,7 +427,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(7);
           let box = Clone(box2);
@@ -567,7 +485,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -613,9 +531,8 @@ public sealed class FieldKeywordTests : SyntaxTest
             let merged;
             const value = this.$backing$N ?? 0;
             if ((this.$backing$N ?? null) === null) {
-              const value2 = 3;
-              this.$backing$N = value2;
-              merged = value2;
+              this.$backing$N = 3;
+              merged = 3;
             } else {
               merged = value;
             }
@@ -627,23 +544,15 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
+          x |= 0;
           let box2 = new Box;
           const reference = CreateReference(() => box2, $v => {
             box2 = Clone($v, box2);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().set_N(merged);
+          const result = x >= 0 ? x : null;
+          reference.get().set_N(result);
           let box = Clone(box2);
-          result = box.get_N();
-          return NullableValue(result);
+          return NullableValue(box.get_N());
         }
 
         """u8,
@@ -690,7 +599,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -719,37 +628,23 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value * 2 | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
-          const value2 = box;
-          const value = value2;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return value2.get_N();
+          const n = box.get_N();
+          box.set_N(n + 1 | 0);
+          return box.get_N();
         }
 
         """u8,
@@ -773,12 +668,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N + 1 | 0;
@@ -786,17 +676,11 @@ public sealed class FieldKeywordTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -832,46 +716,34 @@ public sealed class FieldKeywordTests : SyntaxTest
         """,
         """
         import { CreateException } from "./bcl/ExceptionModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = this;
             if ((value | 0) < 0) {
               throw CreateException(["System.ArgumentException", "System.SystemException", "System.Exception", "System.Object"], "Value does not fall within the expected range.", null, null);
             }
-            value2.$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
+          x |= 0;
+          const box = new Box;
           box.set_N(7);
-          const value = box;
           try {
-            value.set_N(x);
+            box.set_N(x);
           } catch ($caught) {
             if (IsInstance($caught, "System.ArgumentException") !== null) {
-              return value.get_N();
+              return box.get_N();
             } else
               throw $caught;
           }
-          return value.get_N() + 10 | 0;
+          return box.get_N() + 10 | 0;
         }
 
         """u8,
@@ -895,31 +767,19 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = value + 2 | 0;
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value + 2 | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -945,21 +805,16 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { NullableValue } from "./bcl/NullableModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = null;
           get_N() {
             let merged;
             const value = this.$backing$N ?? 0;
             if ((this.$backing$N ?? null) === null) {
-              const value2 = 3;
-              this.$backing$N = value2;
-              merged = value2;
+              this.$backing$N = 3;
+              merged = 3;
             } else {
               merged = value;
             }
@@ -968,29 +823,13 @@ public sealed class FieldKeywordTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          const box = Box.$new$d852f4746238e4fd();
-          const value = box;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value.set_N(merged);
-          result = box.get_N();
-          return NullableValue(result);
+          x |= 0;
+          const box = new Box;
+          box.set_N(x >= 0 ? x : null);
+          return NullableValue(box.get_N());
         }
 
         """u8,
@@ -1015,31 +854,19 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = value + 1 | 0;
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value + 1 | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -1083,12 +910,12 @@ public sealed class FieldKeywordTests : SyntaxTest
             return this.$backing$N;
           }
           set_N(value) {
-            this.$backing$N = Math.imul(value, 2) | 0;
+            this.$backing$N = value * 2 | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -1139,7 +966,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -1205,7 +1032,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(7);
           let box = Clone(box2);
@@ -1263,7 +1090,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);
@@ -1309,9 +1136,8 @@ public sealed class FieldKeywordTests : SyntaxTest
             let merged;
             const value = this.$backing$N ?? 0;
             if ((this.$backing$N ?? null) === null) {
-              const value2 = 3;
-              this.$backing$N = value2;
-              merged = value2;
+              this.$backing$N = 3;
+              merged = 3;
             } else {
               merged = value;
             }
@@ -1323,23 +1149,15 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
+          x |= 0;
           let box2 = new Box;
           const reference = CreateReference(() => box2, $v => {
             box2 = Clone($v, box2);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().set_N(merged);
+          const result = x >= 0 ? x : null;
+          reference.get().set_N(result);
           let box = Clone(box2);
-          result = box.get_N();
-          return NullableValue(result);
+          return NullableValue(box.get_N());
         }
 
         """u8,
@@ -1386,7 +1204,7 @@ public sealed class FieldKeywordTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
           box2.set_N(x);
           let box = Clone(box2);

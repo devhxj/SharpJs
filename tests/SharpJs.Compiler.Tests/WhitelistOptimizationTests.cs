@@ -331,6 +331,59 @@ public sealed class WhitelistOptimizationTests : TranslationTest
     }
 
     [Fact]
+    public async Task VerifiedStringOperationsKeepOperandOrderAndGuardUnknownReceivers()
+    {
+        var result = Compile("""
+            [SharpJs.Web.Chunk("text.mjs")]
+            public static class Text
+            {
+                static int count;
+                static string Read() => ++count == 1 ? "ab" : "c";
+                public static bool Ordered() => Read() + Read() == "abc" && count == 2;
+                public static bool Same(string a, string b) => a == b;
+                public static int Length(string a, string b) => (a + b).Length;
+                public static int Three(string a, string b, string c) => string.Concat(a, b, c).Length;
+                public static string Four(string a, string b, string c, string d) => string.Concat(a, b, c, d);
+                public static int Unknown(string a) => a.Length;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var decisions = result.MethodTranslations.SelectMany(t => t.Decisions)
+            .Where(d => d.StartsWith("ILAst whitelist:", StringComparison.Ordinal)).ToArray();
+        Assert.Contains("ILAst whitelist: string System.String::Concat(string, string)", decisions);
+        Assert.Contains("ILAst whitelist: bool System.String::op_Equality(string, string)", decisions);
+        Assert.Contains("ILAst whitelist: string System.String::Concat(string, string, string)", decisions);
+        Assert.Contains("ILAst whitelist: string System.String::Concat(string, string, string, string)", decisions);
+        Assert.Equal(2, decisions.Count(d => d == "ILAst whitelist: instance int32 System.String::get_Length()"));
+        var functions = Functions(Parse(result, "text.mjs"));
+        Assert.Empty(Nodes(functions["Ordered"]).OfType<ArrowFunctionExpression>());
+        Assert.Empty(Nodes(functions["Three"]).OfType<CallExpression>());
+        Assert.Empty(Nodes(functions["Four"]).OfType<CallExpression>());
+        Assert.Contains(Nodes(functions["Length"]), n => n is MemberExpression
+            { Property: Identifier { Name: "length" }, Object: NonLogicalBinaryExpression { Operator: Operator.Addition } });
+        Assert.Contains(Nodes(functions["Unknown"]), n => n is CallExpression);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import { Ordered, Same, Length, Three, Four, Unknown } from "./text.mjs";
+                assert.equal(Ordered(), true);
+                assert.equal(Same(undefined, null), true);
+                assert.equal(Same(null, ""), false);
+                assert.equal(Length(null, undefined), 0);
+                assert.equal(Length("a", "🌊"), 3);
+                assert.equal(Three(null, "abc", "🌊"), 5);
+                assert.equal(Four("a", null, undefined, "d"), "ad");
+                assert.equal(Four("a", "b", "c", "d"), "abcd");
+                assert.equal(Unknown(""), 0);
+                assert.throws(() => Unknown(null), e => e.name === "System.NullReferenceException");
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public void EachSignedOverloadTakesItsOwnProvenRewrite()
     {
         var result = Compile("""

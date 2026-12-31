@@ -88,6 +88,9 @@ public abstract record IrCallTarget
 internal sealed record WebSignature(ImmutableArray<MarshalSpec> Parameters, MarshalSpec Result, int Offset,
     ImmutableArray<HostArgument> Arguments = default);
 
+/// <summary>自举实现对闭合委托的观察方式和调用约定。调用位置包含实例接收者。</summary>
+internal readonly record struct CallbackArgument(int Index, WebSignature? Signature, bool InvocationOnly);
+
 public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
 {
     /// <summary>擦除泛型的自举实现返回 Task 时需要恢复闭合标签。</summary>
@@ -102,7 +105,7 @@ public sealed record IrBoundCallTarget(BindingEntry Binding) : IrCallTarget
     /// <summary>完成异步操作时交给 JS 的值。托管等待器保留同一任务中的原始载荷。</summary>
     internal MarshalSpec? ValueProjection { get; init; }
     /// <summary>实现以托管存储调用的回调。位置按实际适配参数排列，实例接收者占首位。</summary>
-    internal ImmutableArray<(int Index, WebSignature Signature)> Callbacks { get; init; } = [];
+    internal ImmutableArray<CallbackArgument> Callbacks { get; init; } = [];
     /// <summary>接收者可以是恢复后的生成器序列。具体集合自己的 GetEnumerator 不需要生成器协议。</summary>
     internal bool OpensIterator { get; init; }
 }
@@ -111,6 +114,8 @@ public sealed record IrModuleCallTarget(LoadedAssembly Assembly, MethodDefinitio
 {
     /// <summary>该函数入口已经执行 JS 边界转换。生成委托时可直接使用签名一致的入口。</summary>
     internal bool IsBoundary { get; init; }
+    /// <summary>该次调用的结果只由已恢复的原生循环消费，未暴露托管接口。</summary>
+    internal bool NativeIteration { get; init; }
 }
 
 public sealed record IrInternalStaticCallTarget(LoadedAssembly Assembly, MethodDefinitionHandle Handle, string TypeKey, string MethodJsName) : IrCallTarget
@@ -147,6 +152,8 @@ public sealed record IrInstanceCallTarget(
     internal bool NativeReceiver { get; init; }
     // 托管结构体不能派生。仅当实现就声明在该值类型上时，实例的方法查找等价于指定原型。
     internal bool DeclaredOnStruct { get; init; }
+    /// <summary>接收者即使是派生类，该声明的槽也没有可替换的实现。直接 call 基类虚方法不具备此保证。</summary>
+    internal bool FixedImplementation { get; init; }
     internal bool UseMemberAccess => !NativeReceiver &&
         (RequiresNullCheck || IsVirtual || DeclaredOnStruct && ReceiverIsValueType && HasManagedOwner);
 }
@@ -231,9 +238,15 @@ public sealed record IrUnboxAny(int Slot, StackType Type, int SourceSlot, string
     internal bool Nullable { get; init; }
 }
 
-public sealed record IrIsInst(int Slot, int SourceSlot, string TypeTag) : IrOp;
+public sealed record IrIsInst(int Slot, int SourceSlot, string TypeTag) : IrOp
+{
+    internal string? TargetTypeKey { get; init; }
+}
 
-public sealed record IrCastClass(int Slot, int SourceSlot, string TypeTag) : IrOp;
+public sealed record IrCastClass(int Slot, int SourceSlot, string TypeTag) : IrOp
+{
+    internal string? TargetTypeKey { get; init; }
+}
 
 public sealed record IrBinary(int Slot, StackType Type, IrBinaryOp Op, int LeftSlot, int RightSlot, bool IsFloat32 = false) : IrOp;
 
@@ -320,6 +333,9 @@ public sealed record IrArrayLayout(TypeInfo Element, TypeInfo? ElementDefault)
 {
     internal PrimitiveStorage Storage { get; init; }
     internal string? TypedArrayCtor => Storage.TypedArray;
+    /// <summary>基元、枚举及可空基元不具有协变写入和结构体复制语义。bool 与可空值使用普通 JS 数组。</summary>
+    internal bool HasScalarElements => Storage.IsPrimitive ||
+        NullableTypeInfo.TryGetUnderlying(Element, out var underlying) && PrimitiveStorage.FromType(underlying).IsPrimitive;
     internal string ElemTypeTag => TypeFacts.RuntimeTypeTag(Element);
     internal NativeArrayElement? NativeElement { get; init; }
     /// <summary>只在交错数组的入站边界登记子向量，普通 newarr 不遍历元素。</summary>

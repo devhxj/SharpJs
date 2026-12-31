@@ -10,9 +10,13 @@ JS 值对象由 `[Shape]` 或 `IShapeObject` 显式标识。两种写法共用�
 
 名称冲突由所属作用域分配稳定的唯一名称，适用于导出、字段、参数、局部变量、局部函数及导入。声明、所有引用与 `.d.ts` 共用分配结果。唯一名称直接导出，禁止为了恢复原拼写额外生成 `export { finalName as originalName }`。导入方有局部冲突时才分配导入别名。稳定键来自声明身份和签名，不能依赖遍历顺序、元数据 token、绝对路径或 MVID。宿主类型的引用本身不会成为业务模块的导出。
 
-数值转换优先使用现有表示和 JS 原生能力，尽量与 C# 的可观察行为一致。对精度、范围或舍入的固有差异，记录边界并验证真实 JS 结果，避免为逐位对齐引入额外运行时或特殊分派。`decimal` 在重载选择中归入 `Number`，实际参数、返回值和声明继续使用十进制载体。
+无参 `[Chunk]` 按程序集、命名空间和 Portable PDB 源文档组织文件。同一文件的入口共用名称分配，重载族和初始化器按声明类型隔离。已绑定的 CIL 调用直达实现。外部入口按映射后的 JS 参数序列分组，存在多个组时才生成签名分派。
+
+普通整数含 `long`、`ulong`、原生整数和 128 位整数，内部和对外均使用 `number`。显式 `BigInteger` 和 `SharpJs.Web.BigInt` 使用 `bigint`。对精度、范围或舍入的固有差异，记录具体输入与两端预期并验证真实 JS 结果，避免为逐位对齐引入额外运行时或特殊分派。`decimal` 在重载选择中归入 `Number`，实际参数、返回值和声明继续使用十进制载体。
 
 **Solve problems through architecture. Avoid hardcoding wherever possible.** Apply this principle to new features, bug fixes, and refactoring across the repository.
+
+**内联脚本优先于导入。** 能由原生表达式或已验证的 `[Snippet]`、`Op.Inline` 表达且保持求值顺序、次数、异常、身份和边界表示的操作，优先内联。只为仍需自举实现或共享运行时状态的操作保留 `import`。测试同时检查实际生成的表达式、导入集合和需要保留运行时语义的相邻反例。
 
 - Follow [GOAL.md D6 and D8](GOAL.md) and the [ILAst optimization guide](docs/CIL-FIRST.md). Use one CIL → ILAst → ESTree pipeline for compilable managed code, including BCL bodies. Prefer a general transformation. Whitelist optimization is a required compiler stage. Run it on semantically resolved ILAst after general transformations and before ESTree lowering. Do not add any disable switch, including in tests. Extend coverage incrementally through declarations in the owning BCL modules outside the compiler. Never use the optimization index to prune reachability, reject a call, or emit JS through a separate path.
 - Keep required host and runtime adaptations and explicit restrictions independent of optimizations. Use `Op.Reject` with a nonempty `Note` for explicit prohibitions. `Op.Discard` excludes a specific rewrite and retains the verified implementation. Consume only the built-in generated whitelist. No application-level registration or legacy contract decoding.

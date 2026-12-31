@@ -23,7 +23,8 @@ public static partial class JsEmitter
         long l => FloatingPoint(l),
         ulong u => FloatingPoint(u),
         BigInteger n => BigIntegerValue(n),
-        float f => MathMethod("fround", FloatingPoint(f)),
+        // ldc.r4 的常量已经舍入；先精确扩展再按 double 往返输出即可保留该值及负零。
+        float f => FloatingPoint(f),
         double d => FloatingPoint(d),
         _ => throw new InvalidOperationException($"Unsupported constant type {value.GetType()}"),
     };
@@ -52,8 +53,13 @@ public static partial class JsEmitter
 
     private sealed partial class StructuredExpressionLowerer
     {
-        private TemplateLiteral Template(Ir.ILAst.InterpolatedStringValue text)
+        private Expression Template(Ir.ILAst.InterpolatedStringValue text)
         {
+            bool single = text.Literals is ["", ""];
+            var holes = new Expression[text.Children.Length];
+            for (int i = 0; i < holes.Length; i++)
+                holes[i] = FormatHole(text.Children[i], text.Formats[i], single);
+            if (single) return holes[0];
             var parts = new TemplateElement[text.Literals.Length];
             for (var i = 0; i < parts.Length; i++)
             {
@@ -62,7 +68,35 @@ public static partial class JsEmitter
                 var raw = JsQuote(value)[1..^1].Replace("`", "\\`").Replace("${", "\\${");
                 parts[i] = new TemplateElement(TemplateValue.From(value, raw), i == parts.Length - 1);
             }
-            return new TemplateLiteral(NodeList.From(parts), NodeList.From(text.Children.Select(Lower)));
+            return new TemplateLiteral(NodeList.From(parts), NodeList.From(holes));
+        }
+
+        /// <summary>按 CIL 类型解释值，先按数位补零，再按 UTF-16 长度对齐。一个孔只读取一次输入。</summary>
+        private Expression FormatHole(Ir.ILAst.ILInstruction value, Ir.ILAst.InterpolationFormat format, bool single)
+        {
+            Expression text;
+            if (format.Radix != 0)
+            {
+                text = Invoke(Member(Uint32Value(Lower(value)), "toString"), Integer(format.Radix));
+                if (format.UpperCase) text = Invoke(Member(text, "toUpperCase"));
+                if (format.Digits > 1) text = Invoke(Member(text, "padStart"), Integer(format.Digits), Literal("0"));
+            }
+            else if (format.Kind == ValueKind.String)
+            {
+                text = Lower(value);
+                if (!KnownNonNull(value)) text = Logical(Operator.NullishCoalescing, text, Literal(""));
+            }
+            else if (format.Kind == ValueKind.Char)
+                text = Invoke(Member(Global("String"), "fromCharCode"), Lower(value));
+            else if (format.Kind == ValueKind.Boolean)
+                text = new ConditionalExpression(LowerBoolean(value), Literal("True"), Literal("False"));
+            else
+            {
+                text = format.Kind == ValueKind.UInt32 ? Uint32Value(Lower(value)) : Signed(value);
+                if (single || format.Alignment != 0) text = Invoke(Global("String"), text);
+            }
+            return format.Alignment == 0 ? text :
+                Invoke(Member(text, format.Alignment > 0 ? "padStart" : "padEnd"), Integer(Math.Abs(format.Alignment)));
         }
     }
 

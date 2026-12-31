@@ -45,25 +45,18 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.N | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -100,23 +93,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -126,27 +109,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
+          c.N = x;
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -206,37 +181,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.N = x2 | 0;
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          }))) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -290,31 +258,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.N | 0;
+          return total * 10 + c.N | 0;
         }
 
         """u8,
@@ -351,36 +312,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -418,36 +363,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(3) + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -497,27 +426,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -554,37 +475,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -620,40 +524,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.N | 0;
         }
 
         """u8,
@@ -689,33 +576,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const n = value4.N;
-          value4.N = n + 1 | 0;
-          const value = n;
-          const value3 = c;
-          const value2 = value3.N + 1 | 0;
-          value3.N = value2 | 0;
-          return Math.imul(value + value2 | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          const value = c.N + 1 | 0;
+          c.N = value;
+          return (n + value) * 10 + c.N | 0;
         }
 
         """u8,
@@ -751,35 +624,22 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = c;
-          const n = value.N;
-          value.N = n + 1 | 0;
-          return Math.imul(c.Next(n), 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          return c.Next(n) * 10 + c.N | 0;
         }
 
         """u8,
@@ -815,37 +675,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const c2 = C.$new();
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const c2 = new C;
           c2.N = 7;
-          const value2 = c2;
-          const value = value2;
-          const n = value2.N;
-          return Math.imul(c.Next(n), 10) + value.N | 0;
+          const n = c2.N;
+          return c.Next(n) * 10 + c2.N | 0;
         }
 
         """u8,
@@ -897,23 +743,22 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
-          let c = Clone(c2);
+          c2.N = x;
+          const c = Clone(c2);
           const callback = CreateDelegate(Box("Probe/C", c, true), ($t, $p1) => {
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.N | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -950,23 +795,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -981,22 +816,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           const value2 = Clone(c);
           value.a = Clone(value2, value.a);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + value.a.N | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + value.a.N | 0;
         }
 
         """u8,
@@ -1061,28 +894,27 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let c = new C;
           c.N = value.x | 0;
           value.a = Clone(c, value.a);
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + value.a.N | 0;
+          }))) * 10 + value.a.N | 0;
         }
 
         """u8,
@@ -1141,28 +973,27 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new C;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           const c = Clone(c2);
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
           SetArrayElement(array, 1, c, true);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             copy = Clone(GetArrayElement(array, i, false), copy);
             total = total + copy.Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.N | 0;
+          return total * 10 + c.N | 0;
         }
 
         """u8,
@@ -1214,21 +1045,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           const c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(Math.imul(GetArrayElement(array, 0, false).Next(2), 10) + GetArrayElement(array, 0, false).N | 0, 10) + c.N | 0;
+          return (GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1281,21 +1111,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           const c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).N | 0, 10) + c.N | 0;
+          return (GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1350,23 +1179,21 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           const c = Clone(c2);
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
-          Add(value2, Clone(c));
-          const value = value2;
+          const value = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
+          Add(value, Clone(c));
           c2 = Clone(GetItem(value, 0), c2);
-          return Math.imul(Math.imul(c2.Next(2), 10) + GetItem(value, 0).N | 0, 10) + c.N | 0;
+          return (c2.Next(2) * 10 + GetItem(value, 0).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1418,20 +1245,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           const c = Clone(c2);
-          let value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
-          return Math.imul(Math.imul(TupleGet(value, 1).Next(TupleGet(value, 2)), 10) + TupleGet(value, 1).N | 0, 10) + c.N | 0;
+          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
+          return (TupleGet(value, 1).Next(TupleGet(value, 2)) * 10 + TupleGet(value, 1).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1489,17 +1315,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           let c = Clone(c2);
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value = value4;
-          const value3 = c.get_Item(value) + x | 0;
-          const value2 = value3;
-          c.set_Item(value, value3);
-          return Math.imul(value2, 10) + c.N | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.N | 0;
         }
 
         """u8,
@@ -1551,16 +1373,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           let c = Clone(c2);
           const n = c.N;
           c.N = n + 1 | 0;
-          const value = n;
-          const value2 = c.N + 1 | 0;
-          c.N = value2 | 0;
-          return Math.imul(value + value2 | 0, 10) + c.N | 0;
+          const value = c.N + 1 | 0;
+          c.N = value;
+          return (n + value) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1610,21 +1431,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           let c = Clone(c2);
           const n = c.N;
           c.N = n + 1 | 0;
-          return Math.imul(c.Next(n), 10) + c.N | 0;
+          return c.Next(n) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1655,7 +1475,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
             {
                 N = x
             };
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             return r * 10 + a.N;
         }
         """,
@@ -1674,23 +1494,22 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return $c;
           }
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
-          c2.N = x | 0;
+          c2.N = x;
           let c = Clone(c2);
           c2 = Clone(new C, c2);
-          c2.N = 7;
+          c2.N = x + 7 | 0;
           const value = Clone(c2);
           c = Clone(value, c);
-          return Math.imul(c.Next(value.N), 10) + c.N | 0;
+          return c.Next(value.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -1738,31 +1557,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -1800,23 +1612,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -1826,33 +1628,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -1913,43 +1707,36 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -2004,37 +1791,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2072,42 +1852,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2146,42 +1910,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(3) + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2232,33 +1980,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).get_N() | 0, 10) + c.get_N() | 0;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2296,43 +2036,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2369,46 +2092,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2445,12 +2151,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2458,26 +2159,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const n = value4.get_N();
-          value4.set_N(n + 1 | 0);
-          const value = n;
-          const value3 = c;
-          const value2 = value3.get_N() + 1 | 0;
-          value3.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2514,42 +2206,28 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2586,44 +2264,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new$db48b6597e68412d() {
-            const $o = new C;
-            $o.$ctor$db48b6597e68412d();
-            return $o;
-          }
-          $ctor$db48b6597e68412d() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new$db48b6597e68412d();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const c2 = C.$new$db48b6597e68412d();
+          const c2 = new C;
           c2.set_N(7);
-          const value2 = c2;
-          const value = value2;
-          const n = value2.get_N();
-          return Math.imul(c.Next(n), 10) + value.get_N() | 0;
+          const n = c2.get_N();
+          return c.Next(n) * 10 + c2.get_N() | 0;
         }
 
         """u8,
@@ -2682,15 +2345,14 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
@@ -2698,7 +2360,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -2736,23 +2398,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -2773,22 +2425,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
           let c = new C;
           c.set_N(x);
           const value2 = Clone(c);
           value.a = Clone(value2, value.a);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + value.a.get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -2860,28 +2510,27 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + value.a.get_N() | 0;
+          }))) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -2947,15 +2596,14 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new C;
           let c2 = new C;
           c2.set_N(x);
@@ -2964,11 +2612,11 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const array = CreateArray(null, 2, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
           SetArrayElement(array, 1, c, true);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             copy = Clone(GetArrayElement(array, i, false), copy);
             total = total + copy.Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3027,21 +2675,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(Math.imul(GetArrayElement(array, 0, false).Next(2), 10) + GetArrayElement(array, 0, false).get_N() | 0, 10) + c.get_N() | 0;
+          return (GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3101,21 +2748,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).get_N() | 0, 10) + c.get_N() | 0;
+          return (GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3177,25 +2823,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          const value3 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
-          Add(value3, Clone(c));
-          const value = value3;
-          c2 = Clone(GetItem(value, 0), c2);
-          const value2 = Math.imul(c2.Next(2), 10);
-          c2 = Clone(GetItem(value, 0), c2);
-          return Math.imul(value2 + c2.get_N() | 0, 10) + c.get_N() | 0;
+          const value2 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
+          Add(value2, Clone(c));
+          c2 = Clone(GetItem(value2, 0), c2);
+          const value = c2.Next(2) * 10 | 0;
+          c2 = Clone(GetItem(value2, 0), c2);
+          return (value + c2.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3254,20 +2898,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          let value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
-          return Math.imul(Math.imul(TupleGet(value, 1).Next(TupleGet(value, 2)), 10) + TupleGet(value, 1).get_N() | 0, 10) + c.get_N() | 0;
+          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
+          return (TupleGet(value, 1).Next(TupleGet(value, 2)) * 10 + TupleGet(value, 1).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3332,17 +2975,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value = value4;
-          const value3 = c.get_Item(value) + x | 0;
-          const value2 = value3;
-          c.set_Item(value, value3);
-          return Math.imul(value2, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3401,16 +3040,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const n = c.get_N();
           c.set_N(n + 1 | 0);
-          const value = n;
-          const value2 = c.get_N() + 1 | 0;
-          c.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3467,21 +3105,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const n = c.get_N();
           c.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3513,7 +3150,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
             {
                 N = x
             };
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             return r * 10 + a.N;
         }
         """,
@@ -3538,24 +3175,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           c2 = Clone(new C, c2);
-          c2.set_N(7);
+          c2.set_N(x + 7 | 0);
           const value = Clone(c2);
           c = Clone(value, c);
           c2 = Clone(value, c2);
-          return Math.imul(c.Next(c2.get_N()), 10) + c.get_N() | 0;
+          return c.Next(c2.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3603,31 +3239,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3665,23 +3294,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -3691,33 +3310,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -3778,43 +3389,36 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -3869,37 +3473,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -3937,42 +3534,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4011,42 +3592,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(3) + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4097,33 +3662,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).get_N() | 0, 10) + c.get_N() | 0;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4161,43 +3718,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4234,46 +3774,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4310,12 +3833,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -4323,26 +3841,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const n = value4.get_N();
-          value4.set_N(n + 1 | 0);
-          const value = n;
-          const value3 = c;
-          const value2 = value3.get_N() + 1 | 0;
-          value3.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4379,42 +3888,28 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4451,44 +3946,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
-            return EnsureNotNull(this).$backing$N;
+            return this.$backing$N;
           }
           set_N(value) {
-            EnsureNotNull(this).$backing$N = value | 0;
+            this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const c2 = C.$new();
+          const c2 = new C;
           c2.set_N(7);
-          const value2 = c2;
-          const value = value2;
-          const n = value2.get_N();
-          return Math.imul(c.Next(n), 10) + value.get_N() | 0;
+          const n = c2.get_N();
+          return c.Next(n) * 10 + c2.get_N() | 0;
         }
 
         """u8,
@@ -4547,15 +4027,14 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
@@ -4563,7 +4042,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
             const $v0 = UnboxReference($t, "Probe/C");
             return $v0.get().Next($p1);
           }, "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4601,23 +4080,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { Clone } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = new C;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(this).a.Next(v);
+            return this.a.Next(v);
           }
         }
 
@@ -4638,22 +4107,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
           let c = new C;
           c.set_N(x);
           const value2 = Clone(c);
           value.a = Clone(value2, value.a);
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + value.a.get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -4725,28 +4192,27 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             return arg0.get().a.Next(arg0.get().x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let c = new C;
           c.set_N(value.x);
           value.a = Clone(c, value.a);
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + value.a.get_N() | 0;
+          }))) * 10 + value.a.get_N() | 0;
         }
 
         """u8,
@@ -4812,15 +4278,14 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let copy = new C;
           let c2 = new C;
           c2.set_N(x);
@@ -4829,11 +4294,11 @@ public sealed class ReceiverStorageTests : SyntaxTest
           const array = CreateArray(null, 2, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
           SetArrayElement(array, 1, c, true);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             copy = Clone(GetArrayElement(array, i, false), copy);
             total = total + copy.Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4892,21 +4357,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(Math.imul(GetArrayElement(array, 0, false).Next(2), 10) + GetArrayElement(array, 0, false).get_N() | 0, 10) + c.get_N() | 0;
+          return (GetArrayElement(array, 0, false).Next(2) * 10 + GetArrayElement(array, 0, false).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -4966,21 +4430,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           SetArrayElement(array, 0, c, true);
-          return Math.imul(GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).get_N() | 0, 10) + c.get_N() | 0;
+          return (GetArrayElement(array, 0, false).Next(3) + GetArrayElement(array, 0, false).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5042,25 +4505,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          const value3 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
-          Add(value3, Clone(c));
-          const value = value3;
-          c2 = Clone(GetItem(value, 0), c2);
-          const value2 = Math.imul(c2.Next(2), 10);
-          c2 = Clone(GetItem(value, 0), c2);
-          return Math.imul(value2 + c2.get_N() | 0, 10) + c.get_N() | 0;
+          const value2 = Create("System.Collections.Generic.List<Probe/C>", "Probe/C");
+          Add(value2, Clone(c));
+          c2 = Clone(GetItem(value2, 0), c2);
+          const value = c2.Next(2) * 10 | 0;
+          c2 = Clone(GetItem(value2, 0), c2);
+          return (value + c2.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5119,20 +4580,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          let value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
-          return Math.imul(Math.imul(TupleGet(value, 1).Next(TupleGet(value, 2)), 10) + TupleGet(value, 1).get_N() | 0, 10) + c.get_N() | 0;
+          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 1, [Clone(c), 2]);
+          return (TupleGet(value, 1).Next(TupleGet(value, 2)) * 10 + TupleGet(value, 1).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5197,17 +4657,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value = value4;
-          const value3 = c.get_Item(value) + x | 0;
-          const value2 = value3;
-          c.set_Item(value, value3);
-          return Math.imul(value2, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5266,16 +4722,15 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const n = c.get_N();
           c.set_N(n + 1 | 0);
-          const value = n;
-          const value2 = c.get_N() + 1 | 0;
-          c.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5332,21 +4787,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           const n = c.get_N();
           c.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5378,7 +4832,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
             {
                 N = x
             };
-            int r = a.Next((a = new C { N = 7 }).N);
+            int r = a.Next((a = new C { N = x + 7 }).N);
             return r * 10 + a.N;
         }
         """,
@@ -5403,24 +4857,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c2 = new C;
           c2.set_N(x);
           let c = Clone(c2);
           c2 = Clone(new C, c2);
-          c2.set_N(7);
+          c2.set_N(x + 7 | 0);
           const value = Clone(c2);
           c = Clone(value, c);
           c2 = Clone(value, c2);
-          return Math.imul(c.Next(c2.get_N()), 10) + c.get_N() | 0;
+          return c.Next(c2.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5469,32 +4922,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5533,23 +4978,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -5559,34 +4994,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -5648,44 +5074,36 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -5741,38 +5159,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5811,43 +5221,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5887,43 +5280,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(3) + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -5975,34 +5351,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
           }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).get_N() | 0, 10) + c.get_N() | 0;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -6041,44 +5408,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -6116,47 +5465,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           get_Item(i) {
-            return C.prototype.get_N.call(this) + i | 0;
+            return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            C.prototype.set_N.call(this, value - i | 0);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -6194,40 +5525,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
             return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            this.value = value2 | 0;
+            this.value = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const n = value4.get_N();
-          value4.set_N(n + 1 | 0);
-          const value = n;
-          const value3 = c;
-          const value2 = value3.get_N() + 1 | 0;
-          value3.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -6265,43 +5581,28 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -6339,45 +5640,29 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           value = 0;
           get_N() {
-            return EnsureNotNull(this).value + 1 | 0;
+            return this.value + 1 | 0;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            EnsureNotNull(this).value = value2 | 0;
+            this.value = value * 2 | 0;
           }
           Next(v) {
-            const value2 = C.prototype.get_N.call(this) + v | 0;
-            const value = value2;
-            C.prototype.set_N.call(this, value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const c2 = C.$new();
+          const c2 = new C;
           c2.set_N(7);
-          const value2 = c2;
-          const value = value2;
-          const n = value2.get_N();
-          return Math.imul(c.Next(n), 10) + value.get_N() | 0;
+          const n = c2.get_N();
+          return c.Next(n) * 10 + c2.get_N() | 0;
         }
 
         """u8,
@@ -6419,32 +5704,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.N | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -6481,55 +5758,36 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C(2);
+          c.N = x;
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -6584,44 +5842,36 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new(2);
+          value.x = x;
+          const c = new C(2);
           const x2 = value.x;
           c.N = x2 | 0;
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          }))) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -6670,38 +5920,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.N | 0;
+          return total * 10 + c.N | 0;
         }
 
         """u8,
@@ -6738,38 +5980,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -6807,38 +6034,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          return (c.Next(3) + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -6883,34 +6095,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(seed) {
             RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -6947,39 +6150,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -7015,42 +6202,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.N | 0;
         }
 
         """u8,
@@ -7086,35 +6257,22 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const value4 = c;
-          const n = value4.N;
-          value4.N = n + 1 | 0;
-          const value = n;
-          const value3 = c;
-          const value2 = value3.N + 1 | 0;
-          value3.N = value2 | 0;
-          return Math.imul(value + value2 | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          const value = c.N + 1 | 0;
+          c.N = value;
+          return (n + value) * 10 + c.N | 0;
         }
 
         """u8,
@@ -7150,37 +6308,25 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const value = c;
-          const n = value.N;
-          value.N = n + 1 | 0;
-          return Math.imul(c.Next(n), 10) + c.N | 0;
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          return c.Next(n) * 10 + c.N | 0;
         }
 
         """u8,
@@ -7216,39 +6362,26 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(seed) {
-            const $o = new C;
-            $o.$ctor(seed);
-            return $o;
-          }
-          $ctor(seed) {
+          constructor(seed) {
             this.N = seed | 0;
           }
+          N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new(2);
-          c.N = x | 0;
-          const c2 = C.$new(2);
+          x |= 0;
+          const c = new C(2);
+          c.N = x;
+          const c2 = new C(2);
           c2.N = 7;
-          const value2 = c2;
-          const value = value2;
-          const n = value2.N;
-          return Math.imul(c.Next(n), 10) + value.N | 0;
+          const n = c2.N;
+          return c.Next(n) * 10 + c2.N | 0;
         }
 
         """u8,
@@ -7302,25 +6435,18 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C::Next|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.get_N() | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7358,23 +6484,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -7390,27 +6506,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new();
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
           c.set_N(x);
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -7477,37 +6585,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.set_N(x2);
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).get_N() | 0;
+          }))) * 10 + EnsureNotNull(value.a).get_N() | 0;
         }
 
         """u8,
@@ -7568,31 +6669,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.get_N() | 0;
+          return total * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7630,14 +6724,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -7646,26 +6733,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7704,14 +6782,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -7720,26 +6791,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const array = CreateArray(null, 1, "Probe/C", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(3) + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7796,27 +6858,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value2 = Create("System.Collections.Generic.List<Probe/C>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).get_N() | 0, 10) + c.get_N() | 0;
+          const value = Create("System.Collections.Generic.List<Probe/C>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7854,14 +6908,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -7870,27 +6917,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = TupleCreate("System.ValueTuple<Probe/C, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).get_N() | 0, 10) + c.get_N() | 0;
+          return (c.Next(2) * 10 + c.get_N()) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -7927,12 +6964,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -7944,29 +6976,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
             return this.get_N() + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.set_N(value2);
+            this.set_N(value - i | 0);
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.get_N() | 0;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -8003,12 +7023,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -8016,26 +7031,17 @@ public sealed class ReceiverStorageTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const n = value4.get_N();
-          value4.set_N(n + 1 | 0);
-          const value = n;
-          const value3 = c;
-          const value2 = value3.get_N() + 1 | 0;
-          value3.set_N(value2);
-          return Math.imul(value + value2 | 0, 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          const value = c.get_N() + 1 | 0;
+          c.set_N(value);
+          return (n + value) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -8072,12 +7078,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -8086,27 +7087,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value = c;
-          const n = value.get_N();
-          value.set_N(n + 1 | 0);
-          return Math.imul(c.Next(n), 10) + c.get_N() | 0;
+          const n = c.get_N();
+          c.set_N(n + 1 | 0);
+          return c.Next(n) * 10 + c.get_N() | 0;
         }
 
         """u8,
@@ -8143,12 +7136,7 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "Probe/I", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -8157,29 +7145,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
             this.$backing$N = value | 0;
           }
           Next(v) {
-            const value2 = this.get_N() + v | 0;
-            const value = value2;
-            this.set_N(value2);
+            const value = this.get_N() + v | 0;
+            this.set_N(value);
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const c2 = C.$new();
+          const c2 = new C;
           c2.set_N(7);
-          const value2 = c2;
-          const value = value2;
-          const n = value2.get_N();
-          return Math.imul(c.Next(n), 10) + value.get_N() | 0;
+          const n = c2.get_N();
+          return c.Next(n) * 10 + c2.get_N() | 0;
         }
 
         """u8,
@@ -8228,25 +7207,18 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           const callback = CreateDelegate(c, ($t, ...$a) => EnsureNotNull($t).Next(...$a), "[Example]Probe/C`1::Next|32/0/1/int32<int32>|<int32>", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + c.N | 0;
+          return (callback(1) * 10 + callback(2)) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8284,23 +7256,13 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure2_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass2_0", "System.Object"], Probe$Closure2_0.prototype, null);
-          }
           a = null;
-          static $new() {
-            const $o = new Probe$Closure2_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            return EnsureNotNull(EnsureNotNull(this).a).Next(v);
+            return EnsureNotNull(this.a).Next(v);
           }
         }
 
@@ -8311,27 +7273,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure2_0.$new();
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const value = new Probe$Closure2_0;
+          const c = new C;
+          c.N = x;
           value.a = c;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure2_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass2_0::<Run>b__0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Math.imul(Math.imul(callback(1), 10) + callback(2) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          return (value.$lambda$Run$0(1) * 10 + value.$lambda$Run$0(2)) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -8393,37 +7347,30 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(arg0) {
             const a = arg0.get().a;
             const x = arg0.get().x;
             return EnsureNotNull(a).Next(x);
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
-          const c = C.$new();
+          value.x = x;
+          const c = new C;
           const x2 = value.x;
           c.N = x2 | 0;
           value.a = c;
-          return Math.imul(Call(CreateReference(() => value, $v => {
+          return (Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
           })) + Call(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          })) | 0, 10) + EnsureNotNull(value.a).N | 0;
+          }))) * 10 + EnsureNotNull(value.a).N | 0;
         }
 
         """u8,
@@ -8479,31 +7426,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           let total = 0;
           const array = CreateArray(null, 2, "Probe/C<System.Int32>", null);
           SetArrayElement(array, 0, c, false);
           SetArrayElement(array, 1, c, false);
-          for (let i = 0; i < (array.length | 0); i++) {
+          for (let i = 0; i < array.length; i++) {
             total = total + EnsureNotNull(GetArrayElement(array, i, false)).Next(1) | 0;
           }
-          return Math.imul(total, 10) + c.N | 0;
+          return total * 10 + c.N | 0;
         }
 
         """u8,
@@ -8541,37 +7481,21 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C<System.Int32>", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(Math.imul(EnsureNotNull(GetArrayElement(array, 0, false)).Next(2), 10) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8610,37 +7534,21 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const array = CreateArray(null, 1, "Probe/C<System.Int32>", null);
-          SetArrayElement(array, 0, c, false);
-          return Math.imul(EnsureNotNull(GetArrayElementReference(array, 0, false, "Probe/C<System.Int32>").get()).Next(3) + EnsureNotNull(GetArrayElement(array, 0, false)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(3) + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8692,27 +7600,19 @@ public sealed class ReceiverStorageTests : SyntaxTest
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = Create("System.Collections.Generic.List<Probe/C<System.Int32>>", null);
-          Add(value2, c);
-          const value = value2;
-          return Math.imul(Math.imul(EnsureNotNull(GetItem(value, 0)).Next(2), 10) + EnsureNotNull(GetItem(value, 0)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Create("System.Collections.Generic.List<Probe/C<System.Int32>>", null);
+          Add(value, c);
+          return (EnsureNotNull(GetItem(value, 0)).Next(2) * 10 + EnsureNotNull(GetItem(value, 0)).N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8750,38 +7650,21 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = TupleCreate("System.ValueTuple<Probe/C<System.Int32>, System.Int32>", 0, [c, 2]);
-          const value3 = TupleGet(value, 1);
-          const value2 = TupleGet(value, 2);
-          return Math.imul(Math.imul(EnsureNotNull(value3).Next(value2), 10) + EnsureNotNull(TupleGet(value, 1)).N | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return (c.Next(2) * 10 + c.N) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8818,41 +7701,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = c;
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value2 = value5;
-          const value4 = value.get_Item(value2) + x | 0;
-          const value3 = value4;
-          value.set_Item(value2, value4);
-          return Math.imul(value3, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(x) + (x + 1) | 0;
+          c.set_Item(x, value);
+          return value * 10 + c.N | 0;
         }
 
         """u8,
@@ -8889,34 +7755,20 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const n = value4.N;
-          value4.N = n + 1 | 0;
-          const value = n;
-          const value3 = c;
-          const value2 = value3.N + 1 | 0;
-          value3.N = value2 | 0;
-          return Math.imul(value + value2 | 0, 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          const value = c.N + 1 | 0;
+          c.N = value;
+          return (n + value) * 10 + c.N | 0;
         }
 
         """u8,
@@ -8953,36 +7805,23 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value = c;
-          const n = value.N;
-          value.N = n + 1 | 0;
-          return Math.imul(c.Next(n), 10) + c.N | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const n = c.N;
+          c.N = n + 1 | 0;
+          return c.Next(n) * 10 + c.N | 0;
         }
 
         """u8,
@@ -9019,38 +7858,24 @@ public sealed class ReceiverStorageTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C<System.Int32>", "Probe/I", "System.Object"], C.prototype, null, "Probe/C<int32>");
-          }
           Data = 0;
           N = 0;
           Next(v) {
-            const value2 = this.N + v | 0;
-            const value = value2;
-            this.N = value2 | 0;
+            const value = this.N + v | 0;
+            this.N = value;
             return value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const c2 = C.$new();
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const c2 = new C;
           c2.N = 7;
-          const value2 = c2;
-          const value = value2;
-          const n = value2.N;
-          return Math.imul(c.Next(n), 10) + value.N | 0;
+          const n = c2.N;
+          return c.Next(n) * 10 + c2.N | 0;
         }
 
         """u8,

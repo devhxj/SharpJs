@@ -12,6 +12,8 @@ public static partial class BindingScanner
     // 跨编译只保留声明身份和与读取器无关的条目。
     private readonly record struct PreparedMember(BindingEntry Entry, ModuleExport? Export);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations, PreparedMember[]> Prepared = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BindingDeclarations,
+        Dictionary<RuntimeOp, (InlineTemplate, int)>> Templates = new();
     public const string InlineAttributeFullName = ContractNames.SnippetAttribute;
     public const string CoreWebAssemblyFileName = ContractNames.WebAssembly + ".dll";
     public const string BclAssemblyFileName = WhiteList.AssemblyName + ".dll";
@@ -23,11 +25,13 @@ public static partial class BindingScanner
         var sources = new Dictionary<LoadedAssembly, LinkedProducer>();
         var formatter = new TypeNameFormatter(set);
         var operations = new Dictionary<RuntimeOp, SelfHostedBinding>();
+        var templates = new Dictionary<RuntimeOp, (InlineTemplate, int)>();
         foreach (var (assembly, source) in LoadAssemblies(set, formatter, diagnostics))
         {
             try
             {
                 var linked = Attach(assembly, source, formatter);
+                foreach (var (key, rule) in linked.InlineOperations) templates.Add(key, rule);
                 sources.Add(assembly, linked);
                 entries.AddRange(linked.Entries);
                 foreach (var (key, method) in linked.Operations) operations.Add(key, method);
@@ -37,7 +41,7 @@ public static partial class BindingScanner
                 diagnostics.Add(new Diagnostic(DiagnosticIds.UnmappedApi, DiagnosticSeverity.Error, ex.Message));
             }
         }
-        return new BindingTable(entries) { Sources = sources, Operations = operations };
+        return new BindingTable(entries) { Sources = sources, Operations = operations, InlineOperations = templates };
     }
 
     internal static void ValidateDefaultFactories(BindingTable table, TypeNameFormatter formatter, List<Diagnostic> diagnostics)
@@ -63,7 +67,11 @@ public static partial class BindingScanner
     /// <summary>绑定到当前映像。只有在整个生产者核实之后才将结果交给模块目录与操作索引。</summary>
     internal static LinkedProducer Attach(LoadedAssembly assembly, BindingDeclarations source, TypeNameFormatter formatter)
     {
-        var producer = new LinkedProducer(ReferenceEquals(source, WhiteList.Bcl));
+        var producer = new LinkedProducer(ReferenceEquals(source, WhiteList.Bcl))
+        {
+            InlineOperations = Templates.GetValue(source, static s => s.InlineOperations.ToDictionary(
+                p => p.Key, p => (InlineTemplate.Required(p.Value.Source, p.Value.Arity), p.Value.Arity)))
+        };
         var definitions = producer.ResolveModules(assembly, source.Modules, formatter);
         var implementations = new Dictionary<ModuleExport, SelfHostedBinding>();
         SelfHostedBinding Resolve(ModuleExport export)
@@ -132,17 +140,6 @@ public static partial class BindingScanner
         LoadedAssembly assembly,
         MethodDefinitionHandle handle,
         TypeNameFormatter formatter,
-        out string template)
-    {
-        template = string.Empty;
-        var method = assembly.Metadata.GetMethodDefinition(handle);
-
-        foreach (var attr in AttributeDecoder.Decode(assembly, method.GetCustomAttributes(), formatter, InlineAttributeFullName))
-        {
-            if (!attr.ArgumentsComplete || attr.Arguments.Length < 1) return false;
-            template = attr.Arguments[0] as string ?? string.Empty;
-            return true;
-        }
-        return false;
-    }
+        out string template) =>
+        AttributeDecoder.TryReadSnippet(assembly, assembly.Metadata.GetMethodDefinition(handle), formatter, out template);
 }

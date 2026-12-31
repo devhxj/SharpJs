@@ -102,9 +102,15 @@ public static partial class JsEmitter
                     output.Origin = guard.Test.Origin;
                     output.Add(new WhileStatement(Condition(guard.Test, guard.Positive), Nested(whileBody)));
                     break;
-                case ForEach(var item, var array, var eachBody):
-                    output.Origin = array.Origin;
-                    output.Add(new ForOfStatement(Declare(item, null, true), Value(array), Nested(eachBody), false));
+                case ForEach(var bindings, var source, var eachBody) each:
+                    output.Origin = source.Origin;
+                    var iterable = Value(source);
+                    if (source is IterationValues rows) Expressions.ObserveIteration(rows, bindings);
+                    if (each.Entries) iterable = Invoke(Member(iterable, "entries"));
+                    var declaration = bindings is [var item] ? Declare(item, null, true) :
+                        new VariableDeclaration(VariableDeclarationKind.Const, NodeList.From(new VariableDeclarator(
+                            new ArrayPattern(NodeList.From<Node?>(bindings.Select(Name).ToArray())), null)));
+                    output.Add(new ForOfStatement(declaration, iterable, Nested(eachBody), each.Await));
                     break;
                 case LoopTransfer transfer:
                     output.Add(transfer.Continue ? new ContinueStatement(null) : new BreakStatement(null));

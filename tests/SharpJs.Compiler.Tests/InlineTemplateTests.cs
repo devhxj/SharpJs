@@ -81,6 +81,46 @@ public sealed class InlineTemplateTests
     }
 
     [Fact]
+    public void NullDefaultsReadBothOperandsInOrderWithoutAnInvocation()
+    {
+        var parser = new Parser();
+        var first = parser.ParseExpression("left()");
+        var second = parser.ParseExpression("right()");
+        foreach (var source in new[] { StringExpressions.Concat, StringExpressions.Equal, "__arg1 + (__arg2 ?? 0)" })
+        {
+            var template = Parse(source);
+            Assert.False(template.NeedsSnapshot(2, 0));
+            Assert.False(template.NeedsSnapshot(2, 1));
+            var expression = Assert.IsType<NonLogicalBinaryExpression>(template.Expand([first, second]));
+            Assert.Same(first, expression.Left is LogicalExpression left ? left.Left : expression.Left);
+            Assert.Same(second, Assert.IsType<LogicalExpression>(expression.Right).Left);
+        }
+    }
+
+    [Theory]
+    [InlineData("__arg1 && __arg2")]
+    [InlineData("__arg1 ?? __arg2")]
+    [InlineData("__arg1?.[__arg2]")]
+    [InlineData("__arg1.value + __arg2")]
+    [InlineData("(__arg1 ?? read()) + __arg2")]
+    [InlineData("__arg1 ? __arg2 : null")]
+    [InlineData("(__arg2 ?? '') + __arg1")]
+    [InlineData("__arg1 + __arg1")]
+    [InlineData("__arg1")]
+    public void ConditionalOrReorderedArgumentsRemainEager(string source)
+    {
+        var template = Parse(source);
+        Assert.True(template.NeedsSnapshot(2, 1));
+        var parser = new Parser();
+        var first = parser.ParseExpression("left()");
+        var second = parser.ParseExpression("right()");
+        var result = Assert.IsType<CallExpression>(template.Expand([first, second]));
+        Assert.IsType<ArrowFunctionExpression>(result.Callee);
+        Assert.Same(first, result.Arguments[0]);
+        Assert.Same(second, result.Arguments[1]);
+    }
+
+    [Fact]
     public void DeferredTemplateLiteralsWithCallsAreEvaluatedOnceAtEntry()
     {
         var parser = new Parser();

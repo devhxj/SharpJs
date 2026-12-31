@@ -37,7 +37,8 @@ internal static partial class LoopRecovery
             guard.Test.Children is not [LdLoc counter,
                 Instruction { Operation: BoundConv { Kind: IrConvKind.I4 },
                     Children: [Instruction { Operation: BoundArrayLength, Children: [LdLoc array] }] }] ||
-            counter.Variable != index || array.Variable is not { Kind: VariableKind.Local, IsSingleDefinition: true })
+            counter.Variable != index || array.Variable is not
+                { Kind: VariableKind.Local or VariableKind.StackSlot, IsSingleDefinition: true })
             return null;
         return array;
     }
@@ -61,7 +62,7 @@ internal static partial class LoopRecovery
         // Follow only single-definition, non-addressable local aliases.
         var definition = stores[allocation].Value;
         var visited = new HashSet<ILVariable>();
-        while (definition is LdLoc { Variable: { Kind: VariableKind.Local, IsSingleDefinition: true,
+        while (definition is LdLoc { Variable: { Kind: VariableKind.Local or VariableKind.StackSlot, IsSingleDefinition: true,
                 Definitions: [var store] } alias } && visited.Add(alias))
             definition = store.Value;
         if (definition is not Instruction { Operation: BoundNewArray { Rank: 1, Layout: { TypedArrayCtor: not null } layout } }) return null;
@@ -84,7 +85,7 @@ internal static partial class LoopRecovery
         parent.Children[position] = operand;
         index.StoreCount = index.LoadCount = 0;
         source.LoadCount--;
-        return new ForEach(item, array, loop.Body);
+        return new ForEach([item], array, loop.Body);
 
         (ILInstruction, int)? FindElement(ILInstruction node)
         {

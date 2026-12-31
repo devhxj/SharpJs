@@ -88,6 +88,32 @@ public sealed partial class AnalyzerTests
     }
 
     [Fact]
+    public async Task ModuleContract_OnlyImplicitDeclarationsFromOneDocumentShareTheOutput()
+    {
+        const string first = """
+            namespace Sales;
+            [SharpJs.Web.Chunk] public static class East { public static int Read() => 1; }
+            [SharpJs.Web.Chunk] public static class West { public static int Read() => 2; }
+            """;
+        var token = TestContext.Current.CancellationToken;
+        var source = CSharpSyntaxTree.ParseText(first, path: "src/Orders.cs", cancellationToken: token);
+        var assembly = CSharpCompilation.Create("Example", [source], BaseReferences,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var analyzer = new ModuleContractAnalyzer();
+        Assert.Empty(await assembly.WithAnalyzers([analyzer]).GetAnalyzerDiagnosticsAsync(token));
+        foreach (var chunk in new[] { "Chunk", "Chunk(\"Sales/Orders.js\")" })
+        {
+            var duplicate = CSharpSyntaxTree.ParseText($"namespace Sales; [SharpJs.Web.{chunk}] public static class Other {{ }}",
+                path: "generated/Orders.cs", cancellationToken: token);
+            var diagnostics = await assembly.AddSyntaxTrees(duplicate).WithAnalyzers([analyzer]).GetAnalyzerDiagnosticsAsync(token);
+            Assert.Equal(3, diagnostics.Length);
+            Assert.All(diagnostics, d => Assert.Equal("SJS0003", d.Id));
+            Assert.Equal(2, diagnostics.Count(d => d.Location.SourceTree == source));
+            Assert.Single(diagnostics, d => d.Location.SourceTree == duplicate);
+        }
+    }
+
+    [Fact]
     public async Task ModuleContract_DuplicatePath_ReportsSJS0003OnBothClasses()
     {
         const string source = """

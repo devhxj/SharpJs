@@ -74,8 +74,10 @@ internal sealed class BindingDeclarations
     public Dictionary<string, ValueCarrier> Carriers { get; } = new(StringComparer.Ordinal);
     public List<MemberDeclaration> Members { get; } = [];
     public Dictionary<string, RuntimeDefault> Defaults { get; } = new(StringComparer.Ordinal);
-    /// <summary>纯 CIL 操作与有成员签名的协议都指向声明模块的实际导出。</summary>
+    /// <summary>需要自举方法体的操作指向声明模块的实际导出。</summary>
     public Dictionary<RuntimeOp, ModuleExport> Operations { get; } = [];
+    /// <summary>无成员签名的原生表达式与导入实现互斥，实参数由 extern 方法签名给出。</summary>
+    public Dictionary<RuntimeOp, (string Source, int Arity)> InlineOperations { get; } = [];
 
     /// <summary>从 GetEnumerator 的返回类型推导验证器需要识别的游标协议拥有者。</summary>
     internal IEnumerable<string> CollectionCursors()
@@ -94,8 +96,16 @@ internal sealed class BindingDeclarations
 
     internal void RegisterOperation(RuntimeOp operation, ModuleExport export)
     {
+        if (InlineOperations.ContainsKey(operation))
+            throw new InvalidDataException($"Duplicate implementation for {operation}.");
         if (!Operations.TryAdd(operation, export) && Operations[operation] != export)
             throw new InvalidDataException($"Duplicate implementation for {operation}: {Operations[operation]}, {export}.");
+    }
+
+    internal void RegisterInline(RuntimeOp operation, string source, int arity)
+    {
+        if (Operations.ContainsKey(operation) || !InlineOperations.TryAdd(operation, (source, arity)))
+            throw new InvalidDataException($"Duplicate implementation for {operation}.");
     }
 
     // 运行时操作按独立协议提供零个或一个类型实参。

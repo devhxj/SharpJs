@@ -8,7 +8,8 @@ internal static partial class EnumerableModule
     /// <summary>查询保存源和操作，游标保存进度。方法引用使依赖分析只保留实际用到的算子。</summary>
     /// <remarks>推进函数只返回有效的 IteratorResult。用 null 表示结束，统一由外层关闭游标。
     /// 一次也没推进的查询不应触发源的 GetEnumerator，例如 Take(0) 或取得游标后立即释放。</remarks>
-    private static unsafe object CreateQuery(object? source, object advance)
+    [Jazor(Op.Import, RuntimeOp.CreateQuery)]
+    internal static unsafe object CreateQuery(object? source, object advance)
     {
         var query = JsRuntime.NewObject();
         JsRuntime.Set(query, "$source", source);
@@ -89,14 +90,15 @@ internal static partial class EnumerableModule
 
     [Jazor(Op.Import, "generic<1> System.Collections.Generic.IEnumerable<T> System.Linq.Enumerable::Where(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, bool>)",
         DifferentialCase = IndexedCase)]
-    public static object WhereIndexed(object? source, object? predicate) => CreateProjection(source, predicate, true, true);
+    public static object WhereIndexed(object? source, IInvocationCallback? predicate) => CreateProjection(source, predicate, true, true);
 
     [Jazor(Op.Import, "generic<2> System.Collections.Generic.IEnumerable<R> System.Linq.Enumerable::Select(System.Collections.Generic.IEnumerable<T>, System.Func<T, int32, R>)",
         DifferentialCase = IndexedCase)]
-    public static object SelectIndexed(object? source, object? selector) => CreateProjection(source, selector, false, true);
+    public static object SelectIndexed(object? source, IInvocationCallback? selector) => CreateProjection(source, selector, false, true);
 
     /// <summary>Where 保留原元素，Select 返回回调的结果。两者对每项只调用一次回调。</summary>
-    private static unsafe object CreateProjection(object? source, object? callback, bool filter, bool indexed = false)
+    [Jazor(Op.Import, RuntimeOp.QueryProjection)]
+    public static unsafe object CreateProjection(object? source, object? callback, bool filter, bool indexed = false)
     {
         RequireSequence(source);
         if (JsRuntime.IsNullish(callback)) throw new ArgumentNullException(filter ? "predicate" : "selector");

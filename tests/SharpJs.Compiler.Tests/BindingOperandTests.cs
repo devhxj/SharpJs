@@ -73,6 +73,21 @@ public sealed class BindingOperandTests
         Check(new IrCastClass(0, 1, "N.Type"), 0, 1);
         Check(new IrUnboxAny(0, I4, 1, "System.Int32", true), 0, 1);
         Check(new IrNewObj(0, "Point", "new", [1, 2], false), 0, 1, 2);
+        Check(new IrLoadArg(1, I4, 0, "n", false), 1);
+        Check(new IrLoadLocal(1, I4, 2, false), 1);
+        Check(new IrLoadConst(1, I4, 42), 1);
+        Check(new IrLoadIndirect(2, I4, 0, false), 2, 0);
+        Check(new IrStoreIndirect(2, 0, false, Number), null, 2, 0);
+        Check(new IrMakeRef(1, new IrLocalReferenceTarget(0), Number), 1);
+        Check(new IrBox(2, 1, "System.Int32", true), 2, 1);
+        Check(new IrBinary(0, I4, IrBinaryOp.Sub, 3, 1), 0, 3, 1);
+        Check(new IrUnary(1, I4, IrUnaryOp.Not, 2), 1, 2);
+        Check(new IrConv(1, StackType.Int64, IrConvKind.I8, 3, I4), 1, 3);
+        Check(new IrCopy(1, I4, 2), 1, 2);
+        Check(new IrThrow(1), null, 1);
+        Check(new IrRethrow(), null);
+        Check(new IrRuntimeCall(2, I4, RuntimeOp.DivI4, [1, 0]), 2, 1, 0);
+        Check(new IrCall(2, I4, Target, [0, 1]) { DispatchSlot = "sum", SlotArgSlots = [3] }, 2, 3, 0, 1);
 
         static void Check(IrOp operation, int? result, params int[] inputs)
         {
@@ -80,6 +95,28 @@ public sealed class BindingOperandTests
             Assert.Equal(inputs, IrOperationInfo.Inputs(operation));
             Assert.Equal(inputs.Length, BoundOperation.Bind(operation).OperandCount);
         }
+    }
+
+    [Fact]
+    public void RecoveredOperationsKeepTheirActualOperandsWhenRewritten()
+    {
+        Assert.Equal(0, new BoundSuspend(SuspensionPoint.Tick).OperandCount);
+        Assert.Equal(1, new BoundSuspend(SuspensionPoint.Yield).OperandCount);
+        Assert.Equal(2, new BoundSuspend(SuspensionPoint.Task).OperandCount);
+        Assert.Equal(3, new BoundArguments(3).OperandCount);
+        var vector = new BoundNewArray(1, new(new("int32", TypeSource.Other), null));
+        Assert.Equal(1, vector.OperandCount);
+        Assert.Equal(4, (vector with { InitializerCount = 4 }).OperandCount);
+
+        var call = new BoundRuntimeCall(I4, RuntimeOp.DivI4, 2, false);
+        var value = new Ir.ILAst.Instruction(new BoundLoadConst(I4, 4), I4, [], null);
+        var expression = new Ir.ILAst.Instruction(call, I4, [value, value], null);
+        Assert.Throws<InvalidOperationException>(() => expression.Rewrite(call, [value]));
+        Assert.Throws<InvalidOperationException>(() => expression.Rewrite(call with { ResultType = StackType.Object }));
+        Assert.Same(call, expression.Operation);
+        Assert.Equal(2, expression.Children.Length);
+        expression.Rewrite(new BoundUnary(I4, IrUnaryOp.Neg, false), [value]);
+        Assert.Same(value, Assert.Single(expression.Children));
     }
 
     [Fact]

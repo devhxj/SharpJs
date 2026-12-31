@@ -11,8 +11,8 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x > 1);
+          x |= 0;
+          return x <= 1;
         }
 
         """u8,
@@ -27,8 +27,8 @@ public sealed class BooleanExpressionTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(x && (DivideInt32(12, x) | 0) > 0);
+          x |= 0;
+          return Boolean(x && DivideInt32(12, x) > 0);
         }
 
         """u8,
@@ -43,8 +43,8 @@ public sealed class BooleanExpressionTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return !x || (DivideInt32(12, x) | 0) > 0;
+          x |= 0;
+          return !x || DivideInt32(12, x) > 0;
         }
 
         """u8,
@@ -56,11 +56,9 @@ public sealed class BooleanExpressionTests : SyntaxTest
         public static bool Run(int x) => x < 0 || x > 0 && x % 2 == 0;
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return x < 0 || x > 0 && (RemainderInt32(x, 2) | 0) === 0;
+          x |= 0;
+          return x < 0 || x > 0 && (x % 2 | 0) === 0;
         }
 
         """u8,
@@ -77,11 +75,10 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = (x | 0) > 0 ? 1 : 0;
-          const value = x + 1 | 0;
-          x = value;
-          return value2 & (value > 1 ? 1 : 0) ? x : -x | 0;
+          x |= 0;
+          const value = x > 0 ? 1 : 0;
+          x = x + 1 | 0;
+          return value & x > 1 ? x : -x | 0;
         }
 
         """u8,
@@ -98,11 +95,10 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value2 = (x | 0) > 0 ? 1 : 0;
-          const value = x + 1 | 0;
-          x = value;
-          return value2 | (value > 1 ? 1 : 0) ? x : -x | 0;
+          x |= 0;
+          const value = x > 0 ? 1 : 0;
+          x = x + 1 | 0;
+          return value | x > 1 ? x : -x | 0;
         }
 
         """u8,
@@ -114,11 +110,9 @@ public sealed class BooleanExpressionTests : SyntaxTest
         public static bool Run(int x) => (x > 0) ^ (x % 2 == 0);
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return Boolean((x > 0 ? 1 : 0) ^ ((RemainderInt32(x, 2) | 0) === 0 ? 1 : 0));
+          x |= 0;
+          return Boolean(x > 0 ^ (x % 2 | 0) === 0);
         }
 
         """u8,
@@ -135,14 +129,13 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          if ((x | 0) > 0) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 2) {
+          x |= 0;
+          if (x > 0) {
+            x = x + 1 | 0;
+            if (x > 2) {
               return x;
             }
-          } else { }
+          }
           return -x | 0;
         }
 
@@ -160,14 +153,14 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (x >= 0) {
             const value = x;
             x = value + 1 | 0;
-            if ((value | 0) !== 0) {
+            if (value !== 0) {
               return -x | 0;
             }
-          } else { }
+          }
           return x;
         }
 
@@ -181,7 +174,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x >>> 0 < 3;
         }
 
@@ -195,7 +188,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return 0 / x <= 0;
         }
 
@@ -209,7 +202,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return 0 / x !== 0;
         }
 
@@ -227,7 +220,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if ((x | 0) >= 0) {
             merged = x - 1 | 0;
@@ -236,7 +229,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
             merged = x;
             x = merged + 1 | 0;
           }
-          return Math.imul(merged, 10) + x | 0;
+          return merged * 10 + x | 0;
         }
 
         """u8,
@@ -249,7 +242,7 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x >= 0 ? x !== 0 ? 1 : 0 : -1;
         }
 
@@ -263,8 +256,8 @@ public sealed class BooleanExpressionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x > 0 ? 1 : 0) === ((x & 1) === 0 ? 1 : 0);
+          x |= 0;
+          return x > 0 === ((x & 1) === 0);
         }
 
         """u8,

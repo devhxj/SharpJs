@@ -23,12 +23,7 @@ public sealed class MemberAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$Value = 0;
           get_Value() {
             return this.$backing$Value;
@@ -36,22 +31,15 @@ public sealed class MemberAccessTests : SyntaxTest
           set_Value(value) {
             this.$backing$Value = value | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_Value(x);
-          const value2 = box;
-          const value = value2.get_Value();
-          value2.set_Value(value + 1 | 0);
-          return Math.imul(value, 10) + box.get_Value() | 0;
+          const value = box.get_Value();
+          box.set_Value(value + 1 | 0);
+          return value * 10 + box.get_Value() | 0;
         }
 
         """u8,
@@ -77,37 +65,23 @@ public sealed class MemberAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           n = 0;
           get_Value() {
             return this.n + 1 | 0;
           }
           set_Value(value) {
-            const value2 = Math.imul(value, 2);
-            this.n = value2 | 0;
+            this.n = value * 2 | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_Value(x);
-          const value3 = box;
-          const value2 = value3;
-          const value = value2.get_Value();
-          value2.set_Value(value + 2 | 0);
-          return value3.get_Value();
+          const value = box.get_Value();
+          box.set_Value(value + 2 | 0);
+          return box.get_Value();
         }
 
         """u8,
@@ -130,31 +104,19 @@ public sealed class MemberAccessTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           n = 0;
           get_Item(i) {
             return this.n + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.n = value2 | 0;
+            this.n = value - i | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_Item(x, 12);
           return box.get_Item(1);
         }
@@ -191,28 +153,19 @@ public sealed class MemberAccessTests : SyntaxTest
             return this.n + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.n = value2 | 0;
+            this.n = value - i | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box;
-          let value;
-          const value3 = box = Box.$new();
-          const value2 = x;
-          x = value2 + 1 | 0;
-          value = value2;
+          const value2 = box = new Box;
+          const value = x;
+          x = x + 1 | 0;
           const item = EnsureNotNull(box).get_Item(value);
           EnsureNotNull(box).set_Item(value, item + x | 0);
-          return Math.imul(EnsureNotNull(value3).get_Item(0), 10) + x | 0;
+          return value2.get_Item(0) * 10 + x | 0;
         }
 
         """u8,
@@ -242,7 +195,7 @@ public sealed class MemberAccessTests : SyntaxTest
         })();
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           set_Value(get_Value() + x | 0);
           return get_Value();
         }
@@ -283,12 +236,6 @@ public sealed class MemberAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass3_0", "System.Object"], Probe$Closure3_0.prototype, null);
           }
           n = 0;
-          static $new() {
-            const $o = new Probe$Closure3_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $local$Run$Add$0(y) {
             const n = EnsureNotNull(this).n;
             EnsureNotNull(this).n = n + y | 0;
@@ -298,8 +245,8 @@ public sealed class MemberAccessTests : SyntaxTest
         let Changed = null;
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure3_0.$new();
+          x |= 0;
+          const value = new Probe$Closure3_0;
           value.n = 0;
           add_Changed(CreateDelegate(value, ($t, ...$a) => Probe$Closure3_0.prototype.$local$Run$Add$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass3_0::<Run>g__Add|0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1));
           Changed?.(x);
@@ -360,23 +307,17 @@ public sealed class MemberAccessTests : SyntaxTest
             RegisterType(this, ["Probe/<>c__DisplayClass4_0", "System.Object"], Probe$Closure4_0.prototype, null);
           }
           n = 0;
-          static $new() {
-            const $o = new Probe$Closure4_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(v) {
-            const n = EnsureNotNull(this).n;
-            EnsureNotNull(this).n = n + v | 0;
+            const n = this.n;
+            this.n = n + v | 0;
           }
         }
 
         let handlers = null;
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure4_0.$new();
+          x |= 0;
+          const value = new Probe$Closure4_0;
           value.n = 0;
           const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure4_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass4_0::<Run>b__0|32/0/1/void<int32>|", "System.Action<System.Int32>", 2, 1);
           add_Changed(callback);
@@ -417,24 +358,17 @@ public sealed class MemberAccessTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? Box.$new() : null;
-          const value2 = result;
-          if ((value2 ?? null) !== null) {
+          x |= 0;
+          const result = x >= 0 ? new Box : null;
+          if (result !== null) {
             const value = x;
             x = value + 1 | 0;
-            value2.N = value | 0;
+            result.N = value;
           }
-          return (result?.N ?? 7) + Math.imul(10, x) | 0;
+          return (result?.N ?? 7) + 10 * x | 0;
         }
 
         """u8,

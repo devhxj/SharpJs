@@ -26,7 +26,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -87,7 +87,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { Normal } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -146,7 +146,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -207,7 +207,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { Subnormal } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -280,7 +280,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -339,7 +339,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -398,7 +398,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -457,7 +457,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -516,7 +516,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -577,7 +577,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { EqualFloat } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -638,7 +638,7 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { CompareFloat } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
@@ -697,35 +697,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Number.isNaN(result));
@@ -788,35 +788,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Single.IsNormal(result));
@@ -861,35 +861,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Single.IsFinite(result));
@@ -952,35 +952,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Single.IsSubnormal(result));
@@ -1025,35 +1025,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Single.IsNegative(result));
@@ -1116,35 +1116,35 @@ public sealed class FloatingClassificationTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = globalThis.Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = globalThis.Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = globalThis.Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = globalThis.Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = globalThis.Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = globalThis.Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = globalThis.Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = globalThis.Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = globalThis.Math.fround(1.5);
+              result = 1.5;
               break;
           }
           return Boolean(Single.IsInfinity(result));
@@ -1175,38 +1175,38 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          return result === Math.fround(0);
+          return result === 0;
         }
 
         """u8,
@@ -1234,38 +1234,38 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          return result >= Math.fround(0);
+          return result >= 0;
         }
 
         """u8,
@@ -1293,38 +1293,38 @@ public sealed class FloatingClassificationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          return !(result < Math.fround(0));
+          return !(result < 0);
         }
 
         """u8,
@@ -1354,38 +1354,38 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { EqualFloat } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          return Boolean(EqualFloat(result, Math.fround(-NaN)));
+          return Boolean(EqualFloat(result, -NaN));
         }
 
         """u8,
@@ -1415,38 +1415,38 @@ public sealed class FloatingClassificationTests : SyntaxTest
         import { CompareFloat } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           switch (x) {
             case -4:
-              result = Math.fround(-NaN);
+              result = -NaN;
               break;
             case -3:
-              result = Math.fround(-Infinity);
+              result = -Infinity;
               break;
             case -2:
-              result = Math.fround(-1.401298464324817E-45);
+              result = -1.401298464324817E-45;
               break;
             case -1:
-              result = Math.fround(-0);
+              result = -0;
               break;
             case 0:
-              result = Math.fround(0);
+              result = 0;
               break;
             case 1:
-              result = Math.fround(1.401298464324817E-45);
+              result = 1.401298464324817E-45;
               break;
             case 2:
-              result = Math.fround(Infinity);
+              result = Infinity;
               break;
             case 3:
-              result = Math.fround(3.4028234663852886E+38);
+              result = 3.4028234663852886E+38;
               break;
             default:
-              result = Math.fround(1.5);
+              result = 1.5;
               break;
           }
-          return (CompareFloat(result, Math.fround(0)) | 0) < 0;
+          return (CompareFloat(result, 0) | 0) < 0;
         }
 
         """u8,

@@ -11,6 +11,10 @@ internal static partial class JsRuntime
     [Snippet("undefined")]
     public static extern object? Undefined();
 
+    /// <summary>显式省略有类型的可选引用参数。null 仍是传入的实参，可能触发参数校验。</summary>
+    [Snippet("undefined")]
+    public static extern T? Undefined<T>() where T : class;
+
     // 单次求值，保持和托管引用分支相同的空值语义，包括 document.all。
     [Snippet("(__arg1 ?? null) === null")]
     public static extern bool IsNullish(object? value);
@@ -88,8 +92,9 @@ internal static partial class JsRuntime
     [Snippet("[]")]
     public static extern object? NewArray();
 
-    [Snippet("new __arg1((__arg2) | 0)")]
-    public static extern object? Construct(object? ctor, int length);
+    // TypedArray 的单个数字参数表示长度。带初值时必须传集合，尤其是只有一个数字的情况。
+    [Snippet("new __arg1(__arg3 ?? (__arg2 | 0))")]
+    public static extern object? Construct(object? ctor, int length, object? elements = null);
 
     // Object(value) 让原始的 number、bigint 等也能用它们的构造器判断。只在判断时包装，数组保留原值。
     [Snippet("typeof __arg2 === 'function' && __arg2.prototype && __arg2 !== Object ? Object(__arg1) instanceof __arg2 : typeof __arg1 === 'object' || typeof __arg1 === 'function'")]
@@ -199,13 +204,13 @@ internal static partial class JsRuntime
     [Snippet("setTimeout(__arg1, (__arg2) | 0)")]
     public static extern void SetTimeout(object action, int milliseconds);
 
-    [Snippet("Math.trunc(__arg1 / __arg2) | 0")]
+    [Snippet("(__arg1 / __arg2) | 0")]
     public static extern int I32DivRaw(int left, int right);
 
     [Snippet("(__arg1 % __arg2) | 0")]
     public static extern int I32RemRaw(int left, int right);
 
-    [Snippet("Math.trunc((__arg1 >>> 0) / (__arg2 >>> 0)) | 0")]
+    [Snippet("((__arg1 >>> 0) / (__arg2 >>> 0)) | 0")]
     public static extern int U32DivRaw(uint left, uint right);
 
     [Snippet("((__arg1 >>> 0) % (__arg2 >>> 0)) | 0")]

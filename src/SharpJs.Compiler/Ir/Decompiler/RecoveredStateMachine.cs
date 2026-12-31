@@ -242,6 +242,7 @@ internal sealed class StateMachineBindings(RecoveredStateMachine iterator, Sourc
     internal IL.ILVariable[] Variables { get; } = variables;
     internal ILAstMethodResult Body { get; } = iterator.Body;
     internal ImmutableArray<IrLocal> Locals { get; } = locals;
+    internal Dictionary<IL.Await, TaskAwaitProtocol> Awaits { get; } = new(ReferenceEqualityComparer.Instance);
     internal Dictionary<IL.ILInstruction, BoundOperation[]> Storage { get; } = new(ReferenceEqualityComparer.Instance);
 
     private readonly Dictionary<IL.ILInstruction, SourceSymbols.MethodPoints?>? cleanups =
@@ -255,7 +256,8 @@ internal sealed class StateMachineBindings(RecoveredStateMachine iterator, Sourc
         new(ReferenceEqualityComparer.Instance);
 
     internal IEnumerable<BoundOperation[]> Operations =>
-        Sites.Values.Select(site => site.Operations).Concat(Storage.Values).Concat(Method.TreeOperations);
+        Sites.Values.Select(site => site.Operations).Concat(Storage.Values).Concat(Method.TreeOperations)
+            .Concat(Awaits.Values.Select(p => new BoundOperation[] { p.Acquire, p.Completed, p.Result }));
 
     /// <summary>所有原方法的处理器并入后，导入规划与翻译共用同一份恢复正文和委托绑定。</summary>
     internal BoundMethod Method => field ??= BindBody();
@@ -284,14 +286,14 @@ internal sealed class StateMachineBindings(RecoveredStateMachine iterator, Sourc
     // MoveNext 和每个清理函数都有自己的偏移空间。只保留用户代码的处理器，舍弃状态机释放用的外层 fault。
     private readonly Dictionary<IL.TryCatchHandler, IrExceptionRegion> handlers = new(ReferenceEqualityComparer.Instance);
     internal ImmutableArray<IrExceptionRegion> Clauses => [.. handlers.Values];
+    internal bool HasCleanup => Body.Function!.Descendants.Any(n => n is IL.TryFinally or IL.TryFault);
     internal IrExceptionRegion? Clause(IL.TryCatchHandler handler) => handlers.GetValueOrDefault(handler);
 
     /// <summary>入口块不包含迭代器的调用边，过滤器搜索应使用恢复后所在的词法区域。</summary>
     internal MethodStructurer.ExceptionPlan PlanExceptionScopes(bool hasFilters)
     {
         var filter = hasFilters || handlers.Values.Any(r => r.Kind == ExceptionRegionKind.Filter);
-        return new(filter ? [.. handlers.Values.Select(r => r.Index)] : [],
-            filter && Body.Function!.Descendants.Any(n => n is IL.TryFinally or IL.TryFault));
+        return new(filter ? [.. handlers.Values.Select(r => r.Index)] : [], filter && HasCleanup);
     }
 
     internal void Include(RecoveredStateMachine.Region region, IrMethod input)

@@ -20,6 +20,20 @@ public sealed record DecodedAttribute(
 /// </summary>
 public static class AttributeDecoder
 {
+    /// <summary>普通 extern 调用和自举指令的模板取自同一份 Snippet 声明。</summary>
+    internal static bool TryReadSnippet(LoadedAssembly assembly, MethodDefinition method,
+        TypeNameFormatter formatter, out string template)
+    {
+        foreach (var attr in Decode(assembly, method.GetCustomAttributes(), formatter, Bindings.ContractNames.SnippetAttribute))
+            if (attr is { ArgumentsComplete: true, Arguments: [string expression] })
+            {
+                template = expression;
+                return true;
+            }
+        template = string.Empty;
+        return false;
+    }
+
     /// <summary>读取声明指定的 JS 拼写。保留空串以区别于未命名的枚举项。</summary>
     internal static string? WireName(LoadedAssembly image, EntityHandle member, TypeNameFormatter formatter) =>
         Decode(image, image.Metadata.GetCustomAttributes(member), formatter, Bindings.ContractNames.WireAttribute)

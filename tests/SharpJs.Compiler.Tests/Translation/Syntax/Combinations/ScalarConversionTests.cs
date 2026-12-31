@@ -16,7 +16,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24 & 255;
         }
 
@@ -35,7 +35,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -54,7 +54,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24 & 65535;
         }
 
@@ -73,7 +73,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24 & 65535;
         }
 
@@ -92,7 +92,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -111,7 +111,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -130,7 +130,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -150,7 +150,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 24 >> 24;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -169,11 +169,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x << 24 >> 24), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x << 24 >> 24), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -190,11 +188,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x << 24 >> 24, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x << 24 >> 24, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -212,7 +208,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 255) << 24 >> 24;
         }
 
@@ -231,7 +227,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -250,7 +246,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -269,7 +265,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -288,7 +284,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -307,7 +303,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -326,7 +322,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 255) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -346,7 +342,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 255) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -365,11 +361,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x & 255), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x & 255), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -386,11 +380,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x & 255, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x & 255, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -408,7 +400,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16 << 24 >> 24;
         }
 
@@ -427,7 +419,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16 & 255;
         }
 
@@ -446,7 +438,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16 & 65535;
         }
 
@@ -465,7 +457,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16 & 65535;
         }
 
@@ -484,7 +476,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -503,7 +495,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -522,7 +514,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -542,7 +534,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x << 16 >> 16;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -561,11 +553,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x << 16 >> 16), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x << 16 >> 16), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -582,11 +572,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x << 16 >> 16, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x << 16 >> 16, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -604,7 +592,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 65535) << 24 >> 24;
         }
 
@@ -623,7 +611,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535 & 255;
         }
 
@@ -642,7 +630,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 65535) << 16 >> 16;
         }
 
@@ -661,7 +649,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -680,7 +668,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -699,7 +687,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -718,7 +706,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 65535) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -738,7 +726,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 65535) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -757,11 +745,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x & 65535), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x & 65535), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -778,11 +764,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x & 65535, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x & 65535, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -800,7 +784,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 65535) << 24 >> 24;
         }
 
@@ -819,7 +803,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535 & 255;
         }
 
@@ -838,7 +822,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 65535) << 16 >> 16;
         }
 
@@ -857,7 +841,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -876,7 +860,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -895,7 +879,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -914,7 +898,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 65535) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -934,7 +918,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = (x & 65535) >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -953,11 +937,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x & 65535), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x & 65535), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -974,11 +956,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x & 65535, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x & 65535, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -996,7 +976,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1015,7 +995,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -1034,7 +1014,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1053,7 +1033,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1072,7 +1052,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1086,13 +1066,13 @@ public sealed class ScalarConversionTests : SyntaxTest
         {
             int a = unchecked((int)x);
             uint b = unchecked((uint)a);
-            return (int)b;
+            return (int)(b >> 1);
         }
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x;
+          x |= 0;
+          return x >>> 1 | 0;
         }
 
         """u8,
@@ -1110,7 +1090,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -1130,7 +1110,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -1149,11 +1129,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1170,11 +1148,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1192,7 +1168,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1211,7 +1187,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -1230,7 +1206,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1249,7 +1225,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1268,7 +1244,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1282,13 +1258,13 @@ public sealed class ScalarConversionTests : SyntaxTest
         {
             uint a = unchecked((uint)x);
             int b = unchecked((int)a);
-            return (int)b;
+            return b >> 1;
         }
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x;
+          x |= 0;
+          return x >> 1;
         }
 
         """u8,
@@ -1306,7 +1282,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -1326,7 +1302,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >>> 0;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -1345,11 +1321,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x >>> 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x >>> 0), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1366,11 +1340,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x >>> 0, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x >>> 0, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1388,7 +1360,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1407,7 +1379,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -1426,7 +1398,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1445,7 +1417,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1464,7 +1436,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1483,7 +1455,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x | 0;
         }
 
@@ -1502,7 +1474,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x | 0;
         }
 
@@ -1521,7 +1493,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -1540,11 +1512,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1561,11 +1531,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1583,7 +1551,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 24 >> 24;
         }
 
@@ -1602,7 +1570,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 255;
         }
 
@@ -1621,7 +1589,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x << 16 >> 16;
         }
 
@@ -1640,7 +1608,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1659,7 +1627,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x & 65535;
         }
 
@@ -1678,7 +1646,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x | 0;
         }
 
@@ -1697,7 +1665,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x | 0;
         }
 
@@ -1716,7 +1684,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -1735,11 +1703,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x < 0 ? x + 1.8446744073709552E+19 : x), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x < 0 ? x + 1.8446744073709552E+19 : x), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1756,11 +1722,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x < 0 ? x + 1.8446744073709552E+19 : x, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x < 0 ? x + 1.8446744073709552E+19 : x, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1777,11 +1741,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), -128, 127);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), -128), 127) | 0;
         }
 
         """u8,
@@ -1798,11 +1760,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), 0, 255);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), 0), 255) | 0;
         }
 
         """u8,
@@ -1819,11 +1779,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), -32768, 32767);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), -32768), 32767) | 0;
         }
 
         """u8,
@@ -1840,11 +1798,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), 0, 65535);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), 0), 65535) | 0;
         }
 
         """u8,
@@ -1861,11 +1817,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), 0, 65535);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), 0), 65535) | 0;
         }
 
         """u8,
@@ -1882,11 +1836,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1903,11 +1855,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), 0, 4294967295);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), 0), 4294967295) | 0;
         }
 
         """u8,
@@ -1927,8 +1877,8 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { FloatToInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = FloatToInt64(Math.fround(Math.fround(x) / Math.fround(2)));
+          x |= 0;
+          const value = FloatToInt64(Math.fround(Math.fround(x) / 2));
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
 
@@ -1949,8 +1899,8 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { FloatToUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = FloatToUInt64(Math.fround(Math.fround(x) / Math.fround(2)));
+          x |= 0;
+          const value = FloatToUInt64(Math.fround(Math.fround(x) / 2));
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
 
@@ -1968,11 +1918,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround(2)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / 2), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1989,11 +1937,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, -128, 127);
+          x |= 0;
+          return Math.min(Math.max(x / 2, -128), 127) | 0;
         }
 
         """u8,
@@ -2010,11 +1956,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, 0, 255);
+          x |= 0;
+          return Math.min(Math.max(x / 2, 0), 255) | 0;
         }
 
         """u8,
@@ -2031,11 +1975,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, -32768, 32767);
+          x |= 0;
+          return Math.min(Math.max(x / 2, -32768), 32767) | 0;
         }
 
         """u8,
@@ -2052,11 +1994,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, 0, 65535);
+          x |= 0;
+          return Math.min(Math.max(x / 2, 0), 65535) | 0;
         }
 
         """u8,
@@ -2073,11 +2013,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, 0, 65535);
+          x |= 0;
+          return Math.min(Math.max(x / 2, 0), 65535) | 0;
         }
 
         """u8,
@@ -2094,11 +2032,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x / 2, -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2115,11 +2051,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / 2, 0, 4294967295);
+          x |= 0;
+          return Math.min(Math.max(x / 2, 0), 4294967295) | 0;
         }
 
         """u8,
@@ -2139,7 +2073,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { FloatToInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = FloatToInt64(x / 2);
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asIntN(64, BigInt(value)) >> 32n));
         }
@@ -2161,7 +2095,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { FloatToUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = FloatToUInt64(x / 2);
           return Number(BigInt.asIntN(32, BigInt(value) ^ BigInt.asUintN(64, BigInt(value)) >> 32n));
         }
@@ -2180,11 +2114,9 @@ public sealed class ScalarConversionTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(x / 2), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(x / 2), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2212,7 +2144,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
             return _87bb8767b60b19b0(value);
@@ -2249,7 +2181,7 @@ public sealed class ScalarConversionTests : SyntaxTest
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
             const value2 = _64bfd71b3ca51c19(value);
@@ -2284,14 +2216,13 @@ public sealed class ScalarConversionTests : SyntaxTest
         """,
         """
         import { DecimalConstant, _01c3eef23f897238, _d8444f4532723413, _da4461a69ca58341 } from "./bcl/DecimalModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = _d8444f4532723413(_01c3eef23f897238(x), DecimalConstant("2", 0));
           try {
-            return FloatToInt32(_da4461a69ca58341(value), -2147483648, 2147483647);
+            return Math.min(Math.max(_da4461a69ca58341(value), -2147483648), 2147483647) | 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.OverflowException") !== null) {
               return -31;

@@ -54,7 +54,13 @@ internal abstract class LexicalFlowVisitor
     protected virtual void DefineIterationVariable(ILVariable item) { }
     protected virtual void ReadIterationSource(ILInstruction array, Scope scope) => Read(array, scope);
     protected virtual void VisitForBody(For loop, Scope scope) => Visit(loop.Body, scope);
+    /// <summary>回边或 continue 可绕过词法上的前一条语句。顺序传播的事实在汇合点必须重新建立。</summary>
+    protected virtual void LoopJoin() { }
     protected virtual void Store(StLoc store, Scope scope) => Read(store, scope);
+    protected virtual void VisitStores(List<StLoc> stores, Scope scope)
+    {
+        foreach (var store in stores) Store(store, scope);
+    }
     protected abstract void Read(ILInstruction instruction, Scope scope);
     protected virtual void VisitBranch(Transfer test, bool positive, Flow? arm, Scope scope) =>
         Guarded(test, positive, () => Visit(arm, Child(scope)));
@@ -91,7 +97,7 @@ internal abstract class LexicalFlowVisitor
         }
     }
 
-    protected void Visit(Flow? flow, Scope scope)
+    protected virtual void Visit(Flow? flow, Scope scope)
     {
         switch (flow)
         {
@@ -106,7 +112,7 @@ internal abstract class LexicalFlowVisitor
                 Visit(next, scope);
                 break;
             case Operations(var block):
-                foreach (var store in block.Statements) Store(store, scope);
+                VisitStores(block.Statements, scope);
                 // Other terminators are consumed by a structured node below.
                 if (block.Exit.End is MethodReturn) Read(block.Exit, scope);
                 break;
@@ -131,15 +137,17 @@ internal abstract class LexicalFlowVisitor
                 Visit(region.Cleanup, Child(scope));
                 break;
             case ForEach iteration:
-                DefineIterationVariable(iteration.Item);
-                ReadIterationSource(iteration.Array, scope);
+                foreach (var binding in iteration.Bindings) DefineIterationVariable(binding);
+                ReadIterationSource(iteration.Source, scope);
                 Visit(iteration.Body, Child(scope));
                 break;
             case For counted:
                 var counter = Child(scope);
                 Store(counted.Start, counter);
+                LoopJoin();
                 Read(counted.Condition.Test, counter);
                 VisitForBody(counted, Child(counter));
+                LoopJoin();
                 Store(counted.Step, counter);
                 break;
             case While loop:
@@ -152,6 +160,7 @@ internal abstract class LexicalFlowVisitor
             case DoWhile loop:
                 Visit(loop.Body, Child(scope));
                 // The test runs outside the body block.
+                LoopJoin();
                 Read(loop.Test, scope);
                 break;
             default: throw new InvalidOperationException($"Missing declaration scope for {flow.GetType().Name}.");

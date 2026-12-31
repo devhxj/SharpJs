@@ -37,9 +37,9 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let point = new Point;
-          point.X = x | 0;
+          point.X = x;
           return point.X + point.Y | 0;
         }
 
@@ -84,8 +84,8 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          return (x + S.$new().N | 0) - (new S).N | 0;
+          x |= 0;
+          return x + S.$new().N - (new S).N | 0;
         }
 
         """u8,
@@ -127,13 +127,13 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s = new S;
-          s.N = x | 0;
+          s.N = x;
           const value = Clone(s);
           let copy = Clone(value);
           copy.N = copy.N + 1 | 0;
-          return Math.imul(value.N, 10) + copy.N | 0;
+          return value.N * 10 + copy.N | 0;
         }
 
         """u8,
@@ -176,15 +176,15 @@ public sealed class ValueTypeTests : SyntaxTest
 
         function Inc(s) {
           const value = s.N + 1 | 0;
-          s.N = value | 0;
+          s.N = value;
           return value;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           const s = Clone(s2);
-          return Inc(Clone(s)) + Math.imul(s.N, 10) | 0;
+          return Inc(Clone(s)) + s.N * 10 | 0;
         }
 
         """u8,
@@ -231,10 +231,10 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/S", () => new S);
           let s = new S;
-          s.N = x | 0;
+          s.N = x;
           SetArrayElement(array, 0, s, true);
           GetArrayElement(array, 0, false).Inc();
           return GetArrayElement(array, 0, false).N;
@@ -272,19 +272,19 @@ public sealed class ValueTypeTests : SyntaxTest
           }
           Inc() {
             const value = this.N + 1 | 0;
-            this.N = value | 0;
+            this.N = value;
             return value;
           }
         }
 
         function Read(s) {
           let s2 = Clone(s.get());
-          return Math.imul(s2.Inc(), 10) + s.get().N | 0;
+          return s2.Inc() * 10 + s.get().N | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s = new S;
-          s.N = x | 0;
+          s.N = x;
           return Read(CreateReference(() => s, $v => {
             s = Clone($v, s);
           }));
@@ -331,14 +331,14 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           const value = Clone(s2);
           s2 = Clone(value, s2);
           s2.N = x + 1 | 0;
           const s = Clone(s2);
-          return Math.imul(value.N, 10) + s.N | 0;
+          return value.N * 10 + s.N | 0;
         }
 
         """u8,
@@ -387,7 +387,7 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let meter = Clone(Meter.op_Addition(Meter.$new(x), Meter.$new(2)));
           return meter.get_Value();
         }
@@ -452,12 +452,11 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const pair = Pair.$new$30c069385f8b5b36(x, 2);
-          const value2 = pair._3CClone_3E$();
-          const value = x + 1 | 0;
-          EnsureNotNull(value2).set_A(value);
-          return Math.imul(pair.get_A(), 10) + EnsureNotNull(value2).get_A() | 0;
+          const value = pair._3CClone_3E$();
+          EnsureNotNull(value).set_A(x + 1 | 0);
+          return pair.get_A() * 10 + EnsureNotNull(value).get_A() | 0;
         }
 
         """u8,
@@ -504,7 +503,7 @@ public sealed class ValueTypeTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Boolean(Pair.op_Equality(Pair.$new(x, 2), Pair.$new(1, 2)));
         }
 
@@ -523,43 +522,32 @@ public sealed class ValueTypeTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class Pair {
-          constructor() {
-            RegisterType(this, ["Probe/Pair", "System.IEquatable<Probe/Pair>", "System.Object"], Pair.prototype, null);
-          }
-          $backing$A = 0;
-          $backing$B = 0;
-          static $new$30c069385f8b5b36(A, B) {
-            const $o = new Pair;
-            $o.$ctor$30c069385f8b5b36(A, B);
-            return $o;
-          }
-          $ctor$30c069385f8b5b36(A, B) {
+          constructor(A, B) {
             this.$backing$A = A | 0;
             this.$backing$B = B | 0;
           }
+          $backing$A = 0;
+          $backing$B = 0;
           get_A() {
-            return EnsureNotNull(this).$backing$A;
+            return this.$backing$A;
           }
           get_B() {
-            return EnsureNotNull(this).$backing$B;
+            return this.$backing$B;
           }
           Deconstruct(A, B) {
-            const a = Pair.prototype.get_A.call(this);
-            A.set(a | 0);
-            const b = Pair.prototype.get_B.call(this);
-            B.set(b | 0);
+            A.set(this.get_A() | 0);
+            B.set(this.get_B() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let value2;
-          const pair = Pair.$new$30c069385f8b5b36(x, 2);
+          const pair = new Pair(x, 2);
           const reference2 = CreateReference(() => value, $v => {
             value = $v | 0;
           });
@@ -567,7 +555,7 @@ public sealed class ValueTypeTests : SyntaxTest
             value2 = $v | 0;
           });
           pair.Deconstruct(reference2, reference);
-          return Math.imul(value, 10) + value2 | 0;
+          return value * 10 + value2 | 0;
         }
 
         """u8,
@@ -587,7 +575,7 @@ public sealed class ValueTypeTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x & 3) !== 0;
         }
 

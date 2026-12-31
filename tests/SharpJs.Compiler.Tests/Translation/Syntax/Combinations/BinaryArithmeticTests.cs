@@ -16,8 +16,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x << 24 >> 24) + (((x & 2) + 1 | 0) << 24 >> 24) | 0;
+          x |= 0;
+          return (x << 24 >> 24) + ((x & 2) + 1);
         }
 
         """u8,
@@ -35,8 +35,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x << 24 >> 24) - (((x & 2) + 1 | 0) << 24 >> 24) | 0;
+          x |= 0;
+          return (x << 24 >> 24) - ((x & 2) + 1);
         }
 
         """u8,
@@ -54,8 +54,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x << 24 >> 24, ((x & 2) + 1 | 0) << 24 >> 24);
+          x |= 0;
+          return (x << 24 >> 24) * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -75,8 +75,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x << 24 >> 24, ((x & 2) + 1 | 0) << 24 >> 24);
+          x |= 0;
+          return DivideInt32(x << 24 >> 24, (x & 2) + 1);
         }
 
         """u8,
@@ -96,8 +96,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x << 24 >> 24, ((x & 2) + 1 | 0) << 24 >> 24);
+          x |= 0;
+          return RemainderInt32(x << 24 >> 24, (x & 2) + 1);
         }
 
         """u8,
@@ -115,8 +115,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 & ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 & (x & 2) + 1;
         }
 
         """u8,
@@ -134,8 +134,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 | ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 | (x & 2) + 1;
         }
 
         """u8,
@@ -153,8 +153,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 ^ ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 ^ (x & 2) + 1;
         }
 
         """u8,
@@ -172,8 +172,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 << (x & 63);
+          x |= 0;
+          return x << 24 >> 24 << x;
         }
 
         """u8,
@@ -191,8 +191,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 >> (x & 63);
+          x |= 0;
+          return x << 24 >> 24 >> x;
         }
 
         """u8,
@@ -210,8 +210,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 >>> (x & 63) | 0;
+          x |= 0;
+          return x << 24 >> 24 >>> x | 0;
         }
 
         """u8,
@@ -229,8 +229,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) + (((x & 2) + 1 | 0) & 255) | 0;
+          x |= 0;
+          return (x & 255) + ((x & 2) + 1);
         }
 
         """u8,
@@ -248,8 +248,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) - (((x & 2) + 1 | 0) & 255) | 0;
+          x |= 0;
+          return (x & 255) - ((x & 2) + 1);
         }
 
         """u8,
@@ -267,8 +267,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x & 255, ((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return (x & 255) * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -288,8 +288,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x & 255, ((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return DivideInt32(x & 255, (x & 2) + 1);
         }
 
         """u8,
@@ -309,8 +309,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x & 255, ((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return RemainderInt32(x & 255, (x & 2) + 1);
         }
 
         """u8,
@@ -328,8 +328,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 255 & (((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return x & 255 & (x & 2) + 1;
         }
 
         """u8,
@@ -347,8 +347,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 255 | ((x & 2) + 1 | 0) & 255;
+          x |= 0;
+          return x & 255 | (x & 2) + 1;
         }
 
         """u8,
@@ -366,8 +366,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 255 ^ ((x & 2) + 1 | 0) & 255;
+          x |= 0;
+          return x & 255 ^ (x & 2) + 1;
         }
 
         """u8,
@@ -385,8 +385,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) << (x & 63);
+          x |= 0;
+          return (x & 255) << x;
         }
 
         """u8,
@@ -404,12 +404,12 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) >> (x & 63);
+          x |= 0;
+          return (x & 255) >> x;
         }
 
         """u8,
-        [int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]);
+        [int.MinValue, -129, -1, 0, 1, 32, 33, 64, 96, 127, 128, 129, 255, 256, int.MaxValue]);
 
     [Fact]
     public Task ByteLogical() => Check(
@@ -423,12 +423,12 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) >>> (x & 63) | 0;
+          x |= 0;
+          return (x & 255) >>> x | 0;
         }
 
         """u8,
-        [int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]);
+        [int.MinValue, -129, -1, 0, 1, 32, 33, 64, 96, 127, 128, 129, 255, 256, int.MaxValue]);
 
     [Fact]
     public Task ShortAdd() => Check(
@@ -442,8 +442,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x << 16 >> 16) + (((x & 2) + 1 | 0) << 16 >> 16) | 0;
+          x |= 0;
+          return (x << 16 >> 16) + ((x & 2) + 1);
         }
 
         """u8,
@@ -461,8 +461,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x << 16 >> 16) - (((x & 2) + 1 | 0) << 16 >> 16) | 0;
+          x |= 0;
+          return (x << 16 >> 16) - ((x & 2) + 1);
         }
 
         """u8,
@@ -480,8 +480,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x << 16 >> 16, ((x & 2) + 1 | 0) << 16 >> 16);
+          x |= 0;
+          return (x << 16 >> 16) * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -501,8 +501,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x << 16 >> 16, ((x & 2) + 1 | 0) << 16 >> 16);
+          x |= 0;
+          return DivideInt32(x << 16 >> 16, (x & 2) + 1);
         }
 
         """u8,
@@ -522,8 +522,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x << 16 >> 16, ((x & 2) + 1 | 0) << 16 >> 16);
+          x |= 0;
+          return RemainderInt32(x << 16 >> 16, (x & 2) + 1);
         }
 
         """u8,
@@ -541,8 +541,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 & ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 & (x & 2) + 1;
         }
 
         """u8,
@@ -560,8 +560,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 | ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 | (x & 2) + 1;
         }
 
         """u8,
@@ -579,8 +579,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 ^ ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 ^ (x & 2) + 1;
         }
 
         """u8,
@@ -598,8 +598,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 << (x & 63);
+          x |= 0;
+          return x << 16 >> 16 << x;
         }
 
         """u8,
@@ -617,8 +617,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 >> (x & 63);
+          x |= 0;
+          return x << 16 >> 16 >> x;
         }
 
         """u8,
@@ -636,8 +636,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 >>> (x & 63) | 0;
+          x |= 0;
+          return x << 16 >> 16 >>> x | 0;
         }
 
         """u8,
@@ -655,8 +655,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) + (((x & 2) + 1 | 0) & 65535) | 0;
+          x |= 0;
+          return (x & 65535) + ((x & 2) + 1);
         }
 
         """u8,
@@ -674,8 +674,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) - (((x & 2) + 1 | 0) & 65535) | 0;
+          x |= 0;
+          return (x & 65535) - ((x & 2) + 1);
         }
 
         """u8,
@@ -693,8 +693,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -714,8 +714,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return DivideInt32(x & 65535, (x & 2) + 1);
         }
 
         """u8,
@@ -735,8 +735,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return RemainderInt32(x & 65535, (x & 2) + 1);
         }
 
         """u8,
@@ -754,8 +754,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 & (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return x & 65535 & (x & 2) + 1;
         }
 
         """u8,
@@ -773,8 +773,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 | ((x & 2) + 1 | 0) & 65535;
+          x |= 0;
+          return x & 65535 | (x & 2) + 1;
         }
 
         """u8,
@@ -792,8 +792,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 ^ ((x & 2) + 1 | 0) & 65535;
+          x |= 0;
+          return x & 65535 ^ (x & 2) + 1;
         }
 
         """u8,
@@ -811,8 +811,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) << (x & 63);
+          x |= 0;
+          return (x & 65535) << x;
         }
 
         """u8,
@@ -830,8 +830,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) >> (x & 63);
+          x |= 0;
+          return (x & 65535) >> x;
         }
 
         """u8,
@@ -849,8 +849,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) >>> (x & 63) | 0;
+          x |= 0;
+          return (x & 65535) >>> x | 0;
         }
 
         """u8,
@@ -868,8 +868,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) + (((x & 2) + 1 | 0) & 65535) | 0;
+          x |= 0;
+          return (x & 65535) + ((x & 2) + 1);
         }
 
         """u8,
@@ -887,8 +887,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) - (((x & 2) + 1 | 0) & 65535) | 0;
+          x |= 0;
+          return (x & 65535) - ((x & 2) + 1);
         }
 
         """u8,
@@ -906,8 +906,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -927,8 +927,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return DivideInt32(x & 65535, (x & 2) + 1);
         }
 
         """u8,
@@ -948,8 +948,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x & 65535, ((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return RemainderInt32(x & 65535, (x & 2) + 1);
         }
 
         """u8,
@@ -967,8 +967,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 & (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return x & 65535 & (x & 2) + 1;
         }
 
         """u8,
@@ -986,8 +986,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 | ((x & 2) + 1 | 0) & 65535;
+          x |= 0;
+          return x & 65535 | (x & 2) + 1;
         }
 
         """u8,
@@ -1005,8 +1005,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & 65535 ^ ((x & 2) + 1 | 0) & 65535;
+          x |= 0;
+          return x & 65535 ^ (x & 2) + 1;
         }
 
         """u8,
@@ -1024,8 +1024,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) << (x & 63);
+          x |= 0;
+          return (x & 65535) << x;
         }
 
         """u8,
@@ -1043,8 +1043,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) >> (x & 63);
+          x |= 0;
+          return (x & 65535) >> x;
         }
 
         """u8,
@@ -1062,8 +1062,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) >>> (x & 63) | 0;
+          x |= 0;
+          return (x & 65535) >>> x | 0;
         }
 
         """u8,
@@ -1081,8 +1081,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x + ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x + ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1100,8 +1100,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x - ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x - ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1119,8 +1119,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return x * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1137,11 +1137,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return DivideInt32(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return x / ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1158,11 +1156,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt32(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return x % ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1180,8 +1176,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & ((x & 2) + 1 | 0);
+          x |= 0;
+          return x & (x & 2) + 1;
         }
 
         """u8,
@@ -1199,8 +1195,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x | ((x & 2) + 1 | 0);
+          x |= 0;
+          return x | (x & 2) + 1;
         }
 
         """u8,
@@ -1218,8 +1214,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x ^ ((x & 2) + 1 | 0);
+          x |= 0;
+          return x ^ (x & 2) + 1;
         }
 
         """u8,
@@ -1237,8 +1233,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << (x & 63);
+          x |= 0;
+          return x << x;
         }
 
         """u8,
@@ -1256,8 +1252,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >> (x & 63);
+          x |= 0;
+          return x >> x;
         }
 
         """u8,
@@ -1275,8 +1271,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >>> (x & 63) | 0;
+          x |= 0;
+          return x >>> x | 0;
         }
 
         """u8,
@@ -1294,8 +1290,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x + ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x + ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1313,8 +1309,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x - ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x - ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1332,8 +1328,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return x * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1350,11 +1346,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { DivideUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return DivideUInt32(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return (x >>> 0) / ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1371,11 +1365,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { RemainderUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return RemainderUInt32(x, (x & 2) + 1 | 0);
+          x |= 0;
+          return (x >>> 0) % ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1393,8 +1385,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x & ((x & 2) + 1 | 0);
+          x |= 0;
+          return x & (x & 2) + 1;
         }
 
         """u8,
@@ -1412,8 +1404,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x | ((x & 2) + 1 | 0);
+          x |= 0;
+          return x | (x & 2) + 1;
         }
 
         """u8,
@@ -1431,8 +1423,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x ^ ((x & 2) + 1 | 0);
+          x |= 0;
+          return x ^ (x & 2) + 1;
         }
 
         """u8,
@@ -1450,8 +1442,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << (x & 63);
+          x |= 0;
+          return x << x;
         }
 
         """u8,
@@ -1469,8 +1461,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >>> (x & 63) | 0;
+          x |= 0;
+          return x >>> x | 0;
         }
 
         """u8,
@@ -1488,8 +1480,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >>> (x & 63) | 0;
+          x |= 0;
+          return x >>> x | 0;
         }
 
         """u8,
@@ -1507,8 +1499,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x + ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x + ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1526,8 +1518,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x - ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x - ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1545,8 +1537,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x * ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1566,8 +1558,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideInt64(x, (x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return DivideInt64(x, (x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1587,8 +1579,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderInt64(x, (x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return RemainderInt64(x, (x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1606,8 +1598,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1625,8 +1617,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1644,8 +1636,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1663,8 +1655,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) << BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) << BigInt(x & 63)));
         }
 
         """u8,
@@ -1682,8 +1674,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x)) >> BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt.asIntN(64, BigInt(x)) >> BigInt(x & 63)));
         }
 
         """u8,
@@ -1701,8 +1693,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63)));
         }
 
         """u8,
@@ -1720,8 +1712,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x + ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x + ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1739,8 +1731,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x - ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x - ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1758,8 +1750,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x * ((x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return x * ((x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1779,8 +1771,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { DivideUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return DivideUInt64(x, (x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return DivideUInt64(x, (x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1800,8 +1792,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         import { RemainderUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return RemainderUInt64(x, (x & 2) + 1 | 0) | 0;
+          x |= 0;
+          return RemainderUInt64(x, (x & 2) + 1) | 0;
         }
 
         """u8,
@@ -1819,8 +1811,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) & BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1838,8 +1830,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) | BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1857,8 +1849,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1 | 0)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) ^ BigInt((x & 2) + 1)));
         }
 
         """u8,
@@ -1876,8 +1868,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt(x) << BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt(x) << BigInt(x & 63)));
         }
 
         """u8,
@@ -1895,8 +1887,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63)));
         }
 
         """u8,
@@ -1914,8 +1906,8 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63 & 63)));
+          x |= 0;
+          return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(x & 63)));
         }
 
         """u8,
@@ -1932,11 +1924,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) + Math.fround((x & 2) + 1 | 0)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) + Math.fround((x & 2) + 1)), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1953,11 +1943,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) - Math.fround((x & 2) + 1 | 0)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) - Math.fround((x & 2) + 1)), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1974,11 +1962,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) * Math.fround((x & 2) + 1 | 0)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) * Math.fround((x & 2) + 1)), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -1995,11 +1981,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) / Math.fround((x & 2) + 1 | 0)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) / Math.fround((x & 2) + 1)), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2016,11 +2000,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(Math.fround(Math.fround(x) % Math.fround((x & 2) + 1 | 0)), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(Math.fround(Math.fround(x) % Math.fround((x & 2) + 1)), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2037,11 +2019,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x + ((x & 2) + 1 | 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x + ((x & 2) + 1), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2058,11 +2038,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x - ((x & 2) + 1 | 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x - ((x & 2) + 1), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2079,11 +2057,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x * ((x & 2) + 1 | 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x * ((x & 2) + 1), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2100,11 +2076,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x / ((x & 2) + 1 | 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x / ((x & 2) + 1), -2147483648), 2147483647) | 0;
         }
 
         """u8,
@@ -2121,11 +2095,9 @@ public sealed class BinaryArithmeticTests : SyntaxTest
         }
         """,
         """
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return FloatToInt32(x % ((x & 2) + 1 | 0), -2147483648, 2147483647);
+          x |= 0;
+          return Math.min(Math.max(x % ((x & 2) + 1), -2147483648), 2147483647) | 0;
         }
 
         """u8,

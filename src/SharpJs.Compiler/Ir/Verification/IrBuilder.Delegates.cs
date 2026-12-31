@@ -94,11 +94,12 @@ public static partial class IrBuilder
     /// <summary>自举方法内部调用已擦除的回调时，使用与直接 Invoke 相同的闭合参数和结果转换。</summary>
     /// <remarks>只转换声明本身要求的委托。List&lt;Func&lt;T&gt;&gt;.Add(T) 的形参是数据，
     /// 即使闭合后也为委托，替换它会破坏取回的引用身份。按需解码开放签名以区分这两种情况。</remarks>
-    private static ImmutableArray<(int, WebSignature)> ImportedCallbacks(ref LowerContext ctx,
-        ImmutableArray<TypeInfo> parameters, bool hasReceiver, MethodDefinition? declaration, RawCall? reference)
+    private static ImmutableArray<CallbackArgument> ImportedCallbacks(ref LowerContext ctx,
+        ImmutableArray<TypeInfo> parameters, bool hasReceiver, MethodDefinition? declaration, RawCall? reference,
+        ImmutableArray<TypeInfo> implementation)
     {
         ImmutableArray<TypeInfo> open = default;
-        ImmutableArray<(int, WebSignature)>.Builder? result = null;
+        ImmutableArray<CallbackArgument>.Builder? result = null;
         for (int i = 0; i < parameters.Length; i++)
         {
             if (!parameters[i].IsNamed ||
@@ -107,9 +108,13 @@ public static partial class IrBuilder
             if (open.IsDefault)
                 open = reference?.Declaration(ctx.Formatter).ParameterTypes ??
                     declaration?.DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes ?? parameters;
-            if (open[i].IsGenericParameter ||
-                DelegateBoundary(invoke, ctx.Boundaries) is not { } signature) continue;
-            (result ??= ImmutableArray.CreateBuilder<(int, WebSignature)>()).Add((hasReceiver ? i + 1 : i, signature));
+            if (open[i].IsGenericParameter) continue;
+            int index = hasReceiver ? i + 1 : i;
+            var signature = DelegateBoundary(invoke, ctx.Boundaries);
+            bool invocationOnly = index < implementation.Length && implementation[index] is
+                { Source: TypeSource.Definition } marker && marker.DefinitionName == typeof(IInvocationCallback).FullName;
+            if (invocationOnly || signature != null)
+                (result ??= ImmutableArray.CreateBuilder<CallbackArgument>()).Add(new(index, signature, invocationOnly));
         }
         return result?.ToImmutable() ?? [];
     }

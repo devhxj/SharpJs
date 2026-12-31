@@ -21,13 +21,12 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          Set(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          Set(CreateReference(() => value, $v => {
+            value = $v | 0;
           }), x + 2 | 0);
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -53,17 +52,15 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          Set(x, CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          Set(x, CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -86,16 +83,15 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          x = Read(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          const value2 = Read(CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + value2 | 0;
         }
 
         """u8,
@@ -122,21 +118,18 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          Both(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
-          }), CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          Both(CreateReference(() => value, $v => {
+            value = $v | 0;
+          }), CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + x | 0;
         }
 
         """u8,
@@ -158,18 +151,14 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          const reference = CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          const reference = CreateReference(() => value, $v => {
+            value = $v | 0;
           });
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value2 = reference.get() + x | 0;
+          reference.set(value2);
+          return value * 11 + (x + 1) | 0;
         }
 
         """u8,
@@ -189,18 +178,10 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let total = x;
-          const reference = CreateReference(() => total, $v => {
-            total = $v | 0;
-          });
-          total = total + 1 | 0;
-          x = reference.get();
-          return (Math.imul(total, 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = x + 1 | 0;
+          return value * 11 + value | 0;
         }
 
         """u8,
@@ -223,15 +204,14 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          Swap(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          Swap(CreateReference(() => value, $v => {
+            value = $v | 0;
           }), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -260,13 +240,12 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          Set(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          Set(CreateReference(() => value, $v => {
+            value = $v | 0;
           }), x + 1 | 0);
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return value * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -295,15 +274,14 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = x;
-          const reference = Pass(CreateReference(() => value2, $v => {
-            value2 = $v | 0;
+          x |= 0;
+          let value = x;
+          const reference = Pass(CreateReference(() => value, $v => {
+            value = $v | 0;
           }));
-          const value3 = reference.get();
-          reference.set(value3 + 1 | 0);
-          return (Math.imul(value2, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value2 = reference.get();
+          reference.set(value2 + 1 | 0);
+          return value * 11 + x | 0;
         }
 
         """u8,
@@ -326,19 +304,18 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           let total = x;
           const reference = CreateReference(() => total, $v => {
             total = $v | 0;
           });
           const value2 = total + 1 | 0;
           total = value2;
-          x = Get(reference, value2);
-          return (Math.imul(total, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value = Get(reference, value2);
+          return total * 11 + value | 0;
         }
 
         """u8,
@@ -365,13 +342,12 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           Set(CreateReference(() => a, $v => {
             a = $v | 0;
           }), x + 2 | 0);
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -401,17 +377,15 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           Set(x, CreateReference(() => a, $v => {
             a = $v | 0;
           }));
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -438,16 +412,15 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          x = Read(CreateReference(() => a, $v => {
+          x |= 0;
+          a = x;
+          const value = Read(CreateReference(() => a, $v => {
             a = $v | 0;
           }));
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + value | 0;
         }
 
         """u8,
@@ -478,21 +451,18 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         function Both(a$1, b) {
-          const value2 = a$1.get();
-          a$1.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a$1.set(a$1.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           Both(CreateReference(() => a, $v => {
             a = $v | 0;
           }), CreateReference(() => a, $v => {
             a = $v | 0;
           }));
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + x | 0;
         }
 
         """u8,
@@ -518,18 +488,14 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const reference = CreateReference(() => a, $v => {
             a = $v | 0;
           });
-          const value4 = reference.get();
-          const value3 = x;
-          x = value3 + 1 | 0;
-          const value2 = value4 + value3 | 0;
-          reference.set(value2 | 0);
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value = reference.get() + x | 0;
+          reference.set(value);
+          return a * 11 + (x + 1) | 0;
         }
 
         """u8,
@@ -556,15 +522,14 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const reference = CreateReference(() => a, $v => {
             a = $v | 0;
           });
           a = a + 1 | 0;
-          x = reference.get();
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value = reference.get();
+          return a * 11 + value | 0;
         }
 
         """u8,
@@ -591,15 +556,14 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           a = x | 0;
           Swap(CreateReference(() => a, $v => {
             a = $v | 0;
           }), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + x | 0;
         }
         function Swap(a$1, b) {
           const value = a$1.get();
@@ -632,13 +596,12 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           Set(CreateReference(() => a, $v => {
             a = $v | 0;
           }), x + 1 | 0);
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return a * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -671,15 +634,14 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const reference = Pass(CreateReference(() => a, $v => {
             a = $v | 0;
           }));
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value = reference.get();
+          reference.set(value + 1 | 0);
+          return a * 11 + x | 0;
         }
 
         """u8,
@@ -706,19 +668,18 @@ public sealed class AliasingTests : SyntaxTest
         let a = 0;
 
         function Get(a$1, b) {
-          return Math.imul(a$1.get(), 10) + b | 0;
+          return a$1.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
+          x |= 0;
+          a = x;
           const reference = CreateReference(() => a, $v => {
             a = $v | 0;
           });
           const value2 = a + 1 | 0;
-          a = value2 | 0;
-          x = Get(reference, value2);
-          return (Math.imul(a, 11) + Math.imul(value, 19) | 0) + x | 0;
+          a = value2;
+          const value = Get(reference, value2);
+          return a * 11 + value | 0;
         }
 
         """u8,
@@ -738,19 +699,13 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(GetArrayElementReference(value4, value3, false), x + 2 | 0);
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(GetArrayElementReference(array, 0, false), x + 2 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -773,22 +728,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(x, GetArrayElementReference(array, value3, false));
-          return (Math.imul(array[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(x, GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -808,22 +757,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          x = Read(GetArrayElementReference(value4, value3, false));
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = Read(GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -847,24 +790,17 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Both(GetArrayElementReference(array, value3, false), GetArrayElementReference(array, 0, false));
-          return (Math.imul(array[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Both(GetArrayElementReference(array, 0, false), GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -883,24 +819,11 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = array;
-          const value6 = value;
-          const value2 = value6 + 1 | 0;
-          const reference = GetArrayElementReference(value7, value6, false);
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(value7[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0] += x;
+          return array[0] * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -920,24 +843,12 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          reference = GetArrayElementReference(value3, value2, false);
-          const reference2 = GetArrayElementReference(value3, 0, false);
-          const value = reference2.get();
-          reference2.set(value + 1 | 0);
-          x = reference.get();
-          return (Math.imul(value3[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0]++;
+          const value = array[0];
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -957,22 +868,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Swap(GetArrayElementReference(value4, value3, false), CreateReference(() => x, $v => {
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Swap(GetArrayElementReference(array, 0, false), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -998,19 +903,13 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(GetArrayElementReference(value4, value3, false), x + 1 | 0);
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(GetArrayElementReference(array, 0, false), x + 1 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1033,24 +932,18 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Pass(m) {
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = Pass(GetArrayElementReference(value3, value2, false));
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const reference = Pass(GetArrayElementReference(array, 0, false));
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return (Math.imul(value3[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -1070,25 +963,19 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference2 = GetArrayElementReference(array, value2, false);
+          x |= 0;
+          const array = Int32Array.of(x, 2);
           const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          x = Get(reference2, value);
-          return (Math.imul(array[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          const value2 = array[0] + 1 | 0;
+          array[0] = value2;
+          const value = Get(reference, value2);
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1117,15 +1004,12 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(RectangularAddress(array, [0, value3]), x + 2 | 0);
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(value2, 19) | 0) + x | 0;
+          Set(RectangularAddress(array, [0, 0]), x + 2 | 0);
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1157,20 +1041,15 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value4 = value;
-          const value3 = value4 + 1 | 0;
-          Set(x, RectangularAddress(value2, [0, value4]));
-          return (Math.imul(RectangularGet(value2, [0, 0]), 11) + Math.imul(value3, 19) | 0) + x | 0;
+          Set(x, RectangularAddress(array, [0, 0]));
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -1199,18 +1078,15 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          x = Read(RectangularAddress(array, [0, value3]));
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(value2, 19) | 0) + x | 0;
+          const value = Read(RectangularAddress(array, [0, 0]));
+          return RectangularGet(array, [0, 0]) * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1243,22 +1119,16 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value4 = value;
-          const value3 = value4 + 1 | 0;
-          Both(RectangularAddress(value2, [0, value4]), RectangularAddress(value2, [0, 0]));
-          return (Math.imul(RectangularGet(value2, [0, 0]), 11) + Math.imul(value3, 19) | 0) + x | 0;
+          Both(RectangularAddress(array, [0, 0]), RectangularAddress(array, [0, 0]));
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -1286,20 +1156,14 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value6 = value;
-          const value2 = value6 + 1 | 0;
-          const reference = RectangularAddress(array, [0, value6]);
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(value2, 19) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() + x | 0;
+          reference.set(value);
+          return RectangularGet(array, [0, 0]) * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -1328,20 +1192,17 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
-          let total = 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = total;
-          total = value2 + 1 | 0;
-          reference = RectangularAddress(array, [0, value2]);
+          reference = RectangularAddress(array, [0, 0]);
           const reference2 = RectangularAddress(array, [0, 0]);
-          const value = reference2.get();
-          reference2.set(value + 1 | 0);
-          x = reference.get();
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(total, 19) | 0) + x | 0;
+          const value2 = reference2.get();
+          reference2.set(value2 + 1 | 0);
+          const value = reference.get();
+          return RectangularGet(array, [0, 0]) * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1371,17 +1232,14 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Swap(RectangularAddress(array, [0, value3]), CreateReference(() => x, $v => {
+          Swap(RectangularAddress(array, [0, 0]), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -1416,15 +1274,12 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(RectangularAddress(array, [0, value3]), x + 1 | 0);
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(value2, 19) | 0) + x | 0;
+          Set(RectangularAddress(array, [0, 0]), x + 1 | 0);
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1459,17 +1314,14 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = Pass(RectangularAddress(array, [0, value2]));
+          const reference = Pass(RectangularAddress(array, [0, 0]));
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return (Math.imul(RectangularGet(array, [0, 0]), 11) + Math.imul(total, 19) | 0) + x | 0;
+          return RectangularGet(array, [0, 0]) * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -1498,23 +1350,19 @@ public sealed class AliasingTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value = array;
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const reference2 = RectangularAddress(value, [0, value3]);
-          const reference = RectangularAddress(value, [0, 0]);
+          const reference2 = RectangularAddress(array, [0, 0]);
+          const reference = RectangularAddress(array, [0, 0]);
           const value2 = reference.get() + 1 | 0;
-          reference.set(value2 | 0);
-          x = Get(reference2, value2);
-          return (Math.imul(RectangularGet(value, [0, 0]), 11) + Math.imul(total, 19) | 0) + x | 0;
+          reference.set(value2);
+          const value = Get(reference2, value2);
+          return RectangularGet(array, [0, 0]) * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1534,21 +1382,13 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value4 = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(GetArrayElementReference(GetArrayElement(value4, value3, false), 0, false), x + 2 | 0);
-          return (Math.imul(GetArrayElement(GetArrayElement(value4, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(GetArrayElementReference(array, 0, false), x + 2 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1571,25 +1411,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(x, GetArrayElementReference(GetArrayElement(array, value3, false), 0, false));
-          return (Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(x, GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -1609,24 +1440,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value4 = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          x = Read(GetArrayElementReference(GetArrayElement(value4, value3, false), 0, false));
-          return (Math.imul(GetArrayElement(GetArrayElement(value4, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = Read(GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1650,27 +1473,17 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Both(GetArrayElementReference(GetArrayElement(array, value3, false), 0, false), GetArrayElementReference(GetArrayElement(array, 0, false), 0, false));
-          return (Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Both(GetArrayElementReference(array, 0, false), GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -1689,26 +1502,11 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value7 = array2;
-          const value6 = value;
-          const value2 = value6 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(value7, value6, false), 0, false);
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(GetArrayElement(GetArrayElement(value7, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0] += x;
+          return array[0] * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -1728,26 +1526,12 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value3 = array2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          reference = GetArrayElementReference(GetArrayElement(value3, value2, false), 0, false);
-          const reference2 = GetArrayElementReference(GetArrayElement(value3, 0, false), 0, false);
-          const value = reference2.get();
-          reference2.set(value + 1 | 0);
-          x = reference.get();
-          return (Math.imul(GetArrayElement(GetArrayElement(value3, 0, false), 0, false) | 0, 11) + Math.imul(total, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0]++;
+          const value = array[0];
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1767,24 +1551,16 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value4 = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Swap(GetArrayElementReference(GetArrayElement(value4, value3, false), 0, false), CreateReference(() => x, $v => {
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Swap(GetArrayElementReference(array, 0, false), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(GetArrayElement(GetArrayElement(value4, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -1810,21 +1586,13 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value4 = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(GetArrayElementReference(GetArrayElement(value4, value3, false), 0, false), x + 1 | 0);
-          return (Math.imul(GetArrayElement(GetArrayElement(value4, 0, false), 0, false) | 0, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Set(GetArrayElementReference(array, 0, false), x + 1 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1847,26 +1615,18 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Pass(m) {
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "System.Int32[]", null);
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          SetArrayElement(array2, 0, array, false);
-          const value3 = array2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = Pass(GetArrayElementReference(GetArrayElement(value3, value2, false), 0, false));
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const reference = Pass(GetArrayElementReference(array, 0, false));
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return (Math.imul(GetArrayElement(GetArrayElement(value3, 0, false), 0, false) | 0, 11) + Math.imul(total, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -1886,28 +1646,19 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference2 = GetArrayElementReference(GetArrayElement(array, value2, false), 0, false);
-          const reference = GetArrayElementReference(GetArrayElement(array, 0, false), 0, false);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          x = Get(reference2, value);
-          return (Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 11) + Math.imul(total, 19) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const reference = GetArrayElementReference(array, 0, false);
+          const value2 = array[0] + 1 | 0;
+          array[0] = value2;
+          const value = Get(reference, value2);
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -1930,11 +1681,10 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          Set(TupleAddress(value2, 1, 0), x + 2 | 0);
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          Set(TupleAddress(value, 1, 0), x + 2 | 0);
+          return TupleGet(value, 1) * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -1960,15 +1710,13 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          Set(x, TupleAddress(value2, 1, 0));
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          Set(x, TupleAddress(value, 1, 0));
+          return TupleGet(value, 1) * 11 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -1991,14 +1739,13 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          x = Read(TupleAddress(value2, 1, 0));
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const value2 = Read(TupleAddress(value, 1, 0));
+          return TupleGet(value, 1) * 11 + value2 | 0;
         }
 
         """u8,
@@ -2025,17 +1772,14 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          Both(TupleAddress(value2, 1, 0), TupleAddress(value2, 1, 0));
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          Both(TupleAddress(value, 1, 0), TupleAddress(value, 1, 0));
+          return TupleGet(value, 1) * 11 + x | 0;
         }
 
         """u8,
@@ -2057,16 +1801,12 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() + x | 0;
+          reference.set(value2);
+          return TupleGet(value, 1) * 11 + (x + 1) | 0;
         }
 
         """u8,
@@ -2089,15 +1829,14 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference2 = TupleAddress(value2, 1, 0);
-          const reference = TupleAddress(value2, 1, 0);
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference2 = TupleAddress(value, 1, 0);
+          const reference = TupleAddress(value, 1, 0);
           const value3 = reference.get() + 1 | 0;
-          reference.set(value3 | 0);
-          x = reference2.get();
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          reference.set(value3);
+          const value2 = reference2.get();
+          return TupleGet(value, 1) * 11 + value2 | 0;
         }
 
         """u8,
@@ -2121,13 +1860,12 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          Swap(TupleAddress(value2, 1, 0), CreateReference(() => x, $v => {
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          Swap(TupleAddress(value, 1, 0), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          return TupleGet(value, 1) * 11 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -2156,11 +1894,10 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          Set(TupleAddress(value2, 1, 0), x + 1 | 0);
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          Set(TupleAddress(value, 1, 0), x + 1 | 0);
+          return TupleGet(value, 1) * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -2189,13 +1926,12 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = Pass(TupleAddress(value2, 1, 0));
-          const value3 = reference.get() + 1 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = Pass(TupleAddress(value, 1, 0));
+          const value2 = reference.get() + 1 | 0;
+          reference.set(value2);
+          return TupleGet(value, 1) * 11 + x | 0;
         }
 
         """u8,
@@ -2218,18 +1954,17 @@ public sealed class AliasingTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference2 = TupleAddress(value2, 1, 0);
-          const reference = TupleAddress(value2, 1, 0);
-          const value3 = reference.get() + 1 | 0;
-          reference.set(value3 | 0);
-          x = Get(reference2, value3);
-          return (Math.imul(TupleGet(value2, 1), 11) + Math.imul(value, 19) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference2 = TupleAddress(value, 1, 0);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() + 1 | 0;
+          reference.set(value2);
+          const value3 = Get(reference2, value2);
+          return TupleGet(value, 1) * 11 + value3 | 0;
         }
 
         """u8,
@@ -2254,25 +1989,18 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            Set(GetSpanItemReference(reference, value2), x + 2 | 0);
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value2 = LocAlloc(8);
+            MemoryStore(value2, x, 4, "Int32");
+            MemoryStore(value2 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value2, 2, 4, "Int32", Int32Array);
+            Set(GetSpanItemReference(value, 0), x + 2 | 0);
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2303,32 +2031,24 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            Set(x, GetSpanItemReference(reference, value2));
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value2 = LocAlloc(8);
+            MemoryStore(value2, x, 4, "Int32");
+            MemoryStore(value2 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value2, 2, 4, "Int32", Int32Array);
+            Set(x, GetSpanItemReference(value, 0));
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -2353,28 +2073,21 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
             const value3 = LocAlloc(8);
             MemoryStore(value3, x, 4, "Int32");
             MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            x = Read(GetSpanItemReference(reference, value2));
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
+            const value2 = Read(GetSpanItemReference(value, 0));
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + value2 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2406,31 +2119,22 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            Both(GetSpanItemReference(reference, value2), GetSpanItemReference(value, 0));
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value2 = LocAlloc(8);
+            MemoryStore(value2, x, 4, "Int32");
+            MemoryStore(value2 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value2, 2, 4, "Int32", Int32Array);
+            Both(GetSpanItemReference(value, 0), GetSpanItemReference(value, 0));
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2456,34 +2160,11 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value6 = LocAlloc(8);
-            MemoryStore(value6, x, 4, "Int32");
-            MemoryStore(value6 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value6, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value5 = total;
-            total = value5 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value5);
-            const value4 = reference.get();
-            const value3 = x;
-            x = value3 + 1 | 0;
-            const value2 = value4 + value3 | 0;
-            reference.set(value2 | 0);
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0] += x;
+          return array[0] * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -2507,33 +2188,12 @@ public sealed class AliasingTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference3 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference2 = GetSpanItemReference(reference3, value3);
-            const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            x = reference2.get();
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          array[0]++;
+          const value = array[0];
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -2562,23 +2222,17 @@ public sealed class AliasingTests : SyntaxTest
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            Swap(GetSpanItemReference(reference, value2), CreateReference(() => x, $v => {
+            const value2 = LocAlloc(8);
+            MemoryStore(value2, x, 4, "Int32");
+            MemoryStore(value2 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value2, 2, 4, "Int32", Int32Array);
+            Swap(GetSpanItemReference(value, 0), CreateReference(() => x, $v => {
               x = $v | 0;
             }));
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2612,25 +2266,18 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value3 = LocAlloc(8);
-            MemoryStore(value3, x, 4, "Int32");
-            MemoryStore(value3 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = total;
-            total = value2 + 1 | 0;
-            Set(GetSpanItemReference(reference, value2), x + 1 | 0);
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value2 = LocAlloc(8);
+            MemoryStore(value2, x, 4, "Int32");
+            MemoryStore(value2 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value2, 2, 4, "Int32", Int32Array);
+            Set(GetSpanItemReference(value, 0), x + 1 | 0);
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2661,30 +2308,23 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         function Pass(m) {
           return m;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
-            const value4 = LocAlloc(8);
-            MemoryStore(value4, x, 4, "Int32");
-            MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference = Pass(GetSpanItemReference(reference2, value3));
+            const value3 = LocAlloc(8);
+            MemoryStore(value3, x, 4, "Int32");
+            MemoryStore(value3 + 4, 2, 4, "Int32");
+            const value = SpanFromPointer(value3, 2, 4, "Int32", Int32Array);
+            const reference = Pass(GetSpanItemReference(value, 0));
             const value2 = reference.get();
             reference.set(value2 + 1 | 0);
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + x | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2712,32 +2352,25 @@ public sealed class AliasingTests : SyntaxTest
         """,
         """
         import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
         import { GetSpanItemReference } from "./bcl/SpanModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
-            let total = 0;
             const value4 = LocAlloc(8);
             MemoryStore(value4, x, 4, "Int32");
             MemoryStore(value4 + 4, 2, 4, "Int32");
-            let value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
-            const reference3 = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value3 = total;
-            total = value3 + 1 | 0;
-            const reference2 = GetSpanItemReference(reference3, value3);
+            const value = SpanFromPointer(value4, 2, 4, "Int32", Int32Array);
+            const reference2 = GetSpanItemReference(value, 0);
             const reference = GetSpanItemReference(value, 0);
-            const value2 = reference.get() + 1 | 0;
-            reference.set(value2 | 0);
-            x = Get(reference2, value2);
-            return (Math.imul(GetSpanItemReference(value, 0).get(), 11) + Math.imul(total, 19) | 0) + x | 0;
+            const value3 = reference.get() + 1 | 0;
+            reference.set(value3);
+            const value2 = Get(reference2, value3);
+            return GetSpanItemReference(value, 0).get() * 11 + 19 + value2 | 0;
           } finally {
             MemoryRelease($memoryMark);
           }
@@ -2776,24 +2409,16 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           Set(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value2)), x + 2 | 0);
-          return (Math.imul(value2.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c)), x + 2 | 0);
+          return c.N * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -2832,27 +2457,19 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           Set(x, ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(c)));
-          return (Math.imul(c.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return c.N * 11 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -2888,27 +2505,19 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          x = Read(($r => CreateReference(() => $r.N, $v => {
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = Read(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value2)));
-          return (Math.imul(value2.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c)));
+          return c.N * 11 + value | 0;
         }
 
         """u8,
@@ -2948,31 +2557,22 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           Both(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(c)), ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(c)));
-          return (Math.imul(c.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return c.N * 11 + x | 0;
         }
 
         """u8,
@@ -3007,29 +2607,18 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value5 = c;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           const reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value5));
-          const value4 = reference.get();
-          const value3 = x;
-          x = value3 + 1 | 0;
-          const value2 = value4 + value3 | 0;
-          reference.set(value2 | 0);
-          return (Math.imul(value5.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c));
+          const value = reference.get() + x | 0;
+          reference.set(value);
+          return c.N * 11 + (x + 1) | 0;
         }
 
         """u8,
@@ -3065,29 +2654,20 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
+          const c = new C;
+          c.N = x;
           reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value3));
-          const value2 = value3;
-          const n = value2.N;
-          value2.N = n + 1 | 0;
-          x = reference.get();
-          return (Math.imul(value3.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c));
+          const n = c.N;
+          c.N = n + 1 | 0;
+          const value = reference.get();
+          return c.N * 11 + value | 0;
         }
 
         """u8,
@@ -3123,27 +2703,18 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          const value2 = x;
-          c.N = value2 | 0;
-          const value3 = c;
+          x |= 0;
+          const c = new C;
+          c.N = x | 0;
           Swap(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value3)), CreateReference(() => x, $v => {
+          }))(EnsureNotNull(c)), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(value3.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return c.N * 11 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -3185,24 +2756,16 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           Set(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value2)), x + 1 | 0);
-          return (Math.imul(value2.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c)), x + 1 | 0);
+          return c.N * 11 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -3241,29 +2804,21 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Pass(m) {
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value3 = c;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           const reference = Pass(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value3)));
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
-          return (Math.imul(value3.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          }))(EnsureNotNull(c)));
+          const value = reference.get();
+          reference.set(value + 1 | 0);
+          return c.N * 11 + x | 0;
         }
 
         """u8,
@@ -3299,30 +2854,22 @@ public sealed class AliasingTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
           const reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(EnsureNotNull(c));
-          const value3 = c;
-          const value2 = value3.N + 1 | 0;
-          value3.N = value2 | 0;
-          x = Get(reference, value2);
-          return (Math.imul(c.N, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value2 = c.N + 1 | 0;
+          c.N = value2;
+          const value = Get(reference, value2);
+          return c.N * 11 + value | 0;
         }
 
         """u8,
@@ -3369,18 +2916,15 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
           Set(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)), x + 2 | 0);
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          }))(GetArrayElement(array, 0, false)), x + 2 | 0);
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -3430,23 +2974,18 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
           Set(x, ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)));
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          }))(GetArrayElement(array, 0, false)));
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -3493,21 +3032,18 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          x = Read(($r => CreateReference(() => $r.N, $v => {
+          const value = Read(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)));
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          }))(GetArrayElement(array, 0, false)));
+          return GetArrayElement(array, 0, false).N * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -3558,27 +3094,21 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
           Both(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)), ($r => CreateReference(() => $r.N, $v => {
+          }))(GetArrayElement(array, 0, false)), ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
           }))(GetArrayElement(array, 0, false)));
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -3623,20 +3153,14 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value5 = value;
-          const value2 = value5 + 1 | 0;
-          const value3 = GetArrayElement(array, value5, false);
-          const n = value3.N;
-          const value4 = x;
-          x = value4 + 1 | 0;
-          value3.N = n + value4 | 0;
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          const value = GetArrayElement(array, 0, false);
+          value.N = value.N + x | 0;
+          return GetArrayElement(array, 0, false).N * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -3682,19 +3206,16 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value3 = total;
-          total = value3 + 1 | 0;
-          const value2 = GetArrayElement(array, value3, false);
+          const value2 = GetArrayElement(array, 0, false);
           const value = GetArrayElement(array, 0, false);
           value.N = value.N + 1 | 0;
-          x = value2.N;
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(total, 19) | 0) + x | 0;
+          const n = value2.N;
+          return GetArrayElement(array, 0, false).N * 11 + 19 + n | 0;
         }
 
         """u8,
@@ -3741,20 +3262,17 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
           c.N = x | 0;
           SetArrayElement(array, 0, c, true);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
           Swap(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)), CreateReference(() => x, $v => {
+          }))(GetArrayElement(array, 0, false)), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -3807,18 +3325,15 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
           Set(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false)), x + 1 | 0);
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(value2, 19) | 0) + x | 0;
+          }))(GetArrayElement(array, 0, false)), x + 1 | 0);
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -3871,20 +3386,17 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
+          c.N = x;
           SetArrayElement(array, 0, c, true);
-          const value2 = total;
-          total = value2 + 1 | 0;
           const reference = Pass(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value2, false)));
+          }))(GetArrayElement(array, 0, false)));
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(total, 19) | 0) + x | 0;
+          return GetArrayElement(array, 0, false).N * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -3931,26 +3443,22 @@ public sealed class AliasingTests : SyntaxTest
         }
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value3 = total;
-          total = value3 + 1 | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
           const reference = ($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(GetArrayElement(array, value3, false));
+          }))(GetArrayElement(array, 0, false));
           const value = GetArrayElement(array, 0, false);
-          const value2 = value.N + 1 | 0;
-          value.N = value2 | 0;
-          x = Get(reference, value2);
-          return (Math.imul(GetArrayElement(array, 0, false).N, 11) + Math.imul(total, 19) | 0) + x | 0;
+          const value3 = value.N + 1 | 0;
+          value.N = value3;
+          const value2 = Get(reference, value3);
+          return GetArrayElement(array, 0, false).N * 11 + 19 + value2 | 0;
         }
 
         """u8,
@@ -3978,16 +3486,10 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(At(value4, value3), x + 2 | 0);
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          Set(At(array, 0), x + 2 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -4018,19 +3520,13 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(x, At(array, value3));
-          return (Math.imul(array[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          Set(x, At(array, 0));
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -4058,19 +3554,13 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          x = Read(At(value4, value3));
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const value = Read(At(array, 0));
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -4102,21 +3592,14 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Both(At(array, value3), GetArrayElementReference(array, 0, false));
-          return (Math.imul(array[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          Both(At(array, 0), GetArrayElementReference(array, 0, false));
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -4143,21 +3626,12 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value7 = array;
-          const value6 = value;
-          const value2 = value6 + 1 | 0;
-          const reference = At(value7, value6);
-          const value5 = reference.get();
-          const value4 = x;
-          x = value4 + 1 | 0;
-          const value3 = value5 + value4 | 0;
-          reference.set(value3 | 0);
-          return (Math.imul(value7[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() + x | 0;
+          reference.set(value);
+          return array[0] * 11 + 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -4185,21 +3659,13 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          reference = At(value3, value2);
-          const reference2 = GetArrayElementReference(value3, 0, false);
-          const value = reference2.get();
-          reference2.set(value + 1 | 0);
-          x = reference.get();
-          return (Math.imul(value3[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          reference = At(array, 0);
+          array[0]++;
+          const value = reference.get();
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -4228,18 +3694,12 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Swap(At(value4, value3), CreateReference(() => x, $v => {
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          Swap(At(array, 0), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -4273,16 +3733,10 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value4 = array;
-          const value3 = value;
-          const value2 = value3 + 1 | 0;
-          Set(At(value4, value3), x + 1 | 0);
-          return (Math.imul(value4[0], 11) + Math.imul(value2, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          Set(At(array, 0), x + 1 | 0);
+          return array[0] * 11 + 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -4316,18 +3770,12 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference = Pass(At(value3, value2));
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = Pass(At(array, 0));
           const value = reference.get();
           reference.set(value + 1 | 0);
-          return (Math.imul(value3[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          return array[0] * 11 + 19 + x | 0;
         }
 
         """u8,
@@ -4355,22 +3803,16 @@ public sealed class AliasingTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          let total = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value2 = total;
-          total = value2 + 1 | 0;
-          const reference2 = At(array, value2);
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          x = Get(reference2, value);
-          return (Math.imul(array[0], 11) + Math.imul(total, 19) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value2 = array[0] + 1 | 0;
+          array[0] = value2;
+          const value = Get(reference, value2);
+          return array[0] * 11 + 19 + value | 0;
         }
 
         """u8,
@@ -4394,7 +3836,7 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4403,7 +3845,7 @@ public sealed class AliasingTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           }), x + 2 | 0);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -4430,7 +3872,7 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4439,11 +3881,10 @@ public sealed class AliasingTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           }));
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
         function Set(v, m) {
-          const value = v + 2 | 0;
-          m.set(value | 0);
+          m.set(v + 2 | 0);
         }
 
         """u8,
@@ -4467,19 +3908,19 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Read(n) {
-          return Math.imul(n.get(), 2);
+          return n.get() * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
-          x = Read((x | 0) <= 0 ? CreateReference(() => value3, $v => {
+          const value4 = Read(x <= 0 ? CreateReference(() => value3, $v => {
             value3 = $v | 0;
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           }));
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
         }
 
         """u8,
@@ -4507,13 +3948,11 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Both(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4523,7 +3962,7 @@ public sealed class AliasingTests : SyntaxTest
             value2 = $v | 0;
           });
           Both(result, result);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
 
         """u8,
@@ -4546,7 +3985,7 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4555,12 +3994,9 @@ public sealed class AliasingTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value6 = result.get();
-          const value5 = x;
-          x = value5 + 1 | 0;
-          const value4 = value6 + value5 | 0;
-          result.set(value4 | 0);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value4 = result.get() + x | 0;
+          result.set(value4);
+          return (value2 * 10 + value3) * 11 + value * 19 + (x + 1) | 0;
         }
 
         """u8,
@@ -4584,22 +4020,22 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
           const value = 0;
           let value2 = x;
           let value3 = 3;
-          const result = (x | 0) <= 0 ? CreateReference(() => value3, $v => {
+          const result = x <= 0 ? CreateReference(() => value3, $v => {
             value3 = $v | 0;
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
           reference = result;
           const reference2 = result;
-          const value4 = reference2.get();
-          reference2.set(value4 + 1 | 0);
-          x = reference.get();
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value5 = reference2.get();
+          reference2.set(value5 + 1 | 0);
+          const value4 = reference.get();
+          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
         }
 
         """u8,
@@ -4623,7 +4059,7 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4634,7 +4070,7 @@ public sealed class AliasingTests : SyntaxTest
           }), CreateReference(() => x, $v => {
             x = $v | 0;
           }));
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
         function Swap(a, b) {
           const value = a.get();
@@ -4664,7 +4100,7 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4673,7 +4109,7 @@ public sealed class AliasingTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           }), x + 1 | 0);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
         function Set(m, v) {
           m.set(v | 0);
@@ -4703,7 +4139,7 @@ public sealed class AliasingTests : SyntaxTest
           return m;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -4714,7 +4150,7 @@ public sealed class AliasingTests : SyntaxTest
           }));
           const value4 = reference.get();
           reference.set(value4 + 1 | 0);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          return (value2 * 10 + value3) * 11 + value * 19 + x | 0;
         }
 
         """u8,
@@ -4738,23 +4174,23 @@ public sealed class AliasingTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Get(a, b) {
-          return Math.imul(a.get(), 10) + b | 0;
+          return a.get() * 10 + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
-          const result = (x | 0) <= 0 ? CreateReference(() => value3, $v => {
+          const result = x <= 0 ? CreateReference(() => value3, $v => {
             value3 = $v | 0;
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
           const reference = result;
-          const value4 = reference.get() + 1 | 0;
-          reference.set(value4 | 0);
-          x = Get(result, value4);
-          return (Math.imul(Math.imul(value2, 10) + value3 | 0, 11) + Math.imul(value, 19) | 0) + x | 0;
+          const value5 = reference.get() + 1 | 0;
+          reference.set(value5);
+          const value4 = Get(result, value5);
+          return (value2 * 10 + value3) * 11 + value * 19 + value4 | 0;
         }
 
         """u8,

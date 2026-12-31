@@ -109,7 +109,11 @@ public static partial class IrBuilder
         if (m is ILOpCode.Isinst or ILOpCode.Castclass)
         {
             var slot = ctx.Push(StackType.Object, exactType: typeInfo);
-            ctx.Ops.Add(m == ILOpCode.Isinst ? new IrIsInst(slot, src, tag) : new IrCastClass(slot, src, tag));
+            // 消除检查只能比较和 newobj 同源的闭合声明身份，不能把可空装箱、数组
+            // 或另一程序集中的同名类型当作同一个构造。
+            string? key = nullable ? null : TypePlan.ClosedTypeKey(ctx.Set, ctx.OwnerAssembly, typeInfo);
+            ctx.Ops.Add(m == ILOpCode.Isinst ? new IrIsInst(slot, src, tag) { TargetTypeKey = key }
+                : new IrCastClass(slot, src, tag) { TargetTypeKey = key });
             return true;
         }
 

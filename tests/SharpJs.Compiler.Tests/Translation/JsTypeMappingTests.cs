@@ -95,6 +95,42 @@ public sealed class JsTypeMappingTests : TranslationTest
     }
 
     [Fact]
+    public async Task BigIntegerAndDateTimeKeepExactCarriersWhileTicksReturnANumber()
+    {
+        var result = Compile("""
+            using System;
+            using System.Numerics;
+            [SharpJs.Web.Chunk("exact.js")]
+            public static class Entry
+            {
+                public static BigInteger Increment(BigInteger n) => n + BigInteger.One;
+                public static BigInteger Zero() => default;
+                public static DateTime Maximum() => DateTime.MaxValue;
+                public static long Ticks(DateTime date) => date.Ticks;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var dts = Assert.Single(result.Files, f => f.RelativePath == "exact.d.ts").Content;
+        Assert.Contains("function Increment(n: bigint): bigint;", dts);
+        Assert.Contains("function Zero(): bigint;", dts);
+        Assert.Contains("function Maximum(): bigint;", dts);
+        Assert.Contains("function Ticks(date: bigint): number;", dts);
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(directory, result, """
+                import assert from "node:assert/strict";
+                import { Increment, Zero, Maximum, Ticks } from "./exact.js";
+                assert.equal(Increment(2n ** 160n), 2n ** 160n + 1n);
+                assert.equal(Zero(), 0n);
+                assert.equal(Maximum(), 3155378975999999999n);
+                assert.equal(Ticks(Maximum()), Number(3155378975999999999n));
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public async Task WideIntegerOverloadsAreNumbersAndExplicitBigIntKeepsAllBits()
     {
         var result = Compile("""

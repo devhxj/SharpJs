@@ -61,7 +61,8 @@ public sealed class WhiteListLookupTests
         Assert.Null(Resolve(BindingTable.Default, owner).RawOperation);
         Assert.Equal(RuntimeOp.ObjectString, WhiteListLookup.Resolve(set, formatter, table,
             new(owner, "ToString", signature, Instantiation.Empty), null).RawOperation);
-        Assert.Equal("CharacterString", Resolve(table, receiver).Entry?.SelfHosted?.ExportName);
+        Assert.Equal(BindingKind.Inline, Resolve(table, receiver).Entry?.Kind);
+        Assert.Equal("String.fromCharCode(__arg1)", Resolve(table, receiver).Entry?.InlineTemplate);
         Assert.Equal(RuntimeOp.ObjectString, Resolve(table, owner).RawOperation);
         Assert.Same(Resolve(table, receiver).Entry, WhiteListLookup.Resolve(set, formatter, table,
             new(owner, "ToString", signature, Instantiation.Empty), receiver, constrained: true).Entry);

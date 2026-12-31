@@ -88,12 +88,14 @@ public sealed class M4CompilerTests
         var delegatesJs = result.Files.Single(static f => f.RelativePath == "delegates.js").Content;
         var companion = Assert.Single(result.Files, f => f.RelativePath == "GenericBox.js").Content;
         Assert.Contains("class GenericBox {", delegatesJs);
-        Assert.Contains("\"GenericBox<System.Int32>\"", delegatesJs);
+        // int 实例完全局部化。跨模块的 string 实例仍需保留类型登记。
+        Assert.DoesNotContain("\"GenericBox<System.Int32>\"", delegatesJs);
+        Assert.Contains("this.Value = value | 0;", delegatesJs);
         Assert.Contains("export class GenericBox {", companion);
         Assert.Contains("\"GenericBox<System.String>\"", companion);
         Assert.Contains("import { GenericBox as GenericBox$1 }", delegatesJs);
-        Assert.Contains("GenericBox$1.$new(s)", delegatesJs);
-        Assert.Contains("GenericBox.$new(x)", delegatesJs);
+        Assert.Contains("new GenericBox$1(s)", delegatesJs);
+        Assert.Contains("new GenericBox(x)", delegatesJs);
         Assert.Contains("function Identity(value)", delegatesJs);
         Assert.Contains("Identity(42) + Identity(10)", delegatesJs);
         var text = Assert.Single(result.MethodTranslations, m => m.Method.Contains(" Identity(string)", StringComparison.Ordinal) &&

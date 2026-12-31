@@ -100,7 +100,10 @@ internal static partial class ReachabilityAnalyzer
     private readonly record struct MethodItem(LoadedAssembly Assembly, MethodDefinitionHandle Handle, TypeDefinitionHandle DeclaringType, Instantiation Inst, ModuleRecord Module);
 
     /// <summary>调用指令和本次闭合实例的约束。普通调用和白名单接管的调用共用接收者来源。</summary>
-    private readonly record struct CallSite(ILOpCode OpCode, TypeInfo? Constraint, ReceiverLimit[]? Sources);
+    private readonly record struct CallSite(ILOpCode OpCode, TypeInfo? Constraint, ReceiverLimit[]? Sources)
+    {
+        internal ILAstSites.ReceiverOrigin Receiver { get; init; }
+    }
 
     /// <summary>接口和有白名单实现的框架虚方法需要独立转发桥。普通用户类复用原型上的虚槽。</summary>
     private readonly record struct VirtualSlot(MethodDispatch.Method Declaration, string? Bridge, ReceiverLimit? Limit,
@@ -121,7 +124,6 @@ internal static partial class ReachabilityAnalyzer
         private readonly HashSet<ModuleEdge> _edges = [];
         private readonly HashSet<string> _iteratorImplementations = new(StringComparer.Ordinal);
         private readonly HashSet<string> _staticInterfaceTypes = new(StringComparer.Ordinal);
-        private readonly HashSet<(LoadedAssembly, MethodDefinitionHandle)> _uncheckedReceivers = [];
         private readonly HashSet<string> _cctorsQueued = [];
         private int _stringLiterals;
         private int _instructions;
@@ -205,6 +207,7 @@ internal static partial class ReachabilityAnalyzer
                 if (_dynamicRequests.Count == 0) break;
                 DiscoverDynamicMembers();
             }
+            PropagateUncheckedReceivers();
             session.MemberNames.DeclareInstances(_methods.Values
                 .Where(m => !m.Inst.MethodArgs.IsDefaultOrEmpty)
                 .Select(m => new MethodDispatch.Method(new(m.Assembly,

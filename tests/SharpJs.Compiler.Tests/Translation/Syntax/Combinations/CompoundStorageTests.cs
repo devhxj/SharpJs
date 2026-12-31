@@ -17,17 +17,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 + value2 | 0) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -47,17 +40,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 - value2 | 0) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -77,17 +63,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Math.imul(value3, value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -107,18 +86,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideInt32(value3, value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] = DivideInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -138,18 +111,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderInt32(value3, value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] = RemainderInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -169,17 +136,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 & value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -199,17 +159,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 | value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -229,17 +182,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const value2 = ((x & 2) + 1 | 0) << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 ^ value2) << 24 >> 24);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -259,16 +205,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() << (x & 63) << 24 >> 24;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -288,16 +228,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() >> (x & 63) << 24 >> 24;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
@@ -317,16 +251,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 24 >> 24;
-          const array = CreateArray(Int8Array, 1, "System.SByte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = (reference.get() >>> (x & 63) | 0) << 24 >> 24;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int8Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
@@ -346,17 +274,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 + value2 | 0) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -376,17 +297,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 - value2 | 0) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -406,17 +320,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Math.imul(value3, value2) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -436,18 +343,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideInt32(value3, value2) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] = DivideInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -467,18 +368,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderInt32(value3, value2) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] = RemainderInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -498,17 +393,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 & value2 & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -528,17 +416,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 | value2) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -558,17 +439,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const value2 = ((x & 2) + 1 | 0) & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 ^ value2) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -588,16 +462,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() << (x & 63) & 255;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -617,21 +485,15 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() >> (x & 63) & 255;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
         """u8,
-        [int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]);
+        [int.MinValue, -129, -1, 0, 1, 32, 33, 64, 96, 127, 128, 129, 255, 256, int.MaxValue]);
 
     [Fact]
     public Task ByteLogical() => Check(
@@ -646,21 +508,15 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 255;
-          const array = CreateArray(Uint8Array, 1, "System.Byte", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = (reference.get() >>> (x & 63) | 0) & 255;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint8Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
         """u8,
-        [int.MinValue, -129, -1, 0, 1, 127, 256, int.MaxValue]);
+        [int.MinValue, -129, -1, 0, 1, 32, 33, 64, 96, 127, 128, 129, 255, 256, int.MaxValue]);
 
     [Fact]
     public Task ShortAdd() => Check(
@@ -675,17 +531,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 + value2 | 0) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -705,17 +554,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 - value2 | 0) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -735,17 +577,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Math.imul(value3, value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -765,18 +600,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideInt32(value3, value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] = DivideInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -796,18 +625,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderInt32(value3, value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] = RemainderInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -827,17 +650,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 & value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -857,17 +673,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 | value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -887,17 +696,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const value2 = ((x & 2) + 1 | 0) << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 ^ value2) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -917,16 +719,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() << (x & 63) << 16 >> 16;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -946,16 +742,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() >> (x & 63) << 16 >> 16;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
@@ -975,16 +765,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x << 16 >> 16;
-          const array = CreateArray(Int16Array, 1, "System.Int16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = (reference.get() >>> (x & 63) | 0) << 16 >> 16;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Int16Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
@@ -1004,17 +788,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 + value2 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -1034,17 +811,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 - value2 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -1064,17 +834,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Math.imul(value3, value2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -1094,18 +857,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideInt32(value3, value2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] = DivideInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -1125,18 +882,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderInt32(value3, value2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] = RemainderInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -1156,17 +907,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 & value2 & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -1186,17 +930,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 | value2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -1216,17 +953,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const value2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set((value3 ^ value2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -1246,16 +976,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() << (x & 63) & 65535;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -1275,16 +999,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get() >> (x & 63) & 65535;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
@@ -1304,16 +1022,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.UInt16", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = (reference.get() >>> (x & 63) | 0) & 65535;
-          reference.set(value2 | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
@@ -1333,17 +1045,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set((value + ch2 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -1363,17 +1068,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set((value - ch2 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -1393,17 +1091,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(Math.imul(value, ch2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -1423,18 +1114,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = DivideInt32(reference.get(), ch2) & 65535;
-          reference.set(value | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] = DivideInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -1454,18 +1139,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = RemainderInt32(reference.get(), ch2) & 65535;
-          reference.set(value | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] = RemainderInt32(array[0], (x & 2) + 1);
           return array[0];
         }
 
@@ -1485,17 +1164,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(value & ch2 & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -1515,17 +1187,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set((value | ch2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -1545,17 +1210,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const ch2 = ((x & 2) + 1 | 0) & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set((value ^ ch2) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -1575,16 +1233,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get() << (x & 63) & 65535;
-          reference.set(value | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -1604,16 +1256,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get() >> (x & 63) & 65535;
-          reference.set(value | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
@@ -1633,16 +1279,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const ch = x & 65535;
-          const array = CreateArray(Uint16Array, 1, "System.Char", null);
-          array[0] = ch;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = (reference.get() >>> (x & 63) | 0) & 65535;
-          reference.set(value | 0);
+          x |= 0;
+          const array = Uint16Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
@@ -1662,16 +1302,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 + value | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0];
         }
 
@@ -1691,16 +1325,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 - value | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0];
         }
 
@@ -1720,16 +1348,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Math.imul(value2, value) | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0];
         }
 
@@ -1749,17 +1371,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { DivideInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(DivideInt32(value2, value) | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] /= (x & 2) + 1;
           return array[0];
         }
 
@@ -1779,17 +1394,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(RemainderInt32(value2, value) | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] %= (x & 2) + 1;
           return array[0];
         }
 
@@ -1809,16 +1417,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 & value);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0];
         }
 
@@ -1838,16 +1440,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 | value);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0];
         }
 
@@ -1867,16 +1463,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = (x & 2) + 1 | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 ^ value);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0];
         }
 
@@ -1896,15 +1486,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(value << (x & 63));
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] <<= x;
           return array[0];
         }
 
@@ -1924,15 +1509,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(value >> (x & 63));
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] >>= x;
           return array[0];
         }
 
@@ -1952,15 +1532,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value = reference.get();
-          reference.set(value >>> (x & 63) | 0);
+          x |= 0;
+          const array = Int32Array.of(x);
+          array[0] >>>= x;
           return array[0];
         }
 
@@ -1980,17 +1555,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 + value2 | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2010,17 +1578,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 - value2 | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2040,17 +1601,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Math.imul(value3, value2) | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2070,18 +1624,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { DivideUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideUInt32(value3, value2) | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] /= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2101,18 +1647,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-        import { RemainderUInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderUInt32(value3, value2) | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] %= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2132,17 +1670,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 & value2);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] &= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2162,17 +1693,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 | value2);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] |= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2192,17 +1716,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 ^ value2);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] ^= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2222,16 +1739,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 << (x & 63));
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] <<= x;
           return array[0] | 0;
         }
 
@@ -2251,16 +1762,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 >>> (x & 63) | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] >>>= x;
           return array[0] | 0;
         }
 
@@ -2280,16 +1785,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Uint32Array, 1, "System.UInt32", null);
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(value2 >>> (x & 63) | 0);
+          x |= 0;
+          const array = Uint32Array.of(x);
+          array[0] >>>= x;
           return array[0] | 0;
         }
 
@@ -2309,17 +1808,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 + value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2339,17 +1831,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 - value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2369,17 +1854,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 * value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2399,18 +1877,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideInt64(value3, value2));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = DivideInt64(array[0], (x & 2) + 1);
           return array[0] | 0;
         }
 
@@ -2430,18 +1902,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderInt64(value3, value2));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = RemainderInt64(array[0], (x & 2) + 1);
           return array[0] | 0;
         }
 
@@ -2461,17 +1927,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) & BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) & BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2491,17 +1950,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) | BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) | BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2521,17 +1973,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) ^ BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) ^ BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2551,16 +1996,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value2) << BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) << BigInt(x & 63)));
           return array[0] | 0;
         }
 
@@ -2580,16 +2019,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt.asIntN(64, BigInt(value2)) >> BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt.asIntN(64, BigInt(array[0])) >> BigInt(x & 63)));
           return array[0] | 0;
         }
 
@@ -2609,16 +2042,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.Int64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(value2)) >> BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
           return array[0] | 0;
         }
 
@@ -2638,17 +2065,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 + value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] += (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2668,17 +2088,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 - value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] -= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2698,17 +2111,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(value3 * value2);
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] *= (x & 2) + 1;
           return array[0] | 0;
         }
 
@@ -2728,18 +2134,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { DivideUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(DivideUInt64(value3, value2));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = DivideUInt64(array[0], (x & 2) + 1);
           return array[0] | 0;
         }
 
@@ -2759,18 +2159,12 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
         import { RemainderUInt64 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(RemainderUInt64(value3, value2));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = RemainderUInt64(array[0], (x & 2) + 1);
           return array[0] | 0;
         }
 
@@ -2790,17 +2184,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) & BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) & BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2820,17 +2207,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) | BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) | BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2850,17 +2230,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const value2 = (x & 2) + 1 | 0;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value3 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value3) ^ BigInt(value2))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) ^ BigInt((x & 2) + 1)));
           return array[0] | 0;
         }
 
@@ -2880,16 +2253,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt(value2) << BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt(array[0]) << BigInt(x & 63)));
           return array[0] | 0;
         }
 
@@ -2909,16 +2276,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(value2)) >> BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
           return array[0] | 0;
         }
 
@@ -2938,16 +2299,10 @@ public sealed class CompoundStorageTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          const array = CreateArray(Float64Array, 1, "System.UInt64", null, "BigInt64");
-          array[0] = value;
-          const reference = GetArrayElementReference(array, 0, false);
-          const value2 = reference.get();
-          reference.set(Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(value2)) >> BigInt(x & 63))));
+          x |= 0;
+          const array = Float64Array.of(x);
+          array[0] = Number(BigInt.asIntN(64, BigInt.asUintN(64, BigInt(array[0])) >> BigInt(x & 63)));
           return array[0] | 0;
         }
 

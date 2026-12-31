@@ -17,10 +17,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x & (x - 1 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x & x - 1;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -39,10 +38,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x | 3;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x | 3;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -61,10 +59,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x ^ -4;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x ^ -4;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -83,10 +80,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x << x;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x << x;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -105,10 +101,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x >> 1;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x >> 1;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -127,10 +122,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value2 = x >>> 1 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(value2, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = x >>> 1 | 0;
+          return value * 101 + value * 7 + x | 0;
         }
 
         """u8,
@@ -153,12 +147,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a & (x - 1 | 0);
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a & x - 1;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -181,12 +174,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a | 3;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a | 3;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -209,12 +201,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a ^ -4;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a ^ -4;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -237,12 +228,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a << x;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a << x;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -265,12 +255,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a >> 1;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a >> 1;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -293,12 +282,11 @@ public sealed class BitwiseWriteTests : SyntaxTest
         let a = 0;
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          a = x | 0;
-          const value2 = a >>> 1 | 0;
-          a = value2 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(a, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          a = x;
+          const value = a >>> 1 | 0;
+          a = value;
+          return value * 101 + a * 7 + x | 0;
         }
 
         """u8,
@@ -316,21 +304,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() & (x - 1 | 0);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] & x - 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -348,21 +327,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() | 3;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] | 3;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -380,21 +350,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() ^ -4;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] ^ -4;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -412,21 +373,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() << x;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] << x;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -444,21 +396,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() >> 1;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >> 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -476,21 +419,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(array, value5, false);
-          const value4 = reference.get() >>> 1 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >>> 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -517,19 +451,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() & (x - 1 | 0);
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() & x - 1;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -556,19 +485,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() | 3;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() | 3;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -595,19 +519,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() ^ -4;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() ^ -4;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -634,19 +553,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() << x;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() << x;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -673,19 +587,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() >> 1;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() >> 1;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -712,19 +621,14 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { RectangularAddress, RectangularArray, RectangularGet, RectangularSet } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           const array = RectangularArray("System.Int32", [1, 2], Int32Array, null);
           RectangularSet(array, [0, 0], x);
           RectangularSet(array, [0, 1], 2);
-          const value2 = array;
-          const value6 = value;
-          const value4 = value6 + 1 | 0;
-          const reference = RectangularAddress(value2, [0, value6]);
-          const value5 = reference.get() >>> 1 | 0;
-          const value3 = value5;
-          reference.set(value5 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(RectangularGet(value2, [0, 0]), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
+          const reference = RectangularAddress(array, [0, 0]);
+          const value = reference.get() >>> 1 | 0;
+          reference.set(value);
+          return value * 101 + RectangularGet(array, [0, 0]) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -742,24 +646,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() & (x - 1 | 0);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] & x - 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -777,24 +669,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() | 3;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] | 3;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -812,24 +692,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() ^ -4;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] ^ -4;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -847,24 +715,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() << x;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] << x;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -882,24 +738,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() >> 1;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >> 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -917,24 +761,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array3 = CreateArray(null, 1, "System.Int32[]", null);
-          const array2 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array2[0] = x;
-          array2[1] = 2;
-          SetArrayElement(array3, 0, array2, false);
-          const array = array3;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = GetArrayElementReference(GetArrayElement(array, value5, false), 0, false);
-          const value4 = reference.get() >>> 1 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(GetArrayElement(array, 0, false), 0, false) | 0, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >>> 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -955,14 +787,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() & (x - 1 | 0);
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() & x - 1;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -983,14 +813,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() | 3;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() | 3;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -1011,14 +839,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() ^ -4;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() ^ -4;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -1039,14 +865,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() << x;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() << x;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -1067,14 +891,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() >> 1;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() >> 1;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -1095,14 +917,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          let value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          const reference = TupleAddress(value2, 1, 0);
-          const value4 = reference.get() >>> 1 | 0;
-          const value3 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value3, 101) + Math.imul(TupleGet(value2, 1), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
+          const reference = TupleAddress(value, 1, 0);
+          const value2 = reference.get() >>> 1 | 0;
+          reference.set(value2);
+          return value2 * 101 + TupleGet(value, 1) * 7 + x | 0;
         }
 
         """u8,
@@ -1124,32 +944,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() & (x - 1 | 0);
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] & x - 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1171,32 +971,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() | 3;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] | 3;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1218,32 +998,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() ^ -4;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] ^ -4;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1265,32 +1025,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() << x;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] << x;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1312,32 +1052,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() >> 1;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >> 1;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1359,32 +1079,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { GetSpanItemReference } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value = 0;
-            const value7 = LocAlloc(8);
-            MemoryStore(value7, x, 4, "Int32");
-            MemoryStore(value7 + 4, 2, 4, "Int32");
-            let value2 = SpanFromPointer(value7, 2, 4, "Int32", Int32Array);
-            const reference2 = CreateReference(() => value2, $v => {
-              value2 = $v;
-            });
-            const value6 = value;
-            const value4 = value6 + 1 | 0;
-            const reference = GetSpanItemReference(reference2, value6);
-            const value5 = reference.get() >>> 1 | 0;
-            const value3 = value5;
-            reference.set(value5 | 0);
-            return ((Math.imul(value3, 101) + Math.imul(GetSpanItemReference(value2, 0).get(), 7) | 0) + Math.imul(value4, 17) | 0) + x | 0;
-          } finally {
-            MemoryRelease($memoryMark);
-          }
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          const value = array[0] >>> 1 | 0;
+          array[0] = value;
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1410,31 +1110,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N & (x - 1 | 0);
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N & x - 1;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1460,31 +1146,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N | 3;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N | 3;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1510,31 +1182,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N ^ -4;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N ^ -4;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1560,31 +1218,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N << x;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N << x;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1610,31 +1254,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N >> 1;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N >> 1;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1660,31 +1290,17 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.N >>> 1 | 0;
-          const value2 = value3;
-          value4.N = value3 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.N >>> 1 | 0;
+          c.N = value;
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -1728,20 +1344,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N & (x - 1 | 0);
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N & x - 1;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1785,20 +1396,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N | 3;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N | 3;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1842,20 +1448,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N ^ -4;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N ^ -4;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1899,20 +1500,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N << x;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N << x;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -1956,20 +1552,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N >> 1;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N >> 1;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2013,20 +1604,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array2 = CreateArray(null, 1, "Probe/C", () => new C);
+          x |= 0;
+          const array = CreateArray(null, 1, "Probe/C", () => new C);
           let c = new C;
-          c.N = x | 0;
-          SetArrayElement(array2, 0, c, true);
-          const array = array2;
-          const value6 = value;
-          const value3 = value6 + 1 | 0;
-          const value4 = GetArrayElement(array, value6, false);
-          const value5 = value4.N >>> 1 | 0;
-          const value2 = value5;
-          value4.N = value5 | 0;
-          return ((Math.imul(value2, 101) + Math.imul(GetArrayElement(array, 0, false).N, 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          c.N = x;
+          SetArrayElement(array, 0, c, true);
+          const value = GetArrayElement(array, 0, false);
+          const value2 = value.N >>> 1 | 0;
+          value.N = value2;
+          return value2 * 101 + GetArrayElement(array, 0, false).N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2052,12 +1638,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2065,24 +1646,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() & (x - 1 | 0);
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() & x - 1;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2108,12 +1680,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2121,24 +1688,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() | 3;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() | 3;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2164,12 +1722,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2177,24 +1730,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() ^ -4;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() ^ -4;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2220,12 +1764,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2233,24 +1772,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() << x;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() << x;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2276,12 +1806,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2289,24 +1814,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() >> 1;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() >> 1;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2332,12 +1848,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
@@ -2345,24 +1856,15 @@ public sealed class BitwiseWriteTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
-          const value4 = c;
-          const value3 = value4.get_N() >>> 1 | 0;
-          const value2 = value3;
-          value4.set_N(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.get_N(), 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value = c.get_N() >>> 1 | 0;
+          c.set_N(value);
+          return value * 101 + c.get_N() * 7 + x | 0;
         }
 
         """u8,
@@ -2389,38 +1891,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() & (x - 1 | 0);
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() & x - 1;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2447,38 +1934,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() | 3;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() | 3;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2505,38 +1977,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() ^ -4;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() ^ -4;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2563,38 +2020,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() << x;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() << x;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2621,38 +2063,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() >> 1;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() >> 1;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2679,38 +2106,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_V() {
             return this.N + 1 | 0;
           }
           set_V(value) {
-            const value2 = Math.imul(value, 2);
-            this.N = value2 | 0;
+            this.N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value4 = c;
-          const value3 = value4.get_V() >>> 1 | 0;
-          const value2 = value3;
-          value4.set_V(value3);
-          return ((Math.imul(value2, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_V() >>> 1 | 0;
+          c.set_V(value);
+          return value * 101 + c.N * 7 + x | 0;
         }
 
         """u8,
@@ -2737,41 +2149,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) & (x - 1 | 0);
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) & x - 1;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2798,41 +2192,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) | 3;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) | 3;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2859,41 +2235,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) ^ -4;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) ^ -4;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2920,41 +2278,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) << x;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) << x;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -2981,41 +2321,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) >> 1;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) >> 1;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3042,41 +2364,23 @@ public sealed class BitwiseWriteTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           N = 0;
           get_Item(i) {
             return this.N + i | 0;
           }
           set_Item(i, value) {
-            const value2 = value - i | 0;
-            this.N = value2 | 0;
+            this.N = value - i | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const c = C.$new();
-          c.N = x | 0;
-          const value2 = c;
-          const value7 = value;
-          const value5 = value7 + 1 | 0;
-          const value3 = value7;
-          const value6 = value2.get_Item(value3) >>> 1 | 0;
-          const value4 = value6;
-          value2.set_Item(value3, value6);
-          return ((Math.imul(value4, 101) + Math.imul(c.N, 7) | 0) + Math.imul(value5, 17) | 0) + x | 0;
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          const value = c.get_Item(0) >>> 1 | 0;
+          c.set_Item(0, value);
+          return value * 101 + c.N * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3101,20 +2405,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) & (x - 1 | 0);
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) & x - 1;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3139,20 +2436,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) | 3;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) | 3;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3177,20 +2467,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) ^ -4;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) ^ -4;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3215,20 +2498,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) << x;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) << x;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3253,20 +2529,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) >> 1;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) >> 1;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3291,20 +2560,13 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Add, Create, GetItem, SetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value9, x);
-          Add(value9, 2);
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4) >>> 1 | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7);
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value2, x);
+          Add(value2, 2);
+          const value = GetItem(value2, 0) >>> 1 | 0;
+          SetItem(value2, 0, value);
+          return value * 101 + GetItem(value2, 0) * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3328,19 +2590,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") & (x - 1 | 0);
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") & x - 1;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3364,19 +2619,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") | 3;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") | 3;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3400,19 +2648,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") ^ -4;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") ^ -4;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3436,19 +2677,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") << x;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") << x;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3472,19 +2706,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") >> 1;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") >> 1;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3508,19 +2735,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { Create, GetItem, SetItem } from "./bcl/DictionaryT2Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const value9 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
-          SetItem(value9, 0, x, "System.Int32");
-          const value2 = value9;
-          const value3 = value2;
-          const value8 = value;
-          const value6 = value8 + 1 | 0;
-          const value4 = value8;
-          const value7 = GetItem(value3, value4, "System.Int32") >>> 1 | 0;
-          const value5 = value7;
-          SetItem(value3, value4, value7, "System.Int32");
-          return ((Math.imul(value5, 101) + Math.imul(GetItem(value2, 0, "System.Int32"), 7) | 0) + Math.imul(value6, 17) | 0) + x | 0;
+          x |= 0;
+          const value2 = Create("System.Collections.Generic.Dictionary<System.Int32, System.Int32>", "System.Collections.Generic.KeyValuePair<System.Int32, System.Int32>");
+          SetItem(value2, 0, x, "System.Int32");
+          const value = GetItem(value2, 0, "System.Int32") >>> 1 | 0;
+          SetItem(value2, 0, value, "System.Int32");
+          return value * 101 + GetItem(value2, 0, "System.Int32") * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3546,18 +2766,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() & (x - 1 | 0);
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() & x - 1;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3583,18 +2797,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() | 3;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() | 3;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3620,18 +2828,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() ^ -4;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() ^ -4;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3657,18 +2859,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() << x;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() << x;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3694,18 +2890,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() >> 1;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() >> 1;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3731,18 +2921,12 @@ public sealed class BitwiseWriteTests : SyntaxTest
           return GetArrayElementReference(a, i, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value5 = value;
-          const value3 = value5 + 1 | 0;
-          const reference = At(array, value5);
-          const value4 = reference.get() >>> 1 | 0;
-          const value2 = value4;
-          reference.set(value4 | 0);
-          return ((Math.imul(value2, 101) + Math.imul(array[0], 7) | 0) + Math.imul(value3, 17) | 0) + x | 0;
+          x |= 0;
+          const array = CreateArray(Int32Array, 2, "System.Int32", [x, 2]);
+          const reference = At(array, 0);
+          const value = reference.get() >>> 1 | 0;
+          reference.set(value);
+          return value * 101 + array[0] * 7 + 17 + x | 0;
         }
 
         """u8,
@@ -3764,7 +2948,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3773,10 +2957,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() & (x - 1 | 0);
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() & x - 1;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3798,7 +2981,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3807,10 +2990,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() | 3;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() | 3;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3832,7 +3014,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3841,10 +3023,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() ^ -4;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() ^ -4;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3866,7 +3047,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3875,10 +3056,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() << x;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() << x;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3900,7 +3080,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3909,10 +3089,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() >> 1;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() >> 1;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,
@@ -3934,7 +3113,7 @@ public sealed class BitwiseWriteTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = 0;
           let value2 = x;
           let value3 = 3;
@@ -3943,10 +3122,9 @@ public sealed class BitwiseWriteTests : SyntaxTest
           }) : CreateReference(() => value2, $v => {
             value2 = $v | 0;
           });
-          const value5 = result.get() >>> 1 | 0;
-          const value4 = value5;
-          result.set(value5 | 0);
-          return ((Math.imul(value4, 101) + Math.imul(Math.imul(value2, 10) + value3 | 0, 7) | 0) + Math.imul(value, 17) | 0) + x | 0;
+          const value4 = result.get() >>> 1 | 0;
+          result.set(value4);
+          return value4 * 101 + (value2 * 10 + value3) * 7 + value * 17 + x | 0;
         }
 
         """u8,

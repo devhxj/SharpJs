@@ -23,8 +23,8 @@ public sealed class SourceMapTests
 
     [Theory]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = 1;", 20, 17)]
-    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = Math.imul(Trace, 10) + 2", 26, 13)]
-    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield Math.imul(seed, 2)", 60, 9)]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "Trace = Trace * 10 + 2", 26, 13)]
+    [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "yield seed * 2 | 0", 60, 9)]
     [InlineData("suspension", "Suspension.dll", "suspension.js", "Suspension.cs", "await 0", 61, 9)]
     [InlineData("async-delegates-generics", "AsyncDelegatesGenerics.dll", "async-cases.js", "AsyncDelegatesGenerics.cs", "Mark(\"B\")", 414, 13)]
     [InlineData("greetings", "Greetings.dll", "features/greetings.js", "Greetings.cs", "Hello, ", 7, 49)]
@@ -165,8 +165,13 @@ public sealed class SourceMapTests
         var runtime = result.Files.Single(f => f.RelativePath == "bcl/ExceptionModule.js.map").Content;
         Assert.Contains("ExceptionModule.", runtime, StringComparison.Ordinal);
         Assert.DoesNotContain("Exceptions.cs", runtime, StringComparison.Ordinal);
-        var bindings = result.Files.Single(f => f.RelativePath == "bcl/StringModule.js.map").Content;
+        // 该模块的字符串操作可以全部内联，不再产生悬空的实现或映射。
+        Assert.DoesNotContain(result.Files, f => f.RelativePath is "bcl/StringModule.js" or "bcl/StringModule.js.map");
+        var strings = Compile(Corpus("bcl-bindings", "BclBindings.dll"));
+        Assert.True(strings.Success, string.Join("\n", strings.Diagnostics));
+        var bindings = strings.Files.Single(f => f.RelativePath == "bcl/StringModule.js.map").Content;
         Assert.Contains("StringModule.cs", bindings, StringComparison.Ordinal);
+        Assert.DoesNotContain("BclBindings.cs", bindings, StringComparison.Ordinal);
     }
 
     [Fact]

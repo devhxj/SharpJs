@@ -28,31 +28,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_AdditionAssignment(v) {
             const n = this.N;
             this.N = n + v | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_AdditionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -82,31 +71,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_SubtractionAssignment(v) {
             const n = this.N;
             this.N = n - v | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_SubtractionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -136,31 +114,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_MultiplicationAssignment(v) {
             const n = this.N;
-            this.N = Math.imul(n, v) | 0;
+            this.N = Math.imul(n, v);
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_MultiplicationAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -190,32 +157,22 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_DivisionAssignment(v) {
             const n = this.N;
-            this.N = DivideInt32(n, v) | 0;
+            this.N = DivideInt32(n, v);
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_DivisionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -245,32 +202,22 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_ModulusAssignment(v) {
             const n = this.N;
-            this.N = RemainderInt32(n, v) | 0;
+            this.N = RemainderInt32(n, v);
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_ModulusAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -300,31 +247,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_LeftShiftAssignment(v) {
             const n = this.N;
             this.N = n << v;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_LeftShiftAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -354,31 +290,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_ExclusiveOrAssignment(v) {
             const n = this.N;
             this.N = n ^ v;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_ExclusiveOrAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -427,13 +352,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_AdditionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -482,13 +407,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_SubtractionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -532,18 +457,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_MultiplicationAssignment(v) {
-            this.N = Math.imul(this.N, v) | 0;
+            this.N = Math.imul(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_MultiplicationAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -588,18 +513,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_DivisionAssignment(v) {
-            this.N = DivideInt32(this.N, v) | 0;
+            this.N = DivideInt32(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_DivisionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -644,18 +569,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_ModulusAssignment(v) {
-            this.N = RemainderInt32(this.N, v) | 0;
+            this.N = RemainderInt32(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_ModulusAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -704,13 +629,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_LeftShiftAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -759,13 +684,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_ExclusiveOrAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -795,31 +720,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_AdditionAssignment(v) {
             const n = this.N;
             this.N = n + v | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_AdditionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -849,31 +763,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_SubtractionAssignment(v) {
             const n = this.N;
             this.N = n - v | 0;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_SubtractionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -903,31 +806,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_MultiplicationAssignment(v) {
             const n = this.N;
-            this.N = Math.imul(n, v) | 0;
+            this.N = Math.imul(n, v);
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_MultiplicationAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -957,32 +849,22 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_DivisionAssignment(v) {
             const n = this.N;
-            this.N = DivideInt32(n, v) | 0;
+            this.N = DivideInt32(n, v);
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_DivisionAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1012,32 +894,22 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_ModulusAssignment(v) {
             const n = this.N;
-            this.N = RemainderInt32(n, v) | 0;
+            this.N = RemainderInt32(n, v);
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_ModulusAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1067,31 +939,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_LeftShiftAssignment(v) {
             const n = this.N;
             this.N = n << v;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_LeftShiftAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1121,31 +982,20 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.IEquatable<Probe/Box>", "System.Object"], Box.prototype, null);
-          }
           N = 0;
           op_ExclusiveOrAssignment(v) {
             const n = this.N;
             this.N = n ^ v;
           }
-          static $new$d852f4746238e4fd() {
-            const $o = new Box;
-            $o.$ctor$d852f4746238e4fd();
-            return $o;
-          }
-          $ctor$d852f4746238e4fd() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new$d852f4746238e4fd();
-          box.N = x | 0;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           box.op_ExclusiveOrAssignment(2);
-          return Math.imul(box.N, 11) + box.N | 0;
+          return box.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1194,13 +1044,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_AdditionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1249,13 +1099,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_SubtractionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1299,18 +1149,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_MultiplicationAssignment(v) {
-            this.N = Math.imul(this.N, v) | 0;
+            this.N = Math.imul(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_MultiplicationAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1355,18 +1205,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_DivisionAssignment(v) {
-            this.N = DivideInt32(this.N, v) | 0;
+            this.N = DivideInt32(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_DivisionAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1411,18 +1261,18 @@ public sealed class InstanceOperatorTests : SyntaxTest
             return $c;
           }
           op_ModulusAssignment(v) {
-            this.N = RemainderInt32(this.N, v) | 0;
+            this.N = RemainderInt32(this.N, v);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_ModulusAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1471,13 +1321,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_LeftShiftAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,
@@ -1526,13 +1376,13 @@ public sealed class InstanceOperatorTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let box2 = new Box;
-          box2.N = x | 0;
+          box2.N = x;
           let box = Clone(box2);
           const value = Clone(box);
           box.op_ExclusiveOrAssignment(2);
-          return Math.imul(value.N, 11) + box.N | 0;
+          return value.N * 11 + box.N | 0;
         }
 
         """u8,

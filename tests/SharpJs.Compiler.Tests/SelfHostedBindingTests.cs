@@ -526,9 +526,9 @@ public sealed class SelfHostedBindingTests
         // 宿主投影不生成托管类。object 参数解箱要查询布局，布局访问的 callvirt 需要 CLR 判空及异常资源。
         Assert.Equal(["bcl/ExceptionModule.js", "bcl/MetadataModule.js", "bcl/NumericModule.js",
             "bcl/RuntimeModule.js", "bcl/SRModule.js"], result.GeneratedModules.Paths.ToArray());
-        var runtimeJs = Assert.Single(result.Files, static f => f.RelativePath == "bcl/NumericModule.js").Content;
-        Assert.Contains("FloatToInt32", runtimeJs, StringComparison.Ordinal);
         var webJs = Assert.Single(result.Files, static f => f.RelativePath == "web.js").Content;
+        Assert.DoesNotContain("FloatToInt32", webJs, StringComparison.Ordinal);
+        Assert.Contains("Math.min(Math.max(", webJs, StringComparison.Ordinal);
         Assert.Contains("new Map", webJs, StringComparison.Ordinal);
         Assert.Contains(".set(", webJs, StringComparison.Ordinal);
         Assert.Contains(".size;", webJs, StringComparison.Ordinal);

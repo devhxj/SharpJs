@@ -18,6 +18,7 @@ public sealed class CompilationResult
     /// <summary>Static dependencies in the generated ESTree, including support modules.</summary>
     public ImmutableArray<ModuleDependency> ModuleDependencies { get; init; } = [];
     public GeneratedModules GeneratedModules { get; init; } = GeneratedModules.Empty;
+    /// <summary>按 ESTree 方法体完成顺序记录翻译。局部函数先于所属方法，模块裁剪在记录之后进行。</summary>
     public ImmutableArray<MethodTranslation> MethodTranslations { get; init; } = [];
     public required ImmutableArray<Diagnostic> Diagnostics { get; init; }
 

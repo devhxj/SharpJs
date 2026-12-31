@@ -6,7 +6,7 @@ using IL = ICSharpCode.Decompiler.IL;
 namespace SharpJs.Compiler.Ir.ILAst;
 
 /// <summary>只记录 ILSpy 已确认声明范围的局部函数。委托引用阻止嵌套，写入或取址阻止移除闭包帧。</summary>
-internal readonly record struct LocalFunctionUseSiteProof(bool DelegateUsed, bool CapturesReadOnly);
+internal readonly record struct LocalFunctionUseSiteProof(bool DelegateUsed, bool CapturesReadOnly, IrMethod? Parent = null);
 
 /// <summary>按外层方法读取一次检查树，沿用 ILSpy 的局部函数、委托和显示类分析结果。</summary>
 internal static class LocalFunctionUseSites
@@ -23,13 +23,19 @@ internal static class LocalFunctionUseSites
             if (result.Function is not { } root) continue;
             var functions = CollectLocalFunctions(root, assembly);
             var delegates = DelegateTargets(root, assembly);
+            var members = group.ToDictionary(candidate => candidate.Method.MethodHandle, candidate => candidate.Method);
             foreach (var candidate in group)
             {
                 var handle = candidate.Method.MethodHandle;
                 if (!functions.TryGetValue(handle, out var local) || local.DeclarationScope is not { } scope ||
-                    EnclosingFunction(scope) != root) continue;
+                    EnclosingFunction(scope) is not { } enclosing) continue;
+                // Roslyn 为多层局部函数编码相同的根方法名。只有 ILSpy 还原的声明作用域
+                // 能区分相邻的两次调用应共享根捕获，还是各自创建一份内层捕获。
+                IrMethod? parent = null;
+                if (enclosing != root && (HandleOf(enclosing.Method, assembly) is not { } parentHandle ||
+                    !members.TryGetValue(parentHandle, out parent))) continue;
                 proofs.Add(candidate.Method, new(local.DelegateType != null || delegates.Contains(handle),
-                    CapturesReadOnly(local)));
+                    CapturesReadOnly(local), parent));
             }
         }
         return proofs;

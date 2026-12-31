@@ -28,7 +28,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           switch (x) {
             case -1:
               return 9;
@@ -62,7 +62,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           switch (x) {
             case -100:
               return 2;
@@ -100,7 +100,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           switch (x) {
             case -3:
             case 4:
@@ -140,21 +140,20 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
-          const value = x;
           switch (x) {
             case 0:
-              result = value + 2 | 0;
+              result = x + 2 | 0;
               break;
             case 1:
-              result = Math.imul(value, 4);
+              result = x * 4 | 0;
               break;
             default:
-              result = value - 1 | 0;
+              result = x - 1 | 0;
               break;
           }
-          return Math.imul(result, 2);
+          return result * 2 | 0;
         }
 
         """u8,
@@ -184,7 +183,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total;
           $join0: {
             total = 0;
@@ -193,7 +192,7 @@ public sealed class SwitchTests : SyntaxTest
                 break $join0;
               }
             } else {
-              total = total + 1 | 0;
+              total = 1;
             }
             total = total + 2 | 0;
           }
@@ -228,7 +227,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
             if (i) {
@@ -260,10 +259,8 @@ public sealed class SwitchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _9b73fcd16f4f84ce } from "./bcl/StringModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             switch (x) {
@@ -284,10 +281,10 @@ public sealed class SwitchTests : SyntaxTest
           if ((text ?? null) === null) {
             return 1;
           }
-          if ((text ?? null) !== null && !_108a0cebdc4430d6(text)) {
+          if ((text ?? null) !== null && !text.length) {
             return 2;
           }
-          return _9b73fcd16f4f84ce(text, "one") ? 3 : 4;
+          return text === "one" ? 3 : 4;
         }
 
         """u8,
@@ -313,7 +310,7 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           switch (x) {
             case 0:
               return 2;
@@ -347,12 +344,12 @@ public sealed class SwitchTests : SyntaxTest
         import { NullableValue } from "./bcl/NullableModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let value = x >= 0 ? x : null;
-          if ((value ?? null) === null) {
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          if (value === null) {
             return 9;
           }
-          return value ?? 0 ? NullableValue(value) : 3;
+          return value ? NullableValue(value) : 3;
         }
 
         """u8,
@@ -374,14 +371,11 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
+          x |= 0;
           if (x <= 0) {
-            return value;
+            return 0;
           }
-          const value3 = value + 1 | 0;
-          const value2 = value3;
-          return value3 === x ? 10 + value2 | 0 : 20 + value2 | 0;
+          return 1 === x ? 11 : 21;
         }
 
         """u8,
@@ -403,11 +397,11 @@ public sealed class SwitchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result;
           const value = x;
           x = value + 1 | 0;
-          switch (value | 0) {
+          switch (value) {
             case 0:
               result = 1;
               break;
@@ -418,7 +412,7 @@ public sealed class SwitchTests : SyntaxTest
               result = 3;
               break;
           }
-          return Math.imul(result, 10) + x | 0;
+          return result * 10 + x | 0;
         }
 
         """u8,

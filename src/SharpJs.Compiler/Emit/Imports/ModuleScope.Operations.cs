@@ -29,10 +29,27 @@ public static partial class JsEmitter
             CollectBody(ir, sites, helpers, locals, Frontend.IteratorBody(ir));
         }
 
+        /// <summary>由最终 ILAst 补充依赖。原始调用站点已登记，不能把改写结果再当成新的托管调用。</summary>
+        private sealed class FinalDependencies(ModuleScope module) : LexicalFlowVisitor
+        {
+            private readonly HashSet<ILInstruction> visited = new(ReferenceEqualityComparer.Instance);
+
+            internal void Collect(StructuredMethodIr method) => Visit(method.Body, Root);
+
+            protected override void Read(ILInstruction instruction, Scope scope)
+            {
+                if (!visited.Add(instruction)) return;
+                if (instruction is Instruction node) module.CollectOperation(node.Operation, observeCall: false);
+                if (instruction is ContainerValue region) Visit(region.Body, scope);
+                foreach (var child in instruction.Children) Read(child, scope);
+            }
+        }
+
         /// <summary>恢复的 async 正文可能会因协议不等价而拒绝。先登记候选依赖，实际引用由最终 ESTree 裁剪。</summary>
         public void CollectStateMachine(IrMethod ir, StateMachineBindings body)
         {
             using var scope = EnterMethod(ir);
+            if (body.Awaits.Count != 0) UseHelper(RuntimeOp.AwaiterPromise);
             CollectBody(ir, body.Operations, body.Body.Dependencies.Helpers(new(set, ir.Instantiation)), body.Locals, body);
         }
 
@@ -128,15 +145,15 @@ public static partial class JsEmitter
             foreach (var parameter in signature.Parameters) CollectProjection(parameter);
         }
 
-        public void CollectModuleCall(IrModuleCallTarget target, bool addressTaken)
+        public void CollectModuleCall(IrModuleCallTarget target, bool addressTaken, bool observeCall = true)
         {
-            Frontend.ObserveCall(target, addressTaken);
+            if (observeCall) Frontend.ObserveCall(target, addressTaken);
             if (target.Web != null) CollectProjection(target.Web);
             if (target is { IsBoundary: true, ReturnMarshal.ArrayElement: not null })
                 UseHelper(RuntimeOp.ArraySource);
         }
 
-        private void CollectOperation(BoundOperation op, bool addressTaken = false)
+        private void CollectOperation(BoundOperation op, bool addressTaken = false, bool observeCall = true)
         {
             var projection = op switch
             {
@@ -149,7 +166,7 @@ public static partial class JsEmitter
             if (op is BoundCall { Target: IrHostCallTarget { Member: { Import: { } source, Name: var imported } } })
                 _imports.AddExternal(source, imported);
             if (op is BoundCall { Target: IrModuleCallTarget referenced })
-                CollectModuleCall(referenced, addressTaken);
+                CollectModuleCall(referenced, addressTaken, observeCall);
             // 接口和框架虚调用在槽缺失时回退到载体实现，两条分支共用接收者判空。
             // Shape 的 callvirt 判空与宿主实参投影相互独立，内部存储访问同样需要判空。
             if (op is BoundDispatchCall { DispatchSlot: not null } or
@@ -209,7 +226,7 @@ public static partial class JsEmitter
                     _imports.AddPeer(target, name);
                     break;
                 case BoundStoreStaticField { IsCrossModule: true, FromModulePath: { } target, SetterName: { } setterName }:
-                    _imports.AddPeer(target, setterName);
+                    _imports.AddFieldStore(target, setterName);
                     break;
                 case BoundStoreField store:
                     if (store.NeedsClone) UseHelper(RuntimeOp.StoreStructField);
@@ -260,7 +277,8 @@ public static partial class JsEmitter
                     break;
                 case BoundCall { Target: IrBoundCallTarget target }:
                     UseSelfHosted(target.Binding.SelfHosted!);
-                    foreach (var (_, signature) in target.Callbacks) CollectProjection(signature);
+                    foreach (var (_, signature, _) in target.Callbacks)
+                        if (signature != null) CollectProjection(signature);
                     if (target.OpensIterator) requirements.OpensIterators = true;
                     if (target.TaskType != null) UseHelper(RuntimeOp.TagTask);
                     if (target.ArrayFactory is { } factory) CollectArray(factory, 1);
@@ -286,9 +304,9 @@ public static partial class JsEmitter
                 case BoundLoadFunction or BoundLoadCallback:
                     // 独立调用体在调用时才执行。这里只收集依赖，参数和中间值由箭头函数的子作用域分配。
                     var body = op is BoundLoadFunction method ? method.Invocation : ((BoundLoadCallback)op).Invocation;
-                    foreach (var (_, value) in body.Prefix) CollectOperation(value.Operation);
+                    foreach (var (_, value) in body.Prefix) CollectOperation(value.Operation, observeCall: observeCall);
                     if (body.Result is Instruction result)
-                        CollectOperation(result.Operation, addressTaken: true);
+                        CollectOperation(result.Operation, addressTaken: true, observeCall: observeCall);
                     if (op is BoundLoadFunction { IsVirtual: true }) UseHelper(RuntimeOp.NullCheck);
                     break;
                 case BoundNewDelegate:
@@ -301,10 +319,10 @@ public static partial class JsEmitter
                 case BoundNewArray na:
                     // 绑定站点先于局部向量分析。先为两种访问预留名称，之后按实际引用裁剪。
                     CollectArray(na.Layout, na.Rank);
-                    if (na is { Rank: 1, Layout.TypedArrayCtor: not null })
+                    if (na is { Rank: 1, Layout.HasScalarElements: true })
                     {
                         UseHelper(RuntimeOp.CheckArrayLength);
-                        UseHelper(RuntimeOp.ArrayBoundsFailure);
+                        if (na.Layout.TypedArrayCtor != null) UseHelper(RuntimeOp.ArrayBoundsFailure);
                     }
                     break;
                 case BoundArrayLength:
@@ -312,6 +330,8 @@ public static partial class JsEmitter
                     break;
                 case BoundLoadElem:
                     UseHelper(RuntimeOp.LdElem);
+                    if (op is BoundLoadElem { Access: ArrayAccess.Checked })
+                        UseHelper(RuntimeOp.ArrayBoundsFailure);
                     break;
                 case BoundStoreElem:
                     UseHelper(RuntimeOp.StElem);

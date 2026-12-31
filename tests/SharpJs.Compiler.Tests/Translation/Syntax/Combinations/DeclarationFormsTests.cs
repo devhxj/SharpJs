@@ -15,9 +15,9 @@ public sealed class DeclarationFormsTests : SyntaxTest
 
         class Math {
           static Abs$816af3d95a8bf233(value) {
-            if (!((value | 0) >= 0)) {
+            if ((value | 0) < 0) {
               value = -value | 0;
-              if (!((value | 0) >= 0)) {
+              if ((value | 0) < 0) {
                 Math.ThrowNegateTwosCompOverflow();
               }
             }
@@ -30,7 +30,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Math.Abs$816af3d95a8bf233(x);
         }
 
@@ -50,7 +50,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return (obj ?? null) !== null ? 1 : 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Get(x >= 0 ? "x" : null);
         }
 
@@ -69,31 +69,18 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class Probe$Closure1_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass1_0", "System.Object"], Probe$Closure1_0.prototype, null);
-          }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure1_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(n) {
-            return EnsureNotNull(this).x + n | 0;
+            return this.x + n | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure1_0.$new();
-          value.x = x | 0;
-          return CreateDelegate(value, ($t, ...$a) => Probe$Closure1_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass1_0::<Run>b__0|32/0/1/int32<int32>|", "Probe/F", 2, 1)(2);
+          x |= 0;
+          const value = new Probe$Closure1_0;
+          value.x = x;
+          return value.$lambda$Run$0(2);
         }
 
         """u8,
@@ -117,25 +104,14 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }.N;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Lease {
-          constructor() {
-            RegisterType(this, ["Probe/Lease", "System.Object"], Lease.prototype, null);
-          }
           N = 0;
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const lease = Lease.$new();
-          lease.N = x | 0;
+          x |= 0;
+          const lease = new Lease;
+          lease.N = x;
           return lease.N;
         }
 
@@ -155,7 +131,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           do {
@@ -180,10 +156,10 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         function Double(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Double(x);
         }
 
@@ -204,31 +180,19 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }.N;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = value + 2 | 0;
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value + 2 | 0;
           }
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
+          x |= 0;
+          const box = new Box;
           box.set_N(x);
           return box.get_N();
         }
@@ -254,7 +218,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return n + 1 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return ResolveFunctionPointer({
             fn: Next,
             arity: 1,
@@ -272,7 +236,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + 8 | 0;
         }
 
@@ -293,7 +257,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const result = x ? "abc" : null;
           return ($nullExit => {
             try {
@@ -319,7 +283,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         import { TypeHandle } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x >= 0 ? TypeHandle("System.Int32") : TypeHandle("System.String")) === TypeHandle("System.Int32");
         }
 
@@ -333,7 +297,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + x | 0;
         }
 
@@ -354,8 +318,8 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x + 1 | 0, 2);
+          x |= 0;
+          return (x + 1) * 2 | 0;
         }
 
         """u8,
@@ -400,7 +364,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let choice = new Choice;
           choice.$ctor$fef4babf65c6f40b(x);
           const value = choice.get_Value();
@@ -425,7 +389,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return (n ?? null) !== null ? 1 : 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Get(x ? CreateObject() : null);
         }
 
@@ -454,21 +418,15 @@ public sealed class DeclarationFormsTests : SyntaxTest
           static $callback1_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(n) {
             return n + 1 | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "Probe/Map<System.Int32>", 2, 1))(x);
         }
 
@@ -499,22 +457,15 @@ public sealed class DeclarationFormsTests : SyntaxTest
           static $callback1_0 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(n) {
-            const value = n.get();
-            n.set(value + 1 | 0);
+            n.set(n.get() + 1 | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/void<int32&>|", "Probe/Change", 2, 1);
           const reference = CreateReference(() => x, $v => {
             x = $v | 0;
@@ -542,26 +493,15 @@ public sealed class DeclarationFormsTests : SyntaxTest
         public static int Run(int x) => new C().Get(x);
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           Get(n) {
             return n + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          return C.$new().Get(x);
+          x |= 0;
+          return (new C).Get(x);
         }
 
         """u8,
@@ -586,31 +526,19 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }.N;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
           $backing$N = 0;
           get_N() {
             return this.$backing$N;
           }
           set_N(value) {
-            const value2 = Math.imul(value, 2);
-            this.$backing$N = value2 | 0;
+            this.$backing$N = value * 2 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
+          x |= 0;
+          const c = new C;
           c.set_N(x);
           return c.get_N();
         }
@@ -638,26 +566,16 @@ public sealed class DeclarationFormsTests : SyntaxTest
         public static int Run(int x) => new C(x).N;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class C {
-          constructor() {
-            RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
-          }
-          N = 0;
-          static $new(n) {
-            const $o = new C;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
+          constructor(n) {
             this.N = n | 0;
           }
+          N = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          return C.$new(x).N;
+          x |= 0;
+          return new C(x).N;
         }
 
         """u8,
@@ -716,7 +634,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(8);
@@ -747,7 +665,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return GetSpanItemReference(s, 0).get();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const $memoryMark = MemoryMark();
           try {
             const value = LocAlloc(8);
@@ -806,7 +724,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let slot = Slot.$new(CreateReference(() => x, $v => {
             x = $v | 0;
           }));
@@ -833,9 +751,9 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return GetSpanItemReference(values, 0).get();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = CreateInlineArray(3, 0, false);
-          GetInlineArrayElementReference(value, 0).set(x | 0);
+          GetInlineArrayElementReference(value, 0).set(x);
           GetInlineArrayElementReference(value, 1).set(1);
           GetInlineArrayElementReference(value, 2).set(2);
           return First(InlineArrayAsReadOnlySpan(value, 3));
@@ -863,11 +781,8 @@ public sealed class DeclarationFormsTests : SyntaxTest
           return GetSpanLength(values);
         }
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 1;
-          return Length(SpanFromArray(array)) + x | 0;
+          x |= 0;
+          return Length(SpanFromArray(CreateArray(Int32Array, 2, "System.Int32", [x, 1]))) + x | 0;
         }
 
         """u8,
@@ -883,7 +798,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + Width() | 0;
         }
         function Width() {
@@ -904,7 +819,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + 1 | 0;
         }
 
@@ -923,7 +838,7 @@ public sealed class DeclarationFormsTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Number(BigInt.asIntN(32, BigInt.asUintN(64, BigInt(x)) >> BigInt(1 & 63)));
         }
 

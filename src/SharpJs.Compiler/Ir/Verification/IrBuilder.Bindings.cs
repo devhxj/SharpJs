@@ -143,19 +143,19 @@ public static partial class IrBuilder
         }
         if (binding.SelfHosted is not { } sh)
             return ctx.CallError(insn, fullSig, DiagnosticIds.UnmappedApi, "缺少自举实现");
+        var implParams = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes;
         var target = new IrBoundCallTarget(binding)
         {
             TaskType = TaskTag(returnType),
             OpensIterator = binding.RuntimeOperation == RuntimeOp.CollectionGetEnumerator && declaringType != null &&
                 SuspensionShape.Classify(declaringType) is { Kind: StateMachineKind.Iterator, Reusable: true },
             DefaultComparison = defaultComparison,
-            Callbacks = ImportedCallbacks(ref ctx, parameters, hasReceiver, declaration, reference),
+            Callbacks = ImportedCallbacks(ref ctx, parameters, hasReceiver, declaration, reference, implParams),
             Signature = fullSig,
             DeclaringScope = declaringType == null ? default : WhiteListLookup.Scope(ctx.Set, declaringType)
         };
         // 自托管绑定可能缓存实参或将泛型形参擦除为 object。闭合边界处复制值类型，
         // 并在目标形参不是 bool 时将 CIL int32 布尔值转为 JS boolean。不复制 byref 接收者。
-        var implParams = sh.Assembly.Metadata.GetMethodDefinition(sh.Handle).DecodeSignature(ctx.Formatter, Instantiation.Empty).ParameterTypes;
         for (int i = 0; i < parameters.Length; i++)
         {
             int index = hasReceiver ? i + 1 : i;

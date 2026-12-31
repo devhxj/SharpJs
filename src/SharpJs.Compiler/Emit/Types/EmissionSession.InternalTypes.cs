@@ -3,6 +3,7 @@ using System.Reflection.Metadata;
 using Acornima;
 using Acornima.Ast;
 using SharpJs.Compiler.Ir;
+using SharpJs.Compiler.Ir.ILAst;
 using SharpJs.Compiler.Metadata;
 using SharpJs.Compiler.Reachability;
 
@@ -44,7 +45,14 @@ public static partial class JsEmitter
             /// <summary>合成成员没有对应的调用指令。类方法确定后，在依赖闭包收敛前登记它们的操作。</summary>
             public void PlanGeneratedMembers(ReachabilityResult graph)
             {
-                if (RegistersInstances) Imports.UseHelper(RuntimeOp.RegisterType);
+                if (RegistersInstances)
+                {
+                    // 单一构造器的参数可能与合成的登记调用处于同一作用域。
+                    // 在分配导入别名前登记这次使用，避免形参遮蔽运行时函数。
+                    var factories = Methods.Where(static m => m.Factory != null).Take(2).ToArray();
+                    if (!IsStruct && factories is [var factoryEntry]) Imports.UseInMethod(factoryEntry.Method, RuntimeOp.RegisterType);
+                    else Imports.UseHelper(RuntimeOp.RegisterType);
+                }
                 if (Methods.FirstOrDefault(static method => method.IsCctor).Method is { } cctor)
                 {
                     Initializer = !PreciseInitialization &&
@@ -136,10 +144,10 @@ public static partial class JsEmitter
                             ? frontend.Session.MemberNames.Factory(asm, mh, mInst) : null));
                     }
                 }
-                item.PlanGeneratedMembers(reachability);
                 if (reachability.DynamicMembers is { } dynamicMembers)
                     PlanDynamicMembers(item, typeInst, dynamicMembers);
             }
+            foreach (var item in result) item.PlanGeneratedMembers(reachability);
             // 任一方法都可能是最后发现的委托边界。全部绑定完成后再登记嵌套转换依赖。
             foreach (var item in result)
             {
@@ -154,8 +162,34 @@ public static partial class JsEmitter
             return result;
         }
 
+        /// <summary>只有一个可达的引用类型构造器，且它只由 newobj 调用时，可以直接使用 JS constructor。</summary>
+        /// <remarks>派生类的 super() 只建立布局，不能提前运行基类的 CIL。结构体的 default、
+        /// 动态构造、显式调用和重载也依赖分离的分配与初始化入口。</remarks>
+        private InstanceUsage PlanNativeConstructors(IEnumerable<InternalTypePlan> types)
+        {
+            var instances = new InstanceUsage();
+            var bases = types.Select(static t => t.BaseKey).ToHashSet(StringComparer.Ordinal);
+            foreach (var type in types)
+            {
+                if (!type.RegistersInstances || type.IsStruct || bases.Contains(type.Key) ||
+                    type.DynamicMembers?.Exists(static m => m.Member.Operation == RuntimeOp.DynamicInvokeConstructor) == true)
+                    continue;
+                var constructors = type.Methods.Where(static m => m.Factory != null).Take(2).ToArray();
+                if (constructors is not [var entry] ||
+                    reachability.UncheckedReceivers?.Contains((type.Type.Assembly, entry.Method.MethodHandle)) != false)
+                    continue;
+                requirements.NativeConstructors.Add((type.Key, entry.Factory!));
+                if (!type.Exported && type.BaseKey == null && type.Bridges.Count == 0 &&
+                    !type.RegisterDynamicType && type.DynamicMembers == null && catalog.TypeOwners.ContainsKey(type.Key))
+                    instances.Track(type.Key, type.Methods.Select(static m => m.Method));
+            }
+            frontend.AnalyzeInstances(instances);
+            return instances;
+        }
+
         private void BuildClasses(IEnumerable<InternalTypePlan> types, Dictionary<string, ModuleEmitPlan> plans)
         {
+            var instances = PlanNativeConstructors(types);
             foreach (var item in types)
             {
                 if (!catalog.TypeOwners.TryGetValue(item.Key, out var target)) continue;
@@ -172,13 +206,17 @@ public static partial class JsEmitter
                 foreach (var field in instanceFields.Concat(staticFields)) field.Initialize(moduleImports);
                 var displayTag = typeTags[0];
                 var members = new List<Node>();
+                List<Statement>? constructorBody = null;
+                List<string> constructorParameters = [];
                 if (item.RegistersInstances)
                 {
-                    // 在原生构造器中登记身份，保证所有分配路径（含 default(T)）都不占用实例键。
-                    // 基类字段和构造器必须先执行。此处只登记布局，不运行 CIL 的 .ctor。
-                    var body = new List<Statement>();
+                    var body = constructorBody = new List<Statement>();
                     if (item.BaseKey != null)
                         body.Add(new NonSpecialExpressionStatement(Invoke(new Super())));
+                }
+                // 原生构造器本身不能证明 this 不逃逸。只有全部使用点均在本地时才可省略登记。
+                if (constructorBody != null && !instances.LocalOnly(item.Key))
+                {
                     var tags = new ArrayExpression(NodeList.From<Expression?>(
                         typeTags.Select(static t => (Expression?)Literal(t)).ToArray()));
                     // 外部程序集的标识带限定名，Object.ToString 只展示类型名。
@@ -186,8 +224,7 @@ public static partial class JsEmitter
                     Expression[] registration = [new ThisExpression(), tags, Member(new Identifier(jsClass), "prototype"),
                         isStruct ? Member(new Identifier(jsClass), "$copy") : Null()];
                     if (display != displayTag) registration = [.. registration, Literal(display)];
-                    body.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration)));
-                    members.Add(MethodOf("constructor", [], BodyOf(body), isStatic: false, PropertyKind.Constructor));
+                    constructorBody.Add(new NonSpecialExpressionStatement(moduleImports.RuntimeCall(RuntimeOp.RegisterType, registration)));
                 }
                 foreach (var sf in staticFields)
                 {
@@ -226,15 +263,25 @@ public static partial class JsEmitter
                     }
 
                     var jsParamNames = ir.Parameters.Skip(ir.IsInstance ? 1 : 0).Select(static p => p.Name).ToList();
-                    if (factory != null)
-                        members.Add(ConstructorFactory(jsClass, factory, ir.JsName, jsParamNames));
-
                     var methodBody = RenderIrBody(ir, moduleImports, isExport: false);
                     if (lazy && preciseInitialization && (!ir.IsInstance || ir.IsConstructor || isStruct))
                         methodBody = BodyOf([InitializeType(jsClass), .. methodBody.Body]);
+                    if (factory != null)
+                    {
+                        if (moduleImports.UsesNativeConstructor(item.Key, factory))
+                        {
+                            constructorParameters = jsParamNames;
+                            constructorBody!.AddRange(methodBody.Body);
+                            continue;
+                        }
+                        members.Add(ConstructorFactory(jsClass, factory, ir.JsName, jsParamNames));
+                    }
                     members.Add(MethodOf(ir.JsName, jsParamNames, methodBody, isStatic: !ir.IsInstance));
                 }
 
+                if (constructorBody is { Count: > 0 })
+                    members.Insert(0, MethodOf("constructor", constructorParameters, BodyOf(constructorBody),
+                        isStatic: false, PropertyKind.Constructor));
                 AddBridges(members, item.Key, item.Bridges, moduleImports);
                 var declaration = ClassOf(jsClass, item.BaseKey == null ? null : moduleImports.TypeName(item.BaseKey), members);
                 typeStatements.Add(item.Exported ? ExportDeclaration(declaration) : declaration);

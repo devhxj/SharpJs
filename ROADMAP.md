@@ -6,7 +6,7 @@
 
 业务构建以 [SDK](docs/SDK.md) 为入口。[集成测试](tests/SharpJs.Compiler.Tests/SdkIntegrationTests.cs)覆盖直接导入、独立 NuGet 还原、增量构建、诊断、发布和清理。测试 CLI 检查发射结果，维护工具单独生成绑定骨架。
 
-[2026-12-29 的自举模块复验](HANDOFF.md#统一自举模块)已覆盖 51 个模块的生成索引和 170 个操作。成员签名与 CIL 操作共用声明方的导出，应用入口、直接调用的辅助模块和按需实现进入同一张最终模块图。下一步按具体 API 的行为和生成成本扩展覆盖。
+[2026-12-31 的发射复验](HANDOFF.md#语法与发射质量)覆盖 57 个模块、64 个类型、912 条成员声明、195 个导入操作、2 个内联操作和 27 个优化候选。成员签名与 CIL 操作共用声明方的导出，应用入口、直接调用的辅助模块和按需实现进入同一张最终模块图。下一步按具体 API 的行为和生成成本扩展覆盖。
 
 **先处理会生成错误结果或导致崩溃的路径，再按真实调用的共同阻塞原因扩展覆盖。** [最初排查](HANDOFF.md#bcl-与枚举缺口排查2026-12-28)中的四个位运算栈溢出已通过[定向复验](HANDOFF.md#前端依赖与框架内建方法)。已检查[记录分派与数值文本](HANDOFF.md#记录分派与数值文本)以及[已知装箱接收者与值存储](HANDOFF.md#装箱分派与值存储)的 JS、依赖和执行结果。下表按复现结果和业务需求调整。
 
@@ -59,7 +59,7 @@
 
 ## 复现与验证命令
 
-源码映射用法见 [README](README.md#源码调试)，四种差分配置见 [差分运行器](tests/differential/README.md)。
+源码映射用法见 [README](README.md#源码调试)，普通输出和 Source Map 两种配置见 [差分运行器](tests/differential/README.md)。
 
 从仓库根目录使用 Bash 运行。完整 CI 步骤见[工作流](.github/workflows/ci.yml)。本地可按改动选取相关检查，复验全部门禁时使用完整输入。`global.json` 以 .NET SDK `11.0.101` 为基线，按 `latestMinor` 选择 SDK，测试使用 `Microsoft.Testing.Platform`。先记录 `dotnet --info` 中实际选定的 SDK 和运行时。Microsoft `ildasm` 随验证项目按 RID 还原，可用 `--ildasm=<path>` 或 `ILDASM` 指定。常规差分使用进程内 `Microsoft.JavaScript.LibNode` 26.3.28（Node.js 26.15.0）。独立引擎复验另需本机 `node`，刷新 WebRef 依赖需 `pnpm`。
 
@@ -81,6 +81,9 @@ dotnet run --file scripts/csharp/sync-resources.cs -c Release -- --check
 # 运行全量测试并记录访问的节点
 mkdir -p artifacts
 SHARPJS_VISITS="$PWD/artifacts/test-visits.json" dotnet test --solution SharpJs.slnx -c Release --no-build
+
+# 统计语法用例和入口脚本。可追加 -- --baseline <提交> 对比同一份 C# 输入
+dotnet run --file scripts/csharp/measure-syntax.cs -c Release
 
 # 以同一份语料检查普通输出和 Source Map 输出
 dotnet run --project tests/differential/Differential -c Release --no-build -- run --no-build --out artifacts/plain/coreclr

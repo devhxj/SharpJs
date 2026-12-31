@@ -25,7 +25,7 @@ internal sealed partial class ILAstTranslation
                 var local = scratch ?? [];
                 scratch = null;
                 var value = Read(nodes[i], local);
-                var force = op != null && ILInlining.RequiresSnapshot(op, i, values[0]) && !ILInlining.IsStable(value) &&
+                var force = op != null && ILInlining.NeedsSnapshot(op, i, values[0], value) &&
                     !(i > 0 && nodes[0] is IL.NullableUnwrap { RefInput: false } && CallTargetFacts.CanUseOptionalAccess(op)) &&
                     !(op is BoundStoreIndirect && i == 1 && values[0] is Instruction
                         { Operation: BoundMakeRef { Target: IrLocalReferenceTarget } } && SemanticHelper.IsPure(value.Flags));
@@ -163,7 +163,7 @@ internal sealed partial class ILAstTranslation
                 if (values is [Instruction { Operation: BoundMakeRef
                     { ValueStorage: not null and not StackType.ValueType, NeedsClone: false, Marshal.StoresBoundaryValue: false } local } cell, _, ..] &&
                     owner.target.LocalStorage(local) is { } variable &&
-                    owner.target.Bindings?.ReferenceReads?.AcceptsValue(op) == true)
+                    owner.target.Bindings?.Runtime?.AcceptsValue(op) == true)
                 {
                     int last = values.Length - 1;
                     while (last > 0 && ILInlining.IsStableOperand(values[last])) last--;
@@ -324,7 +324,9 @@ internal sealed partial class ILAstTranslation
             var op = site.LastOrDefault();
             if (op == null && node is IL.LdObj { ILRangeIsEmpty: true, Type: { } type } &&
                 type.IsKnownType(KnownTypeCode.NullableOfT) && address.ResultType == IL.StackType.Ref)
-                return Operation(new BoundLoadIndirect(StackType.ValueType, false), owner.Origin(node), Read(address, prefix));
+                // ILSpy 为 ?? 合成的可空读取没有独立站点。Nullable 的存储是 null 或载荷，
+                // 与 StorageStack 保持 Object 表示，沿用普通字段、数组和真实 ref 的读取规则。
+                return ReadStorage(address, new BoundLoadIndirect(StackType.Object, false), prefix);
             if (op == null) throw new Rejected(node, "unresolved storage");
             if (value is IL.NewObj { ILRangeIsEmpty: true } constructor)
             {

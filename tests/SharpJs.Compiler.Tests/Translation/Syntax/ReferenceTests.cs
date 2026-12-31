@@ -19,11 +19,10 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Bump(a) {
-          const value = a.get();
-          a.set(value + 3 | 0);
+          a.set(a.get() + 3 | 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Bump(CreateReference(() => x, $v => {
             x = $v | 0;
           }));
@@ -52,7 +51,7 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Write(CreateReference(() => x, $v => {
             x = $v | 0;
           }), CreateReference(() => x, $v => {
@@ -61,10 +60,8 @@ public sealed class ReferenceTests : SyntaxTest
           return x;
         }
         function Write(a, b) {
-          const value2 = a.get();
-          a.set(value2 + 1 | 0);
-          const value = b.get();
-          b.set(Math.imul(value, 2) | 0);
+          a.set(a.get() + 1 | 0);
+          b.set(b.get() * 2 | 0);
         }
 
         """u8,
@@ -85,12 +82,11 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Get(a, b) {
-          const value = Math.imul(a, 2);
-          b.set(value | 0);
+          b.set(a * 2 | 0);
           return (a | 0) > 0 ? 1 : 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           return Get(x, CreateReference(() => value, $v => {
             value = $v | 0;
@@ -115,12 +111,11 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Get(a, b) {
-          const value = Math.imul(a, 2);
-          b.set(value | 0);
+          b.set(a * 2 | 0);
           return a + 1 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = 0;
           return Get(x, CreateReference(() => value, $v => {
             value = $v | 0;
@@ -141,10 +136,10 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function Read(a) {
-          return Math.imul(a.get(), 3);
+          return a.get() * 3 | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = Read(CreateReference(() => x, $v => {
             x = $v | 0;
           }));
@@ -171,7 +166,7 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const reference = CreateReference(() => x, $v => {
             x = $v | 0;
           });
@@ -200,7 +195,7 @@ public sealed class ReferenceTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = 2;
           const reference2 = CreateReference(() => x, $v => {
             x = $v | 0;
@@ -212,7 +207,7 @@ public sealed class ReferenceTests : SyntaxTest
           });
           const value2 = reference.get();
           reference.set(value2 + x | 0);
-          return Math.imul(x, 10) + value | 0;
+          return x * 10 + value | 0;
         }
 
         """u8,
@@ -232,22 +227,16 @@ public sealed class ReferenceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
+        import { GetArrayElementReference } from "./bcl/ArrayModule.js";
 
         function Add(a, b) {
-          const value = a.get();
-          a.set(value + b | 0);
+          a.set(a.get() + b | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          const value3 = array;
-          const value2 = 0;
-          const value = value2 + 1 | 0;
-          Add(GetArrayElementReference(value3, value2, false), value);
-          return value3[0] + Math.imul(value, 10) | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2);
+          Add(GetArrayElementReference(array, 0, false), 1);
+          return array[0] + 10 | 0;
         }
 
         """u8,
@@ -272,14 +261,12 @@ public sealed class ReferenceTests : SyntaxTest
           return GetArrayElementReference(a, 0, false);
         }
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const value2 = array;
-          const reference = First(value2);
+          x |= 0;
+          const array = CreateArray(Int32Array, 1, "System.Int32", [x]);
+          const reference = First(array);
           const value = reference.get();
           reference.set(value + 5 | 0);
-          return value2[0];
+          return array[0];
         }
 
         """u8,
@@ -305,15 +292,11 @@ public sealed class ReferenceTests : SyntaxTest
           return GetArrayElementReference(a, 0, false);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let reference;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const value2 = array;
-          reference = First(value2);
-          const reference2 = GetArrayElementReference(value2, 0, false);
-          const value = reference2.get();
-          reference2.set(value + 1 | 0);
+          const array = CreateArray(Int32Array, 1, "System.Int32", [x]);
+          reference = First(array);
+          array[0]++;
           return reference.get();
         }
 
@@ -349,27 +332,19 @@ public sealed class ReferenceTests : SyntaxTest
             RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new Box;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         function Change(n) {
-          const value = n.get();
-          n.set(Math.imul(value, 3) | 0);
+          n.set(n.get() * 3 | 0);
         }
         export function Run(x) {
-          x = x | 0;
-          const box = Box.$new();
-          box.N = x | 0;
-          const value = box;
+          x |= 0;
+          const box = new Box;
+          box.N = x;
           Change(($r => CreateReference(() => $r.N, $v => {
             $r.N = $v | 0;
-          }))(EnsureNotNull(value)));
-          return value.N;
+          }))(EnsureNotNull(box)));
+          return box.N;
         }
 
         """u8,

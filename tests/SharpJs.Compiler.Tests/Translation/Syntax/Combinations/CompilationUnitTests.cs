@@ -16,8 +16,8 @@ public sealed class CompilationUnitTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 2);
+          x |= 0;
+          return x * 2 | 0;
         }
 
         """u8,
@@ -37,8 +37,8 @@ public sealed class CompilationUnitTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 2);
+          x |= 0;
+          return x * 2 | 0;
         }
 
         """u8,
@@ -58,7 +58,7 @@ public sealed class CompilationUnitTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x + 1 | 0;
         }
 
@@ -85,9 +85,9 @@ public sealed class CompilationUnitTests : SyntaxTest
 
         class Math {
           static Abs$816af3d95a8bf233(value) {
-            if (!((value | 0) >= 0)) {
+            if ((value | 0) < 0) {
               value = -value | 0;
-              if (!((value | 0) >= 0)) {
+              if ((value | 0) < 0) {
                 Math.ThrowNegateTwosCompOverflow();
               }
             }
@@ -100,7 +100,7 @@ public sealed class CompilationUnitTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Math.Abs$816af3d95a8bf233(x);
         }
 
@@ -122,12 +122,12 @@ public sealed class CompilationUnitTests : SyntaxTest
         """
         class Math {
           static Sign$cd077cf4680ba638(value) {
-            return value >> 31 | ((-value | 0) >>> 31 | 0);
+            return value >> 31 | -value >>> 31;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Math.Sign$cd077cf4680ba638(x);
         }
 
@@ -157,7 +157,7 @@ public sealed class CompilationUnitTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return _3CExample0_3EF5BAEA9DF8EC4EE61135974F4CBA6A523B59FCD3DF57E90D3AEEE1E2FC104F28D__Local.Get(x);
         }
 
@@ -187,7 +187,7 @@ public sealed class CompilationUnitTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Extensions.Next(x);
         }
 
@@ -220,7 +220,7 @@ public sealed class CompilationUnitTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Extensions.get_Next(x);
         }
 

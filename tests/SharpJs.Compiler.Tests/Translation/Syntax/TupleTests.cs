@@ -14,12 +14,9 @@ public sealed class TupleTests : SyntaxTest
         }
         """,
         """
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-          return Math.imul(TupleGet(value, 1), 10) + TupleGet(value, 2) | 0;
+          x |= 0;
+          return x * 10 + (x + 1) | 0;
         }
 
         """u8,
@@ -36,12 +33,9 @@ public sealed class TupleTests : SyntaxTest
         }
         """,
         """
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 2 | 0]);
-          return TupleGet(value, 2) - Math.imul(TupleGet(value, 1), 2) | 0;
+          x |= 0;
+          return x + 2 - x * 2 | 0;
         }
 
         """u8,
@@ -58,8 +52,8 @@ public sealed class TupleTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, 10) + (x + 1 | 0) | 0;
+          x |= 0;
+          return x * 10 + (x + 1) | 0;
         }
 
         """u8,
@@ -76,8 +70,8 @@ public sealed class TupleTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x + Math.imul(2, x + 3 | 0) | 0;
+          x |= 0;
+          return x + 2 * (x + 3) | 0;
         }
 
         """u8,
@@ -95,10 +89,8 @@ public sealed class TupleTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x + 1 | 0;
-          x = 7 + x | 0;
-          return Math.imul(value, 10) + x | 0;
+          x |= 0;
+          return (x + 1) * 10 + (7 + x) | 0;
         }
 
         """u8,
@@ -111,7 +103,7 @@ public sealed class TupleTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
           return x === 1 && value === 2;
         }
@@ -126,7 +118,7 @@ public sealed class TupleTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
           return x !== 1 || value !== 2;
         }
@@ -150,13 +142,13 @@ public sealed class TupleTests : SyntaxTest
         import { TupleAddress, TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
           let copy = Clone(value2);
           const reference = TupleAddress(copy, 1, 0);
-          const value = reference.get() + 1 | 0;
-          reference.set(value | 0);
-          return Math.imul(TupleGet(value2, 1), 10) + TupleGet(copy, 1) | 0;
+          const value = reference.get();
+          reference.set(value + 1 | 0);
+          return TupleGet(value2, 1) * 10 + TupleGet(copy, 1) | 0;
         }
 
         """u8,
@@ -180,12 +172,12 @@ public sealed class TupleTests : SyntaxTest
         import { TupleCreate, TupleGet, TupleSet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value2 = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]);
-          let copy = Clone(value2);
+          const copy = Clone(value2);
           TupleSet(copy, 2, x + 1 | 0, 0);
           const value = Clone(copy);
-          return Math.imul(TupleGet(value2, 2), 10) + TupleGet(value, 2) | 0;
+          return TupleGet(value2, 2) * 10 + TupleGet(value, 2) | 0;
         }
 
         """u8,
@@ -201,21 +193,9 @@ public sealed class TupleTests : SyntaxTest
         }
         """,
         """
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.Int32, System.ValueTuple<System.Int32>>", 128, [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            TupleCreate("System.ValueTuple<System.Int32>", 0, [x])
-          ]);
-          return TupleGet(TupleGet(value, 8), 1) + TupleGet(value, 1) | 0;
+          x |= 0;
+          return x + 1 | 0;
         }
 
         """u8,

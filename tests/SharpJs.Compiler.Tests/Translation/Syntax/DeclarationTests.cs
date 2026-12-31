@@ -15,8 +15,8 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x, x + 2 | 0);
+          x |= 0;
+          return Math.imul(x, x + 2);
         }
 
         """u8,
@@ -34,7 +34,7 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x + 1 | 0;
           return Math.imul(value, value) - x | 0;
         }
@@ -54,9 +54,8 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = 0;
-          return x >= 0 ? x ^ 172 : value;
+          x |= 0;
+          return x >= 0 ? x ^ 172 : 0;
         }
 
         """u8,
@@ -83,8 +82,8 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x + 1 | 0, 2) - (x - 1 | 0) | 0;
+          x |= 0;
+          return (x + 1) * 2 - (x - 1) | 0;
         }
 
         """u8,
@@ -105,7 +104,7 @@ public sealed class DeclarationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           Tick(CreateReference(() => x, $v => {
             x = $v | 0;
           }));
@@ -133,8 +132,8 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(x + 1 | 0, x - 1 | 0);
+          x |= 0;
+          return Math.imul(x + 1, x - 1);
         }
 
         """u8,
@@ -147,7 +146,7 @@ public sealed class DeclarationTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x ? "x" : "Run";
         }
 
@@ -174,9 +173,9 @@ public sealed class DeclarationTests : SyntaxTest
         })();
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = current + x | 0;
-          current = value | 0;
+          current = value;
           return value;
         }
 

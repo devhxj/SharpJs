@@ -46,14 +46,15 @@ public static partial class JsEmitter
     }
 
     /// <summary>直接分配和传给自举方法的长度工厂从同一布局构造数组。只在实际分配时初始化元素。</summary>
-    private static Expression RenderArray(ModuleScope imports, IrArrayLayout layout, IReadOnlyList<Expression> dimensions)
+    private static Expression RenderArray(ModuleScope imports, IrArrayLayout layout, IReadOnlyList<Expression> dimensions,
+        ArrayExpression? elements = null)
     {
         Expression ctor = layout.TypedArrayCtor is { } name ? Global(name) : Null();
         // 每个元素按声明独立构造。没有 JS 类的值也复用隐式字段和局部的默认值工厂。
-        Expression factory = layout.ElementDefault is { } element
-            ? new ArrowFunctionExpression(NodeList.Empty<Node>(), imports.Initializer(element), true, false) : Null();
-        Expression[] allocation = dimensions.Count == 1 ? [ctor, dimensions[0], Literal(layout.ElemTypeTag), factory]
-            : [Literal(layout.ElemTypeTag), new ArrayExpression(NodeList.From<Expression?>(dimensions)), ctor, factory];
+        Expression initializer = layout.ElementDefault is { } element
+            ? new ArrowFunctionExpression(NodeList.Empty<Node>(), imports.Initializer(element), true, false) : (Expression?)elements ?? Null();
+        Expression[] allocation = dimensions.Count == 1 ? [ctor, dimensions[0], Literal(layout.ElemTypeTag), initializer]
+            : [Literal(layout.ElemTypeTag), new ArrayExpression(NodeList.From<Expression?>(dimensions)), ctor, initializer];
         if (layout.Storage.RequiresByteConversion)
             allocation = [.. allocation, Literal(layout.Storage.MemoryFormat)];
         else if (layout.NativeElement is { } native)

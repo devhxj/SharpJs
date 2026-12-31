@@ -20,11 +20,22 @@ internal sealed class EstreeOptimizer : AstRewriter
         Node result = updated switch
         {
             ConditionalExpression choice => Simplify(choice),
+            // && 和 || 返回值。直接取出成员表达式会恢复引用身份，改变后续调用的 this。
+            LogicalExpression { Left: BooleanLiteral left, Operator: Operator.LogicalAnd or Operator.LogicalOr } test
+                when left.Value != (test.Operator == Operator.LogicalAnd) => left,
+            LogicalExpression { Left: BooleanLiteral, Operator: Operator.LogicalAnd or Operator.LogicalOr } test
+                when JsEmitter.IsBooleanExpression(test.Right) => test.Right,
             // (x ?? null) ?? f() 的中间 null 仍然会进入回退分支。不能提前计算 f()。
             LogicalExpression { Operator: Operator.NullishCoalescing, Left: LogicalExpression
                 { Operator: Operator.NullishCoalescing, Right: NullLiteral } inner } outer =>
                 new LogicalExpression(Operator.NullishCoalescing, inner.Left, outer.Right),
             LogicalExpression { Operator: Operator.NullishCoalescing } fallback when NonNull(fallback.Left) => fallback.Left,
+            LogicalExpression { Operator: Operator.NullishCoalescing, Left: ConditionalExpression choice }
+                fallback when choice.Alternate is NullLiteral && NonNull(choice.Consequent) =>
+                new ConditionalExpression(choice.Test, choice.Consequent, fallback.Right),
+            LogicalExpression { Operator: Operator.NullishCoalescing, Left: ConditionalExpression choice }
+                fallback when choice.Consequent is NullLiteral && NonNull(choice.Alternate) =>
+                new ConditionalExpression(choice.Test, fallback.Right, choice.Alternate),
             NonLogicalBinaryExpression { Operator: Operator.StrictEquality or Operator.StrictInequality } comparison =>
                 SimplifyComparison(comparison),
             // 这里仅替换属性键。可选链、调用的 this、取值和写入的求值顺序均由原节点决定。
@@ -34,25 +45,50 @@ internal sealed class EstreeOptimizer : AstRewriter
             NonLogicalBinaryExpression { Operator: Operator.BitwiseOr, Right: NumericLiteral { Value: 0 } } cast
                 when SignedInteger(cast.Left) => cast.Left,
             NonUpdateUnaryExpression { Operator: Operator.LogicalNot } negation => Negate(negation.Argument, negation),
+            AssignmentExpression { Operator: Operator.Assignment, Left: Identifier slot,
+                Right: LogicalExpression { Operator: Operator.NullishCoalescing, Left: Identifier read } fallback }
+                when slot.Name == read.Name && IsLocal(slot.Name) =>
+                new AssignmentExpression(Operator.NullishCoalescingAssignment, slot, fallback.Right),
             AssignmentExpression { Operator: Operator.Assignment, Left: Identifier target,
-                Right: NonLogicalBinaryExpression { Left: Identifier source } binary } assignment when
-                target.Name == source.Name && binary.Operator is Operator.Addition or Operator.Subtraction =>
-                new AssignmentExpression(binary.Operator == Operator.Addition ? Operator.AdditionAssignment :
-                    Operator.SubtractionAssignment, target, binary.Right),
+                Right: NonLogicalBinaryExpression { Left: Identifier source } binary } when
+                target.Name == source.Name && CompoundOperator(binary.Operator) is { } compound && IsLocal(target.Name) =>
+                new AssignmentExpression(compound, target, binary.Right),
             _ => updated
         };
         if (result != node && node.UserData != null && result.UserData == null) result.UserData = node.UserData;
         return result;
     }
 
+    // 仅合并同一局部绑定的读取和写回。成员访问、计算下标和全局访问可能再次触发用户代码。
+    internal static Operator? CompoundOperator(Operator op) => op switch
+    {
+        Operator.Addition => Operator.AdditionAssignment,
+        Operator.Subtraction => Operator.SubtractionAssignment,
+        Operator.Multiplication => Operator.MultiplicationAssignment,
+        Operator.Division => Operator.DivisionAssignment,
+        Operator.Remainder => Operator.RemainderAssignment,
+        Operator.BitwiseOr => Operator.BitwiseOrAssignment,
+        Operator.BitwiseAnd => Operator.BitwiseAndAssignment,
+        Operator.BitwiseXor => Operator.BitwiseXorAssignment,
+        Operator.LeftShift => Operator.LeftShiftAssignment,
+        Operator.RightShift => Operator.RightShiftAssignment,
+        Operator.UnsignedRightShift => Operator.UnsignedRightShiftAssignment,
+        _ => null
+    };
+
+    // 成功求值的非短路二元运算只产生非空原始值。保留原操作数及其可能抛出的异常。
     private static bool NonNull(Expression expression) => expression is
         StringLiteral or TemplateLiteral or BooleanLiteral or NumericLiteral or BigIntLiteral or
-        NonUpdateUnaryExpression { Operator: Operator.TypeOf };
+        NonLogicalBinaryExpression or NonUpdateUnaryExpression { Operator: not Operator.Void } ||
+        // 只信任由发射器或模板标记的内建转换。同名的用户函数可以返回空值。
+        Bindings.JsGlobal.ConvertsToPrimitive(expression);
 
     // 严格比较另一侧必定有值时，null 和 undefined 均不相等。只移除无副作用的 null 默认值，
     // 相互比较两个未知值时仍要保留两侧的空值归一化。
     private static Expression SimplifyComparison(NonLogicalBinaryExpression comparison)
     {
+        if (comparison.Left is NumericLiteral l && comparison.Right is NumericLiteral r)
+            return JsEmitter.ExprBoolean((comparison.Operator == Operator.StrictEquality) == (l.Value == r.Value));
         // 只在 0/1 已由比较或条件的两臂证明时移除转换。任意 i4 的 2 也为真，但并不等于 1。
         if (comparison.Right is NumericLiteral { Value: 0 or 1 } number && BooleanSource(comparison.Left) is { } source)
             return (comparison.Operator == Operator.StrictEquality) == (number.Value == 1) ? source : Negate(source);
@@ -97,6 +133,8 @@ internal sealed class EstreeOptimizer : AstRewriter
     private static bool SignedInteger(Expression e) => e switch
     {
         NumericLiteral n => n.Value == (int)n.Value && BitConverter.DoubleToInt64Bits(n.Value) != long.MinValue,
+        NonUpdateUnaryExpression { Operator: Operator.UnaryNegation, Argument: NumericLiteral { Value: > 0 } n } =>
+            -n.Value == (int)-n.Value,
         ConditionalExpression { Consequent: NumericLiteral { Value: 1 }, Alternate: NumericLiteral { Value: 0 } } => true,
         NonLogicalBinaryExpression { Operator: Operator.BitwiseAnd or Operator.BitwiseOr or Operator.BitwiseXor
             or Operator.LeftShift or Operator.RightShift } b => b.Right is NumericLiteral || b.Left is NumericLiteral,

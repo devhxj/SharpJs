@@ -57,6 +57,8 @@ internal sealed class WhiteListWriter
             data.AppendLine($"        table.Defaults.Add({Quote(key)}, new(RuntimeOp.{factory.Operation}, {factory.ArgumentIndex}));");
         foreach (var (operation, export) in table.Operations.OrderBy(p => p.Key))
             data.AppendLine($"        table.Operations.Add(RuntimeOp.{operation}, {Export(export)});");
+        foreach (var (operation, template) in table.InlineOperations.OrderBy(p => p.Key))
+            data.AppendLine($"        table.RegisterInline(RuntimeOp.{operation}, {Quote(template.Source)}, {template.Arity});");
         foreach (var row in table.Members.OrderBy(m => m.Signature, StringComparer.Ordinal))
         {
             Register(row.Signature, row.TargetAssembly);

@@ -29,7 +29,7 @@ public sealed class SuppressionTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ok" : "";
@@ -77,7 +77,7 @@ public sealed class SuppressionTests : SyntaxTest
         import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ok" : "";
@@ -122,10 +122,9 @@ public sealed class SuppressionTests : SyntaxTest
         """,
         """
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ok" : "";
@@ -134,7 +133,7 @@ public sealed class SuppressionTests : SyntaxTest
           }
           const text = merged;
           try {
-            return (text ?? null) === null ? -1 : _108a0cebdc4430d6(text);
+            return (text ?? null) === null ? -1 : text.length;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -170,10 +169,9 @@ public sealed class SuppressionTests : SyntaxTest
         """,
         """
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ok" : "";
@@ -182,7 +180,7 @@ public sealed class SuppressionTests : SyntaxTest
           }
           const text = merged;
           try {
-            return _108a0cebdc4430d6(text ?? "z");
+            return (text ?? "z").length;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -218,10 +216,9 @@ public sealed class SuppressionTests : SyntaxTest
         """,
         """
         import { IsInstance } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ok" : "";
@@ -230,7 +227,7 @@ public sealed class SuppressionTests : SyntaxTest
           }
           const text = merged;
           try {
-            return (text ?? null) !== null && (_108a0cebdc4430d6(text) | 0) > 0 ? 1 : 0;
+            return (text ?? null) !== null && (text.length | 0) > 0 ? 1 : 0;
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;
@@ -265,40 +262,28 @@ public sealed class SuppressionTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
-        import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull, IsInstance } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.Object"], Probe$Closure0_0.prototype, null);
-          }
           s = null;
-          static $new() {
-            const $o = new Probe$Closure0_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
             return _108a0cebdc4430d6(EnsureNotNull(this).s);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          const value = Probe$Closure0_0.$new();
-          const value2 = value;
+          const value = new Probe$Closure0_0;
           if (x >= 0) {
             merged = x ? "ok" : "";
           } else {
             merged = null;
           }
-          value2.s = merged;
+          value.s = merged;
           try {
-            return CreateDelegate(value, ($t, ...$a) => Probe$Closure0_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass0_0::<Run>b__0|32/0/0/int32|", "System.Func<System.Int32>", 1, 0)();
+            return value.$lambda$Run$0();
           } catch ($caught) {
             if (IsInstance($caught, "System.NullReferenceException") !== null) {
               return -7;

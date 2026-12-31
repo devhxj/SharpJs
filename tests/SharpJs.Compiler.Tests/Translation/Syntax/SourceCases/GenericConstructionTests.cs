@@ -37,34 +37,24 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new() {
-            const $o = new Item;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value2 = Make();
           const value = Make();
-          return Math.imul(EnsureNotNull(value2).N, 10) + EnsureNotNull(value).N | 0;
+          return EnsureNotNull(value2).N * 10 + EnsureNotNull(value).N | 0;
         }
 
         """u8,
@@ -104,30 +94,20 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new() {
-            const $o = new Item;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           count = 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
@@ -172,33 +152,22 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new() {
-            const $o = new Item;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
-          const value = Make();
-          return ((null ?? null) !== null ? 1 : 0) + Math.imul(EnsureNotNull(value).N, 10) | 0;
+          x |= 0;
+          count = x;
+          return (null !== null) + EnsureNotNull(Make()).N * 10 | 0;
         }
 
         """u8,
@@ -251,25 +220,22 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value = Clone(Make());
           const item = Clone(Make());
-          return Math.imul(value.N, 10) + item.N | 0;
+          return value.N * 10 + item.N | 0;
         }
 
         """u8,
@@ -323,21 +289,18 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           count = 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
@@ -396,25 +359,22 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value = new Item;
           const item = Clone(Make());
-          return value.N + Math.imul(item.N, 10) | 0;
+          return value.N + item.N * 10 | 0;
         }
 
         """u8,
@@ -453,34 +413,24 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.IEquatable<Probe/Item>", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new$a9899676f1b5261e() {
-            const $o = new Item;
-            $o.$ctor$a9899676f1b5261e();
-            return $o;
-          }
-          $ctor$a9899676f1b5261e() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new$a9899676f1b5261e());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value2 = Make();
           const value = Make();
-          return Math.imul(EnsureNotNull(value2).N, 10) + EnsureNotNull(value).N | 0;
+          return EnsureNotNull(value2).N * 10 + EnsureNotNull(value).N | 0;
         }
 
         """u8,
@@ -520,30 +470,20 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.IEquatable<Probe/Item>", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new$a9899676f1b5261e() {
-            const $o = new Item;
-            $o.$ctor$a9899676f1b5261e();
-            return $o;
-          }
-          $ctor$a9899676f1b5261e() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new$a9899676f1b5261e());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           count = 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
@@ -588,33 +528,22 @@ public sealed class GenericConstructionTests : SyntaxTest
         class Item {
           constructor() {
             RegisterType(this, ["Probe/Item", "System.IEquatable<Probe/Item>", "System.Object"], Item.prototype, null);
+            const value = count + 1 | 0;
+            count = value;
+            this.N = value;
           }
           N = 0;
-          static $new$a9899676f1b5261e() {
-            const $o = new Item;
-            $o.$ctor$a9899676f1b5261e();
-            return $o;
-          }
-          $ctor$a9899676f1b5261e() {
-            const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
-          }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
-          return CreateInstance(() => Item.$new$a9899676f1b5261e());
+          return CreateInstance(() => new Item);
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
-          const value = Make();
-          return ((null ?? null) !== null ? 1 : 0) + Math.imul(EnsureNotNull(value).N, 10) | 0;
+          x |= 0;
+          count = x;
+          return (null !== null) + EnsureNotNull(Make()).N * 10 | 0;
         }
 
         """u8,
@@ -667,25 +596,22 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value = Clone(Make());
           const item = Clone(Make());
-          return Math.imul(value.N, 10) + item.N | 0;
+          return value.N * 10 + item.N | 0;
         }
 
         """u8,
@@ -739,21 +665,18 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           count = 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
@@ -812,25 +735,22 @@ public sealed class GenericConstructionTests : SyntaxTest
           }
           $ctor() {
             const value = count + 1 | 0;
-            __set_count(value);
-            this.N = value | 0;
+            count = value;
+            this.N = value;
           }
         }
 
         let count = 0;
-        function __set_count($v) {
-          count = $v | 0;
-        }
 
         function Make() {
           return Clone(CreateInstance(() => Item.$new()));
         }
         export function Run(x) {
-          x = x | 0;
-          count = x | 0;
+          x |= 0;
+          count = x;
           const value = new Item;
           const item = Clone(Make());
-          return value.N + Math.imul(item.N, 10) | 0;
+          return value.N + item.N * 10 | 0;
         }
 
         """u8,

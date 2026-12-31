@@ -109,6 +109,56 @@ public sealed class BootstrapModuleTests : TranslationTest
             method with { ExportName = "other" } })
             Assert.Throws<InvalidDataException>(() => table.RegisterOperation(RuntimeOp.DivI4, conflict));
         Assert.Same(method, table.Operations[RuntimeOp.DivI4]);
+        Assert.Throws<InvalidDataException>(() => table.RegisterInline(RuntimeOp.DivI4, "__arg1 / __arg2", 2));
+        table.RegisterInline(RuntimeOp.ConvFloatI4, "__arg1 | 0", 1);
+        Assert.Throws<InvalidDataException>(() => table.RegisterInline(RuntimeOp.ConvFloatI4, "__arg1", 1));
+        Assert.Throws<InvalidDataException>(() => table.RegisterOperation(RuntimeOp.ConvFloatI4, method));
+    }
+
+    [Fact]
+    public async Task InlineOperationConsumesEachOperandOnceAndDoesNotLinkAnImplementation()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var producer = Path.Combine(directory.FullName, "Producer.dll");
+            ProducerFixture.Emit(producer, """
+                using SharpJs.BCL.Contracts;
+                using SharpJs.Web;
+                static class Arithmetic
+                {
+                    [Jazor(Op.Inline, RuntimeOp.DivI4)]
+                    [Snippet("(__arg2 * 100 + __arg1 + __arg1) | 0")]
+                    internal static extern int Apply(int left, int right);
+                }
+                """);
+            // 测试生产者故意倒序且重复读取。两个操作数都必须在套用模板前按 CIL 顺序求值一次。
+            var result = ProducerFixture.CompileWithProducer("""
+                [SharpJs.Web.Chunk("entry.js")]
+                public static class Probe
+                {
+                    static int count;
+                    static int Next() => ++count;
+                    public static int Run() => Next() / Next();
+                    public static int Count() => count;
+                    public static int Convert(double x) => (int)x;
+                }
+                """, producer);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Empty(result.ModuleDependencies);
+            var entry = Parse(result, "entry.js");
+            Assert.Empty(entry.Body.OfType<ImportDeclaration>());
+            Assert.Equal(2, Calls(Functions(entry)["Run"], "Next").Count());
+            await Execute(directory, result, """
+                import { Run, Count, Convert } from "./entry.js";
+                import assert from "node:assert/strict";
+                assert.equal(Run(), 202);
+                assert.equal(Count(), 2);
+                assert.equal(Convert(1.75), 1);
+                assert.equal(Convert(Infinity), 2147483647);
+                """);
+        }
+        finally { directory.Delete(true); }
     }
 
     [Fact]

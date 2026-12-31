@@ -50,6 +50,7 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
                 continue;
             }
             var addressed = variable.AddressCount != 0;
+            variable.InitializedBeforeUse = initializer != null && first == common && variable.IsSingleDefinition;
             if (initializer is null || addressed && first != Root ||
                 variable.Kind == VariableKind.Local && function.Method.Locals[variable.Index].IsByRef)
                 continue;
@@ -73,28 +74,40 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
 
     protected override void WithFact(Transfer test, bool positive, Action visit)
     {
-        if (test.End is Predicate { ConditionType: StackType.Object } branch &&
+        if (test.End is Predicate branch &&
             branch.BranchWhenTrue == positive && test.Children is [var expression])
         {
+            if (NullableFacts.Both(expression))
+            {
+                Remember(NullableFacts.Tested(expression.Children[0]), null,
+                    () => Remember(NullableFacts.Tested(expression.Children[1]), null, visit));
+                return;
+            }
             var (read, tag) = expression switch
             {
-                LdLoc value => (value, (string?)null),
+                LdLoc value when branch.ConditionType == StackType.Object => (value, (string?)null),
                 Instruction { Operation: BoundIsInst type, Children: [LdLoc source] } => (source, type.TypeTag),
-                _ => (null, null)
+                _ => (NullableFacts.Tested(expression), null)
             };
+            Remember(read, tag, visit);
+        }
+        else visit();
+
+        void Remember(LdLoc? read, string? tag, Action body)
+        {
             if (read?.Variable is { AddressCount: 0 } variable &&
                 (variable.Kind == VariableKind.Parameter ? variable.StoreCount == 0 : variable.IsSingleDefinition && defined.Contains(variable)))
             {
                 // 内层非空检查保留外层 isinst 的类型，离开该分支后不能把新事实带入兄弟分支。
                 var restore = facts.TryGetValue(variable, out var old);
                 facts[variable] = tag ?? old;
-                visit();
+                body();
                 if (restore) facts[variable] = old;
                 else facts.Remove(variable);
                 return;
             }
+            body();
         }
-        visit();
     }
 
     protected override void Read(ILInstruction instruction, Scope scope)
@@ -135,7 +148,12 @@ internal sealed class DeclareVariables(StructuredMethodIr function) : LexicalFlo
         Read(store.Value, scope);
         if (store.Variable is { } variable)
         {
-            if (scope == Root) defined.Add(variable);
+            if (scope == Root && !defined.Add(variable) &&
+                variable is { Kind: VariableKind.Local, StoreCount: 2, AddressCount: 0 } &&
+                store.Value is NullCoalescingValue { Children: [LdLoc read, _] } && read.Variable == variable &&
+                ReferenceFacts.NonNull(store.Value))
+                // 两次写入均在根作用域，且已到达最后一次写入。之后读取的 Value 无需再做缺值检查。
+                facts[variable] = null;
             Use(variable, scope, store);
         }
     }

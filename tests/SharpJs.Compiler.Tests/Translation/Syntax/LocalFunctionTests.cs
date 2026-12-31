@@ -15,7 +15,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Square(n) {
             return Math.imul(n, n);
           }
@@ -36,7 +36,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Read() {
             return x + 1 | 0;
           }
@@ -56,35 +56,12 @@ public sealed class LocalFunctionTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          function Next(arg0) {
-            const value = arg0.get().x + 1 | 0;
-            arg0.get().x = value | 0;
-            return value;
+          x |= 0;
+          function Next() {
+            return x = x + 1 | 0;
           }
-          let value = new Probe$Closure0_0;
-          value.x = x | 0;
-          return Math.imul(Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })), 10) + Next(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          })) | 0;
+          return Next() * 10 + Next() | 0;
         }
 
         """u8,
@@ -101,7 +78,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Sum(n) {
             return (n | 0) > 0 ? n + Sum(n - 1 | 0) | 0 : 0;
           }
@@ -122,7 +99,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Add(n) {
             return n ? Add(n - 1 | 0) + x | 0 : x;
           }
@@ -143,36 +120,17 @@ public sealed class LocalFunctionTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
         export function Run(x) {
-          x = x | 0;
-          function Next(arg0) {
-            const x = arg0.get().x;
-            arg0.get().x = x + 1 | 0;
-            return x;
+          x |= 0;
+          function Next() {
+            const x2 = x;
+            x = x2 + 1 | 0;
+            return x2;
           }
-          function Pair(arg0) {
-            return Math.imul(Next(arg0), 10) + Next(arg0) | 0;
+          function Pair() {
+            return Next() * 10 + Next() | 0;
           }
-          let value = new Probe$Closure0_0;
-          value.x = x | 0;
-          return Pair(CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }));
+          return Pair();
         }
 
         """u8,
@@ -193,50 +151,15 @@ public sealed class LocalFunctionTests : SyntaxTest
         }
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-
-        class Probe$Closure0_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_0", "System.ValueType", "System.Object"], Probe$Closure0_0.prototype, Probe$Closure0_0.$copy);
-          }
-          x = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_0;
-            $c.x = $source.x;
-            return $c;
-          }
-        }
-
-        class Probe$Closure0_1 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass0_1", "System.ValueType", "System.Object"], Probe$Closure0_1.prototype, Probe$Closure0_1.$copy);
-          }
-          y = 0;
-          static $copy($source, $c) {
-            $c ??= new Probe$Closure0_1;
-            $c.y = $source.y;
-            return $c;
-          }
-        }
-
-        function $local$Run$Inner$0_1(z, arg1, arg2) {
-          return (arg1.get().x + arg2.get().y | 0) + z | 0;
-        }
-        function $local$Run$Outer$0_0(y, arg1) {
-          let value = new Probe$Closure0_1;
-          value.y = y | 0;
-          return $local$Run$Inner$0_1(3, arg1, CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }));
-        }
         export function Run(x) {
-          x = x | 0;
-          let value = new Probe$Closure0_0;
-          value.x = x | 0;
-          return $local$Run$Outer$0_0(value.x + 1 | 0, CreateReference(() => value, $v => {
-            value = Clone($v, value);
-          }));
+          x |= 0;
+          function Outer(y) {
+            function Inner(z) {
+              return x + y + z | 0;
+            }
+            return Inner(3);
+          }
+          return Outer(x + 1 | 0);
         }
 
         """u8,
@@ -256,7 +179,7 @@ public sealed class LocalFunctionTests : SyntaxTest
           return n;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return $local$Run$Identity$0_0(x) + $local$Run$Identity$0_0(1) | 0;
         }
 
@@ -275,7 +198,7 @@ public sealed class LocalFunctionTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Even(n) {
             return ((n | 0) <= 0 || Odd(n - 1 | 0)) | 0;
           }

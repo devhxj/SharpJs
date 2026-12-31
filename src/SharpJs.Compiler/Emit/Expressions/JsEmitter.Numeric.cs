@@ -16,9 +16,6 @@ public static partial class JsEmitter
         {
             StackType.Int32 => b.Op switch
             {
-                IrBinaryOp.Add => Int32Value(Binary(Operator.Addition, l, r)),
-                IrBinaryOp.Sub => Int32Value(Binary(Operator.Subtraction, l, r)),
-                IrBinaryOp.Mul => MathMethod("imul", l, r),
                 IrBinaryOp.And => Binary(Operator.BitwiseAnd, l, r),
                 IrBinaryOp.Or => Binary(Operator.BitwiseOr, l, r),
                 IrBinaryOp.Xor => Binary(Operator.BitwiseXor, l, r),
@@ -50,7 +47,6 @@ public static partial class JsEmitter
         static InvalidOperationException UnsupportedBinary(BoundBinary operation) =>
             new($"Unsupported {operation.Op} on {operation.Type}.");
     }
-
 
     private static Expression RenderUnary(BoundUnary u, Expression s)
     {
@@ -114,6 +110,110 @@ public static partial class JsEmitter
 
     private sealed partial class StructuredExpressionLowerer
     {
+        /// <summary>除数已排除零及有符号 MinValue / -1 时，直接生成算术表达式。</summary>
+        /// <remarks>余数也可能触发溢出。结果截断同时消除负零，除法不需要再调用 Math.trunc。
+        /// 两个操作数各读取一次，进入除法前必须保留它们自己的 i4 回绕。</remarks>
+        private Expression? TryDivide(IrBinaryOp operation, ILInstruction left, ILInstruction right, bool integerStore = false)
+        {
+            if (!Int32Range.CanDivide(operation, left, right)) return null;
+            bool unsigned = operation is IrBinaryOp.DivUn or IrBinaryOp.RemUn;
+            var op = operation is IrBinaryOp.Div or IrBinaryOp.DivUn ? Operator.Division : Operator.Remainder;
+            Expression Operand(ILInstruction value)
+            {
+                if (!unsigned) return Signed(value);
+                if (Int32Range.Of(value) is { Min: >= 0 }) return Lower(value);
+                if (value is Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true } })
+                {
+                    // 仅 Uint32Array 需要先收成 i4 再解释为无符号数。直接取底层无符号值即可。
+                    return new MemberExpression(Lower(value.Children[0]), Lower(value.Children[1]), computed: true, optional: false);
+                }
+                return Uint32Value(Lower(value));
+            }
+            var result = Binary(op, Operand(left), Operand(right));
+            // 非负 i4 求余不可能产生 -0 或超出有符号范围。其他路径仍须恢复 i4 位模式。
+            return integerStore || op == Operator.Remainder && Int32Range.Of(left) is { Min: >= 0 }
+                ? result : Int32Value(result);
+        }
+
+        // C# 生成的掩码可叠在显式掩码上。逐层保留会改变低五位（i8 为六位）的操作。
+        private static ILInstruction ShiftCount(BoundBinary binary, ILInstruction operand)
+        {
+            if (binary.Op is not (IrBinaryOp.Shl or IrBinaryOp.Shr or IrBinaryOp.ShrUn)) return operand;
+            var required = binary.Type == StackType.Int32 ? 31 : 63;
+            while (operand is Instruction { Operation: BoundBinary { Op: IrBinaryOp.And, Type: StackType.Int32 },
+                Children: [{ ResultType: StackType.Int32 } count, Instruction { Operation: BoundLoadConst { Value: int mask } }] } &&
+                (mask & required) == required)
+                operand = count;
+            return operand;
+        }
+
+        /// <summary>未截断表达式的绝对值上界。仅在消费低 32 位的运算之间传递。</summary>
+        /// <remarks>binary64 能精确表示 ±2^53 以内的整数。上界描述实际发射的中间值，
+        /// 不能使用已经按 CIL 回绕的结果范围代替。位运算、存储和 imul 自身会截断。</remarks>
+        private readonly record struct IntegerBits(Expression Syntax, long Magnitude, bool Signed = false)
+        {
+            private const long Exact = 1L << 53;
+            private const long SignedMagnitude = 1L << 31;
+
+            internal Expression AsInt32() => Signed ? Syntax : Int32Value(Syntax);
+
+            internal static IntegerBits Combine(IrBinaryOp op, IntegerBits left, IntegerBits right)
+            {
+                if (op == IrBinaryOp.Mul)
+                {
+                    // 先除后比，避免在编译器里计算上界时溢出。两个任意 i4 的乘积
+                    // 可能丢失有效低位，此时普通乘法再 | 0 已经无法恢复它们。
+                    if (right.Magnitude != 0 && left.Magnitude > Exact / right.Magnitude)
+                        return new(MathMethod("imul", left.Syntax, right.Syntax), SignedMagnitude, Signed: true);
+                    return new(Binary(Operator.Multiplication, left.Syntax, right.Syntax), left.Magnitude * right.Magnitude);
+                }
+                if (left.Magnitude + right.Magnitude > Exact)
+                {
+                    // 先收窄较大的中间值。另一侧也接近精度上限时，两侧都要恢复 i4。
+                    bool both = Math.Min(left.Magnitude, right.Magnitude) > Exact - SignedMagnitude;
+                    if (both || left.Magnitude >= right.Magnitude) left = new(left.AsInt32(), SignedMagnitude);
+                    if (both || left.Magnitude + right.Magnitude > Exact) right = new(right.AsInt32(), SignedMagnitude);
+                }
+                return new(Binary(op == IrBinaryOp.Add ? Operator.Addition : Operator.Subtraction, left.Syntax, right.Syntax),
+                    left.Magnitude + right.Magnitude);
+            }
+        }
+
+        private Expression LowInt32Bits(ILInstruction value) => IntegerOperand(value).Syntax;
+
+        // 按原树从左到右只翻译一次。除余、比较、检查运算和调用通过 Lower 设立新的截断边界。
+        private IntegerBits IntegerOperand(ILInstruction value)
+        {
+            if (value is Instruction { Operation: BoundConv { SourceType: StackType.Int32, Kind: IrConvKind.I4 or IrConvKind.U4 } })
+                return IntegerOperand(value.Children[0]);
+            IntegerBits result;
+            if (value is Instruction { Operation: BoundBinary { Type: StackType.Int32,
+                    Op: IrBinaryOp.Add or IrBinaryOp.Sub or IrBinaryOp.Mul } binary })
+                result = IntegerBits.Combine(binary.Op, IntegerOperand(value.Children[0]), IntegerOperand(value.Children[1]));
+            else if (value is Instruction { Operation: BoundUnary { Type: StackType.Int32, Op: IrUnaryOp.Neg } })
+            {
+                var operand = IntegerOperand(value.Children[0]);
+                result = new(Unary(Operator.UnaryNegation, operand.Syntax), operand.Magnitude);
+            }
+            else if (value is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.ShrUn } shift })
+                result = new(Binary(Operator.UnsignedRightShift, LowInt32Bits(value.Children[0]),
+                    LowInt32Bits(ShiftCount(shift, value.Children[1]))), uint.MaxValue);
+            else if (value is Instruction { Operation: BoundLoadElem { Access: ArrayAccess.Direct, CoerceKind: "i4", Storage.IsUInt32: true } })
+                result = new(new MemberExpression(Lower(value.Children[0]), Lower(value.Children[1]), computed: true, optional: false),
+                    uint.MaxValue);
+            else if (value is ComparisonValue or Instruction { Operation: BoundBinary { ComparisonKind: not null } })
+                return new(LowerBoolean(value), 1);
+            else
+            {
+                long magnitude = Int32Range.Of(value) is { } range
+                    ? Math.Max(Math.Abs((long)range.Min), Math.Abs((long)range.Max))
+                    : IsSignedValue(value) ? 1L << 31 : uint.MaxValue;
+                return new(Lower(value), magnitude);
+            }
+            result.Syntax.UserData = value.Origin;
+            return result;
+        }
+
         private static bool IsWideBitOperation(ILInstruction value) => value is Instruction
         {
             Operation: BoundUnary { Type: StackType.Int64 or StackType.NativeInt, Op: IrUnaryOp.Not }
@@ -137,9 +237,7 @@ public static partial class JsEmitter
             {
                 if (binary.Op != IrBinaryOp.Shl)
                     left = BigIntMethod(binary.Op == IrBinaryOp.ShrUn ? "asUintN" : "asIntN", Integer(64), left);
-                if (right is Instruction { Operation: BoundBinary { Type: StackType.Int32, Op: IrBinaryOp.And },
-                    Children: [var count, Instruction { Operation: BoundLoadConst { Value: 63 } }] })
-                    right = count;
+                right = ShiftCount(binary, right);
                 var amount = right is Instruction { Operation: BoundLoadConst { Value: int n } }
                     ? BigIntegerValue(n & 63)
                     : Invoke(Global("BigInt"), Binary(Operator.BitwiseAnd, Lower(right), Integer(63)));

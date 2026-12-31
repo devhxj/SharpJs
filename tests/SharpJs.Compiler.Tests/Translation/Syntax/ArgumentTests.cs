@@ -13,20 +13,15 @@ public sealed class ArgumentTests : SyntaxTest
         """,
         """
         function Pair(left, right) {
-          return Math.imul(left, 10) + right | 0;
+          return left * 10 + right | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value3 = x;
-          x = value3 + 1 | 0;
-          const value = value3;
-          const value2 = x;
-          x = value2 + 1 | 0;
-          return Pair(value2, value);
+          x |= 0;
+          return Pair(x + 1 | 0, x);
         }
 
         """u8,
-        [-3, 0, 1, 4]);
+        [int.MinValue, -3, 0, 1, 4, int.MaxValue - 1, int.MaxValue]);
 
     [Fact]
     public Task OptionalDefault() => Check(
@@ -40,7 +35,7 @@ public sealed class ArgumentTests : SyntaxTest
           return a + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Add(x, 7);
         }
 
@@ -56,7 +51,7 @@ public sealed class ArgumentTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Sum(x, 3, x + 1 | 0);
         }
         function Sum(a, b, c) {
@@ -74,18 +69,12 @@ public sealed class ArgumentTests : SyntaxTest
         public static int Run(int x) => Total(x, x + 2);
         """,
         """
-        import { CreateArray, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 2, "System.Int32", null);
-          array[0] = x;
-          array[1] = x + 2 | 0;
-          return Total(array);
+          x |= 0;
+          return Total(Int32Array.of(x, x + 2));
         }
         function Total(a) {
-          return (EnsureNotNull(a).length + (GetArrayElement(a, 0, false) | 0) | 0) + (GetArrayElement(a, 1, false) | 0) | 0;
+          return a.length + a[0] + a[1] | 0;
         }
 
         """u8,
@@ -99,19 +88,12 @@ public sealed class ArgumentTests : SyntaxTest
         public static int Run(int x) => Total(x);
         """,
         """
-        import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          return Total(x, Empty("System.Int32[]", $array$int32));
+          x |= 0;
+          return Total(x, new Int32Array(0));
         }
         function Total(n, a) {
-          return EnsureNotNull(a).length + n | 0;
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return a.length + n | 0;
         }
 
         """u8,
@@ -130,20 +112,14 @@ public sealed class ArgumentTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 1, "System.Int32", null);
-          array[0] = x;
-          const value = array;
-          Set(value);
-          return value[0];
+          x |= 0;
+          const array = Int32Array.of(x);
+          Set(array);
+          return array[0];
         }
         function Set(a) {
-          const reference = GetArrayElementReference(a, 0, false);
-          const value = reference.get();
-          reference.set(value + 1 | 0);
+          a[0]++;
         }
 
         """u8,
@@ -158,15 +134,12 @@ public sealed class ArgumentTests : SyntaxTest
         """,
         """
         function Pack(a, b, c) {
-          return (Math.imul(a, 100) + Math.imul(b, 10) | 0) + c | 0;
+          return a * 100 + b * 10 + c | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          x = value2 + 1 | 0;
-          const value = x + 1 | 0;
-          x = value;
-          return Pack(value2, value, x);
+          x |= 0;
+          const value = x + 2 | 0;
+          return Pack(x, value, value);
         }
 
         """u8,
@@ -183,35 +156,19 @@ public sealed class ArgumentTests : SyntaxTest
         public static int Run(int x) => new Box(x++).Read(x++);
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box", "System.Object"], Box.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new Box;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
+          constructor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           Read(a) {
-            return Math.imul(EnsureNotNull(this)._3Cn_3EP, 10) + a | 0;
+            return this._3Cn_3EP * 10 + a | 0;
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = x;
-          x = value2 + 1 | 0;
-          const box = Box.$new(value2);
-          const value = x;
-          x = value + 1 | 0;
-          return Box.prototype.Read.call(box, value);
+          x |= 0;
+          return new Box(x).Read(x + 1 | 0);
         }
 
         """u8,
@@ -234,8 +191,8 @@ public sealed class ArgumentTests : SyntaxTest
           return (n | 0) + 2 | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(Pick$60bad587a9873fe3(x), 10) + Pick$e1ea4b1efbe973b0(x) | 0;
+          x |= 0;
+          return Pick$60bad587a9873fe3(x) * 10 + Pick$e1ea4b1efbe973b0(x) | 0;
         }
 
         """u8,
@@ -253,7 +210,7 @@ public sealed class ArgumentTests : SyntaxTest
           return first ? a : b;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Choose(x, 2, x > 0 ? 1 : 0);
         }
 

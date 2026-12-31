@@ -11,7 +11,10 @@ internal enum ScalarRewrite
     IsPositiveInfinity,
     IsNegativeInfinity,
     Equal,
-    HashInt32
+    HashInt32,
+    StringEquality,
+    Concatenate,
+    StringLength
 }
 
 /// <summary>自举字符串原语的完整表达式。声明和验证图使用同一份定义，保留空值与整数转换。</summary>

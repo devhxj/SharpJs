@@ -17,7 +17,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
             total = total + i | 0;
@@ -41,10 +41,10 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            total = total + (i + 1 | 0) | 0;
+            total = total + (i + 1) | 0;
           }
           return total;
         }
@@ -65,11 +65,11 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
-            total = (Math.imul(total, 10) + total2 | 0) + i | 0;
+            total = total * 10 + total2 + i | 0;
             total2 = total2 + 1 | 0;
           }
           return total;
@@ -96,7 +96,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let i = 0;
           for (; i < x; i = i + 2 | 0) { }
           return i;
@@ -122,13 +122,11 @@ public sealed class LoopTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           for (let i = 0; i < x; i++) {
-            if (RemainderInt32(i, 2)) {
+            if (i % 2 | 0) {
               total = total + i | 0;
             }
           }
@@ -155,7 +153,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let i = 0;
           for (; i < 6 && i !== x; i = i + 1 | 0) { }
           return i;
@@ -183,11 +181,11 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = 0; j < x && i !== j; j = j + 1 | 0) {
-              total = total + (i + j | 0) | 0;
+              total = total + (i + j) | 0;
             }
           }
           return total;
@@ -213,7 +211,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           while (x > 0) {
             total = total + x | 0;
@@ -238,17 +236,17 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           while (true) {
             const value = x;
             x = value - 1 | 0;
-            if ((value | 0) <= 0) {
+            if (value <= 0) {
               break;
             }
             total = total + x | 0;
           }
-          return Math.imul(total, 10) + x | 0;
+          return total * 10 + x | 0;
         }
 
         """u8,
@@ -272,12 +270,11 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
-          while ((x | 0) > 0) {
-            const value = x - 1 | 0;
-            x = value;
-            if (value !== 1) {
+          while (x > 0) {
+            x = x - 1 | 0;
+            if (x !== 1) {
               total = total + x | 0;
             }
           }
@@ -303,7 +300,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           do {
@@ -335,7 +332,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           do {
@@ -371,14 +368,11 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
-          const array = new Int32Array(3);
-          array[0] = x;
-          array[1] = 1;
-          array[2] = x + 2 | 0;
+          const array = Int32Array.of(x, 1, x + 2);
           for (const item of array) {
-            total = Math.imul(total, 10) + item | 0;
+            total = total * 10 + item | 0;
           }
           return total;
         }
@@ -398,13 +392,13 @@ public sealed class LoopTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const text = x >= 0 ? "aΩ\uD83D\uDE00" : "";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             total = total + _c1eba4adc0194ef4(text, i) | 0;
           }
           return total;
@@ -442,7 +436,7 @@ public sealed class LoopTests : SyntaxTest
         import { Clone } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
           Add(value3, 1);
@@ -484,18 +478,11 @@ public sealed class LoopTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
-          const array = CreateArray(null, 2, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 1]), true);
-          SetArrayElement(array, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [2, x]), true);
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = GetArrayElement(array, i, true);
-            total = total + (Math.imul(TupleGet(value, 1), 10) + TupleGet(value, 2) | 0) | 0;
+          for (const [item, item2] of [[x, 1], [2, x]]) {
+            total = total + (item * 10 + item2) | 0;
           }
           return total;
         }
@@ -519,14 +506,13 @@ public sealed class LoopTests : SyntaxTest
         import { CreateInlineArray, GetInlineArrayElementReference, GetSpanItemReference, GetSpanLength, InlineArrayAsReadOnlySpan } from "./bcl/SpanModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = CreateInlineArray(3, 0, false);
-          GetInlineArrayElementReference(value, 0).set(x | 0);
+          GetInlineArrayElementReference(value, 0).set(x);
           GetInlineArrayElementReference(value, 1).set(2);
           GetInlineArrayElementReference(value, 2).set(3);
-          const value3 = InlineArrayAsReadOnlySpan(value, 3);
+          const value2 = InlineArrayAsReadOnlySpan(value, 3);
           let total = 0;
-          let value2 = value3;
           for (let i = 0; i < (GetSpanLength(value2) | 0); i++) {
             total = total + GetSpanItemReference(value2, i).get() | 0;
           }
@@ -556,7 +542,7 @@ public sealed class LoopTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           $exit0: for (let i = 0; i < 3; i++) {
             for (let j = 0; j < 3; j++) {

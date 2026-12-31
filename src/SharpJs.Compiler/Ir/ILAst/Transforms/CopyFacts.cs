@@ -5,12 +5,55 @@ namespace SharpJs.Compiler.Ir.ILAst;
 internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisitor
 {
     internal void Run() => Visit(function.Body, Root);
+    internal bool HasVectorView { get; private set; }
+    internal bool HasComponents { get; private set; }
+
+    /// <summary>常量传播前先还原值载体的即时读取，使反复用于 default 的局部不必一直被视为逃逸地址。</summary>
+    /// <remarks>此时只消去槽自身的取址。只读元组字段不需要原位写入，必须在决定声明位置前识别。
+    /// 可变结构体需要在声明位置确定后处理原位复制和内部别名。</remarks>
+    internal bool BorrowLocalValues()
+    {
+        if (function.Bindings?.Runtime == null ||
+            !function.Locals.Concat(function.Parameters).Any(slot => slot is
+                { StackType: StackType.Object or StackType.ValueType, AddressCount: > 0 }))
+            return false;
+        var before = function.Rewrites;
+        new LocalReads(this).Run(function.Body!);
+        return before != function.Rewrites;
+    }
+
+    private sealed class LocalReads(CopyFacts copies) : LexicalFlowVisitor
+    {
+        internal void Run(MethodStructurer.Flow body) => Visit(body, Root);
+
+        protected override void Read(ILInstruction instruction, Scope scope)
+        {
+            if (instruction is ContainerValue region) Visit(region.Body, scope);
+            if (instruction is Instruction { Operation: BoundRuntimeCall or BoundCall,
+                Children: [Instruction { Operation: BoundMakeRef { Target: IrLocalReferenceTarget or IrParameterReferenceTarget } local }, ..] } access &&
+                (local.ValueStorage == StackType.Object || access.Operation.RuntimeOperation == RuntimeOp.TupleGet))
+                copies.Borrow(access);
+            foreach (var child in instruction.Children) Read(child, scope);
+        }
+    }
+
+    private void Borrow(Instruction access)
+    {
+        if (BorrowStorage(access)) function.Rewrites++;
+    }
 
     protected override void Read(ILInstruction instruction, Scope scope)
     {
         if (instruction is ContainerValue region) Visit(region.Body, scope);
+        if (instruction is Instruction { Operation: BoundRuntimeCall { Operation: RuntimeOp.TupleCreate } or
+                BoundNewArray { Rank: 1, Layout: { HasScalarElements: false, ElementDefault: null, NativeElement: null } } })
+            HasComponents = true;
+        if (instruction is Instruction { Operation.RuntimeOperation: RuntimeOp.SpanFromArray or RuntimeOp.SpanWritable
+            or RuntimeOp.SpanWritableFrom or RuntimeOp.SpanFromSlice or RuntimeOp.SpanWritableSlice
+            or RuntimeOp.MemorySpanFromPointer or RuntimeOp.MemoryLocAllocSpan })
+            HasVectorView = true;
         // 从使用点向内处理嵌套字段。遇到真实引用单元时停止，不能把逃逸地址固定在旧的外层值上。
-        if (instruction is Instruction access && BorrowStorage(access)) function.Rewrites++;
+        if (instruction is Instruction access) Borrow(access);
         var children = instruction.Children;
         for (int i = 0; i < children.Length; i++)
         {
@@ -87,13 +130,15 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
         if (access.Children is not [Instruction { ResultType: StackType.ManagedRef } address, ..]) return false;
         // 只有闭合的值类型可以省去引用单元。引用值本身可能是宿主提供的引用协议对象。
         if (address.Operation.AddressedValue is { } type && access.Operation is BoundCall or BoundRuntimeCall &&
-            function.Bindings?.ReferenceReads is { } reads && reads.AcceptsValue(access.Operation))
+            function.Bindings?.Runtime is { } reads && reads.AcceptsValue(access.Operation))
         {
+            var variable = address.Operation is BoundMakeRef local ? function.LocalStorage(local) : null;
             // 原位覆盖的结构体保持存储身份。其余表示可能被后续实参替换，如 span[Shift(ref span)]。
-            if (type != StackType.ValueType)
+            // 当唯一一次取址就是当前接收者，且只有支配这次调用的初始赋值时，其他参数无从改写该槽。
+            if (type != StackType.ValueType && variable is not
+                { Kind: VariableKind.Local, StoreCount: 1, AddressCount: 1, DeclareAtStore: true })
                 for (int i = 1; i < access.Children.Length; i++)
                     if (!ILInlining.IsStableOperand(access.Children[i])) return false;
-            var variable = address.Operation is BoundMakeRef local ? function.LocalStorage(local) : null;
             if (variable != null)
             {
                 // 原地址可能派生出仍在使用的元素引用或 Span。整值覆盖仍须复用这块存储。
@@ -110,7 +155,7 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
             address is { Operation: BoundMakeFieldRef field, Children: [Instruction
                 { Operation: BoundMakeRef { Target: IrThisReferenceTarget } } instance] } && field.Marshal == indirect.Marshal)
         {
-            access.RewriteStorage(new BoundStoreField(field.FieldJsName, true, true,
+            access.Rewrite(new BoundStoreField(field.FieldJsName, true, true,
                 field.FieldIsStruct || indirect.NeedsClone, field.Marshal));
             access.Children[0] = instance;
             return true;
@@ -119,7 +164,7 @@ internal sealed class CopyFacts(StructuredMethodIr function) : LexicalFlowVisito
         if (access.Operation is BoundMakeFieldRef && address.HasDirectStructStorage) return false;
         var direct = access.Operation.WithValueReceiver();
         if (direct == null || address.ImmediateRead(StackType.ValueType) is not { } read) return false;
-        access.RewriteStorage(direct);
+        access.Rewrite(direct);
         access.Children[0] = read;
         return true;
     }

@@ -15,7 +15,7 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x < 0 || x >= 3 ? x - 4 | 0 : x + 3 | 0;
         }
 
@@ -33,16 +33,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!((value | 0) < 0) && !((value | 0) >= 3)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (x >= 0 && x < 3) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -59,13 +57,11 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!(!((value | 0) < 0) && (value | 0) < 3)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          if (!(x >= 0 && x < 3)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -87,14 +83,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if ((value | 0) < 0 || (value | 0) >= 3) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          return x >= 0 && x < 3 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -115,14 +105,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (x < 0 || x >= 3) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -145,12 +133,10 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!((value | 0) < 0) && !((value | 0) >= 3)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (x >= 0 && x < 3) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -171,7 +157,7 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x !== 2 && (x !== 4 && x !== -1) ? x - 4 | 0 : x + 3 | 0;
         }
 
@@ -189,16 +175,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!((value | 0) !== 2 && ((value | 0) !== 4 && (value | 0) !== -1))) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (!(x !== 2 && (x !== 4 && x !== -1))) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -215,13 +199,11 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if ((value | 0) !== 2 && ((value | 0) !== 4 && (value | 0) !== -1)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          if (x !== 2 && (x !== 4 && x !== -1)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -243,14 +225,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if ((value | 0) !== 2 && ((value | 0) !== 4 && (value | 0) !== -1)) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          return x === 2 || (x === 4 || x === -1) ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -271,14 +247,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (x !== -1 && (x !== 2 && x !== 4)) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -301,12 +275,10 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!((value | 0) !== -1 && ((value | 0) !== 2 && (value | 0) !== 4))) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (!(x !== -1 && (x !== 2 && x !== 4))) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -327,7 +299,7 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return !x || x === 1 ? x - 4 | 0 : x + 3 | 0;
         }
 
@@ -345,16 +317,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (value && (value | 0) !== 1) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (x && x !== 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -371,13 +341,11 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!(value && (value | 0) !== 1)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          if (!(x && x !== 1)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -399,14 +367,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if (!value || (value | 0) === 1) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          return x && x !== 1 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -427,14 +389,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (x >>> 0 <= 1) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -457,11 +417,10 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          if (!(x >>> 0 <= 1)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          if (x >>> 0 > 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -482,9 +441,9 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = x >= 0 ? x : null;
-          return (value ?? null) === null || ((value ?? 0) | 0) <= 0 ? x - 4 | 0 : x + 3 | 0;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return value === null || (value | 0) <= 0 ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -501,16 +460,15 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if ((value ?? null) !== null && !(((value ?? 0) | 0) <= 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          if ((value ?? null) !== null && (value | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -527,13 +485,12 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if (!((value ?? null) !== null && ((value ?? 0) | 0) > 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          if (!((value ?? null) !== null && (value | 0) > 0)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -555,14 +512,9 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if ((value ?? null) === null || ((value ?? 0) | 0) <= 0) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          return value !== null && (value | 0) > 0 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -583,23 +535,13 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) === null || ((result ?? 0) | 0) <= 0) {
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          if (value === null || (value | 0) <= 0) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -622,20 +564,11 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if ((x | 0) >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) !== null && !(((result ?? 0) | 0) <= 0)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          const value = x >= 0 ? x : null;
+          if ((value ?? null) !== null && (value | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -656,9 +589,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = x >= 0 ? x : null;
-          return (value ?? null) !== null ? x - 4 | 0 : x + 3 | 0;
+          x |= 0;
+          return (x >= 0 ? x : null) !== null ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -675,16 +607,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if ((value ?? null) === null) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          if (((x >= 0 ? x : null) ?? null) === null) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -701,13 +631,11 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if ((value ?? null) !== null) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          if (((x >= 0 ? x : null) ?? null) !== null) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -729,14 +657,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let value = (x | 0) >= 0 ? x : null;
-          if ((value ?? null) !== null) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          return (x >= 0 ? x : null) === null ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -757,23 +679,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) !== null) {
+          x |= 0;
+          if ((x >= 0 ? x : null) !== null) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -796,20 +707,10 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let result = null;
-          let merged;
-          if ((x | 0) >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          result = merged;
-          if ((result ?? null) === null) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          if (((x >= 0 ? x : null) ?? null) === null) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -832,7 +733,7 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >= 0 ? Box("System.Int32", x, true) : null;
           return IsInstance(value, "System.Int32") === null || (UnboxAny(value, "System.Int32", true) | 0) <= 0 ? x - 4 | 0 : x + 3 | 0;
         }
@@ -853,16 +754,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = (x | 0) >= 0 ? Box("System.Int32", x, true) : null;
-          if (IsInstance(value, "System.Int32") !== null && !((UnboxAny(value, "System.Int32", true) | 0) <= 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          const value = x >= 0 ? Box("System.Int32", x, true) : null;
+          if (IsInstance(value, "System.Int32") !== null && (UnboxAny(value, "System.Int32", true) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -881,13 +781,12 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = (x | 0) >= 0 ? Box("System.Int32", x, true) : null;
+          x |= 0;
+          const value = x >= 0 ? Box("System.Int32", x, true) : null;
           if (!(IsInstance(value, "System.Int32") !== null && (UnboxAny(value, "System.Int32", true) | 0) > 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -911,14 +810,9 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = (x | 0) >= 0 ? Box("System.Int32", x, true) : null;
-          if (IsInstance(value, "System.Int32") === null || (UnboxAny(value, "System.Int32", true) | 0) <= 0) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          const value = x >= 0 ? Box("System.Int32", x, true) : null;
+          return IsInstance(value, "System.Int32") !== null && (UnboxAny(value, "System.Int32", true) | 0) > 0 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -939,16 +833,15 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >= 0 ? Box("System.Int32", x, true) : null;
           if (IsInstance(value, "System.Int32") === null || (UnboxAny(value, "System.Int32", true) | 0) <= 0) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -973,12 +866,11 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance, UnboxAny } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value = (x | 0) >= 0 ? Box("System.Int32", x, true) : null;
-          if (IsInstance(value, "System.Int32") !== null && !((UnboxAny(value, "System.Int32", true) | 0) <= 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          const value = x >= 0 ? Box("System.Int32", x, true) : null;
+          if (IsInstance(value, "System.Int32") !== null && (UnboxAny(value, "System.Int32", true) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1002,7 +894,7 @@ public sealed class PatternBranchTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
           if (x >= 0) {
@@ -1011,7 +903,7 @@ public sealed class PatternBranchTests : SyntaxTest
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          return (string ?? null) !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? x + 3 | 0 : x - 4 | 0;
+          return string === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0 ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -1031,23 +923,22 @@ public sealed class PatternBranchTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "hi" : "";
           } else {
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          if ((string ?? null) !== null && (text = string, 1) && !((_108a0cebdc4430d6(text) | 0) <= 0)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -1067,20 +958,19 @@ public sealed class PatternBranchTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "hi" : "";
           } else {
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          if (!((string ?? null) !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+          if (string === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -1105,21 +995,16 @@ public sealed class PatternBranchTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "hi" : "";
           } else {
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          if ((string ?? null) === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0) {
-            return x - 1 | 0;
-          }
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          return string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -1140,12 +1025,11 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { IsInstance } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
           if (x >= 0) {
@@ -1154,10 +1038,10 @@ public sealed class PatternBranchTests : SyntaxTest
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          if ((string ?? null) === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0) {
+          if (string === null || !(text = string, 1) || (_108a0cebdc4430d6(text) | 0) <= 0) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -1183,19 +1067,18 @@ public sealed class PatternBranchTests : SyntaxTest
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let text;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "hi" : "";
           } else {
             merged = null;
           }
           const string = IsInstance(merged, "System.String");
-          if ((string ?? null) !== null && (text = string, 1) && !((_108a0cebdc4430d6(text) | 0) <= 0)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if (string !== null && (text = string, 1) && (_108a0cebdc4430d6(text) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1218,9 +1101,8 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const result = x >= 0 ? Box("System.Int32", x, true) : "a";
-          return IsInstance(result, "System.String") === null ? x + 3 | 0 : x - 4 | 0;
+          x |= 0;
+          return IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null ? x + 3 | 0 : x - 4 | 0;
         }
 
         """u8,
@@ -1239,15 +1121,14 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          if (IsInstance((x | 0) >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          if (IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -1266,12 +1147,11 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          if (IsInstance((x | 0) >= 0 ? Box("System.Int32", x, true) : "a", "System.String") !== null) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          if (IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") !== null) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -1295,13 +1175,8 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          if (IsInstance((x | 0) >= 0 ? Box("System.Int32", x, true) : "a", "System.String") !== null) {
-            return x - 1 | 0;
-          }
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          x |= 0;
+          return IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -1322,15 +1197,14 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") !== null) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -1355,11 +1229,10 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Box, IsInstance } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          if (IsInstance((x | 0) >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          if (IsInstance(x >= 0 ? Box("System.Int32", x, true) : "a", "System.String") === null) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1382,7 +1255,7 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
           return (TupleGet(value, 1) | 0) < 0 || (TupleGet(value, 2) | 0) >= 4 ? x - 4 | 0 : x + 3 | 0;
         }
@@ -1400,19 +1273,17 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-          if (!((TupleGet(value, 1) | 0) < 0) && !((TupleGet(value, 2) | 0) >= 4)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          const value2 = x;
+          const value = x + 1 | 0;
+          if (value2 >= 0 && value < 4) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -1431,13 +1302,12 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-          if (!(!((TupleGet(value, 1) | 0) < 0) && (TupleGet(value, 2) | 0) < 4)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          if (!((TupleGet(value, 1) | 0) >= 0 && (TupleGet(value, 2) | 0) < 4)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -1461,14 +1331,9 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-          if ((TupleGet(value, 1) | 0) < 0 || (TupleGet(value, 2) | 0) >= 4) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          return (TupleGet(value, 1) | 0) >= 0 && (TupleGet(value, 2) | 0) < 4 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -1489,16 +1354,15 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
           if ((TupleGet(value, 1) | 0) < 0 || (TupleGet(value, 2) | 0) >= 4) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -1520,15 +1384,13 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const value = TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, x + 1 | 0]);
-          if (!((TupleGet(value, 1) | 0) < 0) && !((TupleGet(value, 2) | 0) >= 4)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          x |= 0;
+          const value2 = x;
+          const value = x + 1 | 0;
+          if (value2 >= 0 && value < 4) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1552,7 +1414,7 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
           return (TupleGet(value, 1) | 0) !== 1 || (TupleGet(value, 2) | 0) <= 0 ? x - 4 | 0 : x + 3 | 0;
         }
@@ -1574,16 +1436,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
-          if ((TupleGet(value, 1) | 0) === 1 && !((TupleGet(value, 2) | 0) <= 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          if ((TupleGet(value, 1) | 0) === 1 && (TupleGet(value, 2) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -1603,13 +1464,12 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
           if (!((TupleGet(value, 1) | 0) === 1 && (TupleGet(value, 2) | 0) > 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -1634,14 +1494,9 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
-          if ((TupleGet(value, 1) | 0) !== 1 || (TupleGet(value, 2) | 0) <= 0) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          return (TupleGet(value, 1) | 0) === 1 && (TupleGet(value, 2) | 0) > 0 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -1662,17 +1517,16 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { Clone } from "./bcl/RuntimeModule.js";
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
           if ((TupleGet(value, 1) | 0) !== 1 || (TupleGet(value, 2) | 0) <= 0) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -1698,12 +1552,11 @@ public sealed class PatternBranchTests : SyntaxTest
         import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = Clone(TupleGet(TupleCreate("System.ValueTuple<System.Int32, System.ValueTuple<System.Int32, System.Int32>>", 2, [x, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x - 1 | 0])]), 2));
-          if ((TupleGet(value, 1) | 0) === 1 && !((TupleGet(value, 2) | 0) <= 0)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          if ((TupleGet(value, 1) | 0) === 1 && (TupleGet(value, 2) | 0) > 0) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1723,15 +1576,10 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          return (array ?? null) === null || ((array.length | 0) !== 3 || ((array[0] | 0) < 0 || ((array[1] | 0) !== 2 || (array[2] | 0) <= 1))) ? x - 4 | 0 : x + 3 | 0;
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          return array === null || (array.length !== 3 || (array[0] < 0 || (array[1] !== 2 || array[2] <= 1))) ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -1747,22 +1595,16 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          if ((array ?? null) !== null && ((array.length | 0) === 3 && (!((array[0] | 0) < 0) && ((array[1] | 0) === 2 && !((array[2] | 0) <= 1))))) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          if (array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1)))) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -1778,19 +1620,13 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          if (!((array ?? null) !== null && ((array.length | 0) === 3 && ((array[0] | 0) >= 0 && ((array[1] | 0) === 2 && (array[2] | 0) > 1))))) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          if (!(array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1))))) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -1811,20 +1647,10 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          if ((array ?? null) === null || ((array.length | 0) !== 3 || ((array[0] | 0) < 0 || ((array[1] | 0) !== 2 || (array[2] | 0) <= 1)))) {
-            return x - 1 | 0;
-          }
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          return array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1))) ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -1845,19 +1671,13 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          if ((array ?? null) === null || ((array.length | 0) !== 3 || ((array[0] | 0) < 0 || ((array[1] | 0) !== 2 || (array[2] | 0) <= 1)))) {
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          if (array === null || (array.length !== 3 || (array[0] < 0 || (array[1] !== 2 || array[2] <= 1)))) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -1879,18 +1699,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 3, "System.Int32", null);
-          array[0] = x;
-          array[1] = 2;
-          array[2] = x + 1 | 0;
-          if ((array ?? null) !== null && ((array.length | 0) === 3 && (!((array[0] | 0) < 0) && ((array[1] | 0) === 2 && !((array[2] | 0) <= 1))))) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          const array = Int32Array.of(x, 2, x + 1);
+          if (array !== null && (array.length === 3 && (array[0] >= 0 && (array[1] === 2 && array[2] > 1)))) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -1913,21 +1727,11 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = 1;
-            array2[1] = x;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+            if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
               return x + 3 | 0;
             }
           }
@@ -1954,29 +1758,18 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = 1;
-            array2[1] = x;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
+            if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         function $array$int32($length) {
@@ -2000,29 +1793,18 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
+          x |= 0;
           $join0: {
-            if ((x | 0) >= 0) {
-              const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-              array2[0] = 1;
-              array2[1] = x;
-              array2[2] = 2;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
-            const array = merged;
+            const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
             if ((array ?? null) !== null) {
               const value = EnsureNotNull(array).length;
-              if ((value | 0) >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
                 break $join0;
               }
             }
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -2050,24 +1832,12 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = 1;
-            array2[1] = x;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              return value2;
+            if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              return x + 1 | 0;
             }
           }
           return x - 1 | 0;
@@ -2096,25 +1866,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if (x >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = 1;
-            array2[1] = x;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
-              return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+            if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
             }
           }
           return x - 3 | 0;
@@ -2146,24 +1905,13 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty, GetArrayElement } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          let merged;
-          if ((x | 0) >= 0) {
-            const array2 = CreateArray(Int32Array, 3, "System.Int32", null);
-            array2[0] = 1;
-            array2[1] = x;
-            array2[2] = 2;
-            merged = array2;
-          } else {
-            merged = Empty("System.Int32[]", $array$int32);
-          }
-          const array = merged;
+          x |= 0;
+          const array = x >= 0 ? CreateArray(Int32Array, 3, "System.Int32", [1, x, 2]) : Empty("System.Int32[]", $array$int32);
           if ((array ?? null) !== null) {
             const value = array.length;
-            if (!((value | 0) < 2) && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
+            if (value >= 2 && ((GetArrayElement(array, 0, false) | 0) === 1 && (GetArrayElement(array, value - 1 | 0, false) | 0) === 2)) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
@@ -2191,21 +1939,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          return (array ?? null) === null || (array.length | 0) !== 1 ? x - 4 | 0 : x + 3 | 0;
+          return (array ?? null) === null || array.length !== 1 ? x - 4 | 0 : x + 3 | 0;
         }
 
         function $array$int32($length) {
@@ -2228,28 +1970,21 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+          if (x >= 0) {
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          if ((array ?? null) !== null && (array.length | 0) === 1) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if ((array ?? null) !== null && array.length === 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         function $array$int32($length) {
@@ -2272,25 +2007,18 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+          if (x >= 0) {
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          if (!((array ?? null) !== null && (array.length | 0) === 1)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+          if (!((array ?? null) !== null && array.length === 1)) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -2318,26 +2046,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+          if (x >= 0) {
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          if ((array ?? null) === null || (array.length | 0) !== 1) {
-            return x - 1 | 0;
-          }
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          return (array ?? null) !== null && array.length === 1 ? x + 1 | 0 : x - 1 | 0;
         }
 
         function $array$int32($length) {
@@ -2363,27 +2080,20 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          if ((array ?? null) === null || (array.length | 0) !== 1) {
+          if ((array ?? null) === null || array.length !== 1) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         function $array$int32($length) {
@@ -2412,24 +2122,17 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateArray, Empty } from "./bcl/ArrayModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
-            if (x) {
-              const array2 = CreateArray(Int32Array, 1, "System.Int32", null);
-              array2[0] = x;
-              merged = array2;
-            } else {
-              merged = Empty("System.Int32[]", $array$int32);
-            }
+          if (x >= 0) {
+            merged = x ? CreateArray(Int32Array, 1, "System.Int32", [x]) : Empty("System.Int32[]", $array$int32);
           } else {
             merged = null;
           }
           const array = merged;
-          if ((array ?? null) !== null && (array.length | 0) === 1) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if ((array ?? null) !== null && array.length === 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -2460,18 +2163,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           $join0: {
-            const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value2, x);
-            Add(value2, 2);
-            const value = value2;
-            if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-              if ((GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
@@ -2498,29 +2198,25 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           $join0: {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            const value = value3;
-            if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-              if ((GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
           if (flag) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -2543,26 +2239,22 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           $join0: {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            const value = value3;
-            if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-              if ((GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
           if (!flag) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -2590,27 +2282,19 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           $join0: {
-            const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-            Add(value3, x);
-            Add(value3, 2);
-            const value = value3;
-            if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-              if ((GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+            Add(value, x);
+            Add(value, 2);
+            if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
-          if (!flag) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          return flag ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -2636,18 +2320,14 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value2 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value2, x);
-          Add(value2, 2);
-          const value = value2;
-          if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-            if ((GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
-              return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
-            }
+          x |= 0;
+          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value, x);
+          Add(value, 2);
+          if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+            return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
           }
           return x - 3 | 0;
         }
@@ -2678,18 +2358,14 @@ public sealed class PatternBranchTests : SyntaxTest
         import { Add, Count, Create, GetItem } from "./bcl/ListT1Module.js";
 
         export function Run(x) {
-          x = x | 0;
-          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value3, x);
-          Add(value3, 2);
-          const value = value3;
-          if ((value ?? null) !== null && !((Count(value) | 0) < 1)) {
-            if (!((GetItem(value, 0) - 1 | 0) >>> 0 > 1)) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
-                return x;
-              }
+          x |= 0;
+          const value = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value, x);
+          Add(value, 2);
+          if ((value ?? null) !== null && (Count(value) | 0) >= 1 && (GetItem(value, 0) - 1 | 0) >>> 0 <= 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
+              return x;
             }
           }
           return -x | 0;
@@ -2724,32 +2400,24 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           let c;
           $join0: {
             if (x >= 0) {
-              const c2 = C.$new();
-              c2.N = x | 0;
+              const c2 = new C;
+              c2.N = x;
               c = c2;
             } else {
               c = null;
             }
             const value = c;
-            if ((value ?? null) !== null) {
-              if ((EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
@@ -2785,43 +2453,34 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           let c;
           $join0: {
-            if ((x | 0) >= 0) {
-              const c2 = C.$new();
-              c2.N = x | 0;
+            if (x >= 0) {
+              const c2 = new C;
+              c2.N = x;
               c = c2;
             } else {
               c = null;
             }
             const value = c;
-            if ((value ?? null) !== null) {
-              if ((EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
           if (flag) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -2853,40 +2512,31 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           let c;
           $join0: {
-            if ((x | 0) >= 0) {
-              const c2 = C.$new();
-              c2.N = x | 0;
+            if (x >= 0) {
+              const c2 = new C;
+              c2.N = x;
               c = c2;
             } else {
               c = null;
             }
             const value = c;
-            if ((value ?? null) !== null) {
-              if ((EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
           if (!flag) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -2923,41 +2573,28 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let flag;
           let c;
           $join0: {
-            if ((x | 0) >= 0) {
-              const c2 = C.$new();
-              c2.N = x | 0;
+            if (x >= 0) {
+              const c2 = new C;
+              c2.N = x;
               c = c2;
             } else {
               c = null;
             }
             const value = c;
-            if ((value ?? null) !== null) {
-              if ((EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
-                flag = 1;
-                break $join0;
-              }
+            if ((value ?? null) !== null && (EnsureNotNull(value).N - 1 | 0) >>> 0 <= 1) {
+              flag = 1;
+              break $join0;
             }
             flag = 0;
           }
-          if (!flag) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          return flag ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -2987,36 +2624,27 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
 
         class C {
           constructor() {
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
           if (x >= 0) {
-            const c2 = C.$new();
-            c2.N = x | 0;
+            const c2 = new C;
+            c2.N = x;
             c = c2;
           } else {
             c = null;
           }
           const value = c;
-          if ((value ?? null) !== null) {
-            if ((value.N - 1 | 0) >>> 0 <= 1) {
-              return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
-            }
+          if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+            return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
           }
           return x - 3 | 0;
         }
@@ -3055,32 +2683,23 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           N = 0;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
-          if ((x | 0) >= 0) {
-            const c2 = C.$new();
-            c2.N = x | 0;
+          if (x >= 0) {
+            const c2 = new C;
+            c2.N = x;
             c = c2;
           } else {
             c = null;
           }
           const value = c;
-          if ((value ?? null) !== null) {
-            if (!((value.N - 1 | 0) >>> 0 > 1)) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
-                return x;
-              }
+          if ((value ?? null) !== null && (value.N - 1 | 0) >>> 0 <= 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
+              return x;
             }
           }
           return -x | 0;
@@ -3116,22 +2735,14 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
           if (x >= 0) {
-            c = C.$new();
-            const value2 = c;
-            const result = x ? "a" : null;
-            EnsureNotNull(value2).S = result;
+            c = new C;
+            EnsureNotNull(c).S = x ? "a" : null;
           } else {
             c = null;
           }
@@ -3175,22 +2786,14 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
-          if ((x | 0) >= 0) {
-            c = C.$new();
-            const value3 = c;
-            const result = x ? "a" : null;
-            EnsureNotNull(value3).S = result;
+          if (x >= 0) {
+            c = new C;
+            EnsureNotNull(c).S = x ? "a" : null;
           } else {
             c = null;
           }
@@ -3198,14 +2801,13 @@ public sealed class PatternBranchTests : SyntaxTest
           if ((value ?? null) !== null) {
             const s = value.S;
             if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -3238,23 +2840,15 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
           $join0: {
-            if ((x | 0) >= 0) {
-              c = C.$new();
-              const value3 = c;
-              const result = x ? "a" : null;
-              EnsureNotNull(value3).S = result;
+            if (x >= 0) {
+              c = new C;
+              EnsureNotNull(c).S = x ? "a" : null;
             } else {
               c = null;
             }
@@ -3265,10 +2859,9 @@ public sealed class PatternBranchTests : SyntaxTest
                 break $join0;
               }
             }
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -3306,22 +2899,14 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
-          if ((x | 0) >= 0) {
-            c = C.$new();
-            const value3 = c;
-            const result = x ? "a" : null;
-            EnsureNotNull(value3).S = result;
+          if (x >= 0) {
+            c = new C;
+            EnsureNotNull(c).S = x ? "a" : null;
           } else {
             c = null;
           }
@@ -3329,9 +2914,7 @@ public sealed class PatternBranchTests : SyntaxTest
           if ((value ?? null) !== null) {
             const s = value.S;
             if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              return value2;
+              return x + 1 | 0;
             }
           }
           return x - 1 | 0;
@@ -3364,7 +2947,6 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
         import { _108a0cebdc4430d6 } from "./bcl/StringModule.js";
 
@@ -3373,22 +2955,14 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
           if (x >= 0) {
-            c = C.$new();
-            const value2 = c;
-            const result = x ? "a" : null;
-            EnsureNotNull(value2).S = result;
+            c = new C;
+            EnsureNotNull(c).S = x ? "a" : null;
           } else {
             c = null;
           }
@@ -3396,7 +2970,7 @@ public sealed class PatternBranchTests : SyntaxTest
           if ((value ?? null) !== null) {
             const s = value.S;
             if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
-              return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+              return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
             }
           }
           return x - 3 | 0;
@@ -3438,22 +3012,14 @@ public sealed class PatternBranchTests : SyntaxTest
             RegisterType(this, ["Probe/C", "System.Object"], C.prototype, null);
           }
           S = null;
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let c;
-          if ((x | 0) >= 0) {
-            c = C.$new();
-            const value3 = c;
-            const result = x ? "a" : null;
-            EnsureNotNull(value3).S = result;
+          if (x >= 0) {
+            c = new C;
+            EnsureNotNull(c).S = x ? "a" : null;
           } else {
             c = null;
           }
@@ -3461,9 +3027,8 @@ public sealed class PatternBranchTests : SyntaxTest
           if ((value ?? null) !== null) {
             const s = value.S;
             if ((s ?? null) !== null && (_108a0cebdc4430d6(s) | 0) === 1) {
-              const value2 = x + 1 | 0;
-              x = value2;
-              if (value2 > 1) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
@@ -3487,43 +3052,34 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
-          const value = x >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-          if ((value ?? null) !== null) {
+          const value = x >= 0 ? new C(x, 2) : null;
+          if (value !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });
@@ -3554,43 +3110,34 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
-          const value = (x | 0) >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-          if ((value ?? null) !== null) {
+          const value = x >= 0 ? new C(x, 2) : null;
+          if (value !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });
@@ -3599,14 +3146,13 @@ public sealed class PatternBranchTests : SyntaxTest
             });
             value.Deconstruct(reference2, reference);
             if ((value2 | 0) > 0 && (value3 | 0) === 2) {
-              const value4 = x + 1 | 0;
-              x = value4;
-              if (value4 > 1) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -3628,41 +3174,32 @@ public sealed class PatternBranchTests : SyntaxTest
         import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
           $join0: {
-            const value = (x | 0) >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-            if ((value ?? null) !== null) {
+            const value = x >= 0 ? new C(x, 2) : null;
+            if (value !== null) {
               const reference2 = CreateReference(() => value2, $v => {
                 value2 = $v | 0;
               });
@@ -3674,10 +3211,9 @@ public sealed class PatternBranchTests : SyntaxTest
                 break $join0;
               }
             }
-            const value4 = x + 1 | 0;
-            x = value4;
-            if (value4 <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -3701,43 +3237,34 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
-          const value = (x | 0) >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-          if ((value ?? null) !== null) {
+          const value = x >= 0 ? new C(x, 2) : null;
+          if (value !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });
@@ -3746,9 +3273,7 @@ public sealed class PatternBranchTests : SyntaxTest
             });
             value.Deconstruct(reference2, reference);
             if ((value2 | 0) > 0 && (value3 | 0) === 2) {
-              const value4 = x + 1 | 0;
-              x = value4;
-              return value4;
+              return x + 1 | 0;
             }
           }
           return x - 1 | 0;
@@ -3775,44 +3300,34 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
-          const value = x >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-          if ((value ?? null) !== null) {
+          const value = x >= 0 ? new C(x, 2) : null;
+          if (value !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });
@@ -3821,7 +3336,7 @@ public sealed class PatternBranchTests : SyntaxTest
             });
             value.Deconstruct(reference2, reference);
             if ((value2 | 0) > 0 && (value3 | 0) === 2) {
-              return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+              return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
             }
           }
           return x - 3 | 0;
@@ -3849,43 +3364,34 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { CreateReference, EnsureNotNull } from "./bcl/RuntimeModule.js";
+        import { CreateReference } from "./bcl/RuntimeModule.js";
 
         class C {
-          constructor() {
+          constructor(Left, Right) {
             RegisterType(this, ["Probe/C", "System.IEquatable<Probe/C>", "System.Object"], C.prototype, null);
-          }
-          $backing$Left = 0;
-          $backing$Right = 0;
-          static $new$3644c7285def9590(Left, Right) {
-            const $o = new C;
-            $o.$ctor$3644c7285def9590(Left, Right);
-            return $o;
-          }
-          $ctor$3644c7285def9590(Left, Right) {
             this.$backing$Left = Left | 0;
             this.$backing$Right = Right | 0;
           }
+          $backing$Left = 0;
+          $backing$Right = 0;
           get_Left() {
-            return EnsureNotNull(this).$backing$Left;
+            return this.$backing$Left;
           }
           get_Right() {
-            return EnsureNotNull(this).$backing$Right;
+            return this.$backing$Right;
           }
           Deconstruct(Left, Right) {
-            const left = C.prototype.get_Left.call(this);
-            Left.set(left | 0);
-            const right = C.prototype.get_Right.call(this);
-            Right.set(right | 0);
+            Left.set(this.get_Left() | 0);
+            Right.set(this.get_Right() | 0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let value3;
-          const value = (x | 0) >= 0 ? C.$new$3644c7285def9590(x, 2) : null;
-          if ((value ?? null) !== null) {
+          const value = x >= 0 ? new C(x, 2) : null;
+          if (value !== null) {
             const reference2 = CreateReference(() => value2, $v => {
               value2 = $v | 0;
             });
@@ -3894,9 +3400,8 @@ public sealed class PatternBranchTests : SyntaxTest
             });
             value.Deconstruct(reference2, reference);
             if ((value2 | 0) > 0 && (value3 | 0) === 2) {
-              const value4 = x + 1 | 0;
-              x = value4;
-              if (value4 > 1) {
+              x = x + 1 | 0;
+              if (x > 1) {
                 return x;
               }
             }
@@ -3925,9 +3430,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          return value !== 1 && value !== 2 ? x - 4 | 0 : x + 3 | 0;
+          x |= 0;
+          return x !== 1 && x !== 2 ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -3951,16 +3455,15 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          if (!((value | 0) !== 1 && (value | 0) !== 2)) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 > 1) {
+          if (!(value !== 1 && value !== 2)) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -3984,13 +3487,12 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x;
-          if ((value | 0) !== 1 && (value | 0) !== 2) {
-            const value2 = x + 1 | 0;
-            x = value2;
-            if (value2 <= 1) {
-              return Math.imul(x, 2);
+          if (value !== 1 && value !== 2) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -4019,14 +3521,8 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          const value = x;
-          if ((value | 0) !== 1 && (value | 0) !== 2) {
-            return x - 1 | 0;
-          }
-          const value2 = x + 1 | 0;
-          x = value2;
-          return value2;
+          x |= 0;
+          return x === 1 || x === 2 ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -4054,14 +3550,12 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if ((x - 1 | 0) >>> 0 > 1) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -4091,11 +3585,10 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          if (!((x - 1 | 0) >>> 0 > 1)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          x |= 0;
+          if ((x - 1 | 0) >>> 0 <= 1) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -4115,10 +3608,10 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ab" : "";
@@ -4126,7 +3619,7 @@ public sealed class PatternBranchTests : SyntaxTest
             merged = null;
           }
           const text = merged;
-          return (text ?? null) === null || ((_108a0cebdc4430d6(text) | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97) ? x - 4 | 0 : x + 3 | 0;
+          return (text ?? null) === null || ((text.length | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97) ? x - 4 | 0 : x + 3 | 0;
         }
 
         """u8,
@@ -4142,25 +3635,24 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "ab" : "";
           } else {
             merged = null;
           }
           const text = merged;
-          if ((text ?? null) !== null && (!((_108a0cebdc4430d6(text) | 0) < 1) && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -4176,22 +3668,21 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "ab" : "";
           } else {
             merged = null;
           }
           const text = merged;
-          if (!((text ?? null) !== null && ((_108a0cebdc4430d6(text) | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97))) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+          if (!((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97))) {
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -4212,23 +3703,18 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "ab" : "";
           } else {
             merged = null;
           }
           const text = merged;
-          if ((text ?? null) === null || ((_108a0cebdc4430d6(text) | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97)) {
-            return x - 1 | 0;
-          }
-          const value = x + 1 | 0;
-          x = value;
-          return value;
+          return (text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97) ? x + 1 | 0 : x - 1 | 0;
         }
 
         """u8,
@@ -4249,11 +3735,10 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           if (x >= 0) {
             merged = x ? "ab" : "";
@@ -4261,10 +3746,10 @@ public sealed class PatternBranchTests : SyntaxTest
             merged = null;
           }
           const text = merged;
-          if ((text ?? null) === null || ((_108a0cebdc4430d6(text) | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97)) {
+          if ((text ?? null) === null || ((text.length | 0) < 1 || (_c1eba4adc0194ef4(text, 0) | 0) !== 97)) {
             return x - 3 | 0;
           }
-          return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
         }
 
         """u8,
@@ -4286,21 +3771,20 @@ public sealed class PatternBranchTests : SyntaxTest
         }
         """,
         """
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
-          if ((x | 0) >= 0) {
+          if (x >= 0) {
             merged = x ? "ab" : "";
           } else {
             merged = null;
           }
           const text = merged;
-          if ((text ?? null) !== null && (!((_108a0cebdc4430d6(text) | 0) < 1) && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
-            const value = x + 1 | 0;
-            x = value;
-            if (value > 1) {
+          if ((text ?? null) !== null && ((text.length | 0) >= 1 && (_c1eba4adc0194ef4(text, 0) | 0) === 97)) {
+            x = x + 1 | 0;
+            if (x > 1) {
               return x;
             }
           }
@@ -4324,21 +3808,15 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array6 = CreateArray(null, 2, "System.Int32[]", null);
-          const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array5[0] = x;
-          SetArrayElement(array6, 0, array5, false);
-          const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array4[0] = 1;
-          array4[1] = 2;
-          SetArrayElement(array6, 1, array4, false);
-          const array = array6;
-          if ((array ?? null) !== null && (array.length | 0) === 2) {
-            const array2 = GetArrayElement(array, 0, false);
-            if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-              const array3 = GetArrayElement(array, 1, false);
-              if ((array3 ?? null) !== null && (!((EnsureNotNull(array3).length | 0) < 1) && (GetArrayElement(array3, 0, false) | 0) === 1)) {
+          x |= 0;
+          const array3 = CreateArray(null, 2, "System.Int32[]", null);
+          SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+          SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+          if (array3 !== null && array3.length === 2) {
+            const array = GetArrayElement(array3, 0, false);
+            if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              const array2 = GetArrayElement(array3, 1, false);
+              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
                 return x + 3 | 0;
               }
             }
@@ -4363,30 +3841,23 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array6 = CreateArray(null, 2, "System.Int32[]", null);
-          const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array5[0] = x;
-          SetArrayElement(array6, 0, array5, false);
-          const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array4[0] = 1;
-          array4[1] = 2;
-          SetArrayElement(array6, 1, array4, false);
-          const array = array6;
-          if ((array ?? null) !== null && (array.length | 0) === 2) {
-            const array2 = GetArrayElement(array, 0, false);
-            if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-              const array3 = GetArrayElement(array, 1, false);
-              if ((array3 ?? null) !== null && (!((EnsureNotNull(array3).length | 0) < 1) && (GetArrayElement(array3, 0, false) | 0) === 1)) {
-                const value = x + 1 | 0;
-                x = value;
-                if (value > 1) {
+          x |= 0;
+          const array3 = CreateArray(null, 2, "System.Int32[]", null);
+          SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+          SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+          if (array3 !== null && array3.length === 2) {
+            const array = GetArrayElement(array3, 0, false);
+            if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              const array2 = GetArrayElement(array3, 1, false);
+              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                x = x + 1 | 0;
+                if (x > 1) {
                   return x;
                 }
               }
             }
           }
-          return Math.imul(x, 2);
+          return x * 2 | 0;
         }
 
         """u8,
@@ -4406,30 +3877,23 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           $join0: {
-            const array6 = CreateArray(null, 2, "System.Int32[]", null);
-            const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-            array5[0] = x;
-            SetArrayElement(array6, 0, array5, false);
-            const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-            array4[0] = 1;
-            array4[1] = 2;
-            SetArrayElement(array6, 1, array4, false);
-            const array = array6;
-            if ((array ?? null) !== null && (array.length | 0) === 2) {
-              const array2 = GetArrayElement(array, 0, false);
-              if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-                const array3 = GetArrayElement(array, 1, false);
-                if ((array3 ?? null) !== null && ((EnsureNotNull(array3).length | 0) >= 1 && (GetArrayElement(array3, 0, false) | 0) === 1)) {
+            const array3 = CreateArray(null, 2, "System.Int32[]", null);
+            SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+            SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+            if (array3 !== null && array3.length === 2) {
+              const array = GetArrayElement(array3, 0, false);
+              if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+                const array2 = GetArrayElement(array3, 1, false);
+                if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
                   break $join0;
                 }
               }
             }
-            const value = x + 1 | 0;
-            x = value;
-            if (value <= 1) {
-              return Math.imul(x, 2);
+            x = x + 1 | 0;
+            if (x <= 1) {
+              return x * 2 | 0;
             }
           }
           return x;
@@ -4454,24 +3918,16 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array6 = CreateArray(null, 2, "System.Int32[]", null);
-          const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array5[0] = x;
-          SetArrayElement(array6, 0, array5, false);
-          const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array4[0] = 1;
-          array4[1] = 2;
-          SetArrayElement(array6, 1, array4, false);
-          const array = array6;
-          if ((array ?? null) !== null && (array.length | 0) === 2) {
-            const array2 = GetArrayElement(array, 0, false);
-            if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-              const array3 = GetArrayElement(array, 1, false);
-              if ((array3 ?? null) !== null && (!((EnsureNotNull(array3).length | 0) < 1) && (GetArrayElement(array3, 0, false) | 0) === 1)) {
-                const value = x + 1 | 0;
-                x = value;
-                return value;
+          x |= 0;
+          const array3 = CreateArray(null, 2, "System.Int32[]", null);
+          SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+          SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+          if (array3 !== null && array3.length === 2) {
+            const array = GetArrayElement(array3, 0, false);
+            if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              const array2 = GetArrayElement(array3, 1, false);
+              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                return x + 1 | 0;
               }
             }
           }
@@ -4497,26 +3953,19 @@ public sealed class PatternBranchTests : SyntaxTest
         """,
         """
         import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
-        import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array6 = CreateArray(null, 2, "System.Int32[]", null);
-          const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array5[0] = x;
-          SetArrayElement(array6, 0, array5, false);
-          const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array4[0] = 1;
-          array4[1] = 2;
-          SetArrayElement(array6, 1, array4, false);
-          const array = array6;
-          if ((array ?? null) !== null && (array.length | 0) === 2) {
-            const array2 = GetArrayElement(array, 0, false);
-            if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-              const array3 = GetArrayElement(array, 1, false);
-              if ((array3 ?? null) !== null && (!((EnsureNotNull(array3).length | 0) < 1) && (GetArrayElement(array3, 0, false) | 0) === 1)) {
-                return RemainderInt32(x, 2) ? Math.imul(x, 2) : x + 1 | 0;
+          x |= 0;
+          const array3 = CreateArray(null, 2, "System.Int32[]", null);
+          SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+          SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+          if (array3 !== null && array3.length === 2) {
+            const array = GetArrayElement(array3, 0, false);
+            if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              const array2 = GetArrayElement(array3, 1, false);
+              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                return x % 2 | 0 ? x * 2 | 0 : x + 1 | 0;
               }
             }
           }
@@ -4546,24 +3995,17 @@ public sealed class PatternBranchTests : SyntaxTest
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          const array6 = CreateArray(null, 2, "System.Int32[]", null);
-          const array5 = CreateArray(Int32Array, 1, "System.Int32", null);
-          array5[0] = x;
-          SetArrayElement(array6, 0, array5, false);
-          const array4 = CreateArray(Int32Array, 2, "System.Int32", null);
-          array4[0] = 1;
-          array4[1] = 2;
-          SetArrayElement(array6, 1, array4, false);
-          const array = array6;
-          if ((array ?? null) !== null && (array.length | 0) === 2) {
-            const array2 = GetArrayElement(array, 0, false);
-            if ((array2 ?? null) !== null && ((EnsureNotNull(array2).length | 0) === 1 && !((GetArrayElement(array2, 0, false) | 0) <= 0))) {
-              const array3 = GetArrayElement(array, 1, false);
-              if ((array3 ?? null) !== null && (!((EnsureNotNull(array3).length | 0) < 1) && (GetArrayElement(array3, 0, false) | 0) === 1)) {
-                const value = x + 1 | 0;
-                x = value;
-                if (value > 1) {
+          x |= 0;
+          const array3 = CreateArray(null, 2, "System.Int32[]", null);
+          SetArrayElement(array3, 0, CreateArray(Int32Array, 1, "System.Int32", [x]), false);
+          SetArrayElement(array3, 1, CreateArray(Int32Array, 2, "System.Int32", [1, 2]), false);
+          if (array3 !== null && array3.length === 2) {
+            const array = GetArrayElement(array3, 0, false);
+            if ((array ?? null) !== null && (EnsureNotNull(array).length === 1 && (GetArrayElement(array, 0, false) | 0) > 0)) {
+              const array2 = GetArrayElement(array3, 1, false);
+              if ((array2 ?? null) !== null && (EnsureNotNull(array2).length >= 1 && (GetArrayElement(array2, 0, false) | 0) === 1)) {
+                x = x + 1 | 0;
+                if (x > 1) {
                   return x;
                 }
               }

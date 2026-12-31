@@ -1,6 +1,6 @@
 # C# 语法与运行时专项回归
 
-本组有 672 个独立的 C# 15 用例。[Check](../SyntaxTest.cs) 分别校验完整的 JS 输出和给定输入下的 CoreCLR、LibNode 结果。语法节点统计见[覆盖表](../COVERAGE.md)。
+本组有 674 个独立的 C# 15 用例。[Check](../SyntaxTest.cs) 分别校验完整的 JS 输出和给定输入下的 CoreCLR、LibNode 结果。语法节点统计见[覆盖表](../COVERAGE.md)。
 
 | 主题 | 用例数 | 测试类 |
 | --- | ---: | --- |
@@ -14,8 +14,8 @@
 | 任务、取消与清理 | 26 | [Cancellation](CancellationTests.cs)、[TaskOrder](TaskOrderTests.cs)、[AsyncDisposal](AsyncDisposalTests.cs)、[ThreadingLock](ThreadingLockTests.cs) |
 | 多播委托与调用顺序 | 7 | [DelegateSequence](DelegateSequenceTests.cs) |
 | 丢弃、UTF-8、间接调用与语句 | 54 | [DiscardOrder](DiscardOrderTests.cs)、[Utf8Literal](Utf8LiteralTests.cs)、[IndirectInvocation](IndirectInvocationTests.cs)、[Suppression](SuppressionTests.cs)、[OverflowScope](OverflowScopeTests.cs)、[StatementForm](StatementFormTests.cs) |
-| 单程序集内的跨模块调用 | 6 | [ModuleBoundary](ModuleBoundaryTests.cs) |
-| 合计 | 672 | |
+| 单程序集内的跨模块调用 | 8 | [ModuleBoundary](ModuleBoundaryTests.cs) |
+| 合计 | 674 | |
 
 `Run(int x)` 中的 `x` 可以选择边界值。例如 [IntegerBoundary](IntegerBoundaryTests.cs) 在方法内构造有符号和无符号 64 位极值，[FloatingBoundary](FloatingBoundaryTests.cs) 通过位表示区分正负零。[ModuleBoundary](ModuleBoundaryTests.cs) 的附加参数各自对应一个单独的 C# 文件，与入口合并编译为同一程序集。
 

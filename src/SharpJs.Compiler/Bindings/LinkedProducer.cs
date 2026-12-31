@@ -11,6 +11,7 @@ internal sealed class LinkedProducer(bool isBuiltIn)
     internal List<ModuleDeclaration> Modules { get; } = [];
     internal List<BindingEntry> Entries { get; } = [];
     internal Dictionary<RuntimeOp, SelfHostedBinding> Operations { get; } = [];
+    internal required IReadOnlyDictionary<RuntimeOp, (InlineTemplate Template, int Arity)> InlineOperations { get; init; }
 
     /// <summary>按类型和完整签名建立本地方法索引。相同声明的重排不会改变查找结果。</summary>
     internal Dictionary<ProducerMethod, (ModuleDeclaration, MethodDefinitionHandle)> ResolveModules(

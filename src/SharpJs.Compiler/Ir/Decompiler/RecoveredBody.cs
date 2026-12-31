@@ -40,7 +40,7 @@ internal sealed partial class ILAstTranslation
             // 已确认的同步迭代器可以只有 yield break，甚至只抛异常。正文仍在第一次推进时执行。
             if (!visitor.suspended && kind == StateMachineKind.Async || tree.Fallback != null) return null;
             for (var i = 0; i < locals.Length; i++)
-                if (locals[i].Name is { Length: > 0 } name && !CompilerGeneratedName.IsTemporary(name) &&
+                if (!locals[i].HasGeneratedName && locals[i].Name is { Length: > 0 } name && !CompilerGeneratedName.IsTemporary(name) &&
                     JsIdentifier.CanBind(name))
                     tree.Locals[i].Name = name;
             tree.Complete("Native" + kind);
@@ -71,7 +71,7 @@ internal sealed partial class ILAstTranslation
             case IL.Await step when target.Suspension != StateMachineKind.Iterator &&
                 StateMachineNativeShape.TaskYieldCall(step.Value) is { } call:
                 var origin = Origin(call) ?? Origin(step.Value) ?? Origin(step);
-                stores.Add(new StLoc(null, Operation(new BoundSuspend(false), origin), origin));
+                stores.Add(new StLoc(null, Operation(new BoundSuspend(SuspensionPoint.Tick), origin), origin));
                 suspended = true;
                 return true;
             case IL.YieldReturn item when target.Suspension != StateMachineKind.Async:
@@ -80,10 +80,32 @@ internal sealed partial class ILAstTranslation
                     && value.ResultType != StackType.ValueType)
                     throw new Rejected(item, "unsupported yield value type");
                 var position = value.Origin ?? Origin(item);
-                stores.Add(new StLoc(null, Operation(new BoundSuspend(true), position, value), position));
+                stores.Add(new StLoc(null, Operation(new BoundSuspend(SuspensionPoint.Yield), position, value), position));
                 suspended = true;
                 return true;
             default: return false;
+        }
+    }
+
+    private sealed partial class Expressions
+    {
+        /// <summary>等待器只求值一次。把挂起留在原求值前缀内，GetResult 仍是原表达式的值。</summary>
+        protected override ILInstruction VisitAwait(IL.Await step, List<StLoc> prefix)
+        {
+            if (owner.recovery == null || !owner.recovery.Awaits.TryGetValue(step, out var protocol))
+                throw new Rejected(step, "unverified task protocol");
+            var origin = owner.Origin(step) ?? owner.Origin(step.Value);
+            var input = step.Value is IL.LdLoca address
+                ? new LdLoc(owner.Variable(address.Variable), origin)
+                : Read(step.Value, prefix);
+            var awaiter = owner.Snapshot(Operation(protocol.Acquire, origin, input), prefix, "await completion");
+            var completed = Operation(protocol.Completed, origin, awaiter);
+            var pending = Operation(new BoundRuntimeCall(StackType.Object, RuntimeOp.AwaiterPromise, 1, false),
+                origin, new LdLoc(awaiter.Variable, origin));
+            var wait = Operation(new BoundSuspend(SuspensionPoint.Task), origin, completed, pending);
+            prefix.Add(new StLoc(null, wait, origin));
+            owner.suspended = true;
+            return Operation(protocol.Result, origin, new LdLoc(awaiter.Variable, origin));
         }
     }
 }

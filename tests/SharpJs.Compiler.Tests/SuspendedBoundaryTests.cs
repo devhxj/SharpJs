@@ -7,6 +7,173 @@ namespace SharpJs.Compiler.Tests;
 public sealed class SuspendedBoundaryTests : TranslationTest
 {
     [Fact]
+    public async Task NativeAwaitPreservesCompletedTimingPendingFailuresAndReceiverOrder()
+    {
+        var result = Compile("""
+            using System;
+            using System.Threading.Tasks;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                public static int Trace;
+                static int Mark(int digit) => Trace = Trace * 10 + digit;
+                static Task<int> Completed(int digit) => Task.FromResult(Mark(digit));
+                static async Task<int> Later(int digit)
+                {
+                    Mark(digit);
+                    await Task.Yield();
+                    return Mark(digit + 1);
+                }
+                public static async Task<int> Mix()
+                {
+                    Trace = 0;
+                    int left = Mark(1) + await Completed(2).ConfigureAwait(false);
+                    int right = Mark(3) + await Later(4);
+                    return left + right;
+                }
+                public static async Task<int> Catch(Task<int> input)
+                {
+                    try { return await input; }
+                    catch (Exception) { return -7; }
+                    finally { Mark(6); }
+                }
+                public static async Task<int> Guard(bool accept)
+                {
+                    Trace = 0;
+                    return accept ? await Later(1) : await Completed(2);
+                }
+                static async Task<int> Observed() => await Completed(7);
+                public static int CheckStatus() => Observed().IsCompleted ? 1 : 0;
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        Assert.Contains("export async function Mix(", js);
+        Assert.Contains("export async function Catch(", js);
+        Assert.DoesNotContain("AwaiterPromise(", js);
+        Assert.DoesNotContain("async function Observed(", js);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                const pending = p.Mix();
+                assert.equal(p.Trace, 1234);
+                assert.equal(await pending, 1 + 12 + 123 + 12345);
+                assert.equal(p.Trace, 12345);
+                assert.equal(await p.Catch(Promise.resolve(42)), 42);
+                assert.equal(p.Trace, 123456);
+                assert.equal(await p.Catch(Promise.reject(null)), -7);
+                assert.equal(p.Trace, 1234566);
+                assert.equal(await p.Guard(false), 2);
+                assert.equal(p.Trace, 2);
+                assert.equal(await p.Guard(true), 12);
+                assert.equal(p.Trace, 12);
+                assert.equal(p.CheckStatus(), 1);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task PrivateAsyncSequenceCanReopenWithoutACursorAdapter()
+    {
+        var result = Compile("""
+            using System.Threading.Tasks;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                static int trace;
+                static async IAsyncEnumerable<int> Values(int x)
+                {
+                    try { await Task.Yield(); yield return x; yield return x + 1; }
+                    finally { trace++; }
+                }
+                public static async Task<int> Run(int x)
+                {
+                    trace = 0;
+                    int sum = 0;
+                    var values = Values(x);
+                    await foreach (var item in values) { sum = item; break; }
+                    await foreach (var item in values) sum += item;
+                    return 10 * sum + trace;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        Assert.Equal(2, js.Split("for await (").Length - 1);
+        Assert.DoesNotContain("import ", js);
+        Assert.DoesNotContain("__set_", js);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                assert.equal(await p.Run(4), 132);
+                assert.equal(await p.Run(-1), -18);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ManagedConsumersAndThrowingCleanupKeepTheCursorProtocol()
+    {
+        var result = Compile("""
+            using System;
+            using System.Threading.Tasks;
+            using System.Collections.Generic;
+            [SharpJs.Web.Chunk("probe.js")]
+            public static class Api
+            {
+                static async IAsyncEnumerable<int> Values(bool fail)
+                {
+                    try { await Task.Yield(); yield return 4; yield return 5; }
+                    finally { if (fail) throw new InvalidOperationException("cleanup"); }
+                }
+                public static async Task<int> Sum()
+                {
+                    var values = Values(false);
+                    int sum = 0;
+                    await foreach (var item in values) sum += item;
+                    return sum;
+                }
+                public static async Task<int> Fail(bool fail)
+                {
+                    var values = Values(fail);
+                    try
+                    {
+                        await foreach (var item in values) throw new ArgumentException("body");
+                    }
+                    catch (InvalidOperationException) { return 1; }
+                    catch (ArgumentException) { return 2; }
+                    return -1;
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "probe.js").Content;
+        Assert.Contains("AsyncIterable(", js);
+        Assert.Equal(1, js.Split("for await (").Length - 1);
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            await Execute(dir, result, """
+                import assert from "node:assert/strict";
+                import * as p from "./probe.js";
+                assert.equal(await p.Sum(), 9);
+                assert.equal(await p.Fail(true), 1);
+                assert.equal(await p.Fail(false), 2);
+                """);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact]
     public async Task AsyncIterationReusesVerifiedHandlersAndClosesExactlyOnce()
     {
         var result = Compile("""

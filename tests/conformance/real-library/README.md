@@ -13,15 +13,15 @@
   - `BitSet` 覆盖 64、128 和 193 位的位操作、集合关系、索引器及跨字边界写回。
   - `NewLine` 检查换行符类型、长度、字符串恢复以及两个 out 参数的写回。
 - `Fastenshtein` 覆盖 `Levenshtein` 构造器、长度、实例与静态距离计算以及 `AutoCompleteLevenshtein.Distance`。
-- 包装层只负责确定性输入和结果汇总，没有复制任何第三方算法。
-- 选取可达调用均已绑定的入口。`BitSet` 额外覆盖 `ulong[]`、整数移位与实例更新。
+- 包装层以 `BigInteger` 精确汇总。为保证主负载的 64 位结果可对照，位集合使用两个分区，每个字的每个分区最多保留连续 32 位。第三方 DLL 仍使用原有的 `ulong[]` 和操作方法。
+- `PackedBits(size)` 另行保留原始未分区的位集合，覆盖 31、53、54、64、193 位。比较器独立计算完整位字和按 binary64 舍入的预期，分别核对 CoreCLR 与 Node 的返回值。
 
 ## 比较器
 
 `RealLibraryCompare/` 是独立可执行比较器：
 
 - 通过反射在 CoreCLR 上执行 `RealLibrary.RealLibraryModule.Run()`；
-- 用 `SharpJsCompiler` 编译同一程序集，按程序集、声明类型和方法名检查可达性，按元数据令牌确认生成的方法体，验证两个包的关键类型已写入 对应的 JS 模块。
+- 用 `SharpJsCompiler` 编译同一程序集，按程序集、声明类型和方法名检查可达性，按元数据令牌确认生成的方法体，验证两个包的关键类型已写入对应的 JS 模块。
 - 检查第三方方法体的结构化标记、ILSpy 配置和 `ILFunction` 访问记录。固定 CoreCLR 结果为 `-5584335993553533312`。
 - 检查两次编译的全部输出文件路径与 UTF-8 字节完全一致；
 - 用 Acornima 解析全部 ES2022 输出并确认 `real-library.js` 导出 `Run`；

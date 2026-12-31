@@ -12,6 +12,14 @@ public sealed class SourceModuleTests : TranslationTest
     private static CompilationResult Build(DirectoryInfo directory, bool embedded, bool maps,
         params (string Path, string Source)[] documents)
     {
+        var result = CompileDocuments(directory, embedded, maps, documents);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        return result;
+    }
+
+    private static CompilationResult CompileDocuments(DirectoryInfo directory, bool embedded, bool maps,
+        params (string Path, string Source)[] documents)
+    {
         var compilation = CreateCompilation("Example", [], [.. documents.Select(d => d.Source)]);
         foreach (var (tree, document) in compilation.SyntaxTrees.Zip(documents))
             compilation = compilation.ReplaceSyntaxTree(tree, tree.WithFilePath(document.Path));
@@ -25,14 +33,301 @@ public sealed class SourceModuleTests : TranslationTest
             Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
         }
         using var set = AssemblySet.Open(path, [directory.FullName, TestRuntime.Directory]);
-        var result = SharpJsCompiler.Compile(set, sourceMap: maps);
-        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
-        return result;
+        return SharpJsCompiler.Compile(set, sourceMap: maps);
     }
 
     private static string[] ClassNames(Module module) => [.. module.Body
         .Select(s => s is ExportNamedDeclaration export ? export.Declaration : s)
         .OfType<ClassDeclaration>().Select(c => c.Id!.Name).Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DifferentDocumentsAndExplicitPathsStillConflict(bool explicitPath)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var other = explicitPath ? "(\"Sales/Orders.js\")" : "";
+            var result = CompileDocuments(directory, true, false,
+                ("east/Orders.cs", "namespace Sales; [SharpJs.Web.Chunk] public static class East { }"),
+                ("west/Orders.cs", $"namespace Sales; [SharpJs.Web.Chunk{other}] public static class West {{ }}"));
+            Assert.False(result.Success);
+            Assert.Empty(result.Files);
+            Assert.Equal("SJS0003", Assert.Single(result.Diagnostics).Id);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public void PartialDocumentTiesAreIndependentOfPdbRowOrder()
+    {
+        const string a = """
+            [SharpJs.Web.Chunk] public static partial class Entry { public static int A() => 1; }
+            [SharpJs.Web.Chunk] public static class Other { public static int Read() => 3; }
+            """;
+        const string b = "public static partial class Entry { public static int B() => 2; }";
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            (string, string)[] files = [("left/Entry.cs", a), ("right/Entry.cs", b)];
+            var forward = CompileDocuments(directory, false, false, files);
+            var reverse = CompileDocuments(directory, true, false, [.. files.Reverse()]);
+            Assert.Equal("SJS0003", Assert.Single(forward.Diagnostics).Id);
+            Assert.Equal(forward.Diagnostics.ToArray(), reverse.Diagnostics.ToArray());
+            Assert.Empty(forward.Files);
+            Assert.Empty(reverse.Files);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task SameDocumentSharesNamesWithoutInventingOverloadsOrSelfImports()
+    {
+        const string first = """
+            [SharpJs.Web.Chunk] public static class East
+            {
+                public static int Count = 3;
+                public static int Read(int n) => n + Count;
+                public static int Change() { Increment(ref West.Count); return West.Read("go"); }
+                static void Increment(ref int n) => ++n;
+            }
+            """;
+        const string second = """
+            [SharpJs.Web.Chunk] public static class West
+            {
+                public static int Count = 9;
+                public static int Read(string value) => East.Read(value.Length) + Count;
+            }
+            """;
+        const string header = "namespace Sales; public class Helper { public static int Fee() => 4; } ";
+        const string client = """
+            [SharpJs.Web.Chunk] public static class Client
+            {
+                public static int Total() => Sales.East.Read(1) + Sales.West.Read("a") + Sales.Helper.Fee();
+            }
+            """;
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, false, false, ("src/Orders.cs", header + first + second), ("Client.cs", client));
+            var reordered = Build(directory, true, false, ("Client.cs", client), ("other/Orders.cs", header + second + first));
+            Assert.Equal(result.Files.ToArray(), reordered.Files.ToArray());
+            Assert.DoesNotContain(result.Reachability.Edges, edge => edge.FromModule == edge.ToModule);
+            var source = Parse(result, "Sales/Orders.js");
+            Assert.Equal(["Helper"], ClassNames(source));
+            Assert.DoesNotContain(source.Body.OfType<ImportDeclaration>(), i => i.Source.Value == "./Orders.js");
+            Assert.Empty(Nodes(source).OfType<SwitchStatement>());
+            var entries = result.Reachability.Modules.Where(m => m.OutputPath == "Sales/Orders.js").ToArray();
+            Assert.Equal(2, entries.Length);
+            Assert.Equal(3, entries[0].Exports.Count);
+            Assert.Equal(2, entries[1].Exports.Count);
+            var names = entries.SelectMany(e => e.Exports.Values).Select(e => e.Name).ToArray();
+            Assert.Equal(5, names.Distinct().Count());
+            Assert.Contains("Read", names);
+            Assert.Contains("Count", names);
+            var dts = Assert.Single(result.Files, f => f.RelativePath == "Sales/Orders.d.ts").Content;
+            foreach (var name in names) Assert.Contains(" " + name, dts);
+            var east = Assert.Single(entries[0].Exports.Values, e => e.Name.StartsWith("Read", StringComparison.Ordinal));
+            var west = Assert.Single(entries[1].Exports.Values, e => e.Name.StartsWith("Read", StringComparison.Ordinal));
+            await Execute(directory, result, $$"""
+                import * as orders from "./Sales/Orders.js";
+                import { Total } from "./Client.js";
+                import assert from "node:assert/strict";
+                assert.equal(orders.{{east.Name}}(5), 8);
+                assert.equal(orders.{{west.Name}}("abc"), 15);
+                assert.equal(Total(), 21);
+                assert.equal(orders.Change(), 15);
+                assert.equal(Total(), 22);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task SameFileInitializersFollowCallsAndFieldAddressesExactlyOnce()
+    {
+        const string first = """
+            [SharpJs.Web.Chunk] public static class A
+            {
+                public static int Result;
+                static A() { Result = Z.Read(2) + Increment(ref W.Offset); }
+                private static int Increment(ref int value) => ++value;
+            }
+            """;
+        const string rest = """
+            [SharpJs.Web.Chunk] public static class Counter { public static int Starts; }
+            [SharpJs.Web.Chunk] public static class W
+            {
+                public static int Offset = 5;
+                static W() { ++Counter.Starts; }
+            }
+            [SharpJs.Web.Chunk] public static class Y
+            {
+                public static int Rate = 7;
+                static Y() { ++Counter.Starts; }
+            }
+            [SharpJs.Web.Chunk] public static class Z
+            {
+                private static readonly int Value = Y.Rate + 2;
+                static Z() { ++Counter.Starts; }
+                public static int Read(int n) => n == 0 ? Value : Read(n - 1);
+            }
+            """;
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, true, false, ("Init.cs", first + rest));
+            var reversed = Build(directory, false, false, ("Init.cs", rest + first));
+            Assert.Equal(result.Files.ToArray(), reversed.Files.ToArray());
+            await Execute(directory, result, """
+                import * as init from "./Init.js";
+                import assert from "node:assert/strict";
+                assert.equal(init.Result, 15);
+                assert.equal(init.Offset, 6);
+                assert.equal(init.Read(4), 9);
+                assert.equal(init.Starts, 3);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ReentrantInitializationObservesEarlierWritesAndEvaluatesTheRightSideFirst()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, false, false, ("Cycle.cs", """
+                [SharpJs.Web.Chunk] public static class A
+                {
+                    public static int Phase;
+                    public static int Seen;
+                    static A()
+                    {
+                        Phase = 1;
+                        B.Value = ++Phase;
+                        Seen = B.Start;
+                        Phase = 4;
+                    }
+                }
+                [SharpJs.Web.Chunk] public static class B
+                {
+                    public static int Start, Value;
+                    static B() { Start = A.Phase; Value = 10; }
+                }
+                """));
+            await Execute(directory, result, """
+                import * as m from "./Cycle.js";
+                import assert from "node:assert/strict";
+                assert.deepEqual([m.Phase, m.Seen, m.Start, m.Value], [4, 2, 2, 2]);
+                m.__set_Value(12);
+                assert.equal(m.Value, 12);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task SameFileOverloadGroupsAndDynamicTargetsBelongToTheirDeclaringTypes()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var result = Build(directory, false, false, ("Lookup.cs", """
+                [SharpJs.Web.Chunk] public static class First
+                {
+                    public static int Find(int n) => n + 1;
+                    public static int Find(string text) => text.Length + 2;
+                }
+                [SharpJs.Web.Chunk] public static class Second
+                {
+                    public static int Find(int n) => n + 3;
+                    public static int Find(string text) => text.Length + 4;
+                }
+                """), ("Caller.cs", """
+                [SharpJs.Web.Chunk] public static class Caller
+                {
+                    public static int Both(int n)
+                    {
+                        dynamic key = n, text = "ab";
+                        return First.Find(key) * 1000 + First.Find(text) * 100 + Second.Find(key) * 10 + Second.Find(text);
+                    }
+                }
+                """));
+            var groups = result.Reachability.Modules.Where(m => m.OutputPath == "Lookup.js")
+                .Select(m => m.Exports.Values.OrderBy(e => e.CilSignature, StringComparer.Ordinal).ToArray()).ToArray();
+            Assert.Equal(2, groups.Length);
+            Assert.Equal(2, groups.SelectMany(g => g).Select(e => e.Name).Distinct().Count());
+            Assert.Equal(4, groups.SelectMany(g => g).Select(e => e.Implementation).Distinct().Count());
+            Assert.Equal(2, Nodes(Parse(result, "Lookup.js")).OfType<SwitchStatement>().Count());
+            var declarations = Assert.Single(result.Files, f => f.RelativePath == "Lookup.d.ts").Content;
+            foreach (var group in groups)
+            {
+                Assert.Equal(2, group.Length);
+                Assert.Equal(group[0].Name, group[1].Name);
+                foreach (var method in group)
+                {
+                    Assert.NotNull(method.SignatureHash);
+                    Assert.Contains($"export function {method.Name}(hash: \"{method.SignatureHash}\"", declarations);
+                }
+            }
+            await Execute(directory, result, $$"""
+                import * as api from "./Lookup.js";
+                import { Both } from "./Caller.js";
+                import assert from "node:assert/strict";
+                assert.equal(api.{{groups[0][0].Name}}("{{groups[0][0].SignatureHash}}", 3), 4);
+                assert.equal(api.{{groups[1][1].Name}}("{{groups[1][1].SignatureHash}}", "a"), 5);
+                assert.equal(Both(1), 2446);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public async Task SharedDependencyWithoutSymbolsDoesNotImportTheApplicationEntry()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var library = Path.Combine(directory.FullName, "Library.dll");
+            EmitAssembly(library, """
+                namespace Common;
+                public static class Counter
+                {
+                    private static int current;
+                    public static int Next() => ++current;
+                }
+                """);
+            var application = Path.Combine(directory.FullName, "Caller.dll");
+            EmitAssembly(application, true, [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(library)],
+                "namespace Left; public static class Step { public static int Read() => Common.Counter.Next(); }",
+                "namespace Right; public static class Step { public static int Read() => Common.Counter.Next(); }",
+                """
+                [SharpJs.Web.Chunk("app.js")] public static class Entry
+                {
+                    public static int Pair() => Left.Step.Read() * 10 + Right.Step.Read();
+                }
+                """);
+            using var set = AssemblySet.Open(application, [directory.FullName, TestRuntime.Directory]);
+            var result = SharpJsCompiler.Compile(set);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+            Assert.Empty(ClassNames(Parse(result, "app.js")));
+            Assert.Equal(["Counter"], ClassNames(Parse(result, "Common/Counter.js")));
+            foreach (var path in new[] { "Left/Example0.js", "Right/Example1.js" })
+            {
+                var source = Parse(result, path);
+                Assert.Equal("Counter", ImportedName(source, "../Common/Counter.js", "Counter"));
+                Assert.DoesNotContain(source.Body.OfType<ImportDeclaration>(), i => i.Source.Value == "../app.js");
+            }
+            await Execute(directory, result, """
+                import { Pair } from "./app.js";
+                import assert from "node:assert/strict";
+                assert.deepEqual([Pair(), Pair()], [12, 34]);
+                """);
+        }
+        finally { directory.Delete(true); }
+    }
 
     [Fact]
     public async Task SecondClosedChildCannotReadItsBaseFromAnUninitializedEntry()

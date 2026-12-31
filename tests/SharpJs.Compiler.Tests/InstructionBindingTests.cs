@@ -90,7 +90,7 @@ public sealed class InstructionBindingTests
         var leave = Return(tree);
         var read = Assert.IsType<IL.LdObj>(leave.Value);
         leave.Value = new IL.LdObj(read.Target.Clone(), read.Type);
-        Assert.Equal(new BoundLoadIndirect(StackType.ValueType, false), Assert.IsType<Instruction>(Result(tree, bound)).Operation);
+        Assert.Equal(new BoundLoadIndirect(StackType.Object, false), Assert.IsType<Instruction>(Result(tree, bound)).Operation);
         leave.Value = new IL.LdObj(new IL.LdNull(), read.Type);
         Assert.Contains("unresolved storage", Assert.Throws<ILAstTranslation.Rejected>(() => Result(tree, bound)).Message);
     }
@@ -114,12 +114,21 @@ public sealed class InstructionBindingTests
         }
         leave.Value = write;
         var method = Translate(tree, bound);
-        var result = Assert.IsType<LdLoc>(Assert.Single(Assert.Single(method.Blocks).Exit.Children));
-        if (changed) Assert.Equal("assignment result", result.Variable.SnapshotReason);
-        else Assert.Equal(VariableKind.Parameter, result.Variable.Kind);
+        var result = Assert.Single(Assert.Single(method.Blocks).Exit.Children);
         var store = Assert.Single(method.Blocks.Single().Statements,
             s => s.Value is Instruction { Operation: BoundStoreIndirect });
-        Assert.Same(result.Variable, Assert.IsType<LdLoc>(store.Value.Children[^1]).Variable);
+        if (changed)
+        {
+            // 固定写入值既可用于 setter 也可用于返回，不需要重新读取可能已被 setter 改写的位置。
+            Assert.Equal(45, Assert.IsType<BoundLoadConst>(Assert.IsType<Instruction>(result).Operation).Value);
+            Assert.Equal(45, Assert.IsType<BoundLoadConst>(Assert.IsType<Instruction>(store.Value.Children[^1]).Operation).Value);
+        }
+        else
+        {
+            var parameter = Assert.IsType<LdLoc>(result).Variable;
+            Assert.Equal(VariableKind.Parameter, parameter.Kind);
+            Assert.Same(parameter, Assert.IsType<LdLoc>(store.Value.Children[^1]).Variable);
+        }
         bound.Sites[site.Key] = [new BoundLoadIndirect(StackType.Int32, false)];
         Assert.Contains("invalid assignment result", Assert.Throws<ILAstTranslation.Rejected>(() => Result(tree, bound)).Message);
     }

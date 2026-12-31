@@ -34,14 +34,8 @@ public sealed class QueryPatternTests : SyntaxTest
           static $callback1_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(a) {
             return a & 1;
           }
@@ -54,18 +48,11 @@ public sealed class QueryPatternTests : SyntaxTest
         }
 
         class Single {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new Single;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_Value() {
             return this._3Cn_3EP;
           }
@@ -83,12 +70,8 @@ public sealed class QueryPatternTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const single2 = Single.$new(x);
-          const single = Single.$new(2);
-          const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const callback2 = Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Single.prototype.Join.call(single2, single, callback, callback2, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          return new Single(x).Join(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
         }
 
         """u8,
@@ -125,14 +108,8 @@ public sealed class QueryPatternTests : SyntaxTest
           static $callback1_2 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(a) {
             return a;
           }
@@ -145,24 +122,16 @@ public sealed class QueryPatternTests : SyntaxTest
         }
 
         class Single {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new Single;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_Value() {
             return this._3Cn_3EP;
           }
           GroupJoin(other, left, right, result) {
             let merged;
-            const value5 = result;
             const value4 = EnsureNotNull(this)._3Cn_3EP;
             const value3 = EnsureNotNull(this)._3Cn_3EP;
             const value = EnsureNotNull(left)(value3);
@@ -174,17 +143,13 @@ public sealed class QueryPatternTests : SyntaxTest
             } else {
               merged = Empty("System.Int32[]", $array$int32);
             }
-            return EnsureNotNull(value5)(value4, merged);
+            return EnsureNotNull(result)(value4, merged);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const single2 = Single.$new(x);
-          const single = Single.$new(2);
-          const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          const callback2 = Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1);
-          return Single.prototype.GroupJoin.call(single2, single, callback, callback2, Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
+          x |= 0;
+          return new Single(x).GroupJoin(new Single(2), Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/1/int32<int32>|", "System.Func<System.Int32, System.Int32>", 2, 1), Probe$Lambdas.$callback1_2 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => {
             $a[1] = AdoptArray($a[1], "System.Int32[]", $array$int32);
             return Probe$Lambdas.prototype.$lambda$Run$1_2.call($t, ...$a);
           }, "[Example]Probe/<>c::<Run>b__1_2|32/0/2/int32<int32,int32[]>|", "System.Func<System.Int32, System.Int32[], System.Int32>", 3, 2));
@@ -225,16 +190,10 @@ public sealed class QueryPatternTests : SyntaxTest
           static $callback1_1 = null;
           static $singleton = null;
           static {
-            Probe$Lambdas.$singleton = Probe$Lambdas.$new();
+            Probe$Lambdas.$singleton = new Probe$Lambdas;
           }
-          static $new() {
-            const $o = new Probe$Lambdas;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$1_0(a) {
-            return Single.$new(a + 2 | 0);
+            return new Single(a + 2 | 0);
           }
           $lambda$Run$1_1(a, b) {
             return Math.imul(a, b);
@@ -242,18 +201,11 @@ public sealed class QueryPatternTests : SyntaxTest
         }
 
         class Single {
-          constructor() {
+          constructor(n) {
             RegisterType(this, ["Probe/Single", "System.Object"], Single.prototype, null);
-          }
-          _3Cn_3EP = 0;
-          static $new(n) {
-            const $o = new Single;
-            $o.$ctor(n);
-            return $o;
-          }
-          $ctor(n) {
             this._3Cn_3EP = n | 0;
           }
+          _3Cn_3EP = 0;
           get_Value() {
             return this._3Cn_3EP;
           }
@@ -266,10 +218,8 @@ public sealed class QueryPatternTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          const single = Single.$new(x);
-          const callback = Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]Probe/Single<int32>|", "System.Func<System.Int32, Probe/Single>", 2, 1);
-          return Single.prototype.SelectMany.call(single, callback, Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
+          x |= 0;
+          return new Single(x).SelectMany(Probe$Lambdas.$callback1_0 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_0.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_0|32/0/1/[Example]Probe/Single<int32>|", "System.Func<System.Int32, Probe/Single>", 2, 1), Probe$Lambdas.$callback1_1 ??= CreateDelegate(Probe$Lambdas.$singleton, ($t, ...$a) => Probe$Lambdas.prototype.$lambda$Run$1_1.call($t, ...$a), "[Example]Probe/<>c::<Run>b__1_1|32/0/2/int32<int32,int32>|", "System.Func<System.Int32, System.Int32, System.Int32>", 3, 2));
         }
 
         """u8,

@@ -31,6 +31,8 @@ SharpJs 的输入是编译后的程序集。保留 CIL 能证明的声明和泛�
 
 [JsCallSignature](../src/SharpJs.Compiler/Emit/JsCallSignature.cs) 结合 CIL 的闭合类型、枚举底层存储、委托和宿主路径比较有序参数。普通枚举按底层类型处理，`[String]` 枚举按字符串处理。数组共享一个参数组，具体声明和运行时仍区分 `Int32Array`、`Float64Array` 和引用数组。类似地，`decimal` 按 `Number` 分组，实际值继续保留十进制表示。未投影的托管类型按带程序集身份的签名区分。见[分组及反例](../tests/SharpJs.Compiler.Tests/Translation/JsTypeMappingTests.cs)。
 
+SharpJs 把 64 位、原生和 128 位整数归入 `Number`，内部运算、导出和声明都用 `number`。有精度要求的程序可以显式使用 `BigInteger` 或 `SharpJs.Web.BigInt`。[BigIntegerModule](../src/SharpJs.BCL/module/BigIntegerModule.cs) 声明默认值、整数转换、算术、位运算、比较和文本投影。位移使用带符号的计数，除数为零时按托管异常处理。见[精确整数样本](../tests/conformance/language/arithmetic/ExactInteger.cs)。
+
 ## Jazor 白名单的关键设计
 
 对照 Jazor `10dc49ac` 的 `ECMAScript.Contract` 和 `Jazor.CLR`，`[Jazor]` 由编译器内部模块使用，业务调用方不声明规则。Jazor 的 `StringModule.cs` 用 `ECMAScriptModule` 声明文件位置，`Op.Import` 关联方法实现，生成的 `WhiteList` 同时保留导出值与路径。SharpJs 的对应契约见 [GOAL §8.2](../GOAL.md#82-声明与证据)。移动实现或改导出名只改生产者，消费者从同一条记录获取实现、路径与导出名。

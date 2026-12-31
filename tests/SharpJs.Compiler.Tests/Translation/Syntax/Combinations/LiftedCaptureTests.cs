@@ -34,44 +34,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) + (n ?? 0) | 0 : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -125,56 +109,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) + (n2 ?? 0) | 0 : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -191,7 +151,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -208,47 +168,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) + (value2 ?? 0) | 0 : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -274,33 +212,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) + (n2 ?? 0) | 0 : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 + n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -334,41 +254,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) + (value2 ?? 0) | 0 : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -404,44 +306,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) - (n ?? 0) | 0 : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m - n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -495,56 +381,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) - (n2 ?? 0) | 0 : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n - n2 | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -561,7 +423,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -578,47 +440,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) - (value2 ?? 0) | 0 : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value - value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -644,33 +484,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) - (n2 ?? 0) | 0 : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 - n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -704,41 +526,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) - (value2 ?? 0) | 0 : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value - value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -774,44 +578,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? Math.imul(m ?? 0, n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : Math.imul(m, n);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -865,56 +653,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? Math.imul(n ?? 0, n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : Math.imul(n, n2);
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -931,7 +695,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -948,47 +712,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? Math.imul(value ?? 0, value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : Math.imul(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1014,33 +756,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? Math.imul(m2 ?? 0, n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : Math.imul(m2, n2);
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1074,41 +798,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? Math.imul(value ?? 0, value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : Math.imul(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1145,44 +851,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? DivideInt32(m ?? 0, n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : DivideInt32(m, n);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1237,56 +927,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? DivideInt32(n ?? 0, n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : DivideInt32(n, n2);
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1303,7 +969,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
@@ -1321,47 +987,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? DivideInt32(value ?? 0, value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : DivideInt32(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1389,33 +1033,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? DivideInt32(m2 ?? 0, n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : DivideInt32(m2, n2);
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1450,41 +1076,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? DivideInt32(value ?? 0, value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : DivideInt32(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1521,44 +1129,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? RemainderInt32(m ?? 0, n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : RemainderInt32(m, n);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1613,56 +1205,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? RemainderInt32(n ?? 0, n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : RemainderInt32(n, n2);
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1679,7 +1247,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { RemainderInt32 } from "./bcl/NumericModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
@@ -1697,47 +1265,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? RemainderInt32(value ?? 0, value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : RemainderInt32(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1765,33 +1311,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? RemainderInt32(m2 ?? 0, n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : RemainderInt32(m2, n2);
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -1826,41 +1354,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? RemainderInt32(value ?? 0, value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : RemainderInt32(value, value2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1896,44 +1406,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) & (n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m & n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -1987,56 +1481,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) & (n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n & n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2053,7 +1523,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -2070,47 +1540,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) & (value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value & value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2136,33 +1584,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) & (n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 & n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2196,41 +1626,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) & (value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value & value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2266,44 +1678,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) | (n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m | n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2357,56 +1753,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) | (n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n | n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2423,7 +1795,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -2440,47 +1812,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) | (value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value | value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2506,33 +1856,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) | (n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 | n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2566,41 +1898,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) | (value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value | value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2636,44 +1950,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) ^ (n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m ^ n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2727,56 +2025,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) ^ (n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n ^ n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2793,7 +2067,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -2810,47 +2084,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) ^ (value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value ^ value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -2876,33 +2128,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) ^ (n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 ^ n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -2936,41 +2170,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) ^ (value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value ^ value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3006,44 +2222,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) << (n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m << n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3097,56 +2297,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) << (n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n << n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3163,7 +2339,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -3180,47 +2356,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) << (value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value << value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3246,33 +2400,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) << (n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 << n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3306,41 +2442,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) << (value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value << value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3376,44 +2494,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) >> (n ?? 0) : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m >> n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3467,56 +2569,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) >> (n2 ?? 0) : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n >> n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3533,7 +2611,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -3550,47 +2628,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) >> (value2 ?? 0) : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value >> value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3616,33 +2672,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) >> (n2 ?? 0) : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 >> n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -3676,41 +2714,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) >> (value2 ?? 0) : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value >> value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3746,44 +2766,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let n = arg0.get().n;
-            return (m ?? null) !== null & (n ?? null) !== null ? (m ?? 0) >>> (n ?? 0) | 0 : null;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m >>> n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3837,56 +2841,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let n2 = arg0.get().n;
-            return (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) >>> (n2 ?? 0) | 0 : null;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n >>> n2 | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3903,7 +2883,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -3920,47 +2900,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) >>> (value2 ?? 0) | 0 : null;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value >>> value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -3986,33 +2944,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            return (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) >>> (n2 ?? 0) | 0 : null;
+            const m2 = m;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 >>> n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4046,41 +2986,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value ?? null) !== null & (value2 ?? null) !== null ? (value ?? 0) >>> (value2 ?? 0) | 0 : null;
+            const value = TupleGet(arg0.get().t, 1);
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value >>> value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4116,43 +3038,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            return m ?? arg0.get().n;
+            return arg0.get().m ?? arg0.get().n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4206,55 +3111,30 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            return n ?? arg0.get().n;
+            return EnsureNotNull(arg0.get().c).get_N() ?? arg0.get().n;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4271,7 +3151,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -4288,46 +3168,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            return value ?? GetArrayElement(arg0.get().items, 1, false);
+            return GetArrayElement(arg0.get().items, 0, false) ?? GetArrayElement(arg0.get().items, 1, false);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4353,32 +3210,13 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            return m2 ?? n;
+            return m ?? n;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4412,40 +3250,21 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            return value ?? TupleGet(arg0.get().t, 2);
+            return TupleGet(arg0.get().t, 1) ?? TupleGet(arg0.get().t, 2);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4481,49 +3300,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
+            const m = arg0.get().m;
             if ((m ?? null) !== null) {
               return m;
             }
             const n = arg0.get().n;
-            const value = n;
             arg0.get().m = n;
-            return value;
+            return n;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4577,62 +3379,37 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const c = arg0.get().c;
-            let n = EnsureNotNull(c).get_N();
+            const n = EnsureNotNull(c).get_N();
             if ((n ?? null) !== null) {
               return n;
             }
             const n2 = arg0.get().n;
-            const value = n2;
             EnsureNotNull(c).set_N(n2);
-            return value;
+            return n2;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4649,7 +3426,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -4666,54 +3443,31 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             let reference;
             reference = GetArrayElementReference(arg0.get().items, 0, false);
-            let value = reference.get();
+            const value = reference.get();
             if ((value ?? null) !== null) {
               return value;
             }
-            const value3 = GetArrayElement(arg0.get().items, 1, false);
-            const value2 = value3;
-            reference.set(value3);
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            reference.set(value2);
             return value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4739,9 +3493,9 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
+            const m2 = m;
             if ((m2 ?? null) !== null) {
               return m2;
             }
@@ -4749,27 +3503,9 @@ public sealed class LiftedCaptureTests : SyntaxTest
             m = n2;
             return n2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -4803,48 +3539,29 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             let reference;
             reference = TupleAddress(arg0.get().t, 1, 0);
-            let value = reference.get();
+            const value = reference.get();
             if ((value ?? null) !== null) {
               return value;
             }
-            const value3 = TupleGet(arg0.get().t, 2);
-            const value2 = value3;
-            reference.set(value3);
+            const value2 = TupleGet(arg0.get().t, 2);
+            reference.set(value2);
             return value2;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4878,36 +3595,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const m = arg0.get().m;
             const reference = arg0;
-            let value = m;
-            const result = (value ?? null) === null ? null : (value ?? 0) + 1 | 0;
+            const result = (m ?? null) === null ? null : m + 1 | 0;
             reference.get().m = result;
             return m;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().m = merged;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x >= 0 ? x : null;
+          reference.get().m = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -4959,48 +3665,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const c = arg0.get().c;
             const n = EnsureNotNull(c).get_N();
-            let value = n;
-            const result = (value ?? null) === null ? null : (value ?? 0) + 1 | 0;
-            EnsureNotNull(c).set_N(result);
+            EnsureNotNull(c).set_N((n ?? null) === null ? null : n + 1 | 0);
             return n;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5017,7 +3703,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -5034,50 +3720,27 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = GetArrayElementReference(arg0.get().items, 0, false);
             const value = reference.get();
-            let value2 = value;
-            const result = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
+            const result = (value ?? null) === null ? null : value + 1 | 0;
             reference.set(result);
             return value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5103,34 +3766,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
             const m2 = m;
-            let value = m2;
-            m = (value ?? null) === null ? null : (value ?? 0) + 1 | 0;
+            m = (m2 ?? null) === null ? null : m2 + 1 | 0;
             return m2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5164,44 +3808,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = TupleAddress(arg0.get().t, 1, 0);
             const value = reference.get();
-            let value2 = value;
-            const result = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
+            const result = (value ?? null) === null ? null : value + 1 | 0;
             reference.set(result);
             return value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5235,34 +3860,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            const value = (m ?? null) === null ? null : (m ?? 0) - 1 | 0;
+            const m = arg0.get().m;
+            const value = (m ?? null) === null ? null : m - 1 | 0;
             arg0.get().m = value;
             return value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().m = merged;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x >= 0 ? x : null;
+          reference.get().m = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5314,47 +3929,29 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const c = arg0.get().c;
-            let n = EnsureNotNull(c).get_N();
-            const value = (n ?? null) === null ? null : (n ?? 0) - 1 | 0;
+            const n = EnsureNotNull(c).get_N();
+            const value = (n ?? null) === null ? null : n - 1 | 0;
             EnsureNotNull(c).set_N(value);
             return value;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5371,7 +3968,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -5388,49 +3985,27 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            let value2 = reference.get();
-            const value = (value2 ?? null) === null ? null : (value2 ?? 0) - 1 | 0;
+            const value2 = reference.get();
+            const value = (value2 ?? null) === null ? null : value2 - 1 | 0;
             reference.set(value);
             return value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5456,34 +4031,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            const result = (m2 ?? null) === null ? null : (m2 ?? 0) - 1 | 0;
+            const m2 = m;
+            const result = (m2 ?? null) === null ? null : m2 - 1 | 0;
             m = result;
             return result;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5517,43 +4074,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = TupleAddress(arg0.get().t, 1, 0);
-            let value2 = reference.get();
-            const value = (value2 ?? null) === null ? null : (value2 ?? 0) - 1 | 0;
+            const value2 = reference.get();
+            const value = (value2 ?? null) === null ? null : value2 - 1 | 0;
             reference.set(value);
             return value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5587,32 +4126,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            return (m ?? null) === null ? null : -(m ?? 0) | 0;
+            const m = arg0.get().m;
+            return (m ?? null) === null ? null : -m | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().m = merged;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x >= 0 ? x : null;
+          reference.get().m = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5664,44 +4193,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            return (n ?? null) === null ? null : -(n ?? 0) | 0;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            return (n ?? null) === null ? null : -n | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5718,7 +4229,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -5735,46 +4246,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            return (value ?? null) === null ? null : -(value ?? 0) | 0;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            return (value ?? null) === null ? null : -value | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5800,32 +4289,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            return (m2 ?? null) === null ? null : -(m2 ?? 0) | 0;
+            const m2 = m;
+            return (m2 ?? null) === null ? null : -m2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -5859,40 +4330,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            return (value ?? null) === null ? null : -(value ?? 0) | 0;
+            const value = TupleGet(arg0.get().t, 1);
+            return (value ?? null) === null ? null : -value | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -5926,32 +4379,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            return (m ?? null) === null ? null : ~(m ?? 0);
+            const m = arg0.get().m;
+            return (m ?? null) === null ? null : ~m;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().m = merged;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x >= 0 ? x : null;
+          reference.get().m = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6003,44 +4446,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            return (n ?? null) === null ? null : ~(n ?? 0);
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            return (n ?? null) === null ? null : ~n;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6057,7 +4482,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -6074,46 +4499,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            return (value ?? null) === null ? null : ~(value ?? 0);
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            return (value ?? null) === null ? null : ~value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6139,32 +4542,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            return (m2 ?? null) === null ? null : ~(m2 ?? 0);
+            const m2 = m;
+            return (m2 ?? null) === null ? null : ~m2;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -6198,40 +4583,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            return (value ?? null) === null ? null : ~(value ?? 0);
+            const value = TupleGet(arg0.get().t, 1);
+            return (value ?? null) === null ? null : ~value;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6269,43 +4636,27 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? arg0.get().n : arg0.get().m;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
-          value.x = x | 0;
+          value.x = x;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if ((value.x | 0) >= 0) {
-            merged = value.x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = (value.x | 0) >= 0 ? value.x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (value.x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = value.x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6361,55 +4712,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? arg0.get().n : EnsureNotNull(arg0.get().c).get_N();
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
-          value.x = x | 0;
+          value.x = x;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if ((value.x | 0) >= 0) {
-            merged = value.x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          const result = (value.x | 0) >= 0 ? value.x : null;
+          c.set_N(result);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (value.x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = value.x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6426,7 +4754,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -6445,46 +4773,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? GetArrayElement(arg0.get().items, 1, false) : GetArrayElement(arg0.get().items, 0, false);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
-          value.x = x | 0;
+          value.x = x;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if ((value.x | 0) >= 0) {
-            merged = value.x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (value.x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = (value.x | 0) >= 0 ? value.x : null;
+          array[1] = value.x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6525,37 +4831,19 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? n : m;
           }
           let value = new Probe$Closure2_0;
-          let result = null;
-          let merged;
-          let merged2;
-          value.x = x | 0;
-          if ((value.x | 0) >= 0) {
-            merged = value.x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (value.x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          value.x = x;
+          m = (value.x | 0) >= 0 ? value.x : null;
+          n = value.x ? 2 : null;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6591,40 +4879,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             return (arg0.get().x | 0) <= 0 ? TupleGet(arg0.get().t, 2) : TupleGet(arg0.get().t, 1);
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
-          value.x = x | 0;
+          value.x = x;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if ((value.x | 0) >= 0) {
-            merged = value.x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (value.x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [(value.x | 0) >= 0 ? value.x : null, value.x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6658,32 +4928,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            return (m ?? null) === null ? null : (m ?? 0) << 16 >> 16;
+            const m = arg0.get().m;
+            return (m ?? null) === null ? null : m << 16 >> 16;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference.get().m = merged;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x >= 0 ? x : null;
+          reference.get().m = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6735,44 +4995,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            return (n ?? null) === null ? null : (n ?? 0) << 16 >> 16;
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            return (n ?? null) === null ? null : n << 16 >> 16;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference.get().c = c;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6789,7 +5031,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -6806,46 +5048,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            return (value ?? null) === null ? null : (value ?? 0) << 16 >> 16;
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            return (value ?? null) === null ? null : value << 16 >> 16;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6871,32 +5091,14 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            return (m2 ?? null) === null ? null : (m2 ?? 0) << 16 >> 16;
+            const m2 = m;
+            return (m2 ?? null) === null ? null : m2 << 16 >> 16;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -6930,40 +5132,22 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            return (value ?? null) === null ? null : (value ?? 0) << 16 >> 16;
+            const value = TupleGet(arg0.get().t, 1);
+            return (value ?? null) === null ? null : value << 16 >> 16;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -6999,50 +5183,29 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
-            let result = arg0.get().n;
-            let value = (result ?? null) === null ? null : Math.imul(result ?? 0, 2);
-            if ((m ?? null) !== null & (value ?? null) !== null) {
-              return (m ?? 0) + (value ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            const value = (n ?? null) === null ? null : n * 2 | 0;
+            return (m ?? null) === null || value === null ? null : m + value | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7096,62 +5259,33 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
-            let result = arg0.get().n;
-            let value = (result ?? null) === null ? null : Math.imul(result ?? 0, 2);
-            if ((n ?? null) !== null & (value ?? null) !== null) {
-              return (n ?? 0) + (value ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const n = EnsureNotNull(arg0.get().c).get_N();
+            const n2 = arg0.get().n;
+            const value = (n2 ?? null) === null ? null : n2 * 2 | 0;
+            return (n ?? null) === null || value === null ? null : n + value | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7168,7 +5302,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -7185,53 +5319,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
-            let result = GetArrayElement(arg0.get().items, 1, false);
-            let value2 = (result ?? null) === null ? null : Math.imul(result ?? 0, 2);
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value = GetArrayElement(arg0.get().items, 0, false);
+            const value3 = GetArrayElement(arg0.get().items, 1, false);
+            const value2 = (value3 ?? null) === null ? null : value3 * 2 | 0;
+            return (value ?? null) === null || value2 === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7257,39 +5364,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let result = n;
-            let value = (result ?? null) === null ? null : Math.imul(result ?? 0, 2);
-            if ((m2 ?? null) !== null & (value ?? null) !== null) {
-              return (m2 ?? 0) + (value ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const m2 = m;
+            const n2 = n;
+            const value = (n2 ?? null) === null ? null : n2 * 2 | 0;
+            return (m2 ?? null) === null || value === null ? null : m2 + value | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -7323,47 +5407,24 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
-            let result = TupleGet(arg0.get().t, 2);
-            let value2 = (result ?? null) === null ? null : Math.imul(result ?? 0, 2);
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value = TupleGet(arg0.get().t, 1);
+            const value3 = TupleGet(arg0.get().t, 2);
+            const value2 = (value3 ?? null) === null ? null : value3 * 2 | 0;
+            return (value ?? null) === null || value2 === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7399,48 +5460,31 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = arg0;
-            let m = arg0.get().m;
-            let result = arg0.get().n;
-            const result2 = (m ?? null) !== null & (result ?? null) !== null ? (m ?? 0) + (result ?? 0) | 0 : null;
-            result = result2;
-            reference.get().m = result2;
+            const m = arg0.get().m;
+            const n = arg0.get().n;
+            const result = (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
+            reference.get().m = result;
             return result;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7494,60 +5538,35 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const c = arg0.get().c;
-            let n = EnsureNotNull(c).get_N();
-            let n2 = arg0.get().n;
-            const result = (n ?? null) !== null & (n2 ?? null) !== null ? (n ?? 0) + (n2 ?? 0) | 0 : null;
-            const value = result;
+            const n = EnsureNotNull(c).get_N();
+            const n2 = arg0.get().n;
+            const result = (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
             EnsureNotNull(c).set_N(result);
-            return value;
+            return result;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7564,7 +5583,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -7581,51 +5600,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            let value = reference.get();
-            let result = GetArrayElement(arg0.get().items, 1, false);
-            const result2 = (value ?? null) !== null & (result ?? null) !== null ? (value ?? 0) + (result ?? 0) | 0 : null;
-            result = result2;
-            reference.set(result2);
+            const value = reference.get();
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            const result = (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
+            reference.set(result);
             return result;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7651,35 +5647,17 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
-            let n2 = n;
-            const result = (m2 ?? null) !== null & (n2 ?? null) !== null ? (m2 ?? 0) + (n2 ?? 0) | 0 : null;
+            const m2 = m;
+            const n2 = n;
+            const result = (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 + n2 | 0;
             m = result;
             return result;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -7713,45 +5691,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = TupleAddress(arg0.get().t, 1, 0);
-            let value = reference.get();
-            let result = TupleGet(arg0.get().t, 2);
-            const result2 = (value ?? null) !== null & (result ?? null) !== null ? (value ?? 0) + (result ?? 0) | 0 : null;
-            result = result2;
-            reference.set(result2);
+            const value = reference.get();
+            const value2 = TupleGet(arg0.get().t, 2);
+            const result = (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
+            reference.set(result);
             return result;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7787,52 +5746,29 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let m = arg0.get().m;
+            const m = arg0.get().m;
             const n = arg0.get().n;
-            let result = n;
             arg0.get().m = n;
-            let value = result;
-            if ((m ?? null) !== null & (value ?? null) !== null) {
-              return (m ?? 0) + (value ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7886,65 +5822,34 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let n = EnsureNotNull(arg0.get().c).get_N();
+            const n = EnsureNotNull(arg0.get().c).get_N();
             const c = arg0.get().c;
             const n2 = arg0.get().n;
-            let result = n2;
             EnsureNotNull(c).set_N(n2);
-            let value = result;
-            if ((n ?? null) !== null & (value ?? null) !== null) {
-              return (n ?? 0) + (value ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            return (n ?? null) === null || (n2 ?? null) === null ? null : n + n2 | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -7978,56 +5883,27 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = GetArrayElement(arg0.get().items, 0, false);
+            const value = GetArrayElement(arg0.get().items, 0, false);
             const items = arg0.get().items;
-            const value3 = GetArrayElement(arg0.get().items, 1, false);
-            let result = value3;
-            SetArrayElement(items, 0, value3, false);
-            let value2 = result;
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            SetArrayElement(items, 0, value2, false);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8053,35 +5929,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
-            let m2 = m;
+            const m2 = m;
             const n2 = n;
             m = n2;
-            let value = n2;
-            return (m2 ?? null) !== null & (value ?? null) !== null ? (m2 ?? 0) + (value ?? 0) | 0 : null;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 + n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -8115,50 +5972,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let value = TupleGet(arg0.get().t, 1);
+            const value = TupleGet(arg0.get().t, 1);
             const t = arg0.get().t;
-            const value3 = TupleGet(arg0.get().t, 2);
-            let result = value3;
-            TupleSet(t, 1, value3, 0);
-            let value2 = result;
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value2 = TupleGet(arg0.get().t, 2);
+            TupleSet(t, 1, value2, 0);
+            return (value ?? null) === null || (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8194,54 +6026,31 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let result = arg0.get().m;
+            const m = arg0.get().m;
             const reference = arg0;
-            let value2 = result;
-            const result2 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-            reference.get().m = result2;
-            let value = result;
-            let n = arg0.get().n;
-            if ((value ?? null) !== null & (n ?? null) !== null) {
-              return (value ?? 0) + (n ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const result = (m ?? null) === null ? null : m + 1 | 0;
+            reference.get().m = result;
+            const n = arg0.get().n;
+            return (m ?? null) === null || (n ?? null) === null ? null : m + n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8295,66 +6104,34 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const c = arg0.get().c;
-            let result = EnsureNotNull(c).get_N();
-            let value2 = result;
-            const result2 = (value2 ?? null) === null ? null : (value2 ?? 0) + 1 | 0;
-            EnsureNotNull(c).set_N(result2);
-            let value = result;
-            let n = arg0.get().n;
-            if ((value ?? null) !== null & (n ?? null) !== null) {
-              return (value ?? 0) + (n ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const n2 = EnsureNotNull(c).get_N();
+            EnsureNotNull(c).set_N((n2 ?? null) === null ? null : n2 + 1 | 0);
+            const n = arg0.get().n;
+            return (n2 ?? null) === null || (n ?? null) === null ? null : n2 + n | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8371,7 +6148,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, GetArrayElementReference, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, GetArrayElementReference, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -8388,57 +6165,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = GetArrayElementReference(arg0.get().items, 0, false);
-            let result = reference.get();
-            let value3 = result;
-            const result2 = (value3 ?? null) === null ? null : (value3 ?? 0) + 1 | 0;
-            reference.set(result2);
-            let value = result;
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value2 = reference.get();
+            const result = (value2 ?? null) === null ? null : value2 + 1 | 0;
+            reference.set(result);
+            const value = GetArrayElement(arg0.get().items, 1, false);
+            return (value2 ?? null) === null || (value ?? null) === null ? null : value2 + value | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8464,41 +6212,16 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
             const m2 = m;
-            let result = m2;
-            m = (result ?? null) === null ? null : (result ?? 0) + 1 | 0;
-            let value = m2;
-            let n2 = n;
-            if ((value ?? null) !== null & (n2 ?? null) !== null) {
-              return (value ?? 0) + (n2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            m = (m2 ?? null) === null ? null : m2 + 1 | 0;
+            const n2 = n;
+            return (m2 ?? null) === null || (n2 ?? null) === null ? null : m2 + n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -8532,51 +6255,26 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const reference = TupleAddress(arg0.get().t, 1, 0);
-            let result = reference.get();
-            let value3 = result;
-            const result2 = (value3 ?? null) === null ? null : (value3 ?? 0) + 1 | 0;
-            reference.set(result2);
-            let value = result;
-            let value2 = TupleGet(arg0.get().t, 2);
-            if ((value ?? null) !== null & (value2 ?? null) !== null) {
-              return (value ?? 0) + (value2 ?? 0) | 0;
-            } else {
-              result = null;
-              return result;
-            }
+            const value2 = reference.get();
+            const result = (value2 ?? null) === null ? null : value2 + 1 | 0;
+            reference.set(result);
+            const value = TupleGet(arg0.get().t, 2);
+            return (value2 ?? null) === null || (value ?? null) === null ? null : value2 + value | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8612,44 +6310,28 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const value = arg0.get().m ?? 0;
-            let n = arg0.get().n;
-            return (n ?? null) === null ? null : value + (n ?? 0) | 0;
+            const n = arg0.get().n;
+            return (n ?? null) === null ? null : value + n | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          reference2.get().m = merged;
+          const result = x >= 0 ? x : null;
+          reference2.get().m = result;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result2 = x ? 2 : null;
+          reference.get().n = result2;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8703,62 +6385,32 @@ public sealed class LiftedCaptureTests : SyntaxTest
           set_N(value) {
             this.$backing$N = value;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
-            let result = EnsureNotNull(arg0.get().c).get_N();
-            const value = result ?? 0;
-            let n = arg0.get().n;
-            if ((n ?? null) === null) {
-              result = null;
-              return result;
-            } else {
-              return value + (n ?? 0) | 0;
-            }
+            const value = EnsureNotNull(arg0.get().c).get_N() ?? 0;
+            const n = arg0.get().n;
+            return (n ?? null) === null ? null : value + n | 0;
           }
           let value = new Probe$Closure1_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference2 = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          const c = C.$new();
-          const value3 = c;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          value3.set_N(merged);
+          const c = new C;
+          c.set_N(x >= 0 ? x : null);
           reference2.get().c = c;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          reference.get().n = merged2;
-          result = Next(CreateReference(() => value, $v => {
+          const result = x ? 2 : null;
+          reference.get().n = result;
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8775,7 +6427,7 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement, TagArray } from "./bcl/ArrayModule.js";
+        import { CreateArray, GetArrayElement, TagArray } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
 
@@ -8792,47 +6444,25 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const value = GetArrayElement(arg0.get().items, 0, false) ?? 0;
-            let value2 = GetArrayElement(arg0.get().items, 1, false);
-            return (value2 ?? null) === null ? null : value + (value2 ?? 0) | 0;
+            const value2 = GetArrayElement(arg0.get().items, 1, false);
+            return (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
           const array = TagArray(CreateArray(null, 2, "System.Nullable<System.Int32>", () => null), null, "System.Int32");
-          const value6 = array;
-          const value5 = 0;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          SetArrayElement(value6, value5, merged, false);
-          const value4 = array;
-          const value3 = 1;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          SetArrayElement(value4, value3, merged2, false);
+          array[0] = x >= 0 ? x : null;
+          array[1] = x ? 2 : null;
           reference.get().items = array;
-          result = Next(CreateReference(() => value, $v => {
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,
@@ -8858,33 +6488,15 @@ public sealed class LiftedCaptureTests : SyntaxTest
         let n = null;
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next() {
             const value = m ?? 0;
-            let n2 = n;
-            return (n2 ?? null) === null ? null : value + (n2 ?? 0) | 0;
+            const n2 = n;
+            return (n2 ?? null) === null ? null : value + n2 | 0;
           }
-          let result = null;
-          let merged;
-          let merged2;
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          m = merged;
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          n = merged2;
-          result = Next();
-          const value = Math.imul(result ?? 17, 11);
-          result = Next();
-          return value + (result ?? 7) | 0;
+          m = x >= 0 ? x : null;
+          n = x ? 2 : null;
+          return (Next() ?? 17) * 11 + (Next() ?? 7) | 0;
         }
 
         """u8,
@@ -8918,41 +6530,23 @@ public sealed class LiftedCaptureTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Next(arg0) {
             const value = TupleGet(arg0.get().t, 1) ?? 0;
-            let value2 = TupleGet(arg0.get().t, 2);
-            return (value2 ?? null) === null ? null : value + (value2 ?? 0) | 0;
+            const value2 = TupleGet(arg0.get().t, 2);
+            return (value2 ?? null) === null ? null : value + value2 | 0;
           }
           let value = new Probe$Closure0_0;
-          let result = null;
-          let merged;
-          let merged2;
           const reference = CreateReference(() => value, $v => {
             value = Clone($v, value);
           });
-          if (x >= 0) {
-            merged = x;
-          } else {
-            result = null;
-            merged = result;
-          }
-          if (x) {
-            merged2 = 2;
-          } else {
-            result = null;
-            merged2 = result;
-          }
-          const value3 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [merged, merged2]);
-          StoreStructField(reference.get(), "t", value3);
-          result = Next(CreateReference(() => value, $v => {
+          const value2 = TupleCreate("System.ValueTuple<System.Nullable<System.Int32>, System.Nullable<System.Int32>>", 768, [x >= 0 ? x : null, x ? 2 : null]);
+          StoreStructField(reference.get(), "t", value2);
+          return (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          const value2 = Math.imul(result ?? 17, 11);
-          result = Next(CreateReference(() => value, $v => {
+          })) ?? 17) * 11 + (Next(CreateReference(() => value, $v => {
             value = Clone($v, value);
-          }));
-          return value2 + (result ?? 7) | 0;
+          })) ?? 7) | 0;
         }
 
         """u8,

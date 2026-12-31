@@ -15,6 +15,14 @@ stdout Interpolate(42)
 module: Strings
 # @scenario bcl-bindings.strings.empty | Reading string.Empty returns the empty string.
 call Empty()
+# @scenario bcl-bindings.strings.repeat.utf16 | Repeat a non-ASCII UTF-16 code unit.
+call Repeat(937, 3)
+# @scenario bcl-bindings.strings.repeat.zero | A zero repetition count returns an empty string.
+call Repeat(65, 0)
+# @scenario bcl-bindings.strings.repeat.null-char | Embedded null characters preserve their length.
+call Repeat(0, 2)
+# @scenario bcl-bindings.strings.repeat.negative | A negative count throws ArgumentOutOfRangeException.
+call Repeat(65, -1)
 # @scenario bcl-bindings.strings.replace-empty | An empty oldValue reports the neutral message and parameter name.
 call ReplaceEmpty()
 # @scenario bcl-bindings.strings.concat3.a-null-c | Strings.Concat3 with arguments "a", null, "c" matches CoreCLR.

@@ -33,6 +33,10 @@ internal static class StatementTransform
     internal static Flow Run(StructuredMethodIr function, Flow flow)
     {
         flow = RewriteChildren(flow, nested => Run(function, nested));
+        if (flow is Choice choice) return ReturnTransform.SimplifyChoice(choice);
+        // 末尾的 continue 可被循环恢复消掉。若 try 内已无行为，只执行一次自然退出的 finally。
+        if (flow is Protected { Handlers.Length: 0, Fault: false, Search: false, Register: false, Cleanup: { } cleanup } region &&
+            ReturnTransform.Empty(region.Body)) return cleanup;
         if (flow is ReturnValue result) return Expand(result.Value);
         if (flow is not Sequence(var before, var after)) return flow;
         while (true)
@@ -40,9 +44,11 @@ internal static class StatementTransform
             var last = FlowSequence.Last(before);
             if (last is not Operations { Block: { Statements.Count: 0, Exit.End: not MethodReturn } })
             {
-                var store = FlowSequence.TrailingStore(last);
+                // 测试已被 Choice 或条件表达式接管，原出口不再独立执行。
+                var store = last is Operations { Block: { Exit.End: Predicate or Comparison, Statements: [.., var final] } }
+                    ? final : FlowSequence.TrailingStore(last);
                 if (store?.Variable is not { IsSingleDefinition: true, LoadCount: 1 } variable ||
-                    variable.Kind != VariableKind.Merge && !(variable.Kind == VariableKind.Local &&
+                    variable.Kind is not (VariableKind.Merge or VariableKind.StackSlot) && !(variable.Kind == VariableKind.Local &&
                         variable.StackType == store.Value.ResultType && !function.Method.Locals[variable.Index].IsByRef &&
                         variable.StackType is not (StackType.ManagedRef or StackType.ValueType)))
                     break;
@@ -55,6 +61,7 @@ internal static class StatementTransform
                     Operations { Block.Statements: [var statement, ..] } => statement,
                     Operations { Block.Exit: { End: MethodReturn } ret } => ret,
                     AssignValue a => a.Store,
+                    ReturnValue r => r.Value,
                     Selection s => s.Test,
                     Choice c => c.Test,
                     _ => null
@@ -76,6 +83,15 @@ internal static class StatementTransform
             }
             if (DropLast(before) is not { } prefix) return after;
             before = prefix;
+        }
+        // 原出口的比较已并入条件值，两个语句列表间不再有分支。恢复同一序列后，
+        // 局部向量的初始化器可以看到连续的写入。保留后一块的出口及其执行位置。
+        if (before is Operations { Block: { Exit.End: Predicate or Comparison, Terminates: false } preceding } &&
+            FlowSequence.First(after) is Operations continuation)
+        {
+            continuation.Block.Statements.InsertRange(0, preceding.Statements);
+            preceding.Statements.Clear();
+            return after;
         }
         return new Sequence(before, after);
 

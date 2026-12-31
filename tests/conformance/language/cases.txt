@@ -1,4 +1,5 @@
 arithmetic/Control.cs
+arithmetic/ExactInteger.cs
 arithmetic/UInt.cs
 arithmetic/WideInteger.cs
 arrays/ArrayAs.cs

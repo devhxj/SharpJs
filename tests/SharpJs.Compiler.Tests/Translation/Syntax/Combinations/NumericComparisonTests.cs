@@ -16,8 +16,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 === ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 === (x & 2) + 1;
         }
 
         """u8,
@@ -35,8 +35,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 !== ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 !== (x & 2) + 1;
         }
 
         """u8,
@@ -54,8 +54,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 < ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 < (x & 2) + 1;
         }
 
         """u8,
@@ -73,8 +73,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 24 >> 24 > ((x & 2) + 1 | 0) << 24 >> 24;
+          x |= 0;
+          return x << 24 >> 24 > (x & 2) + 1;
         }
 
         """u8,
@@ -92,8 +92,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x << 24 >> 24 < ((x & 2) + 1 | 0) << 24 >> 24);
+          x |= 0;
+          return x << 24 >> 24 >= (x & 2) + 1;
         }
 
         """u8,
@@ -111,8 +111,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x << 24 >> 24 > ((x & 2) + 1 | 0) << 24 >> 24);
+          x |= 0;
+          return x << 24 >> 24 <= (x & 2) + 1;
         }
 
         """u8,
@@ -130,8 +130,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) === (((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return (x & 255) === (x & 2) + 1;
         }
 
         """u8,
@@ -149,8 +149,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) !== (((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return (x & 255) !== (x & 2) + 1;
         }
 
         """u8,
@@ -168,8 +168,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) < (((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return (x & 255) < (x & 2) + 1;
         }
 
         """u8,
@@ -187,8 +187,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 255) > (((x & 2) + 1 | 0) & 255);
+          x |= 0;
+          return (x & 255) > (x & 2) + 1;
         }
 
         """u8,
@@ -206,8 +206,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 255) < (((x & 2) + 1 | 0) & 255));
+          x |= 0;
+          return (x & 255) >= (x & 2) + 1;
         }
 
         """u8,
@@ -225,8 +225,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 255) > (((x & 2) + 1 | 0) & 255));
+          x |= 0;
+          return (x & 255) <= (x & 2) + 1;
         }
 
         """u8,
@@ -244,8 +244,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 === ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 === (x & 2) + 1;
         }
 
         """u8,
@@ -263,8 +263,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 !== ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 !== (x & 2) + 1;
         }
 
         """u8,
@@ -282,8 +282,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 < ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 < (x & 2) + 1;
         }
 
         """u8,
@@ -301,8 +301,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x << 16 >> 16 > ((x & 2) + 1 | 0) << 16 >> 16;
+          x |= 0;
+          return x << 16 >> 16 > (x & 2) + 1;
         }
 
         """u8,
@@ -320,8 +320,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x << 16 >> 16 < ((x & 2) + 1 | 0) << 16 >> 16);
+          x |= 0;
+          return x << 16 >> 16 >= (x & 2) + 1;
         }
 
         """u8,
@@ -339,8 +339,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x << 16 >> 16 > ((x & 2) + 1 | 0) << 16 >> 16);
+          x |= 0;
+          return x << 16 >> 16 <= (x & 2) + 1;
         }
 
         """u8,
@@ -358,8 +358,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) === (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) === (x & 2) + 1;
         }
 
         """u8,
@@ -377,8 +377,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) !== (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) !== (x & 2) + 1;
         }
 
         """u8,
@@ -396,8 +396,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) < (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) < (x & 2) + 1;
         }
 
         """u8,
@@ -415,8 +415,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) > (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) > (x & 2) + 1;
         }
 
         """u8,
@@ -434,8 +434,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 65535) < (((x & 2) + 1 | 0) & 65535));
+          x |= 0;
+          return (x & 65535) >= (x & 2) + 1;
         }
 
         """u8,
@@ -453,8 +453,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 65535) > (((x & 2) + 1 | 0) & 65535));
+          x |= 0;
+          return (x & 65535) <= (x & 2) + 1;
         }
 
         """u8,
@@ -472,8 +472,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) === (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) === (x & 2) + 1;
         }
 
         """u8,
@@ -491,8 +491,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) !== (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) !== (x & 2) + 1;
         }
 
         """u8,
@@ -510,8 +510,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) < (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) < (x & 2) + 1;
         }
 
         """u8,
@@ -529,8 +529,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x & 65535) > (((x & 2) + 1 | 0) & 65535);
+          x |= 0;
+          return (x & 65535) > (x & 2) + 1;
         }
 
         """u8,
@@ -548,8 +548,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 65535) < (((x & 2) + 1 | 0) & 65535));
+          x |= 0;
+          return (x & 65535) >= (x & 2) + 1;
         }
 
         """u8,
@@ -567,8 +567,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x & 65535) > (((x & 2) + 1 | 0) & 65535));
+          x |= 0;
+          return (x & 65535) <= (x & 2) + 1;
         }
 
         """u8,
@@ -586,8 +586,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x === ((x & 2) + 1 | 0);
+          x |= 0;
+          return x === (x & 2) + 1;
         }
 
         """u8,
@@ -605,8 +605,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x !== ((x & 2) + 1 | 0);
+          x |= 0;
+          return x !== (x & 2) + 1;
         }
 
         """u8,
@@ -624,8 +624,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x < ((x & 2) + 1 | 0);
+          x |= 0;
+          return x < (x & 2) + 1;
         }
 
         """u8,
@@ -643,8 +643,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x > ((x & 2) + 1 | 0);
+          x |= 0;
+          return x > (x & 2) + 1;
         }
 
         """u8,
@@ -662,8 +662,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x < ((x & 2) + 1 | 0));
+          x |= 0;
+          return x >= (x & 2) + 1;
         }
 
         """u8,
@@ -681,8 +681,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x > ((x & 2) + 1 | 0));
+          x |= 0;
+          return x <= (x & 2) + 1;
         }
 
         """u8,
@@ -700,8 +700,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x === ((x & 2) + 1 | 0);
+          x |= 0;
+          return x === (x & 2) + 1;
         }
 
         """u8,
@@ -719,8 +719,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x !== ((x & 2) + 1 | 0);
+          x |= 0;
+          return x !== (x & 2) + 1;
         }
 
         """u8,
@@ -738,8 +738,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >>> 0 < ((x & 2) + 1 | 0) >>> 0;
+          x |= 0;
+          return x >>> 0 < (x & 2) + 1 >>> 0;
         }
 
         """u8,
@@ -757,8 +757,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >>> 0 > ((x & 2) + 1 | 0) >>> 0;
+          x |= 0;
+          return x >>> 0 > (x & 2) + 1 >>> 0;
         }
 
         """u8,
@@ -776,8 +776,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x >>> 0 < ((x & 2) + 1 | 0) >>> 0);
+          x |= 0;
+          return x >>> 0 >= (x & 2) + 1 >>> 0;
         }
 
         """u8,
@@ -795,8 +795,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x >>> 0 > ((x & 2) + 1 | 0) >>> 0);
+          x |= 0;
+          return x >>> 0 <= (x & 2) + 1 >>> 0;
         }
 
         """u8,
@@ -814,8 +814,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x === ((x & 2) + 1 | 0);
+          x |= 0;
+          return x === (x & 2) + 1;
         }
 
         """u8,
@@ -833,8 +833,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x !== ((x & 2) + 1 | 0);
+          x |= 0;
+          return x !== (x & 2) + 1;
         }
 
         """u8,
@@ -852,8 +852,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x < ((x & 2) + 1 | 0);
+          x |= 0;
+          return x < (x & 2) + 1;
         }
 
         """u8,
@@ -871,8 +871,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x > ((x & 2) + 1 | 0);
+          x |= 0;
+          return x > (x & 2) + 1;
         }
 
         """u8,
@@ -890,8 +890,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x < ((x & 2) + 1 | 0));
+          x |= 0;
+          return !(x < (x & 2) + 1);
         }
 
         """u8,
@@ -909,8 +909,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !(x > ((x & 2) + 1 | 0));
+          x |= 0;
+          return !(x > (x & 2) + 1);
         }
 
         """u8,
@@ -928,8 +928,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x === ((x & 2) + 1 | 0);
+          x |= 0;
+          return x === (x & 2) + 1;
         }
 
         """u8,
@@ -947,8 +947,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x !== ((x & 2) + 1 | 0);
+          x |= 0;
+          return x !== (x & 2) + 1;
         }
 
         """u8,
@@ -966,8 +966,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1 | 0);
+          x |= 0;
+          return (x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1);
         }
 
         """u8,
@@ -985,8 +985,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return (x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1 | 0);
+          x |= 0;
+          return (x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1);
         }
 
         """u8,
@@ -1004,8 +1004,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1 | 0));
+          x |= 0;
+          return !((x < 0 ? x + 1.8446744073709552E+19 : x) < ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1));
         }
 
         """u8,
@@ -1023,8 +1023,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return !((x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1 | 0));
+          x |= 0;
+          return !((x < 0 ? x + 1.8446744073709552E+19 : x) > ($v => $v < 0 ? $v + 1.8446744073709552E+19 : $v)((x & 2) + 1));
         }
 
         """u8,
@@ -1042,8 +1042,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) === Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) === Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1061,8 +1061,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) !== Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) !== Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1080,8 +1080,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) < Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) < Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1099,8 +1099,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) > Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) > Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1118,8 +1118,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) >= Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) >= Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1137,8 +1137,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return Math.fround(x) <= Math.fround((x & 2) + 1 | 0);
+          x |= 0;
+          return Math.fround(x) <= Math.fround((x & 2) + 1);
         }
 
         """u8,
@@ -1156,8 +1156,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x === ((x & 2) + 1 | 0);
+          x |= 0;
+          return x === (x & 2) + 1;
         }
 
         """u8,
@@ -1175,8 +1175,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x !== ((x & 2) + 1 | 0);
+          x |= 0;
+          return x !== (x & 2) + 1;
         }
 
         """u8,
@@ -1194,8 +1194,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x < ((x & 2) + 1 | 0);
+          x |= 0;
+          return x < (x & 2) + 1;
         }
 
         """u8,
@@ -1213,8 +1213,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x > ((x & 2) + 1 | 0);
+          x |= 0;
+          return x > (x & 2) + 1;
         }
 
         """u8,
@@ -1232,8 +1232,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x >= ((x & 2) + 1 | 0);
+          x |= 0;
+          return x >= (x & 2) + 1;
         }
 
         """u8,
@@ -1251,8 +1251,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          return x <= ((x & 2) + 1 | 0);
+          x |= 0;
+          return x <= (x & 2) + 1;
         }
 
         """u8,
@@ -1272,8 +1272,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _c94dd66c221bdded } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_c94dd66c221bdded(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_c94dd66c221bdded(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,
@@ -1293,8 +1293,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _4802dcf93dc11d3e } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_4802dcf93dc11d3e(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_4802dcf93dc11d3e(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,
@@ -1314,8 +1314,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _2ef6a749ffb5fb70 } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_2ef6a749ffb5fb70(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_2ef6a749ffb5fb70(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,
@@ -1335,8 +1335,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _baf59beb03127b9e } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_baf59beb03127b9e(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_baf59beb03127b9e(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,
@@ -1356,8 +1356,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _541bb93c920bfe11 } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_541bb93c920bfe11(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_541bb93c920bfe11(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,
@@ -1377,8 +1377,8 @@ public sealed class NumericComparisonTests : SyntaxTest
         import { _01c3eef23f897238, _2965c7c2905653e3 } from "./bcl/DecimalModule.js";
 
         export function Run(x) {
-          x = x | 0;
-          return Boolean(_2965c7c2905653e3(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1 | 0)));
+          x |= 0;
+          return Boolean(_2965c7c2905653e3(_01c3eef23f897238(x), _01c3eef23f897238((x & 2) + 1)));
         }
 
         """u8,

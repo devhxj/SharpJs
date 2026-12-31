@@ -39,39 +39,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(i & 1)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -112,41 +103,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -187,40 +169,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 2) {
                 return total + i | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -263,42 +236,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i) {
                 if (i > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -343,42 +307,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i < 1) {
                 total = total - 1 | 0;
               } else {
-                total = i === 2 ? Math.imul(total, 2) : total ^ i;
+                total = i === 2 ? total * 2 | 0 : total ^ i;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -420,41 +375,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -507,30 +453,21 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (i) {
@@ -545,13 +482,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -600,35 +537,25 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
-                const value = i;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (i !== 1) {
+                  if (i !== 2) {
                     break $join0;
                   }
                 } else {
@@ -636,12 +563,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -689,43 +616,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (i <= x) {
+                if (i === 1) {
                   total = total + i | 0;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -765,31 +682,22 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if (i <= 1) {
@@ -800,12 +708,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -851,40 +759,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -930,42 +829,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== i) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1000,45 +890,35 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault(i !== 1 ? i : null, x) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total + ((i !== 1 ? i : null) ?? x) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1079,41 +959,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if (i > 0 && i < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1155,39 +1025,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(i && (DivideInt32(12, i) | 0) > 4)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              if (!(i && DivideInt32(12, i) > 4)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1241,45 +1102,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = 0; i < (value.x | 0); i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(i, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1320,39 +1172,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(i & 1)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1393,41 +1236,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1468,40 +1302,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 2) {
                 return total + i | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1544,42 +1369,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i) {
                 if (i > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1624,42 +1440,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i < 1) {
                 total = total - 1 | 0;
               } else {
-                total = i === 2 ? Math.imul(total, 2) : total ^ i;
+                total = i === 2 ? total * 2 | 0 : total ^ i;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1701,41 +1508,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1788,30 +1586,21 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (i) {
@@ -1826,13 +1615,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1881,35 +1670,25 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
-                const value = i;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (i !== 1) {
+                  if (i !== 2) {
                     break $join0;
                   }
                 } else {
@@ -1917,12 +1696,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -1970,43 +1749,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (i <= x) {
+                if (i === 1) {
                   total = total + i | 0;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2046,31 +1815,22 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if (i <= 1) {
@@ -2081,12 +1841,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2132,40 +1892,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2211,42 +1962,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== i) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2281,45 +2023,35 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault(i !== 1 ? i : null, x) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total + ((i !== 1 ? i : null) ?? x) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2360,41 +2092,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if (i > 0 && i < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2436,39 +2158,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = x; i >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(i && (DivideInt32(12, i) | 0) > 4)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              if (!(i && DivideInt32(12, i) > 4)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2522,45 +2235,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = value.x; (i | 0) >= 0; i = i - 1 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(i, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2601,39 +2305,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(i & 1)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2674,41 +2369,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2749,40 +2435,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 2) {
                 return total + i | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2825,42 +2502,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i) {
                 if (i > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2905,42 +2573,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i < 1) {
                 total = total - 1 | 0;
               } else {
-                total = i === 2 ? Math.imul(total, 2) : total ^ i;
+                total = i === 2 ? total * 2 | 0 : total ^ i;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -2982,41 +2641,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3069,30 +2719,21 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (i) {
@@ -3107,13 +2748,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3162,35 +2803,25 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
-                const value = i;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (i !== 1) {
+                  if (i !== 2) {
                     break $join0;
                   }
                 } else {
@@ -3198,12 +2829,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3251,43 +2882,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (i <= x) {
+                if (i === 1) {
                   total = total + i | 0;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3327,31 +2948,22 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if (i <= 1) {
@@ -3362,12 +2974,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3413,40 +3025,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3492,42 +3095,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== i) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3562,45 +3156,35 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault(i !== 1 ? i : null, x) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total + ((i !== 1 ? i : null) ?? x) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3641,41 +3225,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if (i > 0 && i < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3717,39 +3291,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(i && (DivideInt32(12, i) | 0) > 4)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              if (!(i && DivideInt32(12, i) > 4)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3803,45 +3368,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = 0; i < (value.x | 0); i = i + 2 | 0) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(i, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3883,42 +3439,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(total2 & 1)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -3960,38 +3507,29 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             $step0: {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (total2 === 1) {
                   break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
                 break $step0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -3999,7 +3537,7 @@ public sealed class LoopResourceTests : SyntaxTest
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4041,43 +3579,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (total2 === 2) {
                 return total + total2 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4121,45 +3650,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (total2) {
                 if (total2 > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4205,45 +3725,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (total2 < 1) {
                 total = total - 1 | 0;
               } else {
-                total = total2 === 2 ? Math.imul(total, 2) : total ^ total2;
+                total = total2 === 2 ? total * 2 | 0 : total ^ total2;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4286,38 +3797,29 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             $step0: {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (total2 === 1) {
                   break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
                 break $step0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -4325,7 +3827,7 @@ public sealed class LoopResourceTests : SyntaxTest
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4379,32 +3881,23 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (total2) {
@@ -4419,14 +3912,14 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4476,32 +3969,23 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
                 const value = total2;
@@ -4514,13 +3998,13 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4569,46 +4053,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
               if ((value | 0) <= x) {
                 if ((value | 0) === 1) {
                   total = total + total2 | 0;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4649,33 +4124,24 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if (total2 <= 1) {
@@ -4686,13 +4152,13 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4739,43 +4205,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== total2; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4822,45 +4279,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== total2) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4896,48 +4344,38 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault(total2 !== 1 ? total2 : null, x) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total + ((total2 !== 1 ? total2 : null) ?? x) | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -4979,44 +4417,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if ((value | 0) > 0 && (value | 0) < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5059,42 +4488,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = x; total2 < i; i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(total2 && (DivideInt32(12, total2) | 0) > 4)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              if (!(total2 && DivideInt32(12, total2) > 4)) {
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5149,48 +4569,39 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           let total2 = 0;
           for (let i = value.x; total2 < (i | 0); i = i - 1 | 0) {
             total = total + i | 0;
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(total2, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             total2 = total2 + 1 | 0;
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5232,45 +4643,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(total2 & 1)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5312,47 +4713,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if ((total2 | 0) === 1) {
+              if (total2 === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5394,46 +4785,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if ((total2 | 0) === 2) {
+              if (total2 === 2) {
                 return total + total2 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5477,48 +4858,38 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (total2) {
-                if ((total2 | 0) > 2) {
+                if (total2 > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5564,48 +4935,38 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if ((total2 | 0) < 1) {
+              if (total2 < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (total2 | 0) === 2 ? Math.imul(total, 2) : total ^ total2;
+                total = total2 === 2 ? total * 2 | 0 : total ^ total2;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5648,47 +5009,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if ((total2 | 0) === 1) {
+              if (total2 === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5742,39 +5093,29 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
-                switch (total2 | 0) {
+                switch (total2) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -5786,13 +5127,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5842,36 +5183,26 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value2 = total2 + 1 | 0;
-            total2 = value2;
-            if (value2 >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
                 const value = total2;
@@ -5884,12 +5215,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -5938,49 +5269,39 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value2 = total2 + 1 | 0;
-            total2 = value2;
-            if (value2 >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
               if ((value | 0) <= x) {
                 if ((value | 0) === 1) {
                   total = total + total2 | 0;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6021,40 +5342,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value2 = total2 + 1 | 0;
-            total2 = value2;
-            if (value2 >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
-              if ((total2 | 0) <= 1) {
+              if (total2 <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
@@ -6062,12 +5373,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6114,46 +5425,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              for (let i = 0; i < 3 && i !== (total2 | 0); i = i + 1 | 0) {
+              for (let i = 0; i < 3 && i !== total2; i = i + 1 | 0) {
                 total = total + i | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6200,48 +5501,38 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let i = 0; i < 3; i++) {
-                if (i !== (total2 | 0)) {
-                  total = Math.imul(total, 3) + i | 0;
+                if (i !== total2) {
+                  total = total * 3 + i | 0;
                 }
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6277,51 +5568,40 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault((total2 | 0) !== 1 ? total2 : null, x) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total + ((total2 !== 1 ? total2 : null) ?? x) | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6363,47 +5643,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value2 = total2 + 1 | 0;
-            total2 = value2;
-            if (value2 >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if ((value | 0) > 0 && (value | 0) < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6446,45 +5716,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value = total2 + 1 | 0;
-            total2 = value;
-            if (value >= x) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= x) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(total2 && (DivideInt32(12, total2) | 0) > 4)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              if (!(total2 && DivideInt32(12, total2) > 4)) {
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6539,51 +5799,41 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           let total2 = -1;
           while (true) {
-            const value2 = total2 + 1 | 0;
-            total2 = value2;
-            if (value2 >= (value.x | 0)) {
+            total2 = total2 + 1 | 0;
+            if (total2 >= (value.x | 0)) {
               break;
             }
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(total2, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6625,35 +5875,26 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(total2 & 1)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -6661,7 +5902,7 @@ public sealed class LoopResourceTests : SyntaxTest
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6703,37 +5944,28 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((total2 | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
@@ -6741,7 +5973,7 @@ public sealed class LoopResourceTests : SyntaxTest
             total2 = value;
             continue;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6783,44 +6015,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((total2 | 0) === 2) {
                 return total + total2 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6864,38 +6087,29 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (total2) {
                 if ((total2 | 0) > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -6903,7 +6117,7 @@ public sealed class LoopResourceTests : SyntaxTest
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -6949,46 +6163,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((total2 | 0) < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (total2 | 0) === 2 ? Math.imul(total, 2) : total ^ total2;
+                total = (total2 | 0) === 2 ? total * 2 | 0 : total ^ total2;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7031,37 +6236,28 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((total2 | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
@@ -7069,7 +6265,7 @@ public sealed class LoopResourceTests : SyntaxTest
             total2 = value;
             continue;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7123,32 +6319,23 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (total2 | 0) {
@@ -7163,7 +6350,7 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -7171,7 +6358,7 @@ public sealed class LoopResourceTests : SyntaxTest
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7221,32 +6408,23 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
                 const value = total2;
@@ -7259,14 +6437,14 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7315,39 +6493,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
               if ((value | 0) <= x) {
                 if ((value | 0) === 1) {
                   total = total + total2 | 0;
                 }
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -7355,7 +6524,7 @@ public sealed class LoopResourceTests : SyntaxTest
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7396,33 +6565,24 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let value2;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if ((total2 | 0) <= 1) {
@@ -7433,14 +6593,14 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7487,44 +6647,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let i = 0; i < 3 && i !== (total2 | 0); i = i + 1 | 0) {
                 total = total + i | 0;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7571,46 +6722,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let i = 0; i < 3; i++) {
                 if (i !== (total2 | 0)) {
-                  total = Math.imul(total, 3) + i | 0;
+                  total = total * 3 + i | 0;
                 }
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7646,49 +6788,39 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault((total2 | 0) !== 1 ? total2 : null, x) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total + (((total2 | 0) !== 1 ? total2 : null) ?? x) | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7730,45 +6862,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value2;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total2;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if ((value | 0) > 0 && (value | 0) < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7811,35 +6934,26 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(total2 && (DivideInt32(12, total2) | 0) > 4)) {
-                total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              if (!(total2 && DivideInt32(12, total2) > 4)) {
+                total = total * 7 + total2 + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -7847,7 +6961,7 @@ public sealed class LoopResourceTests : SyntaxTest
             value = total2 + 1 | 0;
             total2 = value;
           } while ((value | 0) < x);
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7902,49 +7016,40 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
           let value2;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           let total2 = 0;
           do {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(total2, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + total2 | 0) + 1 | 0;
+              total = total * 7 + total2 + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
             value2 = total2 + 1 | 0;
             total2 = value2;
           } while ((value2 | 0) < (value.x | 0));
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -7987,39 +7092,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(i & 1)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8062,41 +7158,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8139,40 +7226,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 2) {
                 return total + i | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8217,42 +7295,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i) {
                 if (i > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8299,42 +7368,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i < 1) {
                 total = total - 1 | 0;
               } else {
-                total = i === 2 ? Math.imul(total, 2) : total ^ i;
+                total = i === 2 ? total * 2 | 0 : total ^ i;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8378,41 +7438,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (i === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8467,30 +7518,21 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (i) {
@@ -8505,13 +7547,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8562,35 +7604,25 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
-                const value = i;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if (i !== 1) {
+                  if (i !== 2) {
                     break $join0;
                   }
                 } else {
@@ -8598,12 +7630,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8653,43 +7685,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if (i <= x) {
+                if (i === 1) {
                   total = total + i | 0;
                 }
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8731,31 +7753,22 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if (i <= 1) {
@@ -8766,12 +7779,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8819,40 +7832,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== i; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8900,42 +7904,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== i) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -8972,45 +7967,35 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault(i !== 1 ? i : null, x) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total + ((i !== 1 ? i : null) ?? x) | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9053,41 +8038,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = i;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if (i > 0 && i < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9131,39 +8106,30 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < x; i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(i && (DivideInt32(12, i) | 0) > 4)) {
-                total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              if (!(i && DivideInt32(12, i) > 4)) {
+                total = total * 7 + i + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9219,45 +8185,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = 0; i < (value.x | 0); i++) {
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(i, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + i | 0) + 1 | 0;
+              total = total * 7 + i + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9307,46 +8264,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if (!(value & 1)) {
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              if (!(item & 1)) {
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9396,48 +8338,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if ((value | 0) === 1) {
+              if ((item | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9487,47 +8414,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if ((value | 0) === 2) {
-                return total + value | 0;
+              if ((item | 0) === 2) {
+                return total + item | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9579,49 +8491,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if (value) {
-                if ((value | 0) > 2) {
+              if (item) {
+                if ((item | 0) > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9675,49 +8572,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if ((value | 0) < 1) {
+              if ((item | 0) < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (value | 0) === 2 ? Math.imul(total, 2) : total ^ value;
+                total = (item | 0) === 2 ? total * 2 | 0 : total ^ item;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9768,48 +8650,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if ((value | 0) === 1) {
+              if ((item | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9871,40 +8738,25 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
               $exit0: {
-                switch (value | 0) {
+                switch (item | 0) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -9916,13 +8768,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -9980,42 +8832,26 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
               $join0: {
-                const value2 = value;
-                if ((value2 | 0) !== 1) {
-                  if ((value2 | 0) !== 2) {
+                if ((item | 0) !== 1) {
+                  if ((item | 0) !== 2) {
                     break $join0;
                   }
                 } else {
@@ -10023,12 +8859,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10085,50 +8921,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              const value2 = value;
-              if ((value2 | 0) <= x) {
-                if ((value2 | 0) === 1) {
-                  total = total + value | 0;
+              if ((item | 0) <= x) {
+                if ((item | 0) === 1) {
+                  total = total + item | 0;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10177,54 +8997,39 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              const value2 = total;
-              if ((value | 0) <= 1) {
+              const value = total;
+              if ((item | 0) <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
                 merged = total;
                 total = merged + 1 | 0;
               }
-              total = value2 + merged | 0;
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = value + merged | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10279,47 +9084,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              for (let j = 0; j < 3 && j !== (value | 0); j = j + 1 | 0) {
+              for (let j = 0; j < 3 && j !== (item | 0); j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10374,49 +9164,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
-                if (j !== (value | 0)) {
-                  total = Math.imul(total, 3) + j | 0;
+                if (j !== (item | 0)) {
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10460,52 +9235,36 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              total = total + NullableDefault((value | 0) !== 1 ? value : null, x) | 0;
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total + (((item | 0) !== 1 ? item : null) ?? x) | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10555,48 +9314,32 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              const value2 = value;
-              if (!((value2 | 0) <= 0) && !((value2 | 0) >= 3)) {
+              if ((item | 0) > 0 && (item | 0) < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10647,46 +9390,31 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = x;
-          array2[2] = 1;
-          array2[3] = x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value = array[i];
-            const lease = Lease.$new();
+          const array = Int32Array.of(0, x, 1, x + 1, 2);
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              if (!(value && (DivideInt32(12, value) | 0) > 4)) {
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              if (!(item && DivideInt32(12, item) > 4)) {
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10749,52 +9477,41 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
-          const array2 = new Int32Array(5);
-          array2[1] = value.x;
-          array2[2] = 1;
-          array2[3] = value.x + 1 | 0;
-          array2[4] = 2;
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = array[i];
-            const lease = Lease.$new();
+          const array = new Int32Array(5);
+          array[1] = value.x;
+          array[2] = 1;
+          array[3] = value.x + 1;
+          array[4] = 2;
+          for (const item of array) {
+            const lease = new Lease;
             try {
-              total = total + Adjust(value2, CreateReference(() => value, $v => {
+              total = total + Adjust(item, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10846,26 +9563,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -10877,10 +9585,10 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (!(value2 & 1)) {
-                  total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                  total = total * 7 + value2 + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -10889,7 +9597,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -10941,26 +9649,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -10972,12 +9671,12 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((value2 | 0) === 1) {
                   break;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
                 continue;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -10986,7 +9685,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11038,26 +9737,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11069,12 +9759,12 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((value2 | 0) === 2) {
                   return total + value2 | 0;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -11082,7 +9772,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11136,26 +9826,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11167,13 +9848,13 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (value2) {
                   if ((value2 | 0) > 2) {
                     break;
                   }
-                  total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                  total = total * 7 + value2 + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -11182,7 +9863,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11238,26 +9919,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11269,14 +9941,14 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((value2 | 0) < 1) {
                   total = total - 1 | 0;
                 } else {
-                  total = (value2 | 0) === 2 ? Math.imul(total, 2) : total ^ value2;
+                  total = (value2 | 0) === 2 ? total * 2 | 0 : total ^ value2;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -11284,7 +9956,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11337,26 +10009,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11368,12 +10031,12 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((value2 | 0) === 1) {
                   break;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
                 continue;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -11382,7 +10045,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11446,26 +10109,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11477,7 +10131,7 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 $exit0: {
                   switch (value2 | 0) {
@@ -11492,7 +10146,7 @@ public sealed class LoopResourceTests : SyntaxTest
                       total = total - 1 | 0;
                       break;
                   }
-                  total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                  total = total * 7 + value2 + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -11501,7 +10155,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11561,43 +10215,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value = Clone(GetCollectionEnumerator(value4));
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 0);
+          Add(value3, 2);
+          Add(value3, 1);
+          let value = Clone(GetCollectionEnumerator(value3));
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 $join0: {
-                  const value3 = value2;
-                  if ((value3 | 0) !== 1) {
-                    if ((value3 | 0) !== 2) {
+                  if ((value2 | 0) !== 1) {
+                    if ((value2 | 0) !== 2) {
                       break $join0;
                     }
                   } else {
@@ -11605,7 +10249,7 @@ public sealed class LoopResourceTests : SyntaxTest
                   }
                   total = total + 3 | 0;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -11613,7 +10257,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11672,45 +10316,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value = Clone(GetCollectionEnumerator(value4));
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 0);
+          Add(value3, 2);
+          Add(value3, 1);
+          let value = Clone(GetCollectionEnumerator(value3));
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                const value3 = value2;
-                if ((value3 | 0) <= x) {
-                  if ((value3 | 0) === 1) {
+                if ((value2 | 0) <= x) {
+                  if ((value2 | 0) === 1) {
                     total = total + value2 | 0;
                   }
-                  total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                  total = total * 7 + value2 + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -11719,7 +10353,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11770,26 +10404,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
@@ -11802,7 +10427,7 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 const value3 = total;
                 if ((value2 | 0) <= 1) {
@@ -11813,7 +10438,7 @@ public sealed class LoopResourceTests : SyntaxTest
                   total = merged + 1 | 0;
                 }
                 total = value3 + merged | 0;
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -11821,7 +10446,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11878,26 +10503,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -11909,12 +10525,12 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 for (let i = 0; i < 3 && i !== (value2 | 0); i = i + 1 | 0) {
                   total = total + i | 0;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -11922,7 +10538,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -11979,26 +10595,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -12010,14 +10617,14 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 for (let i = 0; i < 3; i++) {
                   if (i !== (value2 | 0)) {
-                    total = Math.imul(total, 3) + i | 0;
+                    total = total * 3 + i | 0;
                   }
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -12025,7 +10632,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12070,7 +10677,6 @@ public sealed class LoopResourceTests : SyntaxTest
         import { DisposeCollectionEnumerator, GetCollectionEnumerator, GetCollectionEnumeratorCurrent, MoveNextCollectionEnumerator } from "./bcl/CollectionModule.js";
         import { Add, Create } from "./bcl/ListT1Module.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
         import { Clone } from "./bcl/RuntimeModule.js";
 
         class Lease {
@@ -12078,26 +10684,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -12109,10 +10706,10 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                total = total + NullableDefault((value2 | 0) !== 1 ? value2 : null, x) | 0;
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total + (((value2 | 0) !== 1 ? value2 : null) ?? x) | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -12120,7 +10717,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12172,44 +10769,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
-          Add(value4, x);
-          Add(value4, 0);
-          Add(value4, 2);
-          Add(value4, 1);
-          let value = Clone(GetCollectionEnumerator(value4));
+          const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
+          Add(value3, x);
+          Add(value3, 0);
+          Add(value3, 2);
+          Add(value3, 1);
+          let value = Clone(GetCollectionEnumerator(value3));
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                const value3 = value2;
-                if (!((value3 | 0) <= 0) && !((value3 | 0) >= 3)) {
+                if ((value2 | 0) > 0 && (value2 | 0) < 3) {
                   total ^= x;
                 }
-                total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                total = total * 7 + value2 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -12217,7 +10804,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12270,26 +10857,17 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const value3 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -12301,10 +10879,10 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value)) {
               const value2 = GetCollectionEnumeratorCurrent(value);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                if (!(value2 && (DivideInt32(12, value2) | 0) > 4)) {
-                  total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+                if (!(value2 && DivideInt32(12, value2) > 4)) {
+                  total = total * 7 + value2 + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
@@ -12313,7 +10891,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12377,31 +10955,22 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           const value4 = Create("System.Collections.Generic.List<System.Int32>", "System.Int32");
@@ -12413,12 +10982,12 @@ public sealed class LoopResourceTests : SyntaxTest
           try {
             while (MoveNextCollectionEnumerator(value2)) {
               const value3 = GetCollectionEnumeratorCurrent(value2);
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 total = total + Adjust(value3, CreateReference(() => value, $v => {
                   value = Clone($v, value);
                 })) | 0;
-                total = (Math.imul(total, 7) + value3 | 0) + 1 | 0;
+                total = total * 7 + value3 + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
@@ -12426,7 +10995,7 @@ public sealed class LoopResourceTests : SyntaxTest
           } finally {
             DisposeCollectionEnumerator(value2);
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12469,42 +11038,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (!(j & 1)) {
-                  total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                  total = total * 7 + j + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12547,44 +11107,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((j | 0) === 1) {
                   break;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
                 continue;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12627,43 +11178,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((j | 0) === 2) {
                   return total + j | 0;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12708,45 +11250,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if (j) {
                   if ((j | 0) > 2) {
                     break;
                   }
-                  total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                  total = total * 7 + j + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12793,45 +11326,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((j | 0) < 1) {
                   total = total - 1 | 0;
                 } else {
-                  total = (j | 0) === 2 ? Math.imul(total, 2) : total ^ j;
+                  total = (j | 0) === 2 ? total * 2 | 0 : total ^ j;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12875,44 +11399,35 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           $exit0: for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 if ((j | 0) === 1) {
                   break $exit0;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
                 continue;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -12967,32 +11482,23 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 $exit0: {
                   switch (j | 0) {
@@ -13007,14 +11513,14 @@ public sealed class LoopResourceTests : SyntaxTest
                       total = total - 1 | 0;
                       break;
                   }
-                  total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                  total = total * 7 + j + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13065,37 +11571,27 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 $join0: {
-                  const value = j;
-                  if ((value | 0) !== 1) {
-                    if ((value | 0) !== 2) {
+                  if ((j | 0) !== 1) {
+                    if ((j | 0) !== 2) {
                       break $join0;
                     }
                   } else {
@@ -13103,13 +11599,13 @@ public sealed class LoopResourceTests : SyntaxTest
                   }
                   total = total + 3 | 0;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13159,46 +11655,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                const value = j;
-                if ((value | 0) <= x) {
-                  if ((value | 0) === 1) {
+                if ((j | 0) <= x) {
+                  if ((j | 0) === 1) {
                     total = total + j | 0;
                   }
-                  total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                  total = total * 7 + j + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13240,33 +11726,24 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 const value = total;
                 if ((j | 0) <= 1) {
@@ -13277,13 +11754,13 @@ public sealed class LoopResourceTests : SyntaxTest
                   total = merged + 1 | 0;
                 }
                 total = value + merged | 0;
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13331,43 +11808,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 for (let k = 0; k < 3 && k !== (j | 0); k = k + 1 | 0) {
                   total = total + k | 0;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13415,45 +11883,36 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 for (let k = 0; k < 3; k++) {
                   if (k !== (j | 0)) {
-                    total = Math.imul(total, 3) + k | 0;
+                    total = total * 3 + k | 0;
                   }
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13490,48 +11949,38 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                total = total + NullableDefault((j | 0) !== 1 ? j : null, x) | 0;
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total + (((j | 0) !== 1 ? j : null) ?? x) | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13574,44 +12023,34 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                const value = j;
-                if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+                if ((j | 0) > 0 && (j | 0) < 3) {
                   total ^= x;
                 }
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13655,42 +12094,33 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < x; j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
-                if (!(j && (DivideInt32(12, j) | 0) > 4)) {
-                  total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                if (!(j && DivideInt32(12, j) > 4)) {
+                  total = total * 7 + j + 1 | 0;
                 }
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13746,48 +12176,39 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           for (let i = 0; i < 3; i++) {
             for (let j = i; (j | 0) < (value.x | 0); j = j + 1 | 0) {
               total = total + i | 0;
-              const lease = Lease.$new();
+              const lease = new Lease;
               try {
                 total = total + Adjust(j, CreateReference(() => value, $v => {
                   value = Clone($v, value);
                 })) | 0;
-                total = (Math.imul(total, 7) + j | 0) + 1 | 0;
+                total = total * 7 + j + 1 | 0;
               } finally {
                 lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
               }
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13829,56 +12250,38 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if (!(value & 1)) {
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              if (!(item & 1)) {
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -13920,58 +12323,40 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if ((value | 0) === 1) {
+              if (item === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14013,57 +12398,39 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if ((value | 0) === 2) {
-                return total + value | 0;
+              if (item === 2) {
+                return total + item | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14107,59 +12474,41 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if (value) {
-                if ((value | 0) > 2) {
+              if (item) {
+                if (item > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14205,59 +12554,41 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if ((value | 0) < 1) {
+              if (item < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (value | 0) === 2 ? Math.imul(total, 2) : total ^ value;
+                total = item === 2 ? total * 2 | 0 : total ^ item;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14300,58 +12631,40 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if ((value | 0) === 1) {
+              if (item === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14405,50 +12718,32 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
               $exit0: {
-                switch (value | 0) {
+                switch (item) {
                   case 0:
                     break $exit0;
                   case 1:
@@ -14460,13 +12755,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14516,52 +12811,33 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value3 = GetArrayElement(array, i, true);
-            const value = TupleGet(value3, 1);
-            total = total + TupleGet(value3, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
               $join0: {
-                const value2 = value;
-                if ((value2 | 0) !== 1) {
-                  if ((value2 | 0) !== 2) {
+                if (item !== 1) {
+                  if (item !== 2) {
                     break $join0;
                   }
                 } else {
@@ -14569,12 +12845,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14623,60 +12899,41 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value3 = GetArrayElement(array, i, true);
-            const value = TupleGet(value3, 1);
-            total = total + TupleGet(value3, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              const value2 = value;
-              if ((value2 | 0) <= x) {
-                if ((value2 | 0) === 1) {
-                  total = total + value | 0;
+              if (item <= x) {
+                if (item === 1) {
+                  total = total + item | 0;
                 }
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14717,64 +12974,46 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value3 = GetArrayElement(array, i, true);
-            const value = TupleGet(value3, 1);
-            total = total + TupleGet(value3, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              const value2 = total;
-              if ((value | 0) <= 1) {
+              const value = total;
+              if (item <= 1) {
                 merged = total - 1 | 0;
                 total = merged;
               } else {
                 merged = total;
                 total = merged + 1 | 0;
               }
-              total = value2 + merged | 0;
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = value + merged | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14821,57 +13060,39 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              for (let j = 0; j < 3 && j !== (value | 0); j = j + 1 | 0) {
+              for (let j = 0; j < 3 && j !== item; j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -14918,59 +13139,41 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
-                if (j !== (value | 0)) {
-                  total = Math.imul(total, 3) + j | 0;
+                if (j !== item) {
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15012,56 +13215,37 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              total = total + NullableDefault((value | 0) !== 1 ? value : null, x) | 0;
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total + ((item !== 1 ? item : null) ?? x) | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15103,58 +13287,39 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value3 = GetArrayElement(array, i, true);
-            const value = TupleGet(value3, 1);
-            total = total + TupleGet(value3, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              const value2 = value;
-              if (!((value2 | 0) <= 0) && !((value2 | 0) >= 3)) {
+              if (item > 0 && item < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15196,57 +13361,39 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value2 = GetArrayElement(array, i, true);
-            const value = TupleGet(value2, 1);
-            total = total + TupleGet(value2, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[x, 2], [0, 3], [1, x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              if (!(value && (DivideInt32(12, value) | 0) > 4)) {
-                total = (Math.imul(total, 7) + value | 0) + 1 | 0;
+              if (!(item && DivideInt32(12, item) > 4)) {
+                total = total * 7 + item + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15288,10 +13435,8 @@ public sealed class LoopResourceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { TupleCreate, TupleGet } from "./bcl/ValueTupleModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -15310,53 +13455,37 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
-          const array2 = CreateArray(null, 3, "System.ValueTuple<System.Int32, System.Int32>", () => TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 0]));
-          SetArrayElement(array2, 0, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [value.x, 2]), true);
-          SetArrayElement(array2, 1, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [0, 3]), true);
-          SetArrayElement(array2, 2, TupleCreate("System.ValueTuple<System.Int32, System.Int32>", 0, [1, value.x]), true);
-          const array = array2;
-          for (let i = 0; i < (array.length | 0); i++) {
-            const value3 = GetArrayElement(array, i, true);
-            const value2 = TupleGet(value3, 1);
-            total = total + TupleGet(value3, 2) | 0;
-            const lease = Lease.$new();
+          for (const [item, item2] of [[value.x, 2], [0, 3], [1, value.x]]) {
+            total = total + item2 | 0;
+            const lease = new Lease;
             try {
-              total = total + Adjust(value2, CreateReference(() => value, $v => {
+              total = total + Adjust(item, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + value2 | 0) + 1 | 0;
+              total = total * 7 + item + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15391,48 +13520,39 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (!(ch & 1)) {
-                total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+                total = total * 7 + ch + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15467,50 +13587,41 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((ch | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15545,49 +13656,40 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((ch | 0) === 2) {
                 return total + ch | 0;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15624,51 +13726,42 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if (ch) {
                 if ((ch | 0) > 2) {
                   break;
                 }
-                total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+                total = total * 7 + ch + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15707,51 +13800,42 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((ch | 0) < 1) {
                 total = total - 1 | 0;
               } else {
-                total = (ch | 0) === 2 ? Math.imul(total, 2) : total ^ ch;
+                total = (ch | 0) === 2 ? total * 2 | 0 : total ^ ch;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15787,50 +13871,41 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               if ((ch | 0) === 1) {
                 break;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
               continue;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15877,39 +13952,30 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $exit0: {
                 switch (ch | 0) {
@@ -15924,13 +13990,13 @@ public sealed class LoopResourceTests : SyntaxTest
                     total = total - 1 | 0;
                     break;
                 }
-                total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+                total = total * 7 + ch + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -15973,44 +14039,34 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               $join0: {
-                const value = ch;
-                if ((value | 0) !== 1) {
-                  if ((value | 0) !== 2) {
+                if ((ch | 0) !== 1) {
+                  if ((ch | 0) !== 2) {
                     break $join0;
                   }
                 } else {
@@ -16018,12 +14074,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 }
                 total = total + 3 | 0;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16065,52 +14121,42 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = ch;
-              if ((value | 0) <= x) {
-                if ((value | 0) === 1) {
+              if ((ch | 0) <= x) {
+                if ((ch | 0) === 1) {
                   total = total + ch | 0;
                 }
-                total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+                total = total * 7 + ch + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16144,40 +14190,31 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let merged;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               const value = total;
               if ((ch | 0) <= 1) {
@@ -16188,12 +14225,12 @@ public sealed class LoopResourceTests : SyntaxTest
                 total = merged + 1 | 0;
               }
               total = value + merged | 0;
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16233,49 +14270,40 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3 && j !== (ch | 0); j = j + 1 | 0) {
                 total = total + j | 0;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16315,51 +14343,42 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               for (let j = 0; j < 3; j++) {
                 if (j !== (ch | 0)) {
-                  total = Math.imul(total, 3) + j | 0;
+                  total = total * 3 + j | 0;
                 }
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16394,48 +14413,38 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { NullableDefault } from "./bcl/NullableModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              total = total + NullableDefault((ch | 0) !== 1 ? ch : null, x) | 0;
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total + (((ch | 0) !== 1 ? ch : null) ?? x) | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16470,50 +14479,40 @@ public sealed class LoopResourceTests : SyntaxTest
         """,
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              const value = ch;
-              if (!((value | 0) <= 0) && !((value | 0) >= 3)) {
+              if ((ch | 0) > 0 && (ch | 0) < 3) {
                 total ^= x;
               }
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16549,48 +14548,39 @@ public sealed class LoopResourceTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { DivideInt32 } from "./bcl/NumericModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Lease {
           constructor() {
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let total = 0;
           releases = 0;
           const text = x <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
-              if (!(ch && (DivideInt32(12, ch) | 0) > 4)) {
-                total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              if (!(ch && DivideInt32(12, ch) > 4)) {
+                total = total * 7 + ch + 1 | 0;
               }
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,
@@ -16626,7 +14616,7 @@ public sealed class LoopResourceTests : SyntaxTest
         """
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { Clone, CreateReference } from "./bcl/RuntimeModule.js";
-        import { _108a0cebdc4430d6, _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
+        import { _c1eba4adc0194ef4 } from "./bcl/StringModule.js";
 
         class Probe$Closure2_0 {
           constructor() {
@@ -16645,47 +14635,38 @@ public sealed class LoopResourceTests : SyntaxTest
             RegisterType(this, ["Probe/Lease", "System.IDisposable", "System.Object"], Lease.prototype, null);
           }
           Dispose() {
-            __set_releases(releases + 1 | 0);
+            releases = releases + 1 | 0;
           }
-          static $new() {
-            const $o = new Lease;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose() {
             return this.Dispose();
           }
         }
 
         let releases = 0;
-        function __set_releases($v) {
-          releases = $v | 0;
-        }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Adjust(v, arg1) {
             return v + arg1.get().x | 0;
           }
           let value = new Probe$Closure2_0;
-          value.x = x | 0;
+          value.x = x;
           let total = 0;
           releases = 0;
           const text = (value.x | 0) <= 0 ? "\u0001Ω" : "a\u0000b";
-          for (let i = 0; i < (_108a0cebdc4430d6(text) | 0); i++) {
+          for (let i = 0; i < (text.length | 0); i++) {
             const ch = _c1eba4adc0194ef4(text, i);
-            const lease = Lease.$new();
+            const lease = new Lease;
             try {
               total = total + Adjust(ch, CreateReference(() => value, $v => {
                 value = Clone($v, value);
               })) | 0;
-              total = (Math.imul(total, 7) + ch | 0) + 1 | 0;
+              total = total * 7 + ch + 1 | 0;
             } finally {
               lease.$i$System_2EPrivate_2ECoreLib_System_2EIDisposable$Dispose();
             }
           }
-          return total + Math.imul(releases, 31) | 0;
+          return total + releases * 31 | 0;
         }
 
         """u8,

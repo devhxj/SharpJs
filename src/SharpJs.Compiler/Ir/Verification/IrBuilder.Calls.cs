@@ -285,7 +285,7 @@ public static partial class IrBuilder
             if (ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(targetAsm), MetadataTokens.GetToken(declaringType)), out var targetModule))
             {
                 target = ModuleCall(targetModule, targetHandle, targetInst, sig, ctx.Formatter, ctx.Session.Structs,
-                    ctx.Bindings.IsProducer(targetAsm), targetModule != ctx.OwnerModule);
+                    ctx.Bindings.IsProducer(targetAsm), !targetModule.SameFile(ctx.OwnerModule));
             }
             else
             {
@@ -362,15 +362,17 @@ public static partial class IrBuilder
             // 已解析的重写可以声明在结构体上，但 object 栈槽仍是原箱或 null。
             // 以此区分直接调用箱内实例和经 constrained. 操作值的地址。
             var valueReceiver = recvState.Type != StackType.Object && (declIsVt || recvState.IsStruct);
+            var methodAttributes = targetAsm.Metadata.GetMethodDefinition(targetHandle).Attributes;
+            bool virtualSlot = methodAttributes.HasFlag(System.Reflection.MethodAttributes.Virtual);
             target = new IrInstanceCallTarget(
                 targetAsm, targetHandle, declaringTypeKey, mangled,
-                effectiveVirtual && targetAsm.Metadata.GetMethodDefinition(targetHandle).Attributes
-                    .HasFlag(System.Reflection.MethodAttributes.Virtual),
+                effectiveVirtual && virtualSlot,
                 valueReceiver, recvIsByRefCell,
                 constrainedNeedsBox, constrainedTag, methodName == ".ctor",
                 (managedFrameworkBody || !FrameworkAssembly.IsFramework(targetAsm)))
             {
                 RequiresNullCheck = effectiveVirtual,
+                FixedImplementation = !virtualSlot || methodAttributes.HasFlag(System.Reflection.MethodAttributes.Final),
                 DeclaredOnStruct = declIsVt,
                 NativeReceiver = WebProjection.IsHost(targetAsm, declaringType)
             };

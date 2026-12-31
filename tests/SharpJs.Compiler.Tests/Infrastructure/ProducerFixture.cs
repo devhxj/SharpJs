@@ -28,7 +28,8 @@ internal static class ProducerFixture
         TranslationTest.CompileApplication(application, set => CompileWithProducer(set, producerPath));
 
     internal static BindingTable Merge(this BindingTable table, IEnumerable<BindingEntry> declarations) =>
-        new(table.Entries.Concat(declarations)) { Operations = table.Operations, Sources = table.Sources };
+        new(table.Entries.Concat(declarations))
+            { Operations = table.Operations, InlineOperations = table.InlineOperations, Sources = table.Sources };
 
     internal static BindingTable AttachProducer(this BindingTable table, AssemblySet set, LoadedAssembly producer,
         out OptimizationDeclarations rules)
@@ -38,7 +39,17 @@ internal static class ProducerFixture
         var entries = linked.Entries;
         // 仅在测试夹具中允许替换指定操作。声明方仍决定真实导出，替换时一起移除失效的优化。
         var operations = new Dictionary<RuntimeOp, SelfHostedBinding>(table.Operations);
-        foreach (var (operation, implementation) in linked.Operations) operations[operation] = implementation;
+        var inline = new Dictionary<RuntimeOp, (InlineTemplate, int)>(table.InlineOperations);
+        foreach (var (operation, implementation) in linked.Operations)
+        {
+            inline.Remove(operation);
+            operations[operation] = implementation;
+        }
+        foreach (var (operation, template) in linked.InlineOperations)
+        {
+            operations.Remove(operation);
+            inline[operation] = template;
+        }
         rules = WhiteList.CreateOptimizations();
         rules.Candidates.RemoveAll(c => entries.Any(e => e.FullSignature == c.Signature &&
             StringComparer.OrdinalIgnoreCase.Equals(e.TargetAssembly, c.TargetAssembly)));
@@ -47,6 +58,7 @@ internal static class ProducerFixture
         return new(table.Entries.Concat(entries))
         {
             Operations = operations,
+            InlineOperations = inline,
             Sources = new Dictionary<LoadedAssembly, LinkedProducer>(table.Sources) { [producer] = linked }
         };
     }

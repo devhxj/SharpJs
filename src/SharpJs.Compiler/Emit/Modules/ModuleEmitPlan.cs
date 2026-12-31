@@ -20,20 +20,19 @@ public static partial class JsEmitter
         string ModulePath,
         List<FieldPlan> Fields,
         List<(IrMethod Ir, bool IsExport)> Methods,
-        IrMethod? Cctor,
+        List<IrMethod> Initializers,
         ModuleScope Imports,
-        string? InitializerType,
         bool HasTopLevelAwait,
         bool IsEntry = false,
         bool ConstructsDefault = false)
     {
-        public ModuleRecord? Declaration { get; init; }
+        public ModuleRecord[] Declarations { get; init; } = [];
         public IReadOnlyList<OverloadGroup> Overloads { get; init; } = [];
         public List<Statement> Classes { get; } = [];
-        public DynamicModulePlan? Dynamic { get; set; }
+        public List<DynamicModulePlan> Dynamic { get; } = [];
         public List<Statement> StaticDefaults { get; } = [];
         public List<Statement> TypeInitializers { get; } = [];
         // 仅分配 null 或数值零的静态存储不会执行用户代码。需要工厂或布局的默认值则可能抛出或观察状态。
-        public bool HasInitializer => Cctor != null || HasTopLevelAwait || ConstructsDefault;
+        public bool HasInitializer => Initializers.Count != 0 || HasTopLevelAwait || ConstructsDefault;
     }
 }

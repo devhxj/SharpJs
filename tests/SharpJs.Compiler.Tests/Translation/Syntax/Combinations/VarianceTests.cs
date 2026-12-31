@@ -50,24 +50,14 @@ public sealed class VarianceTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure6_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass6_0", "System.Object"], Probe$Closure6_0.prototype, null);
-          }
           x = 0;
-          static $new() {
-            const $o = new Probe$Closure6_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0() {
-            const c = C.$new();
-            const x = EnsureNotNull(this).x;
+            const c = new C;
+            const x = this.x;
             c.N = x | 0;
             return c;
           }
@@ -79,7 +69,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -93,25 +83,18 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure6_0.$new();
-          value.x = x | 0;
-          return EnsureNotNull(CreateDelegate(value, ($t, ...$a) => Probe$Closure6_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass6_0::<Run>b__0|32/0/0/[Example]Probe/C|", "System.Func<Probe/C>", 1, 0)()).Read();
+          x |= 0;
+          const value = new Probe$Closure6_0;
+          value.x = x;
+          return EnsureNotNull(value.$lambda$Run$0()).Read();
         }
 
         """u8,
@@ -162,24 +145,14 @@ public sealed class VarianceTests : SyntaxTest
         }
         """,
         """
-        import { CreateDelegate } from "./bcl/DelegateModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
         import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class Probe$Closure6_0 {
-          constructor() {
-            RegisterType(this, ["Probe/<>c__DisplayClass6_0", "System.Object"], Probe$Closure6_0.prototype, null);
-          }
           y = 0;
-          static $new() {
-            const $o = new Probe$Closure6_0;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $lambda$Run$0(a) {
             const value = EnsureNotNull(a).Read();
-            EnsureNotNull(this).y = value | 0;
+            this.y = value | 0;
           }
         }
 
@@ -189,7 +162,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -203,28 +176,20 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const value = Probe$Closure6_0.$new();
+          x |= 0;
+          const value = new Probe$Closure6_0;
           value.y = 0;
-          const callback = CreateDelegate(value, ($t, ...$a) => Probe$Closure6_0.prototype.$lambda$Run$0.call($t, ...$a), "[Example]Probe/<>c__DisplayClass6_0::<Run>b__0|32/0/1/void<[Example]Probe/A>|", "System.Action<Probe/A>", 2, 1);
-          const c = C.$new();
-          c.N = x | 0;
-          callback(c);
+          const c = new C;
+          c.N = x;
+          value.$lambda$Run$0(c);
           return value.y;
         }
 
@@ -279,9 +244,7 @@ public sealed class VarianceTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, GetArrayElement, SetArrayElement } from "./bcl/ArrayModule.js";
         import { RegisterType } from "./bcl/MetadataModule.js";
-        import { EnsureNotNull } from "./bcl/RuntimeModule.js";
 
         class A {
           constructor() {
@@ -289,7 +252,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -303,27 +266,18 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(null, 1, "Probe/C", null);
-          const c = C.$new();
-          c.N = x | 0;
-          SetArrayElement(array, 0, c, false);
-          return EnsureNotNull(GetArrayElement(array, 0, false)).Read();
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return c.Read();
         }
 
         """u8,
@@ -391,7 +345,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -405,25 +359,18 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", null);
-          const c = C.$new();
-          c.N = x | 0;
+          const c = new C;
+          c.N = x;
           SetArrayElement(array, 0, c, false);
           const value = GetCollectionEnumerator(array);
           try {
@@ -501,7 +448,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -515,25 +462,18 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const array = CreateArray(null, 1, "Probe/C", null);
-          const c = C.$new();
-          c.N = x | 0;
+          const c = new C;
+          c.N = x;
           SetArrayElement(array, 0, c, false);
           return EnsureNotNull(GetItem(array, 0)).Read();
         }
@@ -593,7 +533,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -604,18 +544,11 @@ public sealed class VarianceTests : SyntaxTest
         }
 
         class Box {
-          constructor() {
+          constructor(v) {
             RegisterType(this, ["Probe/Box", "Probe/Source<Probe/C>", "System.Object"], Box.prototype, null);
-          }
-          _3Cv_3EP = null;
-          static $new(v) {
-            const $o = new Box;
-            $o.$ctor(v);
-            return $o;
-          }
-          $ctor(v) {
             this._3Cv_3EP = v;
           }
+          _3Cv_3EP = null;
           Get() {
             return this._3Cv_3EP;
           }
@@ -628,25 +561,18 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
           }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
-          }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const c = C.$new();
-          c.N = x | 0;
-          return EnsureNotNull(Box.$new(c).$i$Example_Probe_2FSource_601___5BExample_5DProbe_2FA$Get()).Read();
+          x |= 0;
+          const c = new C;
+          c.N = x;
+          return EnsureNotNull(new Box(c).$i$Example_Probe_2FSource_601___5BExample_5DProbe_2FA$Get()).Read();
         }
 
         """u8,
@@ -706,7 +632,7 @@ public sealed class VarianceTests : SyntaxTest
           }
           N = 0;
           Read() {
-            return EnsureNotNull(this).N;
+            return this.N;
           }
           static $new() {
             const $o = new A;
@@ -720,17 +646,10 @@ public sealed class VarianceTests : SyntaxTest
           constructor() {
             super();
             RegisterType(this, ["Probe/C", "Probe/A", "System.Object"], C.prototype, null);
+            A.prototype.$ctor.call(this);
           }
           Read() {
             return A.prototype.Read.call(this) + 1 | 0;
-          }
-          static $new() {
-            const $o = new C;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() {
-            A.prototype.$ctor.call(this);
           }
         }
 
@@ -743,22 +662,16 @@ public sealed class VarianceTests : SyntaxTest
             const value = EnsureNotNull(v).Read();
             this.N = value | 0;
           }
-          static $new() {
-            const $o = new Target;
-            $o.$ctor();
-            return $o;
-          }
-          $ctor() { }
           $i$Example_Probe_2FSink_601___5BExample_5DProbe_2FC$Put($a0) {
             return this.Put($a0);
           }
         }
 
         export function Run(x) {
-          x = x | 0;
-          const target = Target.$new();
-          const c = C.$new();
-          c.N = x | 0;
+          x |= 0;
+          const target = new Target;
+          const c = new C;
+          c.N = x;
           target.$i$Example_Probe_2FSink_601___5BExample_5DProbe_2FC$Put(c);
           return target.N;
         }

@@ -40,7 +40,7 @@ public sealed class GlobalReferenceTests : TranslationTest
             [SharpJs.Web.Chunk("probe.js")] public static class Probe
             {
                 public static int Multiply(int Math, int amount) => Math * amount;
-                public static int Twice(int x) => x * 2;
+                public static int Square(int x) => x * x;
                 public static char Letter(int String) => (char)(String + 1);
                 public static ulong Bits(ulong BigInt) => BigInt + 1;
                 public static int[] Vector(int Int32Array) => new int[Int32Array];
@@ -55,11 +55,12 @@ public sealed class GlobalReferenceTests : TranslationTest
         Assert.IsType<MemberExpression>(Assert.IsType<MemberExpression>(
             Assert.Single(MemberCalls(functions["Multiply"], "imul")).Callee).Object);
         Assert.Equal("Math", Assert.IsType<Identifier>(Assert.IsType<MemberExpression>(
-            Assert.Single(MemberCalls(functions["Twice"], "imul")).Callee).Object).Name);
+            Assert.Single(MemberCalls(functions["Square"], "imul")).Callee).Object).Name);
         Assert.DoesNotContain(result.Files, f => f.RelativePath == "globalThis.js");
         await Run(result, """
             assert.equal(api.Multiply(7, -3), -21);
-            assert.equal(api.Twice(9), 18);
+            assert.equal(api.Square(9), 81);
+            assert.equal(api.Square(2147483647), 1);
             assert.equal(api.Letter(64), "A");
             assert.equal(api.Bits(2 ** 64), 0);
             assert.equal(api.Vector(2).constructor, Int32Array);

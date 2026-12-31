@@ -16,8 +16,8 @@ public sealed class BranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          if (!(x >= 0)) {
+          x |= 0;
+          if (x < 0) {
             x = -x | 0;
           }
           return x + 1 | 0;
@@ -43,7 +43,7 @@ public sealed class BranchTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return (x ? DivideInt32(10, x) : 5) - 1 | 0;
         }
 
@@ -67,7 +67,7 @@ public sealed class BranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           if (x < 0) {
             return -1;
           }
@@ -100,9 +100,9 @@ public sealed class BranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let result = 0;
-          if (!(x <= 0)) {
+          if (x > 0) {
             result = x === 1 ? 1 : 2;
           }
           return result;
@@ -125,7 +125,7 @@ public sealed class BranchTests : SyntaxTest
         import { DivideInt32 } from "./bcl/NumericModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return x ? DivideInt32(12, x) : 42;
         }
 
@@ -147,12 +147,12 @@ public sealed class BranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
-          let total = 2;
-          if (!(x < 0)) {
-            total = total + x | 0;
+          x |= 0;
+          let result = 2;
+          if (x >= 0) {
+            result = 2 + x | 0;
           }
-          return Math.imul(total, 2);
+          return result * 2 | 0;
         }
 
         """u8,
@@ -173,7 +173,7 @@ public sealed class BranchTests : SyntaxTest
         """,
         """
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value;
           let total = 0;
           do {
@@ -202,7 +202,7 @@ public sealed class BranchTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let value = 2;
           let value2 = 3;
           const reference = x >= 0 ? CreateReference(() => value2, $v => {
@@ -212,7 +212,7 @@ public sealed class BranchTests : SyntaxTest
           });
           const value3 = reference.get();
           reference.set(value3 + x | 0);
-          return Math.imul(value, 10) + value2 | 0;
+          return value * 10 + value2 | 0;
         }
 
         """u8,

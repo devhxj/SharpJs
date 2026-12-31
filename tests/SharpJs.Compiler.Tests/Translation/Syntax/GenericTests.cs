@@ -15,26 +15,16 @@ public sealed class GenericTests : SyntaxTest
         public static int Run(int x) => new Box<int>(x).Value;
         """,
         """
-        import { RegisterType } from "./bcl/MetadataModule.js";
-
         class Box {
-          constructor() {
-            RegisterType(this, ["Probe/Box<System.Int32>", "System.Object"], Box.prototype, null, "Probe/Box<int32>");
-          }
-          Value = 0;
-          static $new(v) {
-            const $o = new Box;
-            $o.$ctor(v);
-            return $o;
-          }
-          $ctor(v) {
+          constructor(v) {
             this.Value = v | 0;
           }
+          Value = 0;
         }
 
         export function Run(x) {
-          x = x | 0;
-          return Box.$new(x).Value;
+          x |= 0;
+          return new Box(x).Value;
         }
 
         """u8,
@@ -55,7 +45,7 @@ public sealed class GenericTests : SyntaxTest
           return 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Reset(x, x < 0 ? 1 : 0);
         }
 
@@ -76,7 +66,7 @@ public sealed class GenericTests : SyntaxTest
           return IsInstance(v, "System.Int32") !== null ? 1 : 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Boolean(Is(x >= 0 ? Box("System.Int32", x, true) : "s"));
         }
 
@@ -106,10 +96,10 @@ public sealed class GenericTests : SyntaxTest
         }
 
         export function Run(x) {
-          x = x | 0;
-          Cache.Value = x | 0;
+          x |= 0;
+          Cache.Value = x;
           Cache$1.Value = 3;
-          return Math.imul(Cache.Value, 10) + Cache$1.Value | 0;
+          return Cache.Value * 10 + Cache$1.Value | 0;
         }
 
         """u8,
@@ -163,7 +153,7 @@ public sealed class GenericTests : SyntaxTest
           return item.Get();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Read(S.$new(x));
         }
 
@@ -220,9 +210,9 @@ public sealed class GenericTests : SyntaxTest
           item.get().Inc();
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           let s2 = new S;
-          s2.N = x | 0;
+          s2.N = x;
           let s = Clone(s2);
           Change(CreateReference(() => s, $v => {
             s = Clone($v, s);
@@ -246,7 +236,7 @@ public sealed class GenericTests : SyntaxTest
           return a + b | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return Add(x, 2);
         }
 

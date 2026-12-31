@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Runtime.Loader;
 using System.Text;
 using System.Text.Json;
@@ -71,7 +72,7 @@ public abstract partial class SyntaxTest : TranslationTest
                         for (int i = 0; i < inputs.Length; i++)
                         {
                             Assert.Null(expected[i].Exception);
-                            expected[i] = new(numberResult(inputs[i], expected[i].Value), null);
+                            expected[i] = expected[i] with { Value = numberResult(inputs[i], expected[i].Value) };
                         }
                     await Execute(dir, result, $$"""
                         import { Run } from "./probe.js";
@@ -79,11 +80,18 @@ public abstract partial class SyntaxTest : TranslationTest
                         const inputs = {{JsonSerializer.Serialize(inputs)}};
                         const expected = {{JsonSerializer.Serialize(expected)}};
                         for (const [i, x] of inputs.entries()) {
-                            const { Value, Exception } = expected[i];
-                            if (Exception === null)
-                                assert.strictEqual(await Run(x), Value, `Run(${x})`);
+                            const { Value, Exception, Asynchronous } = expected[i];
+                            const label = `Run(${x})`;
+                            if (!Asynchronous && Exception !== null) {
+                                assert.throws(() => Run(x), { name: Exception }, label);
+                                continue;
+                            }
+                            const result = Run(x);
+                            assert.strictEqual(result instanceof Promise, Asynchronous, label);
+                            if (Exception !== null)
+                                await assert.rejects(result, { name: Exception }, label);
                             else
-                                await assert.rejects(async () => Run(x), { name: Exception }, `Run(${x})`);
+                                assert.strictEqual(Asynchronous ? await result : result, Value, label);
                         }
                         """);
                 });
@@ -91,7 +99,7 @@ public abstract partial class SyntaxTest : TranslationTest
         finally { dir.Delete(true); }
     }
 
-    private sealed record Outcome(object? Value, string? Exception);
+    private sealed record Outcome(object? Value, string? Exception, bool Asynchronous = false);
 
     private static async Task<Outcome[]> RunManaged(string path, string entryType, int[] inputs)
     {
@@ -102,6 +110,11 @@ public abstract partial class SyntaxTest : TranslationTest
             using var image = File.OpenRead(path);
             var type = context.LoadFromStream(image).GetType(entryType, throwOnError: true)!;
             var run = type.GetMethod("Run", BindingFlags.Static | BindingFlags.Public, [typeof(int)])!;
+            // 若 Release 已把待测语法擦成原样返回参数，JS 与 CLR 一致也无法检验该语法。
+            // 固定异常、固定结果和类型边界测试仍可保留，前提是实际操作进入了 IL。
+            var il = run.GetMethodBody()!.GetILAsByteArray();
+            Assert.False(il is [(byte)ILOpCode.Ldarg_0, (byte)ILOpCode.Ret],
+                "Run compiled to ldarg.0, ret. Observe the operation in the sample result.");
             var results = new Outcome[inputs.Length];
             for (var i = 0; i < inputs.Length; i++)
             {
@@ -114,8 +127,13 @@ public abstract partial class SyntaxTest : TranslationTest
                     results[i] = new(null, ex.InnerException.GetType().FullName);
                     continue;
                 }
-                try { results[i] = new(value is Task<int> task ? await task : value, null); }
-                catch (Exception ex) { results[i] = new(null, ex.GetType().FullName); }
+                // await 数值也能成功，统一等待会掩盖同步方法返回 Promise 以及异步方法同步抛错。
+                if (value is not Task<int> task) results[i] = new(value, null);
+                else
+                {
+                    try { results[i] = new(await task, null, true); }
+                    catch (Exception ex) { results[i] = new(null, ex.GetType().FullName, true); }
+                }
             }
             return results;
         }

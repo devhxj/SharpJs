@@ -135,8 +135,8 @@ public sealed class ModuleTests : TranslationTest
             import { CreateCompletedTask } from "./bcl/TaskModule.js";
 
             export function Divide(x, y) {
-              x = x | 0;
-              y = y | 0;
+              x |= 0;
+              y |= 0;
               return DivideInt32(x, y);
             }
             export function Start() {

@@ -68,6 +68,7 @@ internal abstract record BoundOperation
     internal StackType? Representation => this switch
     {
         BoundLoadConst c => c.Type,
+        BoundCapture { Access: CaptureAccess.Load or CaptureAccess.Assign } c => c.StackType,
         BoundLoadField f => f.Type,
         BoundLoadStaticField f => f.Type,
         BoundLoadIndirect l => l.Type,
@@ -93,13 +94,15 @@ internal abstract record BoundOperation
         BoundDispatchCall c => c.Arity + c.SlotArity,
         BoundArguments c => c.Arity,
         BoundNewObj c => c.Arity,
-        BoundNewArray a => a.Rank,
+        BoundNewArray a => a.InitializerCount > 0 ? a.InitializerCount : a.Rank,
         BoundNewException e => (e.HasMessage ? 1 : 0) + (e.HasInner ? 1 : 0) + (e.HasParameter ? 1 : 0),
         BoundInvokeDelegate c => 1 + c.Arity,
-        BoundSuspend { Yield: true } => 1,
+        BoundSuspend { Kind: SuspensionPoint.Yield } => 1,
+        BoundSuspend { Kind: SuspensionPoint.Task } => 2,
         BoundStoreElem => 3,
         BoundLoadElem or BoundArrayElemRef or BoundStoreField or BoundStoreIndirect or BoundBinary or BoundNewDelegate => 2,
-        BoundStoreStaticField or BoundLoadField or BoundMakeFieldRef or BoundLoadIndirect or BoundInitObj { IsRefCell: true } or
+        BoundCapture { Access: not CaptureAccess.Load } or BoundStoreStaticField or BoundLoadField or BoundMakeFieldRef or
+            BoundLoadIndirect or BoundInitObj { IsRefCell: true } or
             BoundUnary or BoundConv or BoundBox or BoundUnboxAny or BoundIsInst or BoundCastClass or BoundThrow or
             BoundLoadFunction { IsVirtual: true } or BoundArrayLength or BoundCopy or
             BoundStoreArg or BoundStoreLocal or BoundEndFilter => 1,
@@ -128,8 +131,8 @@ internal abstract record BoundOperation
         IrInitObj op => new BoundInitObj(op.TypeKey, op.IsRefCell),
         IrBox op => new BoundBox(op.TypeTag, op.IsValueType) { ReferenceIdentity = op.ReferenceIdentity, Nullable = op.Nullable },
         IrUnboxAny op => new BoundUnboxAny(op.Type, op.TypeTag, op.IsValueType, op.Nullable),
-        IrIsInst op => new BoundIsInst(op.TypeTag),
-        IrCastClass op => new BoundCastClass(op.TypeTag),
+        IrIsInst op => new BoundIsInst(op.TypeTag, op.TargetTypeKey),
+        IrCastClass op => new BoundCastClass(op.TypeTag, op.TargetTypeKey),
         IrBinary op => new BoundBinary(op.Type, op.Op, op.IsFloat32),
         IrUnary op => new BoundUnary(op.Type, op.Op, op.IsFloat32),
         IrConv op => new BoundConv(op.TargetType, op.Kind, op.SourceType) { RoundToSingle = op.RoundToSingle },
@@ -164,6 +167,19 @@ internal abstract record BoundOperation
 }
 
 internal sealed record BoundLoadConst(StackType Type, object? Value) : BoundOperation;
+/// <summary>所有词法使用点共用同一绑定。可写形参保持字段的值表示，独占的入口引用只声明一次。</summary>
+internal sealed record BoundCapture(string Name, StackType StackType, MarshalSpec Marshal, CaptureAccess Access) : BoundOperation
+{
+    internal BoundCapture(IrParameter parameter, CaptureAccess access) :
+        this(parameter.Name, parameter.StackType, parameter.Marshal, access) { }
+
+    /// <summary>整个捕获组都不能写此绑定时，外层的读取才可合并进初始化器。</summary>
+    internal bool ReadOnly { get; init; }
+
+    /// <summary>只读绑定的初始化器可追溯到 newobj 时，组内所有读点都持有这个确切类型。</summary>
+    internal string? ConstructedType { get; init; }
+}
+internal enum CaptureAccess { Load, Store, Assign, Declare }
 internal sealed record BoundLoadArg(StackType Type, int Index, string ArgName, bool NeedsClone) : BoundOperation;
 internal sealed record BoundStoreArg(int Index, string ArgName, StackType Type, bool NeedsClone) : BoundOperation;
 internal sealed record BoundLoadLocal(StackType Type, int Index, bool NeedsClone) : BoundOperation;
@@ -200,10 +216,13 @@ internal sealed record BoundUnboxAny(StackType Type, string TypeTag, bool IsValu
     internal RuntimeOp Helper => Nullable ? RuntimeOp.NullableUnbox :
         Type == StackType.ManagedRef ? RuntimeOp.UnboxReference : BorrowValue ? RuntimeOp.UnboxValue : RuntimeOp.UnboxAny;
 }
-internal sealed record BoundIsInst(string TypeTag) : BoundOperation;
-internal sealed record BoundCastClass(string TypeTag) : BoundOperation;
+internal sealed record BoundIsInst(string TypeTag, string? TargetTypeKey = null) : BoundOperation;
+internal sealed record BoundCastClass(string TypeTag, string? TargetTypeKey = null) : BoundOperation;
 internal sealed record BoundBinary(StackType Type, IrBinaryOp Op, bool IsFloat32) : BoundOperation
 {
+    /// <summary>当前位置的区间证明覆盖整次 i4 加减。离开循环或条件后不应沿用这项证明。</summary>
+    internal bool FitsInt32 { get; init; }
+
     /// <summary>比较以操作数类型执行，结果始终是 i4。结果规范化与条件发射共用同一分类。</summary>
     internal IrCmpKind? ComparisonKind => Op switch
     {
@@ -302,10 +321,13 @@ internal sealed record BoundInvokeDelegate(StackType? ResultType, int Arity, boo
 }
 /// <summary>局部向量的证明结果。Checked 只保留尚未证明安全的长度或下标检查。</summary>
 internal enum ArrayAccess { Managed, Checked, Direct }
-internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout, ArrayAccess Access = ArrayAccess.Managed) : BoundOperation;
+/// <summary>普通分配的操作数是各维长度。合并初始化后，操作数为依次写入的元素，Access 决定是否需要登记布局。</summary>
+internal sealed record BoundNewArray(int Rank, IrArrayLayout Layout, ArrayAccess Access = ArrayAccess.Managed,
+    int InitializerCount = 0) : BoundOperation;
 internal sealed record BoundArrayLength() : BoundOperation;
-internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind, ArrayAccess Access = ArrayAccess.Managed) : BoundOperation;
-internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal, bool Direct = false) : BoundOperation;
+internal sealed record BoundLoadElem(StackType Type, bool CloneStruct, string CoerceKind,
+    ArrayAccess Access = ArrayAccess.Managed, PrimitiveStorage? Storage = null) : BoundOperation;
+internal sealed record BoundStoreElem(bool CloneStruct, MarshalSpec Marshal, PrimitiveStorage? DirectStorage = null) : BoundOperation;
 internal sealed record BoundArrayElemRef(bool CloneStruct, string? ExpectedElementType) : BoundStorageAddress
 {
     internal string LoadCoercion { get; init; } = "";
@@ -316,7 +338,9 @@ internal sealed record BoundThrow() : BoundOperation;
 internal sealed record BoundRethrow() : BoundOperation;
 internal sealed record BoundEndFinally() : BoundOperation;
 internal sealed record BoundEndFilter() : BoundOperation;
-internal sealed record BoundSuspend(bool Yield) : BoundOperation;
+/// <summary>Yield 交付一个元素，Tick 无条件等待一轮，Task 仅在等待器尚未完成时挂起。</summary>
+internal enum SuspensionPoint { Yield, Tick, Task }
+internal sealed record BoundSuspend(SuspensionPoint Kind) : BoundOperation;
 internal sealed record BoundDebugBreak : BoundOperation;
 internal abstract record TransferKind;
 internal sealed record FallThrough : TransferKind;

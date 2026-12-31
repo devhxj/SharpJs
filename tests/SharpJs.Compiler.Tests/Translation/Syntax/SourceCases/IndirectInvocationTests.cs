@@ -24,7 +24,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return -n | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return ResolveFunctionPointer(x >= 0 ? {
             fn: Twice,
             arity: 1,
@@ -36,7 +36,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           })(x);
         }
         function Twice(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
 
         """u8,
@@ -59,7 +59,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
         import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Call(f, value) {
             return ResolveFunctionPointer(f)(value);
           }
@@ -70,7 +70,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           }, x);
         }
         function Twice(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
 
         """u8,
@@ -96,7 +96,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return -n | 0;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           function Get(b) {
             return b ? {
               fn: Negate,
@@ -111,7 +111,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return ResolveFunctionPointer(Get(x === 0 ? 1 : 0))(x);
         }
         function Twice(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
 
         """u8,
@@ -139,19 +139,19 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return -n | 0;
         }
         export function Run(x) {
-          x = x | 0;
-          return Math.imul(ResolveFunctionPointer({
+          x |= 0;
+          return ResolveFunctionPointer({
             fn: Negate,
             arity: 1,
             key: "[Example]Probe::Negate|0/0/1/int32<int32>|"
-          })(x), 10) + ResolveFunctionPointer({
+          })(x) * 10 + ResolveFunctionPointer({
             fn: Twice,
             arity: 1,
             key: "[Example]Probe::Twice|0/0/1/int32<int32>|"
           })(x) | 0;
         }
         function Twice(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
 
         """u8,
@@ -177,11 +177,10 @@ public sealed class IndirectInvocationTests : SyntaxTest
         import { CreateReference } from "./bcl/RuntimeModule.js";
 
         function $local$Run$Inc$2_0(n) {
-          const value = n.get();
-          n.set(value + 1 | 0);
+          n.set(n.get() + 1 | 0);
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const reference = CreateReference(() => x, $v => {
             x = $v | 0;
           });
@@ -217,7 +216,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return n;
         }
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           return ResolveFunctionPointer({
             fn: $local$Run$Identity$2_0,
             arity: 1,
@@ -245,7 +244,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
         import { ResolveFunctionPointer } from "./bcl/MemoryModule.js";
 
         export function Run(x) {
-          x = x | 0;
+          x |= 0;
           const value = x >= 0 ? {
             fn: Twice,
             arity: 1,
@@ -254,7 +253,7 @@ public sealed class IndirectInvocationTests : SyntaxTest
           return value ? ResolveFunctionPointer(value)(x) : 7;
         }
         function Twice(n) {
-          return Math.imul(n, 2);
+          return n * 2 | 0;
         }
 
         """u8,

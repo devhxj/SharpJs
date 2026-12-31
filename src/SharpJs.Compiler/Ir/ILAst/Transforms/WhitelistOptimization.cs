@@ -44,7 +44,10 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 [ScalarRewrite.IsPositiveInfinity] = InlineTemplate.Required("__arg1 === Infinity", 1),
                 [ScalarRewrite.IsNegativeInfinity] = InlineTemplate.Required("__arg1 === -Infinity", 1),
                 [ScalarRewrite.Equal] = InlineTemplate.Required("__arg1 === __arg2", 2),
-                [ScalarRewrite.HashInt32] = InlineTemplate.Required("__arg1 | 0", 1)
+                [ScalarRewrite.HashInt32] = InlineTemplate.Required("__arg1 | 0", 1),
+                [ScalarRewrite.StringEquality] = InlineTemplate.Required(StringExpressions.Equal, 2),
+                [ScalarRewrite.Concatenate] = InlineTemplate.Required(StringExpressions.Concat, 2),
+                [ScalarRewrite.StringLength] = InlineTemplate.Required("(__arg1).length", 1)
             };
     }
 
@@ -92,7 +95,21 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
             }
 
             if (proof.Rewrite == ScalarRewrite.None) return;
-            if (proof.Rewrite is ScalarRewrite.SelectGreater or ScalarRewrite.SelectLesser)
+            if (proof.Rewrite == ScalarRewrite.StringLength)
+            {
+                // 长度按 UTF-16 码元计。接收者可能为 null 时必须保留自举方法的 CLR 异常。
+                if (node.Children is not [var text] || !ReferenceFacts.NonNull(text)) return;
+            }
+            else if (proof.Rewrite == ScalarRewrite.Concatenate)
+            {
+                if (node.Children.Length < 2 || node.Children.Any(v => v.ResultType != StackType.Object)) return;
+            }
+            else if (proof.Rewrite == ScalarRewrite.StringEquality)
+            {
+                // 两个形参各求值一次，顺序不变。空值处理沿用经验证的自举表达式。
+                if (node.Children.Length != 2) return;
+            }
+            else if (proof.Rewrite is ScalarRewrite.SelectGreater or ScalarRewrite.SelectLesser)
             {
                 if (node.Children is not [var left, var right] || node.ResultType != proof.OperandType ||
                     !Stable(left, proof.OperandType) || !Stable(right, proof.OperandType)) return;
@@ -101,7 +118,18 @@ internal sealed class WhitelistOptimization(OptimizationIndex rules)
                 return;
 
             if (!index.Permits(owner, signature, proof.Rewrite, source)) return;
-            node.InlineCall(Expressions.ByOperation[proof.Rewrite]);
+            var expression = Expressions.ByOperation[proof.Rewrite];
+            if (proof.Rewrite == ScalarRewrite.Concatenate && node.Children.Length > 2)
+            {
+                // 逐项复用二元空值规则。各操作数保持原顺序，不引入转发函数或额外数组。
+                var add = call with { Arity = 2, Target = new IrInlineCallTarget(expression) };
+                var result = node.Children[0];
+                for (int i = 1; i < node.Children.Length - 1; i++)
+                    result = new Instruction(add, StackType.Object, [result, node.Children[i]], node.Origin) { NonNullResult = true };
+                node.Rewrite(add, [result, node.Children[^1]]);
+            }
+            else node.InlineCall(expression);
+            node.NonNullResult = proof.Rewrite == ScalarRewrite.Concatenate;
             if (call.Target is IrInternalStaticCallTarget managed)
                 index.rewrittenMethods.Add((managed.TypeKey, managed.MethodJsName));
             function.Rewrites++;

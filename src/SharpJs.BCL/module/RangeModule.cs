@@ -38,7 +38,7 @@ internal static class RangeModule
         DifferentialCase = "Ranges.IndexAndRangeProps")]
     public static object? All() => Create(IndexModule.Start(), IndexModule.End());
 
-    [Jazor(Op.Import, "instance void System.Range::.ctor(System.Index, System.Index)",
+    [Jazor(Op.Import, RuntimeOp.RangeCreate, "instance void System.Range::.ctor(System.Index, System.Index)",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? Create(object? start, object? end)
     {
@@ -47,7 +47,7 @@ internal static class RangeModule
         return (first << BigInt.From(32)) | BigInt.AsUintN(32, last);
     }
 
-    [Jazor(Op.Import, "instance System.Index System.Range::get_Start()",
+    [Jazor(Op.Import, RuntimeOp.RangeStart, "instance System.Index System.Range::get_Start()",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? Start(object? range)
     {
@@ -55,7 +55,7 @@ internal static class RangeModule
         return JsRuntime.ToI32Object(JsRuntime.IntegerValue(bits >> BigInt.From(32)));
     }
 
-    [Jazor(Op.Import, "instance System.Index System.Range::get_End()",
+    [Jazor(Op.Import, RuntimeOp.RangeEnd, "instance System.Index System.Range::get_End()",
         DifferentialCase = "Ranges.RangeWithVars")]
     public static object? End(object? range)
     {

@@ -8,6 +8,31 @@ namespace SharpJs.Compiler.Tests.Translation;
 public sealed class StructuredMethodTests : TranslationTest
 {
     [Fact]
+    public void TranslationReportsFollowCompletedBodiesAcrossLocalFunctions()
+    {
+        var result = Compile("""
+            [SharpJs.Web.Chunk("order.js")]
+            public static class Order
+            {
+                public static int First(int x) => x + 1;
+                public static int Second(int x)
+                {
+                    int Add(int y) => x + y;
+                    return Add(3) - Add(7);
+                }
+            }
+            """);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        var js = Assert.Single(result.Files, f => f.RelativePath == "order.js").Content;
+        Assert.Contains("export function Second(x) {\n  x |= 0;\n  function Add(y)", js);
+        // Nested bodies finish before their owner, even when planning visited the local method first.
+        Assert.Collection(result.MethodTranslations.Where(m => m.Assembly == "Example"),
+            first => Assert.Contains(" First(", first.Method),
+            local => Assert.Contains("<Second>g__Add", local.Method),
+            second => Assert.Contains(" Second(", second.Method));
+    }
+
+    [Fact]
     public void AsyncEntryAndResumptionMatchCompleteModuleGoldens()
     {
         var directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../corpus/async-delegates-generics"));
@@ -157,23 +182,16 @@ public sealed class StructuredMethodTests : TranslationTest
             import { RegisterType } from "./bcl/MetadataModule.js";
 
             class Holder {
-              constructor() {
+              constructor(value) {
                 RegisterType(this, ["Holder", "System.Object"], Holder.prototype, null);
-              }
-              Value = 0;
-              static $new(value) {
-                const $o = new Holder;
-                $o.$ctor(value);
-                return $o;
-              }
-              $ctor(value) {
                 this.Value = value | 0;
               }
+              Value = 0;
             }
 
             export function Create(value) {
-              value = value | 0;
-              return Holder.$new(value);
+              value |= 0;
+              return new Holder(value);
             }
 
             """, CompileAndEmit(source, "construct.js"));
@@ -225,8 +243,8 @@ public sealed class StructuredMethodTests : TranslationTest
             """;
         AssertScriptEqual("""
             export function Combine(left, right) {
-              left = left | 0;
-              right = right | 0;
+              left |= 0;
+              right |= 0;
               return left + right | 0;
             }
 
@@ -251,13 +269,13 @@ public sealed class StructuredMethodTests : TranslationTest
             import { Box, UnboxAny } from "./bcl/RuntimeModule.js";
 
             export function BoxRoundTrip(value) {
-              value = value | 0;
+              value |= 0;
               return UnboxAny(Box("System.Int32", value, true), "System.Int32", true);
             }
             export function Combine(left, right) {
-              left = left | 0;
-              right = right | 0;
-              return Math.imul(left + right | 0, 2);
+              left |= 0;
+              right |= 0;
+              return (left + right) * 2 | 0;
             }
 
             """, CompileAndEmit(source, "structured.js"));

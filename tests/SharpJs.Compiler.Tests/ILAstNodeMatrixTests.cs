@@ -537,7 +537,7 @@ public sealed class ILAstNodeMatrixTests
         Add("P02", "P", "Boundary", "Ir/ILAst/Analysis/ProtocolAnalysis.cs", "ProtocolAnalysis");
         Add("P03", "P", "Boundary", "Ir/ILAst/Analysis/ProtocolAnalysis.cs", "ProtocolSite");
         Add("P04", "P", "Export", "Ir/Decompiler/RecoveredBody.cs", "IL.YieldReturn");
-        Add("P05", "P", "Boundary", "Emit/Modules/EmissionSession.Planning.cs", "cctorIr");
+        Add("P05", "P", "Boundary", "Emit/Modules/JsEmitter.Module.cs", "plan.Initializers", "InvokeInitializer", "HasTopLevelAwait");
 
         var iSpecs = new (string Strategy, string[] Tokens)[]
         {

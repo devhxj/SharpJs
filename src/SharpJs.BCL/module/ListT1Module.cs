@@ -128,7 +128,7 @@ internal static class ListT1Module
     /// <remarks>谓词接收结构体副本。它可能改写列表，命中后需重新读取该位置，不能直接返回回调参数。</remarks>
     [Jazor(Op.Import, "instance T System.Collections.Generic.List<T>::Find(System.Predicate<T>)",
         Context = ImportContext.ResultDefault, DifferentialCase = "Collections.FindValue")]
-    public static object? Find(object? list, object? predicate, object? fallback, int copy)
+    public static object? Find(object? list, IInvocationCallback? predicate, object? fallback, int copy)
     {
         if (JsRuntime.IsNullish(list)) throw new NullReferenceException();
         if (JsRuntime.IsNullish(predicate)) throw new ArgumentNullException("match");

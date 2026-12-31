@@ -183,11 +183,19 @@ public sealed class ILSpyAdoptionCasesTests : TranslationTest
     public void CapturesDelegatesAndArrayIterationKeepIdentityBoundaries()
     {
         var captures = Function("Captures");
-        Assert.Contains(Calls(captures, "CreateReference"), static c => true);
+        Assert.Empty(Calls(captures, "CreateReference"));
+        var locals = captures.Body.ChildNodes.OfType<FunctionDeclaration>().ToArray();
+        Assert.Equal(2, locals.Length);
+        var increment = Assert.Single(locals, f => f.Params.Count == 1);
+        var read = Assert.Single(locals, f => f.Params.Count == 0);
+        Assert.Equal(2, Calls(captures, increment.Id!.Name).Count());
+        Assert.Empty(Assert.Single(Calls(captures, read.Id!.Name)).Arguments);
+        Assert.Contains(Nodes(increment), n => n is AssignmentExpression { Left: Identifier { Name: "value" } });
         var iteration = Function("IterationCaptures");
         Assert.Contains(Calls(iteration, "CreateDelegate"), static c => true);
         var delegates = Function("DelegateCalls");
-        Assert.Contains(Calls(delegates, "CreateDelegate"), static c => true);
+        Assert.Empty(Calls(delegates, "CreateDelegate"));
+        Assert.Equal(2, MemberCalls(delegates, "Add").Count());
         Assert.Single(Calls(delegates, "IncrementValue"));
         var virtualCall = Function("VirtualDelegate");
         Assert.Contains(Calls(virtualCall, "CreateDelegate"), static c => true);

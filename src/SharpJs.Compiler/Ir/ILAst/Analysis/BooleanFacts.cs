@@ -8,6 +8,7 @@ internal static class BooleanFacts
     /// <summary>ILSpy 值表达式与结构恢复产生的菱形分支使用同一判定。右侧仍只在选中时求值。</summary>
     internal static ILInstruction Conditional(StructuredMethodIr function, Transfer test, ILInstruction yes, ILInstruction no)
     {
+        if (NullableFacts.Coalesce(test, yes, no) is { } coalesced) return coalesced;
         if (no is Instruction { Operation: BoundLoadConst { Value: 0 } } && IsBoolean(yes))
             return new ShortCircuitValue(test, true, true, yes);
         if (yes is Instruction { Operation: BoundLoadConst { Value: 0 } } && IsBoolean(no))

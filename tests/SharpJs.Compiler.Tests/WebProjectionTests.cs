@@ -496,7 +496,7 @@ public sealed class WebProjectionTests : TranslationTest
         var js = Assert.Single(result.Files, f => f.RelativePath == "host.mjs").Content;
         Assert.Contains("class A ", js);
         Assert.Contains("class B ", js);
-        Assert.Matches(@"return B\.\$new\$[0-9a-f]{16}\(2\);", js);
+        Assert.Contains("return new B(2);", js);
         await Check(result, """
             assert.equal(p.Known(), "A { X = 1 }");
             assert.equal(p.Text(p.Create()), "B { X = 2 }");

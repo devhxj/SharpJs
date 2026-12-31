@@ -20,6 +20,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             public static int Pick(int left, int right) => System.Math.Max(left, right);
             public static int Pointer(int left, int right) =>
                 new System.Func<int, int, int>(System.Math.Max)(left, right);
+            public static System.Func<int, int, int> Escaped() => new(System.Math.Max);
             public static bool IsNan(double x) => double.IsNaN(x);
             public static bool Positive(double x) => double.IsPositiveInfinity(x);
             public static bool Negative(double x) => double.IsNegativeInfinity(x);
@@ -61,7 +62,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 "bool System.Double::IsNaN(float64)", "bool System.Double::IsNegativeInfinity(float64)",
                 "bool System.Double::IsPositiveInfinity(float64)", "bool System.Single::IsNaN(float32)",
                 "bool System.Single::IsNegativeInfinity(float32)", "bool System.Single::IsPositiveInfinity(float32)",
-                "int32 System.Math::Max(int32, int32)"
+                "int32 System.Math::Max(int32, int32)", "int32 System.Math::Max(int32, int32)"
             }.Select(s => "ILAst whitelist: " + s), actual);
             AssertStaticMethod(result, "operations.mjs", "System.Math::int32 Max(int32, int32)", emitted: true);
             AssertStaticMethod(result, "operations.mjs", "System.Double::bool IsNaN(float64)", emitted: false);
@@ -71,6 +72,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 import * as o from "./operations.mjs";
                 assert.equal(o.Pick(-3, 2), 2);
                 assert.equal(o.Pointer(8, -2), 8);
+                assert.equal(o.Escaped()(-7, 3), 3);
                 for (const x of [NaN, -Infinity, Infinity, 0, -0, 1, 1e100]) {
                     assert.equal(o.IsNan(x), Number.isNaN(x));
                     assert.equal(o.Positive(x), x === Infinity);

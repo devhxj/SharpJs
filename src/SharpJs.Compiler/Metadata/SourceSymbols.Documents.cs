@@ -6,12 +6,12 @@ namespace SharpJs.Compiler.Metadata;
 
 internal sealed partial class SourceSymbols
 {
-    private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle), string?> _modules = [];
+    private readonly Dictionary<(LoadedAssembly, TypeDefinitionHandle), ModuleOutputPath.SourceFile?> _modules = [];
 
     /// <summary>按 TypeDef 收集声明所在的文档。模块归属始终读取符号，不受 Source Map 开关影响。</summary>
     /// <remarks>定位文件只使用匹配的 Portable PDB，从不打开文档指向的路径。没有独立文档的嵌套类型
     /// 归入外围声明，静态字段和闭合类型即使有多处使用也只产生一次声明。</remarks>
-    internal string? SourceModule(LoadedAssembly assembly, TypeDefinitionHandle type)
+    internal ModuleOutputPath.SourceFile? SourceModule(LoadedAssembly assembly, TypeDefinitionHandle type)
     {
         if (_modules.TryGetValue((assembly, type), out var known)) return known;
         var declaration = assembly.Metadata.GetTypeDefinition(type);

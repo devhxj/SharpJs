@@ -52,20 +52,37 @@ internal static partial class ReturnTransform
             case Choice choice:
                 var yes = choice.Yes is null ? null : RemoveRedundantReturn(choice.Yes);
                 var no = choice.No is null ? null : RemoveRedundantReturn(choice.No);
-                // An empty branch may disappear, but its condition can throw
-                // or have side effects. Keep at least one arm in that case.
-                if (yes != null && no != null)
-                {
-                    if (Empty(no)) no = null;
-                    else if (Empty(yes)) yes = null;
-                }
-                return choice with { Yes = yes, No = no };
+                return SimplifyChoice(choice with { Yes = yes, No = no });
             default:
                 // Neither loops, switches nor labelled regions have a single
                 // implicit return at the end of each nested block.
                 return flow;
         }
 
-        static bool Empty(Flow value) => value is Operations { FallThrough: true, Block.Statements.Count: 0 };
     }
+
+    /// <summary>删除自然落到同一后继的空分支。若条件可能抛错或写入，保留它的唯一一次求值。</summary>
+    internal static Flow SimplifyChoice(Choice choice)
+    {
+        // 两个单臂条件的失败路径相同时合并为短路测试。保留两个 Transfer 的极性及各自的来源，
+        // 让非空证明也能覆盖右侧操作数与内层主体。
+        if (Empty(choice.No) && choice.Yes is Choice inner && Empty(inner.No) && !Empty(inner.Yes))
+        {
+            var both = new LogicalTest(choice.Test, inner.Test, true, true);
+            return new Choice(new Transfer(new Predicate(true), [both], choice.Test.Origin), inner.Yes, null);
+        }
+        if (!Empty(choice.Yes)) return Empty(choice.No) ? choice with { No = null } : choice;
+        if (!Empty(choice.No)) return choice with { Yes = null };
+        if ((choice.Yes ?? choice.No) is not { } empty) return choice;
+        return choice.Test.Children.All(static operand => SemanticHelper.IsPure(operand.Flags))
+            ? empty : choice with { Yes = empty, No = null };
+    }
+
+    internal static bool Empty(Flow? flow) => flow switch
+    {
+        null => true,
+        Operations { Block.Statements.Count: 0 } ops => ops.FallThrough || ops.Block.Exit.End is not MethodReturn,
+        Sequence sequence => Empty(sequence.First) && Empty(sequence.Next),
+        _ => false
+    };
 }

@@ -24,28 +24,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            BlockCopy(value2, RvaPointer("\u0000\u0001\u0002\u0003", 4), 4);
-            MemoryStore(value2, x & 255, 1, "Int8");
-            const value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -71,33 +59,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(4);
-            BlockCopy(value2, RvaPointer("\u0000\u0001\u0002\u0003", 4), 4);
-            MemoryStore(value2, x & 255, 1, "Int8");
-            let value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x & 255);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          array.fill(x & 255, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -123,33 +93,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            BlockCopy(value3, RvaPointer("\u0000\u0001\u0002\u0003", 4), 4);
-            MemoryStore(value3, x & 255, 1, "Int8");
-            let value = SpanFromPointer(value3, 4, 1, "Uint8", Uint8Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -167,41 +118,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (byte)2,
                 (byte)3
             };
-            ref byte v = ref s[1];
+            ref byte v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            BlockCopy(value3, RvaPointer("\u0000\u0001\u0002\u0003", 4), 4);
-            MemoryStore(value3, x & 255, 1, "Int8");
-            const value = SpanFromPointer(value3, 4, 1, "Uint8", Uint8Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 255);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -227,27 +163,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(4);
-            BlockCopy(value2, RvaPointer("\u0001\u0002\u0003\u0004", 4), 4);
-            const value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -273,32 +198,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(4);
-            BlockCopy(value2, RvaPointer("\u0001\u0002\u0003\u0004", 4), 4);
-            let value = SpanFromPointer(value2, 4, 1, "Uint8", Uint8Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x & 255);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(1, 2, 3, 4);
+          array.fill(x & 255, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total;
         }
 
         """u8,
@@ -320,36 +228,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            BlockCopy(value3, RvaPointer("\u0001\u0002\u0003\u0004", 4), 4);
-            let value = SpanFromPointer(value3, 4, 1, "Uint8", Uint8Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -367,40 +257,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (byte)3,
                 (byte)4
             };
-            ref byte v = ref s[1];
+            ref byte v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, RvaPointer, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(4);
-            BlockCopy(value3, RvaPointer("\u0001\u0002\u0003\u0004", 4), 4);
-            const value = SpanFromPointer(value3, 4, 1, "Uint8", Uint8Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 255);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint8Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -421,21 +297,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-          InitializeArray(array, "\u0000\u0000\u0001\u0002\u0003");
-          array[0] = x & 255;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -458,26 +327,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-          InitializeArray(array, "\u0000\u0000\u0001\u0002\u0003");
-          array[0] = x & 255;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x & 255);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          array.fill(x & 255, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -500,26 +356,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-          InitializeArray(array, "\u0000\u0000\u0001\u0002\u0003");
-          array[0] = x & 255;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -534,36 +376,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             byte[] a = [(byte)x, (byte)1, (byte)2, (byte)3];
             Span<byte> s = a;
-            ref byte v = ref s[1];
+            ref byte v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint8Array, 4, "System.Byte", null);
-          InitializeArray(array, "\u0000\u0000\u0001\u0002\u0003");
-          array[0] = x & 255;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) & 255);
+          x |= 0;
+          const array = Uint8Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-          return total;
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -589,33 +421,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Int16[]", $array$int16), 0), 8);
-            MemoryStore(value2, x << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total;
         }
 
         """u8,
@@ -641,38 +456,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Int16[]", $array$int16), 0), 8);
-            MemoryStore(value2, x << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x << 16 >> 16);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          array.fill(x << 16 >> 16, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total;
         }
 
         """u8,
@@ -698,38 +490,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Int16[]", $array$int16), 0), 8);
-            MemoryStore(value3, x << 16 >> 16, 2, "Int16");
-            let value = SpanFromPointer(value3, 4, 2, "Int16", Int16Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total;
         }
 
         """u8,
@@ -747,46 +515,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (short)2,
                 (short)3
             };
-            ref short v = ref s[1];
+            ref short v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Int16[]", $array$int16), 0), 8);
-            MemoryStore(value3, x << 16 >> 16, 2, "Int16");
-            const value = SpanFromPointer(value3, 4, 2, "Int16", Int16Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) << 16 >> 16);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -812,32 +560,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Int16[]", $array$int16), 0), 8);
-            const value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total;
         }
 
         """u8,
@@ -863,37 +595,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Int16[]", $array$int16), 0), 8);
-            let value = SpanFromPointer(value2, 4, 2, "Int16", Int16Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x << 16 >> 16);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(1, 2, 3, 4);
+          array.fill(x << 16 >> 16, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total;
         }
 
         """u8,
@@ -915,41 +625,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Int16[]", $array$int16), 0), 8);
-            let value = SpanFromPointer(value3, 4, 2, "Int16", Int16Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -967,45 +654,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (short)3,
                 (short)4
             };
-            ref short v = ref s[1];
+            ref short v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Int16[]", $array$int16), 0), 8);
-            const value = SpanFromPointer(value3, 4, 2, "Int16", Int16Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) << 16 >> 16);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int16Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int16($length) {
-          return CreateArray(Int16Array, $length, "System.Int16", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1026,21 +694,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 4, "System.Int16", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x << 16 >> 16;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1063,26 +724,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Int16Array, 4, "System.Int16", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x << 16 >> 16;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          array.fill(x << 16 >> 16, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1105,26 +753,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 4, "System.Int16", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x << 16 >> 16;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1139,36 +773,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             short[] a = [(short)x, (short)1, (short)2, (short)3];
             Span<short> s = a;
-            ref short v = ref s[1];
+            ref short v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int16Array, 4, "System.Int16", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x << 16 >> 16;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) << 16 >> 16);
+          x |= 0;
+          const array = Int16Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-          return total;
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1194,33 +818,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Char[]", $array$char), 0), 8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total;
         }
 
         """u8,
@@ -1246,38 +853,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Char[]", $array$char), 0), 8);
-            MemoryStore(value2, x & 65535, 2, "Int16");
-            let value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          array.fill(x & 65535, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total;
         }
 
         """u8,
@@ -1303,38 +887,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Char[]", $array$char), 0), 8);
-            MemoryStore(value3, x & 65535, 2, "Int16");
-            let value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total;
         }
 
         """u8,
@@ -1352,46 +912,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (char)2,
                 (char)3
             };
-            ref char v = ref s[1];
+            ref char v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000", "System.Char[]", $array$char), 0), 8);
-            MemoryStore(value3, x & 65535, 2, "Int16");
-            const value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1417,32 +957,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Char[]", $array$char), 0), 8);
-            const value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total;
         }
 
         """u8,
@@ -1468,37 +992,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(8);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Char[]", $array$char), 0), 8);
-            let value = SpanFromPointer(value2, 4, 2, "Uint16", Uint16Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(1, 2, 3, 4);
+          array.fill(x & 65535, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total;
         }
 
         """u8,
@@ -1520,41 +1022,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Char[]", $array$char), 0), 8);
-            let value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1572,45 +1051,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (char)3,
                 (char)4
             };
-            ref char v = ref s[1];
+            ref char v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(8);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0002\u0000\u0003\u0000\u0004\u0000", "System.Char[]", $array$char), 0), 8);
-            const value = SpanFromPointer(value3, 4, 2, "Uint16", Uint16Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set((value2 + 1 | 0) & 65535);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Uint16Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$char($length) {
-          return CreateArray(Uint16Array, $length, "System.Char", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1631,21 +1091,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 4, "System.Char", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x & 65535;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1668,26 +1121,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Uint16Array, 4, "System.Char", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x & 65535;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          array.fill(x & 65535, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1710,26 +1150,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 4, "System.Char", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x & 65535;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -1744,36 +1170,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             char[] a = [(char)x, (char)1, (char)2, (char)3];
             Span<char> s = a;
-            ref char v = ref s[1];
+            ref char v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Uint16Array, 4, "System.Char", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0003\u0000");
-          array[0] = x & 65535;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set((value2 + 1 | 0) & 65535);
+          x |= 0;
+          const array = Uint16Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-          return total;
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -1799,33 +1215,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            MemoryStore(value2, x, 4, "Int32");
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total;
         }
 
         """u8,
@@ -1851,38 +1250,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            MemoryStore(value2, x, 4, "Int32");
-            let value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total;
         }
 
         """u8,
@@ -1908,38 +1284,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            MemoryStore(value3, x, 4, "Int32");
-            let value = SpanFromPointer(value3, 4, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total;
         }
 
         """u8,
@@ -1957,46 +1309,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (int)2,
                 (int)3
             };
-            ref int v = ref s[1];
+            ref int v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            MemoryStore(value3, x, 4, "Int32");
-            const value = SpanFromPointer(value3, 4, 4, "Int32", Int32Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -2022,32 +1354,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0004\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            const value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total;
         }
 
         """u8,
@@ -2073,37 +1389,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0004\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            let value = SpanFromPointer(value2, 4, 4, "Int32", Int32Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(1, 2, 3, 4);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total;
         }
 
         """u8,
@@ -2125,41 +1419,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0004\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            let value = SpanFromPointer(value3, 4, 4, "Int32", Int32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -2177,45 +1448,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (int)3,
                 (int)4
             };
-            ref int v = ref s[1];
+            ref int v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0004\u0000\u0000\u0000", "System.Int32[]", $array$int32), 0), 16);
-            const value = SpanFromPointer(value3, 4, 4, "Int32", Int32Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1 | 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Int32Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-        }
-
-        function $array$int32($length) {
-          return CreateArray(Int32Array, $length, "System.Int32", null);
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -2236,21 +1488,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -2273,26 +1518,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -2315,26 +1547,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
           return total;
         }
@@ -2349,36 +1567,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             int[] a = [(int)x, (int)1, (int)2, (int)3];
             Span<int> s = a;
-            ref int v = ref s[1];
+            ref int v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Int32Array, 4, "System.Int32", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0003\u0000\u0000\u0000");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1 | 0);
+          x |= 0;
+          const array = Int32Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + GetSpanItemReference(result, i).get() | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + array[i] | 0;
           }
-          return total;
+          return total * 17 + array[x & 3] | 0;
         }
 
         """u8,
@@ -2404,33 +1612,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total;
         }
 
         """u8,
@@ -2456,38 +1647,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            MemoryStore(value2, x, 8, "BigInt64");
-            let value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total;
         }
 
         """u8,
@@ -2513,38 +1681,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            MemoryStore(value3, x, 8, "BigInt64");
-            let value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total;
         }
 
         """u8,
@@ -2562,46 +1706,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (long)2,
                 (long)3
             };
-            ref long v = ref s[1];
+            ref long v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            MemoryStore(value3, x, 8, "BigInt64");
-            const value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total * 17 + (array[x & 3] | 0) | 0;
         }
 
         """u8,
@@ -2627,32 +1751,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            const value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total;
         }
 
         """u8,
@@ -2678,37 +1786,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            let value = SpanFromPointer(value2, 4, 8, "BigInt64", Float64Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total;
         }
 
         """u8,
@@ -2730,41 +1816,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            let value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total * 17 + (array[x & 3] | 0) | 0;
         }
 
         """u8,
@@ -2782,45 +1845,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (long)3,
                 (long)4
             };
-            ref long v = ref s[1];
+            ref long v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u0000\u0000\u0000\u0000", "System.Int64[]", $array$int64), 0), 32);
-            const value = SpanFromPointer(value3, 4, 8, "BigInt64", Float64Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-        }
-
-        function $array$int64($length) {
-          return CreateArray(Float64Array, $length, "System.Int64", null, "BigInt64");
+          return total * 17 + (array[x & 3] | 0) | 0;
         }
 
         """u8,
@@ -2841,21 +1885,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
           return total;
         }
@@ -2878,26 +1915,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
           return total;
         }
@@ -2920,26 +1944,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
           return total;
         }
@@ -2954,36 +1964,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             long[] a = [(long)x, (long)1, (long)2, (long)3];
             Span<long> s = a;
-            ref long v = ref s[1];
+            ref long v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Int64", null, "BigInt64");
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + (GetSpanItemReference(result, i).get() | 0) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (array[i] | 0) | 0;
           }
-          return total;
+          return total * 17 + (array[x & 3] | 0) | 0;
         }
 
         """u8,
@@ -3009,34 +2009,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@", "System.Single[]", $array$float32), 0), 16);
-            MemoryStore(value2, Math.fround(x), 4, "Float32");
-            const value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total;
         }
 
         """u8,
@@ -3062,39 +2044,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@", "System.Single[]", $array$float32), 0), 16);
-            MemoryStore(value2, Math.fround(x), 4, "Float32");
-            let value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, Math.fround(x));
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          array.fill(Math.fround(x), 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total;
         }
 
         """u8,
@@ -3120,39 +2078,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@", "System.Single[]", $array$float32), 0), 16);
-            MemoryStore(value3, Math.fround(x), 4, "Float32");
-            let value = SpanFromPointer(value3, 4, 4, "Float32", Float32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total;
         }
 
         """u8,
@@ -3170,47 +2103,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (float)2,
                 (float)3
             };
-            ref float v = ref s[1];
+            ref float v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@", "System.Single[]", $array$float32), 0), 16);
-            MemoryStore(value3, Math.fround(x), 4, "Float32");
-            const value = SpanFromPointer(value3, 4, 4, "Float32", Float32Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -3236,33 +2148,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@\u0000\u0000@", "System.Single[]", $array$float32), 0), 16);
-            const value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total;
         }
 
         """u8,
@@ -3288,38 +2183,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(16);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@\u0000\u0000@", "System.Single[]", $array$float32), 0), 16);
-            let value = SpanFromPointer(value2, 4, 4, "Float32", Float32Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, Math.fround(x));
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(1, 2, 3, 4);
+          array.fill(Math.fround(x), 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total;
         }
 
         """u8,
@@ -3341,42 +2213,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@\u0000\u0000@", "System.Single[]", $array$float32), 0), 16);
-            let value = SpanFromPointer(value3, 4, 4, "Float32", Float32Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -3394,46 +2242,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (float)3,
                 (float)4
             };
-            ref float v = ref s[1];
+            ref float v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(16);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@\u0000\u0000@", "System.Single[]", $array$float32), 0), 16);
-            const value = SpanFromPointer(value3, 4, 4, "Float32", Float32Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float32Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float32($length) {
-          return CreateArray(Float32Array, $length, "System.Single", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -3454,22 +2282,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 4, "System.Single", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@");
-          array[0] = Math.fround(x);
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -3492,27 +2312,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Float32Array, 4, "System.Single", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@");
-          array[0] = Math.fround(x);
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, Math.fround(x));
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          array.fill(Math.fround(x), 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -3535,27 +2341,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 4, "System.Single", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@");
-          array[0] = Math.fround(x);
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -3570,37 +2361,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             float[] a = [(float)x, (float)1, (float)2, (float)3];
             Span<float> s = a;
-            ref float v = ref s[1];
+            ref float v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float32Array, 4, "System.Single", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000?\u0000\u0000\u0000@\u0000\u0000@@");
-          array[0] = Math.fround(x);
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set(Math.fround(Math.fround(value2 + Math.fround(1))));
+          x |= 0;
+          const array = Float32Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-          return total;
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -3626,34 +2406,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@", "System.Double[]", $array$float64), 0), 32);
-            MemoryStore(value2, x, 8, "Float64");
-            const value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total;
         }
 
         """u8,
@@ -3679,39 +2441,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@", "System.Double[]", $array$float64), 0), 32);
-            MemoryStore(value2, x, 8, "Float64");
-            let value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total;
         }
 
         """u8,
@@ -3737,39 +2475,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@", "System.Double[]", $array$float64), 0), 32);
-            MemoryStore(value3, x, 8, "Float64");
-            let value = SpanFromPointer(value3, 4, 8, "Float64", Float64Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total;
         }
 
         """u8,
@@ -3787,47 +2500,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (double)2,
                 (double)3
             };
-            ref double v = ref s[1];
+            ref double v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, MemoryStore, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@", "System.Double[]", $array$float64), 0), 32);
-            MemoryStore(value3, x, 8, "Float64");
-            const value = SpanFromPointer(value3, 4, 8, "Float64", Float64Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -3853,33 +2545,16 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@\u0000\u0000\u0000\u0000\u0000\u0000\u0010@", "System.Double[]", $array$float64), 0), 32);
-            const value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            let result = SliceSpan(value, x & 1, 2);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total;
         }
 
         """u8,
@@ -3905,38 +2580,15 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            let reference;
-            const value2 = LocAlloc(32);
-            BlockCopy(value2, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@\u0000\u0000\u0000\u0000\u0000\u0000\u0010@", "System.Double[]", $array$float64), 0), 32);
-            let value = SpanFromPointer(value2, 4, 8, "Float64", Float64Array);
-            reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-            FillSpan(result, x);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          array.fill(x, 1, 3);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total;
         }
 
         """u8,
@@ -3958,42 +2610,18 @@ public sealed class SliceMutationTests : SyntaxTest
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@\u0000\u0000\u0000\u0000\u0000\u0000\u0010@", "System.Double[]", $array$float64), 0), 32);
-            let value = SpanFromPointer(value3, 4, 8, "Float64", Float64Array);
-            const reference = CreateReference(() => value, $v => {
-              value = $v;
-            });
-            const value2 = x & 3;
-            let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-            ClearSpan(result, 0);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -4011,46 +2639,26 @@ public sealed class SliceMutationTests : SyntaxTest
                 (double)3,
                 (double)4
             };
-            ref double v = ref s[1];
+            ref double v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray } from "./bcl/ArrayModule.js";
-        import { BlockCopy, LocAlloc, MemoryMark, MemoryRelease, SpanFromPointer } from "./bcl/MemoryModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, InitializeSpan, SliceSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const $memoryMark = MemoryMark();
-          try {
-            const value3 = LocAlloc(32);
-            BlockCopy(value3, GetSpanItemReference(InitializeSpan("\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@\u0000\u0000\u0000\u0000\u0000\u0000\u0010@", "System.Double[]", $array$float64), 0), 32);
-            const value = SpanFromPointer(value3, 4, 8, "Float64", Float64Array);
-            const reference = GetSpanItemReference(value, 1);
-            let result = SliceSpan(value, 0, 2);
-            ClearSpan(result, 0);
-            const value2 = reference.get();
-            reference.set(value2 + 1);
-            let total = 0;
-            result = value;
-            for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-              total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
-            }
-            return total;
-          } finally {
-            MemoryRelease($memoryMark);
+          x |= 0;
+          const array = Float64Array.of(1, 2, 3, 4);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
+          let total = 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-        }
-
-        function $array$float64($length) {
-          return CreateArray(Float64Array, $length, "System.Double", null);
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,
@@ -4071,22 +2679,14 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Double", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          let result = SliceSpan(value, x & 1, 2);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          const value = x & 1;
+          array.fill(0, value, value + 2);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4109,27 +2709,13 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { FillSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          let reference;
-          const array = CreateArray(Float64Array, 4, "System.Double", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          let result = SliceSpan(reference, 1, (GetSpanLength(reference) - 1 | 0) - 1 | 0);
-          FillSpan(result, x);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(x, 1, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4152,27 +2738,12 @@ public sealed class SliceMutationTests : SyntaxTest
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { CreateReference } from "./bcl/RuntimeModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Double", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@");
-          array[0] = x;
-          let value = WritableSpan(array, null);
-          const reference = CreateReference(() => value, $v => {
-            value = $v;
-          });
-          const value2 = x & 3;
-          let result = SliceSpan(reference, value2, (x & 3) - value2 | 0);
-          ClearSpan(result, 0);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
           return total;
         }
@@ -4187,37 +2758,26 @@ public sealed class SliceMutationTests : SyntaxTest
         {
             double[] a = [(double)x, (double)1, (double)2, (double)3];
             Span<double> s = a;
-            ref double v = ref s[1];
+            ref double v = ref s[x & 1];
             s[..2].Clear();
             v++;
             int trace = 0;
             foreach (var value in s)
                 trace = trace * 17 + (int)value;
-            return trace;
+            return trace * 17 + (int)s[x & 3];
         }
         """,
         """
-        import { CreateArray, InitializeArray } from "./bcl/ArrayModule.js";
-        import { FloatToInt32 } from "./bcl/NumericModule.js";
-        import { ClearSpan, GetSpanItemReference, GetSpanLength, SliceSpan, WritableSpan } from "./bcl/SpanModule.js";
-
         export function Run(x) {
-          x = x | 0;
-          const array = CreateArray(Float64Array, 4, "System.Double", null);
-          InitializeArray(array, "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000ð?\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0008@");
-          array[0] = x;
-          const value = WritableSpan(array, null);
-          const reference = GetSpanItemReference(value, 1);
-          let result = SliceSpan(value, 0, 2);
-          ClearSpan(result, 0);
-          const value2 = reference.get();
-          reference.set(value2 + 1);
+          x |= 0;
+          const array = Float64Array.of(x, 1, 2, 3);
+          array.fill(0, 0, 2);
+          array[x & 1]++;
           let total = 0;
-          result = value;
-          for (let i = 0; i < (GetSpanLength(result) | 0); i++) {
-            total = Math.imul(total, 17) + FloatToInt32(GetSpanItemReference(result, i).get(), -2147483648, 2147483647) | 0;
+          for (let i = 0; i < 4; i++) {
+            total = total * 17 + (Math.min(Math.max(array[i], -2147483648), 2147483647) | 0) | 0;
           }
-          return total;
+          return total * 17 + (Math.min(Math.max(array[x & 3], -2147483648), 2147483647) | 0) | 0;
         }
 
         """u8,

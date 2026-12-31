@@ -9,14 +9,14 @@ public static partial class JsEmitter
         /// <summary>从实际引用传播使用者。基类、字段、接口桥和方法体均可使一个类型被多个入口共享。</summary>
         /// <remarks>使用者集合决定共享范围。只有同一文件中无法共存的声明才拆出独立模块。
         /// 归属确定前，依赖、基类和闭合实例均使用 CIL 身份，导入局部名不参与计算。</remarks>
-        private void AssignTypes(List<ModuleEmitPlan> modules, List<InternalTypePlan> types)
+        private void AssignTypes(List<ModuleEmitPlan> modules, List<InternalTypePlan> types, GeneratedModulePaths paths)
         {
             var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
             if (reachability.DynamicTargets is { } targets)
             {
                 var registrations = types.ToLookup(t => t.Type.RuntimeTag, t => t.Key, StringComparer.Ordinal);
-                var dynamicModules = modules.Where(m => m.Dynamic != null)
-                    .ToDictionary(m => m.Dynamic!.Tag, m => m.ModulePath, StringComparer.Ordinal);
+                var dynamicModules = modules.SelectMany(m => m.Dynamic.Select(d => (d.Tag, m.ModulePath)))
+                    .ToDictionary(m => m.Tag, m => m.ModulePath, StringComparer.Ordinal);
                 void Include(ModuleScope scope, Ir.IrMethod method)
                 {
                     foreach (var name in targets[(method.Assembly!, method.MethodHandle)])
@@ -27,7 +27,7 @@ public static partial class JsEmitter
                 }
                 foreach (var module in modules)
                 {
-                    if (module.Cctor != null) Include(module.Imports, module.Cctor);
+                    foreach (var initializer in module.Initializers) Include(module.Imports, initializer);
                     foreach (var (ir, _) in module.Methods) Include(module.Imports, ir);
                 }
                 foreach (var type in types)
@@ -46,13 +46,23 @@ public static partial class JsEmitter
 
             var emitted = types.Where(t => t.Users.Count != 0).OrderBy(t => t.Key, StringComparer.Ordinal).ToArray();
             // 先确定所有文件，再将闭合类型键映射到其声明。类方法和入口共用同一个文件导入表。
-            var locations = PlaceTypes(modules, emitted);
+            var locations = PlaceTypes(modules, emitted, paths);
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error)) return;
             var plans = modules.ToDictionary(m => m.ModulePath, ModuleOutputPath.Comparer);
             foreach (var type in emitted)
             {
                 var owner = locations[type.Key];
                 catalog.TypeOwners.Add(type.Key, new(owner.ModulePath, type.Name));
+                if (type is { Initializer: Initialization.StaticBlock, BaseKey: null, InstanceFields.Count: 0,
+                        RegisterDynamicType: false, DynamicMembers: null, Bridges.Count: 0 })
+                    frontend.Bindings.Lambdas.RegisterCache(type.Type.Assembly, type.Type.Handle, type.Key,
+                        type.Methods.Single(m => m.IsCctor).Method, type.StaticFields.Select(f => (f.Handle, f.JsName)));
+                else if (type is { Initializer: Initialization.None, BaseKey: null, StaticFields.Count: 0,
+                         InstanceFields.Count: > 0, IsStruct: false, RegisterDynamicType: false, DynamicMembers: null,
+                         Bridges.Count: 0 } && type.Methods.Count(m => m.Factory != null) == 1 &&
+                    type.CanAllocateDuringDeclaration(type.Methods.Single(m => m.Factory != null).Factory!))
+                    frontend.Bindings.Lambdas.RegisterFrame(type.Type.Assembly, type.Type.Handle, type.Key,
+                        type.InstanceFields.Select(f => (f.Handle, f.JsName)));
                 owner.Imports.Include(type.Imports);
                 owner.Imports.Reserve(type.Name);
             }
@@ -62,11 +72,9 @@ public static partial class JsEmitter
                 foreach (var key in plan.Imports.ReferencedTypes)
                     if (locations.TryGetValue(key, out var target) && target != plan)
                         byKey[key].Exported = true;
-            // 各类的方法体也可能首先消费导入。必须在任何方法被发射前统一决定别名。
-            foreach (var plan in modules) plan.Imports.BindImports();
-            foreach (var plan in modules)
-                if (plan.Dynamic != null) BuildDynamicModule(plan, plan.Dynamic);
-            BuildClasses(types, plans);
+            // 初始化入口需要在最终构造阶段使用，但导入绑定由 EmitModules 在最终 ILAst
+            // 依赖收集完成后统一执行。
+            foreach (var plan in modules) plan.Imports.PrepareInitializers(plan);
         }
     }
 }

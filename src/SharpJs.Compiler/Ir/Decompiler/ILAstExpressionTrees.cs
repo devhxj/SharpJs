@@ -172,7 +172,7 @@ internal sealed partial class ILAstTranslation
                     IL.LdElema or IL.ILFunction or IL.BlockContainer or IL.Leave or IL.Nop)))
                     throw new Rejected(exit, "unsupported expression tree operand");
                 return new ExpressionFactoryValue(creation, parameters, Lazy(exit.Value), owner.Origin(function))
-                    { IsDelegate = nested || DirectTreeCompile(function.Parent) };
+                    { Kind = nested || DirectTreeCompile(function.Parent) ? LambdaKind.Delegate : LambdaKind.Factory };
             }
             finally
             {

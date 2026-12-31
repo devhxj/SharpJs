@@ -53,7 +53,7 @@ public static partial class IrBuilder
         if (op == ILOpCode.Stsfld) src = ctx.Pop(out srcState);
         var isStruct = TypeFacts.NeedsValueCopy(ctx.Set, fieldType, ctx.Formatter);
         var moduleField = ctx.ModuleByType.TryGetValue((ctx.Set.IndexOf(fieldAsm), MetadataTokens.GetToken(declaringType)), out var module);
-        var cross = moduleField && (ctx.OwnerModule is null || module != ctx.OwnerModule);
+        var cross = moduleField && !module!.SameFile(ctx.OwnerModule);
         var path = cross ? module!.OutputPath : null;
         var typeKey = moduleField ? null : TypePlan.InternalTypeKey(fieldAsm, declaringType, declaringTypeArgs);
         var name = moduleField ? module!.Symbols.Local(fieldHandle) : ctx.Session.MemberNames.Field(fieldAsm, fieldHandle, declaringTypeArgs);
@@ -102,7 +102,7 @@ public static partial class IrBuilder
             var attrs = fieldAsm.Metadata.GetFieldDefinition(fieldHandle).Attributes;
             fieldMarshal = MarshallingTable.Field(fieldType, ctx.Formatter, !ctx.Bindings.IsProducer(fieldAsm) &&
                 (attrs & FieldAttributes.FieldAccessMask) == FieldAttributes.Public);
-            if (targetModule != ctx.OwnerModule)
+            if (!targetModule.SameFile(ctx.OwnerModule))
             {
                 ctx.Ops.Add(new IrMakeModuleFieldRef(slot, targetModule.OutputPath, jsField, targetModule.Symbols.Setter(fieldHandle),
                     fieldMarshal.StoresBoundaryValue ? fieldMarshal : null) { ValueStorage = storage });

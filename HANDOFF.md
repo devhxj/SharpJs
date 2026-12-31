@@ -1,5 +1,28 @@
 # SharpJs 交接 · 在 ILAst 上优化 JavaScript 翻译
 
+## 语法与发射质量
+
+2026-12-31，基于 `b4078a9`。本轮在 Linux x64 使用 .NET SDK 11.0.101、CoreCLR 11.0.1、ILSpy 11.3.0.10298、Acornima 与 Acornima.Extras 1.9.7、LibNode 26.3.28、独立 Node 26.15.1 和 Chromium 161.0.8219.4。复验步骤见[路线图](ROADMAP.md#复现与验证命令)和 [CI](.github/workflows/ci.yml)。
+
+用 `dotnet run --file scripts/csharp/measure-syntax.cs -c Release -- --baseline b4078a9` 比较[完整语法用例](tests/SharpJs.Compiler.Tests/Translation/Syntax/)。共 110 类、5,947 份不同的 C# 输入，新增 2 份、调整 189 份。其余 5,756 份相同输入的入口 JS 全部缩小，合计从 6,925,972 降至 3,892,951 字节，减少 43.8%。变量声明项从 32,968 降至 18,795，简单别名从 4,781 降至 1,083，具名导入从 25,053 降至 13,876，直接调用 `Math.imul` 从 6,281 降至 217。此处只统计入口脚本，完整模块图另用差分语料测量。
+
+[整数发射](src/SharpJs.Compiler/Emit/Expressions/JsEmitter.Numeric.cs)按原树计算未截断中间值的绝对值上界。对无需溢出检查的 i4 运算，在 binary64 可精确表示的整数范围内直接用乘法，尽量让同一表达式共享末尾的 `| 0`。可能丢失低位的乘积保留 `Math.imul`。例如 `int.MaxValue` 的平方在回绕后应为 1。副作用、无符号读取、零和检查溢出均有单独回归。局部变量复用、数组和 Span 访问、查询及异步操作在同一管线内优化，最终依赖由实际发射的代码决定。
+
+| 检查 | 本轮结果 |
+| --- | --- |
+| 依赖单独验证 | 在独立副本中只应用 `9638953` 的依赖更新，Release 构建 0 警告、0 错误，11,527 项测试全部通过 |
+| Release 构建与测试 | 0 警告，0 错误。编译器 11,555 项、分析器 77 项，合计 11,632 项通过，零跳过。干净副本独立还原、构建和运行 20 项 SDK 集成与标量测试通过 |
+| 编译器覆盖率 | 行 98.34%（24,189/24,597），分支 95.34%（30,926/32,438）。两项均通过[覆盖率检查](scripts/csharp/check-coverage.cs)的 95% 门槛 |
+| ILAst 与 ESTree | 连续两次测量 4,330 个方法体，结果逐字节一致。语料命中 90/98 种节点，合并本轮测试访问记录后为 98/98 |
+| 契约和自举 | 审计 495 个文件，0 违规。生成 57 个模块、64 个类型、912 条成员声明、195 个导入操作、2 个内联操作和 27 个优化候选 |
+| CoreCLR 与 LibNode | 普通、Source Map 各 27 组、3,354 步，含 29 项按 `number` 表示验收的场景。模块图、声明和确定性均通过 |
+| 产物与调试 | 354 个 JS 模块计 1,454,208 字节，348 份映射。与干净副本的两组输出目录逐字节一致。Chromium 命中 `Greetings.cs(7,49)` 对应的 `features/greetings.js(2,3)`，参数为 `SharpJs` |
+| 语法和语言 | C# 15 语法自检和独立语言样本 382/382 通过。大型应用、真实库在 LibNode 和独立 Node 上均与 CoreCLR 一致 |
+| IL 对照 | 35 个 DLL、13,298 个方法、113,848 条指令、416 个异常区域，ildasm 与 ILSpy 零差异，零未验证 |
+| Web 和同步 | WebIDL 350 份输入离线再生成与独立采集输出一致。验证 404 个枚举、575 个必填字段、1,822 个枚举导出和 472 个联合类型的 1,447 个转换。Jazor `c7fa5784` 的 ECMAScript、BCL 映射及框架资源同步检查通过 |
+
+脚本和测试用 Roslyn 5.13.0。SDK 11.0.101 内置的 C# 编译器为 5.12，加载引用 5.13 的分析器会报 `CS9057` 并跳过分析。因此 [SharpJs.Analyzer](src/SharpJs.Analyzer/SharpJs.Analyzer.csproj) 的编译引用保持 5.12.0，[直接导入和本地包安装测试](tests/SharpJs.Compiler.Tests/SdkIntegrationTests.cs)均检查加载结果。Playwright 已升级至 1.66.1，WebRef xref 已升级至 1.2.32，冻结锁文件安装通过。浏览器复验使用[差分运行器的映射输出目录](tests/differential/README.md)。未在本机复验 Windows 或 macOS。超过 JS 安全整数范围的宽整数仍遵循 [GOAL](GOAL.md) 的 `number` 精度约定。
+
 ## SDK、测试和维护入口
 
 2026-12-30，基于 `09ba8f1`。正式项目使用 [SharpJs.Sdk](docs/SDK.md)。[SharpJs.targets](src/SharpJs.Sdk/build/SharpJs.targets) 将工程选择的实现目录、NuGet 资产、目标框架、RID 和模块项交给 [CompileModules](src/SharpJs.Sdk/CompileModules.cs)，直接在 MSBuild 内运行。编译器不推测宿主运行时。对照测试使用 [TestRuntime](tests/Infrastructure/TestRuntime.cs) 指向实际运行参考代码的 CoreCLR。[测试 CLI](tests/SharpJs.Cli/) 保留 IL、可达闭包和发射复现。[SharpJs.Manifest](scripts/SharpJs.Manifest/) 独立生成签名和绑定骨架。两者均不进入 SDK 包。

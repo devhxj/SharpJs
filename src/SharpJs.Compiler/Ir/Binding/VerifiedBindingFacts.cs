@@ -60,13 +60,14 @@ internal readonly record struct VerifiedBindingFacts(
             return new(false, false, false, false, branch.Kind == IrCmpKind.Ge ?
                 ScalarRewrite.SelectGreater : ScalarRewrite.SelectLesser, branch.OperandType);
 
+        if (implementation.IsSingleBlock && entry.Terminator is IrReturn { ValueSlot: 0 } &&
+            IsOrderedConcatenation(implementation, entry)) return new(false, true, false, false);
         if (implementation.IsSingleBlock &&
             entry is { Terminator: IrReturn { ValueSlot: 0 }, Ops: [
                 IrLoadArg { Index: 0, Slot: 0, NeedsClone: false },
                 IrLoadArg { Index: 1, Slot: 1, NeedsClone: false },
                 IrCall { ResultSlot: 0, ArgSlots: [0, 1], CloneReturn: false, Target: IrInlineCallTarget target }] })
-            return new(target.Template.SameOperation(StringOperations.Equal),
-                target.Template.SameOperation(StringOperations.Concat), false, false);
+            return new(target.Template.SameOperation(StringOperations.Equal), false, false, false);
 
         if (entry is not { Ops: [IrLoadArg { Index: 0, Slot: 0, NeedsClone: false }],
                 Terminator: IrBranchIf { ConditionSlot: 0, BranchWhenTrue: true, TrueBlockId: var nonNull } } ||
@@ -79,6 +80,30 @@ internal readonly record struct VerifiedBindingFacts(
             Terminator: IrReturn { ValueSlot: 0 }
         } && call.Template.SameOperation(StringOperations.Length);
         return new(false, false, length, IsCheckedCharacterRead(implementation, valid));
+    }
+
+    // 对拼接树的结合顺序没有要求。每个原始参数都必须恰好按序压栈一次，
+    // 中间操作只能把栈顶相邻的两个字符串（null 视为空串）合并成一个结果。
+    private static bool IsOrderedConcatenation(IrMethod method, IrBlock entry)
+    {
+        if (method.Parameters.Length < 2 || method.IsInstance ||
+            !TypeShapeInfo.IsPrimitive(method.ReturnType, PrimitiveTypeCode.String)) return false;
+        int next = 0, depth = 0;
+        foreach (var op in entry.Ops)
+        {
+            if (op is IrLoadArg { NeedsClone: false } input && input.Index == next && input.Slot == depth &&
+                next < method.Parameters.Length && TypeShapeInfo.IsPrimitive(method.Parameters[next].Type, PrimitiveTypeCode.String))
+            {
+                next++;
+                depth++;
+            }
+            else if (depth >= 2 && op is IrCall { ArgSlots: [var left, var right], CloneReturn: false,
+                Target: IrInlineCallTarget target } call && left == depth - 2 && right == depth - 1 &&
+                call.ResultSlot == left && target.Template.SameOperation(StringOperations.Concat))
+                depth--;
+            else return false;
+        }
+        return depth == 1 && next == method.Parameters.Length;
     }
 
     // 复用自举声明中的完整表达式。验证器只证明写入的运算与所声明的运算相同，不推测宿主方法名的含义。
