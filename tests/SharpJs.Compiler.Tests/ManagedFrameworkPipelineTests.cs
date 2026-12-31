@@ -721,6 +721,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             EmitAssembly(path, true, """
                 using System;
                 using SharpJs.Web;
+                [Chunk("clear.mjs")]
+                public static class Screen
+                {
+                    public static void Clear() => Console.Clear();
+                }
                 [Chunk("output.mjs")]
                 public static class Output
                 {
@@ -772,6 +777,13 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                 }
                 """);
             var (result, _) = CompileVerified(path);
+            AssertScriptEqual("""
+                export function Clear() {
+                  console.clear();
+                }
+                //# sourceMappingURL=clear.mjs.map
+
+                """, Assert.Single(result.Files, f => f.RelativePath == "clear.mjs").Content);
             var module = Assert.Single(result.Files, f => f.RelativePath == "output.mjs").Content;
             Assert.Contains("console.log(`${a}bbbb`);", module);
             Assert.Contains("console.log(\"%d\", n);", module);
@@ -779,6 +791,7 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
             Assert.Contains("console.count();", module);
             await Execute(directory, result, """
                 import assert from "node:assert/strict";
+                import { Clear } from "./clear.mjs";
                 import * as output from "./output.mjs";
                 const calls = [];
                 const original = globalThis.console;
@@ -788,6 +801,11 @@ public sealed class ManagedFrameworkPipelineTests : TranslationTest
                   output.Write(42);
                   output.Native(7);
                   assert.equal(output.Shared(lookalike), 43);
+                  const failure = new Error("console unavailable");
+                  let attempts = 0;
+                  globalThis.console = { clear() { attempts++; throw failure; } };
+                  assert.throws(Clear, error => error === failure);
+                  assert.equal(attempts, 1);
                 } finally { globalThis.console = original; }
                 assert.equal(output.Return(-2, null), "`${-2}\r\n\\");
                 assert.equal(output.Format(7), "007");

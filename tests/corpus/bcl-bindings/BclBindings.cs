@@ -6,7 +6,14 @@ using SharpJs.Web;
 [Chunk("console-output.js")]
 public static class ConsoleOutput
 {
-    public static void Clear() => Console.Clear();
+    public static void Clear()
+    {
+        // Windows 上重定向输出时可能没有可清空的控制台缓冲区。
+        // 此语料只观察清屏是否写入文本，宿主调用与异常传播由 Node 测试单独验证。
+        try { Console.Clear(); }
+        catch (System.IO.IOException) { }
+    }
+
     public static void Blank() => Console.WriteLine();
     public static void Integer(int value) => Console.WriteLine(value);
     public static void Text(string? text) => Console.WriteLine(text);
