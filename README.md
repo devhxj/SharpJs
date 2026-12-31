@@ -1,4 +1,4 @@
-# SharpJs
+# <img src="docs/assets/sharpjs.svg" width="44" height="44" align="absmiddle" alt=""> SharpJs
 
 [![今日诗词](https://v2.jinrishici.com/one.svg?font-size=20&spacing=2&color=Chocolate)](https://www.jinrishici.com/)
 
