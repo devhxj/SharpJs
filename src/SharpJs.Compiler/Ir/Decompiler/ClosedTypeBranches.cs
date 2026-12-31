@@ -3,6 +3,7 @@ using ICSharpCode.Decompiler.IL;
 using ICSharpCode.Decompiler.TypeSystem;
 using SharpJs.Compiler.Bindings;
 using SharpJs.Compiler.Metadata;
+using OperatorType = ICSharpCode.Decompiler.CSharp.Syntax.OperatorType;
 using TypeInfo = SharpJs.Compiler.Metadata.TypeInfo;
 
 namespace SharpJs.Compiler.Ir;
@@ -62,8 +63,10 @@ internal readonly record struct ClosedTypeBranches(ILSpySignature Signature, Loa
                     binding is not { Kind: BindingKind.Inline, InlineTemplate: { } template }) return null;
                 return InlineTemplate.Required(template, query.Arguments.Count).BooleanConstant;
             }
-            if (condition is not Call { Arguments: [var a, var b], Method.IsStatic: true } call ||
-                call.Method.Name is not ("op_Equality" or "op_Inequality") ||
+            if (condition is not Call { Arguments: [var a, var b], Method.IsStatic: true } call) return null;
+            // ILSpy 识别运算符种类。只有下方验证过的核心库 Type 比较才能裁掉分支。
+            var comparison = HighLevelStatements.Operator(call.Method);
+            if (comparison is not (OperatorType.Equality or OperatorType.Inequality) ||
                 Token(a) is not { } left || Token(b) is not { } right) return null;
             var op = Signature.Method(call.Method);
             if (!CoreType(op.Parent) || op.Signature.GenericParameterCount != 0 ||
@@ -72,7 +75,7 @@ internal readonly record struct ClosedTypeBranches(ILSpySignature Signature, Loa
                 !Resolved(left) || !Resolved(right))
                 return null;
             var equal = FrameworkTypeInfo.SameType(Signature.Set, Owner, left, right);
-            return op.Name == "op_Equality" ? equal : !equal;
+            return comparison == OperatorType.Equality ? equal : !equal;
         }
         catch (StructuredMethodPipeline.TranslationFailure)
         {

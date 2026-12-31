@@ -25,7 +25,7 @@ internal sealed class HighLevelStatements : IBlockTransform
 {
     // C# 解构和条件运算符的元数据名称。候选识别和折叠后的绑定使用同一组规则。
     private const string Deconstruct = "Deconstruct";
-    private static OperatorType? Operator(IMethod method) =>
+    internal static OperatorType? Operator(IMethod method) =>
         method.IsOperator ? OperatorDeclaration.GetOperatorType(method.Name) : null;
 
     private static bool IsTruthOperator(IMethod method) =>
