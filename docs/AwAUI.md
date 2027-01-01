@@ -2,6 +2,8 @@
 
 **SharpJs 已能用原生 JavaScript 运行官方计数器、ShadcnGallery 和 WorkspaceApp。** AwAUI 侧只替换 NetWasm 宿主和互操作，保留组件、生成器和绘制逻辑。[项目网站](../website/README.md)以组件库为主要展示，另提供工作区和一个可以直接调用的编译示例。
 
+[查看计数器、官网和两个示例的浏览器截图](assets/screenshots/README.md)
+
 第一阶段用 [AwAUI 0.4.0 的 Browser 模板](../tests/conformance/awaui/official/)做逐帧对照。入口从 [main.js](../tests/conformance/awaui/native/main.js) 经 [Entry.Start](../tests/conformance/awaui/native/Entry.cs) 调用官方 [Program.Main](../tests/conformance/awaui/official/Program.cs)，由 `RunAsync<MainPage>` 挂载原有组件。两种绘制路径的 14 对 PNG 与同一次运行的 .NET WebAssembly 基线逐字节一致。版本、命令、原始诊断及证据路径见[实验记录](../tests/conformance/awaui/README.md)。第二阶段使用 [AwAUI 0.4.2 的两个完整示例](../samples/AwAUI/README.md)验证启动、按需加载和页面交互。
 
 ## 1. 第一阶段的实验范围

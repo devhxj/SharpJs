@@ -2,6 +2,8 @@
 
 首页可以直接调用 SharpJs 生成的 `Create`。输入名字即可查看返回值，切换标签可对照 JavaScript 与 TypeScript 声明。[ShadcnGallery](../samples/AwAUI/README.md) 是主展示，WorkspaceApp 展示一个带导航、筛选和日程的应用。进入示例时才加载对应应用。
 
+[查看官网桌面版、移动版和 AwAUI 示例截图](../docs/assets/screenshots/README.md)
+
 ## 本机预览
 
 在仓库根目录使用 [global.json](../global.json) 对应的 .NET 11 SDK 和 Git。首次构建需从 NuGet 恢复包并从 GitHub 下载锁定的 AwAUI 源码。
